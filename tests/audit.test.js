@@ -1,7 +1,7 @@
 // Regression tests for the 27 Nov 2026 audit: legal unknowns, missing data, warnings, species season.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { scoreHour, NEUTRAL, WEIGHTS } from '../js/scoring/score.js';
+import { scoreHour, NEUTRAL, WEIGHTS, combine } from '../js/scoring/score.js';
 import { checkBlocks } from '../js/scoring/blocks.js';
 import { computeConfidence } from '../js/scoring/confidence.js';
 import { evaluate } from '../js/engine.js';
@@ -20,9 +20,9 @@ test('a missing factor counts as neutral at its full weight (no renormalising)',
   assert.ok(r.missing.includes('visibility'));
   const known = r.factors.filter(f => f.score != null);
   const w = WEIGHTS.spear;
-  const expected = Math.round((known.reduce((a, f) => a + f.score * f.weight, 0) + NEUTRAL * w.visibility) / known.reduce((a, f) => a + f.weight, w.visibility));
+  const expected = Math.round(combine([...known.map(f => [f.score, f.weight]), [NEUTRAL, w.visibility]]));
   assert.ok(Math.abs(r.score - expected) <= 1, `${r.score} vs ${expected}`);
-  const renormalised = Math.round(known.reduce((a, f) => a + f.score * f.weight, 0) / known.reduce((a, f) => a + f.weight, 0));
+  const renormalised = Math.round(combine(known.map(f => [f.score, f.weight])));
   assert.ok(r.score < renormalised, `neutral ${r.score} should be below renormalised ${renormalised}`);
 });
 

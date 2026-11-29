@@ -98,3 +98,10 @@ test('rough onshore conditions score Poor (calibration)', () => {
   const m = scoreHour(loc, mid, 'shore');
   assert.ok(m.score >= 40 && m.score < 70, `mid ${m.score}`);
 });
+
+// v0.35: one terrible factor must drag the hour down, however good the rest are
+test('a gale onshore wind makes a shore hour poor even with flat sea and dawn light', () => {
+  const loc = { id: 'x', type: 'beach', exposure: { onshore_dirs: ['W'], sheltered_dirs: ['E'] }, geometry: { coordinates: [115.75, -32] } };
+  const h = { t: Date.parse('2026-12-01T21:00:00Z'), wind_speed: 32, wind_direction: 270, wind_gust: 40, wave_height: 0.3, wave_direction: 270, wave_period: 6, tide_rate: 0.04, light: 'twilight' };
+  assert.equal(band(scoreHour(loc, h, 'shore').score), 'poor');
+});

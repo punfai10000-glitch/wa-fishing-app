@@ -5,7 +5,8 @@ import { exposureOf, degToCompass } from './geo.js';
 // separately instead of lifting every score (they made almost everything look 90+).
 export const WEIGHTS = {
   // tide weight lowered (15→10): Open-Meteo tides are an ~8 km model with limited coastal accuracy
-  shore: { wind: 30, waves: 30, tide: 10, light: 15, season: 10 },
+  // v0.35: light (dawn/dusk) is the best-supported 'fish are feeding' factor, so it weighs more (15→20)
+  shore: { wind: 30, waves: 30, tide: 10, light: 20, season: 10 },
   spear: { wind: 20, waves: 30, visibility: 25, tide: 10, sst: 10, season: 5 }
 };
 
@@ -14,6 +15,17 @@ export const CRITICAL = { shore: ['wind', 'waves'], spear: ['wind', 'waves'] };
 // A missing non-critical factor counts as this (middle of the scale) at its FULL weight, so unknowns pull a
 // score towards 'fair' instead of being dropped (dropping them let two good factors make a 90+ score)
 export const NEUTRAL = 50;
+
+// v0.35: factors are combined with a weighted GEOMETRIC mean, not a plain average. With a plain average one
+// terrible factor (a 30 km/h onshore wind) was diluted by the others and the hour still came out 'Fair'; across the
+// whole coast on 29 Nov 2026 no hour at all scored Poor and 59% scored Good. A geometric mean lets the worst factor
+// drag the hour down, which is how anglers judge a day ("it's calm, but the wind makes it unfishable").
+export const FLOOR = 5;   // a factor at 0 counts as 5 so one zero doesn't make every hour 0
+export function combine(parts) {   // parts: [[score, weight], ...]
+  const w = parts.reduce((a, [, x]) => a + x, 0);
+  if (!w) return null;
+  return Math.exp(parts.reduce((a, [s, x]) => a + x * Math.log(Math.max(FLOOR, s)), 0) / w);
+}
 
 export const IMPORTANT = {
   shore: ['wind', 'waves', 'tide'],
@@ -47,7 +59,9 @@ function windFactor(hour, loc, activity) {
   // comfortable speed (km/h) before penalties start, and speed where score hits 0
   const table = activity === 'spear'
     ? { onshore: [6, 25], cross: [10, 30], sheltered: [15, 35], null: [8, 28] }
-    : { onshore: [10, 35], cross: [14, 40], sheltered: [20, 50], null: [12, 40] };
+    // v0.35 (was onshore 10-35, cross 14-40, offshore 20-50, unknown 12-40): a 20 km/h onshore sea breeze makes beach
+    // fishing hard work (line bows, weed, chop) and 28+ km/h is unfishable for most; offshore wind is easier but 40+ isn't
+    : { onshore: [8, 28], cross: [12, 32], sheltered: [15, 40], null: [10, 32] };
   const [good, bad] = table[exp ?? 'null'];
   let score = lerpScore(s, good, bad);
   if (g != null && g > s * 1.6 && g > 30) score -= 10; // gusty
@@ -60,7 +74,8 @@ function wavesFactor(hour, loc, activity) {
   const ew = effectiveWave(hour, loc);
   if (!ew) return null;
   const rock = loc.type === 'rock_platform';
-  const [good, bad] = activity === 'spear' ? [0.3, 1.3] : rock ? [0.5, 1.8] : [0.8, 3.0];
+  // v0.35 shore (was beach 0.8-3.0 m, rock 0.5-1.8 m): 2 m+ of surf reaching a beach is rough for most shore anglers
+  const [good, bad] = activity === 'spear' ? [0.3, 1.3] : rock ? [0.4, 1.6] : [0.6, 2.2];
   const score = lerpScore(ew.height, good, bad);
   const dirTxt = degToCompass(ew.dir);
   return { score: clamp(score), detail: `${ew.raw.toFixed(1)} m${ew.period != null ? ` @ ${Math.round(ew.period)} s` : ''}${dirTxt ? ` from ${dirTxt}` : ''}${ew.exposure ? `, ${ew.exposure}` : ''}` };
@@ -71,7 +86,9 @@ function tideFactor(hour) {
   const r = hour.tide_rate;
   if (r == null) return null;
   const a = Math.abs(r);
-  const score = a <= 0.01 ? 40 : a >= 0.05 ? 90 : 40 + (a - 0.01) / 0.04 * 50;
+  // v0.35 (was 40-90): WA tides are small (Perth ~0.5 m a day) and this is an ~8 km model, so a moving tide helps
+  // a little, not a lot — kept to 45-75 so it can't lift a poor hour
+  const score = a <= 0.01 ? 45 : a >= 0.05 ? 75 : 45 + (a - 0.01) / 0.04 * 30;
   const trend = r > 0.005 ? 'rising' : r < -0.005 ? 'falling' : 'slack';
   return { score: clamp(score), detail: `${trend} (${(r * 100).toFixed(1)} cm/h, ~8 km model — approximate near shore)` };
 }
@@ -79,7 +96,8 @@ function tideFactor(hour) {
 // Low light (around sunrise/sunset) is a widely used rule of thumb for feeding activity.
 function lightFactor(hour) {
   if (!hour.light) return null;
-  const map = { twilight: [100, 'dawn/dusk'], night: [70, 'night'], day: [60, 'daytime'] };
+  // v0.35 (day was 60): bright daylight is the slowest time for most inshore species; dawn/dusk is the best
+  const map = { twilight: [100, 'dawn/dusk'], night: [65, 'night'], day: [40, 'daytime'] };
   const [score, label] = map[hour.light];
   return { score, detail: label };
 }
@@ -175,22 +193,22 @@ export function scoreHour(loc, hour, activity, { species = null, seasonFn = null
   const weights = WEIGHTS[activity];
   const factors = [];
   const missing = [];
-  let sum = 0, wsum = 0;
+  const parts = [];
   for (const [id, w] of Object.entries(weights)) {
     if (raw[id] === undefined) continue; // factor not used for this request (e.g. season without a target species)
     const f = raw[id];
     if (f == null) {
       missing.push(id);
-      sum += NEUTRAL * w; wsum += w;
+      parts.push([NEUTRAL, w]);
       factors.push({ id, label: LABELS[id], score: null, weight: w, detail: `Unknown — counted as ${NEUTRAL}`, type: 'unknown' });
       continue;
     }
-    sum += f.score * w; wsum += w;
+    parts.push([f.score, w]);
     factors.push({ id, label: LABELS[id], score: Math.round(f.score), weight: w, detail: f.detail, type: f.type || typeOf[id] || 'forecast' });
   }
   // No wind or wave forecast: safety can't be judged, so no score at all (shown as Unknown, never as Good)
   const critMissing = CRITICAL[activity].filter(id => missing.includes(id));
-  const score = critMissing.length || wsum === 0 ? null : Math.round(sum / wsum);
+  const score = critMissing.length || !parts.length ? null : Math.round(combine(parts));
   if (critMissing.length) return { score, factors, missing, unknownReason: `No ${critMissing.join(' or ')} forecast for this hour — can't check it's safe` };
   return { score, factors, missing };
 }
