@@ -26,6 +26,33 @@ function contains(geom, pt) {
   return false;
 }
 
+// Holes inside a no-fishing / no-spearfishing zone are usually land or enclosed water (an island in the middle of a
+// sanctuary, the Port Coogee marina island inside the Cockburn strip). You can't fish a hole without your line or
+// spear landing in the zone around it, so fill each hole — unless another zone covers it (it has its own rules).
+function holePoint(r) {
+  let x = 0, y = 0; for (const p of r) { x += p[0]; y += p[1]; }
+  const c = [x / r.length, y / r.length]; if (inRing(c, r)) return c;
+  const n = r.length;
+  for (let i = 0; i < n / 2; i++) { const a = r[i], b = r[(i + Math.floor(n / 2)) % n], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (inRing(m, r)) return m; }
+  return null;
+}
+export function fillEnclosedHoles(zones) {
+  const feats = zones?.features || [];
+  const own = f => !['marine_park', 'species', 'gear'].includes(f.properties?.zone_type);   // a species closure covering the whole sound doesn't count
+  let filled = 0;
+  for (const f of feats) {
+    const p = f.properties || {}, g = f.geometry;
+    if (!g || !(p.zone_type === 'sanctuary' || (p.prohibits || []).length)) continue;
+    const polys = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
+    for (const poly of polys) for (let k = poly.length - 1; k >= 1; k--) {
+      const pt = holePoint(poly[k]);
+      if (pt && feats.some(o => o !== f && own(o) && contains(o.geometry, pt))) continue;
+      poly.splice(k, 1); filled++;
+    }
+  }
+  return filled;
+}
+
 // metres from a point to the nearest edge of a polygon (for zones traced from maps, whose edges are approximate)
 function edgeDist(geom, pt) {
   const k = Math.cos(pt[1] * Math.PI / 180) * 111320, m = 110540;

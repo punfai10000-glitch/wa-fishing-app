@@ -149,8 +149,40 @@ export function initMap() {
     attribution: '<a href="https://cloudless.eox.at">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024)'
   });
   if (CONFIG.ESRI_API_KEY) {
-    baseLayers.esri = L.tileLayer(`https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token=${CONFIG.ESRI_API_KEY}`, {
-      maxZoom: 19, attribution: 'Powered by <a href="https://www.esri.com">Esri</a> | Esri, Maxar, Earthstar Geographics, and the GIS User Community'
+    // Over open water Esri has no detailed photo past about zoom 14-16 and sends a blank dark tile (~1 KB), so the sea
+    // went black when zoomed in. For those tiles use the WA Government (Landgate) aerial photo of the same square, which
+    // covers the coast and nearshore water; failing that, cut the piece out of the closest zoomed-out Esri tile.
+    const ESRI = (z, x, y) => `https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}?token=${CONFIG.ESRI_API_KEY}`;
+    const LANDGATE = c => {
+      const a = L.CRS.EPSG3857.project(map.unproject([c.x * 256, c.y * 256], c.z)), b = L.CRS.EPSG3857.project(map.unproject([(c.x + 1) * 256, (c.y + 1) * 256], c.z));
+      return `https://public-services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Locate/MapServer/export?bbox=${a.x.toFixed(1)},${b.y.toFixed(1)},${b.x.toFixed(1)},${a.y.toFixed(1)}&bboxSR=3857&imageSR=3857&size=256,256&format=jpg&transparent=false&f=image`;
+    };
+    const inWA = c => { const ll = map.unproject([c.x * 256 + 128, c.y * 256 + 128], c.z); return ll.lat > -35.6 && ll.lat < -13.6 && ll.lng > 112.9 && ll.lng < 129.1; };
+    const blobs = new Map();   // url -> Promise<Blob|null>, shared by neighbouring tiles that fall back to the same parent
+    const getBlob = url => { if (!blobs.has(url)) { blobs.set(url, fetch(url).then(r => r.ok ? r.blob() : null).catch(() => null)); if (blobs.size > 400) blobs.delete(blobs.keys().next().value); } return blobs.get(url); };
+    const EMPTY = 1600;   // bytes: Esri's no-data sea tiles are 0.1-1.1 KB; real photos, even of calm water, are 2 KB+
+    const EsriHD = L.TileLayer.extend({
+      createTile(c, done) {
+        const tile = document.createElement('canvas'); tile.width = tile.height = 256;
+        const draw = async (b, sx = 0, sy = 0, w = 256) => { const bmp = await createImageBitmap(b); tile.getContext('2d').drawImage(bmp, sx, sy, w, w, 0, 0, 256, 256); done(null, tile); };
+        (async () => {
+          const own = await getBlob(ESRI(c.z, c.x, c.y));
+          if (own && (own.size >= EMPTY || c.z <= 12)) return draw(own);
+          if (c.z >= 13 && inWA(c)) { const lg = await getBlob(LANDGATE(c)); if (lg && lg.size >= EMPTY) { tile.dataset.src = 'landgate'; return draw(lg); } }
+          for (let d = 1; d <= 6 && c.z - d >= 3; d++) {
+            const z = c.z - d, x = c.x >> d, y = c.y >> d, b = await getBlob(ESRI(z, x, y));
+            if (!b || (b.size < EMPTY && z > 12 && d < 6)) continue;
+            const w = 256 / (1 << d); tile.dataset.overzoom = d;
+            return draw(b, (c.x - (x << d)) * w, (c.y - (y << d)) * w, w);
+          }
+          if (own) return draw(own);
+          done(new Error('no imagery'), tile);
+        })().catch(e => done(e, tile));
+        return tile;
+      }
+    });
+    baseLayers.esri = new EsriHD('', {
+      maxZoom: 19, attribution: 'Powered by <a href="https://www.esri.com">Esri</a> | Esri, Maxar, Earthstar Geographics, and the GIS User Community | Sea close-ups © <a href="https://www.landgate.wa.gov.au">Landgate</a>'
     });
   }
   // Sharp aerial photos from zoom 15: Landgate's free whole-of-WA imagery (SLIP 'Locate'), drawn as 512 px

@@ -1,3 +1,4 @@
+import { fillEnclosedHoles } from './zones.js';
 // Loads curated data and live forecasts; normalises everything into hourly records
 // where each field carries its data type (forecast / modelled / unknown).
 import { CONFIG } from './config.js';
@@ -31,6 +32,7 @@ export async function loadStatic() {
     const ac = await json('data/zones/access.geojson');
     if (ac?.features?.length && zones) zones.features = [...ac.features, ...(zones.features || [])];
   } catch { /* optional */ }
+  if (zones?.features) fillEnclosedHoles(zones);
   return { locations: loc.locations, species, rules: rules.rules, ruleGuide: rules.guide, ruleLinks: rules.official_links, thresholds: thresholds.thresholds, thresholdSources: thresholds.sources || [], zones, sources: sources.sources };
 }
 
