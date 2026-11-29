@@ -8,13 +8,17 @@ jobs:
     steps:
       - run: |
           python3 - <<'PY'
-          import ftplib
+          import ftplib, re
           f = ftplib.FTP('ftp.bom.gov.au', timeout=60); f.login()
-          names = f.nlst('/anon/gen/fwo/')
-          print('total files', len(names))
-          print('IDW2*:', sorted(n for n in names if 'IDW2' in n))
-          for p in ['/anon/gen/fwo/IDW20100.txt', '/anon/gen/fwo/IDW21000.txt', '/anon/gen/fwo/IDW11160.txt']:
-              try:
-                  lines = []; f.retrlines('RETR ' + p, lines.append); print('==', p, len(lines)); print('\n'.join(lines[:40]))
-              except Exception as e: print('==', p, 'ERR', e)
+          ids = sorted({re.sub(r'\..*','',n.split('/')[-1]) for n in f.nlst('/anon/gen/fwo/') if n.split('/')[-1].startswith('IDW')})
+          print('IDW products:', ids)
+          for pid in ids:
+              for ext in ('.txt',):
+                  try:
+                      lines=[]; f.retrlines(f'RETR /anon/gen/fwo/{pid}{ext}', lines.append)
+                      head=' | '.join(l.strip() for l in lines[:12] if l.strip())[:300]
+                      print(pid, '::', head)
+                  except Exception as e: pass
+          for pid in ['IDW21013']:
+              lines=[]; f.retrlines(f'RETR /anon/gen/fwo/{pid}.product.xml', lines.append); print('\n'.join(lines[:60]))
           PY
