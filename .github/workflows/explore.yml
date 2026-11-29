@@ -8,17 +8,9 @@ jobs:
     steps:
       - run: |
           python3 - <<'PY'
-          import ftplib, re
+          import ftplib, io
           f = ftplib.FTP('ftp.bom.gov.au', timeout=60); f.login()
-          ids = sorted({re.sub(r'\..*','',n.split('/')[-1]) for n in f.nlst('/anon/gen/fwo/') if n.split('/')[-1].startswith('IDW')})
-          print('IDW products:', ids)
-          for pid in ids:
-              for ext in ('.txt',):
-                  try:
-                      lines=[]; f.retrlines(f'RETR /anon/gen/fwo/{pid}{ext}', lines.append)
-                      head=' | '.join(l.strip() for l in lines[:12] if l.strip())[:300]
-                      print(pid, '::', head)
-                  except Exception as e: pass
-          for pid in ['IDW21013']:
-              lines=[]; f.retrlines(f'RETR /anon/gen/fwo/{pid}.product.xml', lines.append); print('\n'.join(lines[:60]))
+          for pid in ['IDW11130', 'IDW11140', 'IDW11400']:
+              b = io.BytesIO(); f.retrbinary(f'RETR /anon/gen/fwo/{pid}.txt', b.write)
+              print('=====', pid); print(b.getvalue().decode('latin-1').replace('\r',''))
           PY
