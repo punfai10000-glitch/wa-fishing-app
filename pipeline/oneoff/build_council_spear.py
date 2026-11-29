@@ -23,6 +23,17 @@ def proj(lat):
     kx, ky = 111320 * math.cos(math.radians(lat)), 110574
     return (lambda x, y, z=None: ((x - 115) * kx, (y - lat) * ky)), (lambda x, y, z=None: (x / kx + 115, y / ky + lat))
 
+# Land managed by DBCA (national parks, conservation parks such as Point Peron, nature reserves, State forest...) is not
+# council land, so a council's speargun clause doesn't reach it. On CALM land the CALM Regulations 2002 r 12(2) only ban
+# spearguns in sanctuary areas and r 9 restricted areas (both already in the zone data). Source: DBCA-011 via SLIP.
+DBCA_LAND = {"National Park", "Nature Reserve", "Conservation Park", "Section 5(1)(h) Reserve", "Section 5(1)(g) Reserve", "State Forest",
+             "Timber Reserve", "Crown Freehold - Dept Managed", "Section 34A Freehold", "Section 131 Freehold", "RIA - Reserve"}
+dbca = [shape(f['geometry']) for f in json.load(open('pipeline/oneoff/src/dbca011_coast.geojson'))['features']
+        if f.get('geometry') and f['properties'].get('leg_category') in DBCA_LAND]
+dtree = STRtree(dbca)
+def on_dbca(pt):   # within ~40 m of DBCA-managed land
+    return any(dbca[i].distance(pt) < 0.0004 for i in dtree.query(pt.buffer(0.0004)))
+dbca_skipped = {}
 # split the mainland coastline (islands = closed rings are left out) into ~60 m pieces, each given to the council it's in / nearest
 pieces = {}
 for line in coast['lines']:
@@ -33,7 +44,9 @@ for line in coast['lines']:
         for i in tree.query(mid.buffer(0.03)):
             d = lga[i][1].distance(mid)
             if d < bd: best, bd = lga[i][0], d
-        if best and bd < 0.02: pieces.setdefault(best, []).append(LineString([a, b]))
+        if best and bd < 0.02:
+            if on_dbca(mid): dbca_skipped[best] = dbca_skipped.get(best, 0) + 1; continue
+            pieces.setdefault(best, []).append(LineString([a, b]))
 
 def strip(name, metres, lat0):
     to_m, to_ll = proj(lat0)
@@ -75,7 +88,8 @@ for name, segs in sorted(pieces.items()):
              "details": ["✗ Spearguns, hand spears and gidgees on council beaches and reserves (" + law + ")",
                          "✓ Line fishing (normal rules)", "⚠ Spearfishing from a boat further out isn't covered by this rule — other zones may still apply",
                          *(["⚠ " + EXTRA[name]] if name in EXTRA else []),
-                         "⚑ Drawn 200 m either side of the shoreline inside the council boundary — the rule is about the beach you'd enter from"],
+                         "⚑ Drawn 200 m either side of the shoreline inside the council boundary — the rule is about the beach you'd enter from",
+                         "ⓘ Shores managed by DBCA (national parks, conservation parks such as Point Peron, nature reserves) aren't council land, so this rule isn't drawn there; on DBCA land spearguns are only banned in sanctuary zones"],
              "link": link, "source": f"{law} (read in full, Nov 2026). Council boundary ABS ASGS 2021; coastline OpenStreetMap."}
     elif name == "Cottesloe":
         continue   # built below with the local law's own 200 m
@@ -129,6 +143,22 @@ feats.append({"type": "Feature", "geometry": mapping(scg), "properties": {
   "link": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1966_042.pdf/$FILE/Gg1966_042.pdf",
   "source": "Government Gazette 2 Jul 1965 (reprinted GG 9 May 1966 p1176-7). Street ends OpenStreetMap."}})
 
+# Department of Transport: Prohibited Swimming Areas (DOT-005) — you can't spearfish where you can't swim
+seen = set()
+for f in json.load(open('pipeline/oneoff/src/dot_swim_prohibited.geojson'))['features']:
+    g = shape(f['geometry'])
+    if g.is_empty or not (113.4 <= g.centroid.x <= 124.5 and -35.6 <= g.centroid.y <= -28.3): continue
+    k = (round(g.centroid.x, 5), round(g.centroid.y, 5), round(g.area, 10))
+    if k in seen: continue
+    seen.add(k)
+    feats.append({"type": "Feature", "geometry": mapping(g.simplify(0.00002)), "properties": {
+      "local_law_id": f"dot-swim-{f['properties'].get('navwat_id')}", "name": "Swimming prohibited (Department of Transport)", "zone_type": "restricted",
+      "prohibits": ["spear"], "ok_for": ["shore"], "approx": False,
+      "note": "A gazetted Prohibited Swimming Area under the Navigable Waters Regulations (usually a boat ramp, harbour or channel) — no swimming, so no spearfishing.",
+      "details": ["✗ Swimming, snorkelling and spearfishing (Department of Transport Prohibited Swimming Area)", "⚠ Boat traffic — stay clear of launching lanes and channels"],
+      "link": "https://www.transport.wa.gov.au/imarine/restricted-areas-of-navigable-waters.asp",
+      "source": "Department of Transport, Navigable Water Regulation Areas (DOT-005) via SLIP, layer 'Prohibited Swimming Area' (Nov 2026)."}})
+print('DBCA-managed coast pieces left out per council:', dbca_skipped)
 out = {"type": "FeatureCollection", "generated_at": "2026-11-29", "source": __doc__.split('\n')[0], "features": feats}
 def rnd(c): return [rnd(x) for x in c] if isinstance(c[0], (list, tuple)) else [round(c[0], 5), round(c[1], 5)]
 for f in feats: f['geometry']['coordinates'] = rnd(f['geometry']['coordinates'])
