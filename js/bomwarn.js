@@ -1,5 +1,5 @@
 // BOM marine wind warnings (Strong Wind / Gale / Storm Force) for the coastal zone a point is in.
-// Source: BOM anonymous FTP product IDW20100, copied hourly to the live-data branch by pipeline/fetch_bom_warnings.py.
+// Source: BOM anonymous FTP product IDW20100 (or, when no warning is current, the Coastal Waters Forecasts), copied hourly to the live-data branch by pipeline/fetch_bom_warnings.py.
 import { CONFIG } from './config.js';
 import { esc } from './ui.js';
 
