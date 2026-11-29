@@ -1,0 +1,20 @@
+name: explore (temporary)
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  x:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: |
+          python3 - <<'PY'
+          import ftplib
+          f = ftplib.FTP('ftp.bom.gov.au', timeout=60); f.login()
+          names = f.nlst('/anon/gen/fwo/')
+          print('total files', len(names))
+          print('IDW2*:', sorted(n for n in names if 'IDW2' in n))
+          for p in ['/anon/gen/fwo/IDW20100.txt', '/anon/gen/fwo/IDW21000.txt', '/anon/gen/fwo/IDW11160.txt']:
+              try:
+                  lines = []; f.retrlines('RETR ' + p, lines.append); print('==', p, len(lines)); print('\n'.join(lines[:40]))
+              except Exception as e: print('==', p, 'ERR', e)
+          PY
