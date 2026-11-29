@@ -1,1 +1,18 @@
-{"generated_at":"2026-11-28","source":"Reddit and forum links collected by hand (titles and links only)","type":"community, unverified","areas":{}}
+{
+ "generated_at": "2026-11-29",
+ "source": "Reddit and forum links collected by hand (titles and links only)",
+ "type": "community, unverified",
+ "areas": {
+  "Woodman Point": [
+   {
+    "title": "Is it legal to spearfish at Woodman Point?",
+    "subreddit": "perth",
+    "date": "2012-01",
+    "month": 1,
+    "url": "https://www.reddit.com/r/perth/comments/o2b84/is_it_legal_to_spearfish_at_woodman_point/",
+    "note": "From 2012 and out of date: replies guess spearfishing is OK, but the City of Cockburn now says spearfishing is banned on its beaches and within 200 m of shore. Useful only for what people catch there (herring, blowies).",
+    "curated": true
+   }
+  ]
+ }
+}
