@@ -91,6 +91,17 @@ from shapely.ops import nearest_points
 p_end = nearest_points(pen.exterior, Point(mersey))[0]
 bar = transform(to_ll, transform(to_m, LineString([p_end.coords[0], mersey])).buffer(120, 8)).simplify(0.00003)
 PG = "https://exploreparks.dbca.wa.gov.au/park/penguin-island-conservation-park"
+# Old Kwinana Bulk Terminal (KBT) jetty at Naval Base beach ("Bulk Jetty Dive Site"): Fremantle Ports has banned all
+# diving there because the structure is unsafe (Westport engagement notice, 2026). The jetty line here runs from the
+# shore (OSM coastline, 115.76719 E -32.20977) to Berth 2 as OpenStreetMap places it; the signed no-diving zone itself isn't published, so approx.
+kbt = transform(to_ll, transform(to_m, LineString([(115.76719, -32.20977), (115.76297, -32.21196)])).buffer(100, 8)).simplify(0.00003)
+KBT = [({"local_law_id": "kbt-jetty-no-diving", "name": "Old Kwinana Bulk Terminal jetty — no diving (Fremantle Ports)", "zone_type": "restricted",
+         "prohibits": ["spear"], "ok_for": ["shore"], "approx": True,
+         "note": "Fremantle Ports has banned all diving at the old Kwinana Bulk Terminal jetty (the 'Bulk Jetty Dive Site' at Naval Base beach, off Riseley Road) because the structure is unsafe. Penalties apply for entering the no-diving zone. The exact zone isn't published — follow the signs.",
+         "details": ["\u2717 Diving, snorkelling and spearfishing at or near the jetty", "\u26a0 Unsafe structure in Port waters — don't climb or swim under it",
+                     "\u26a0 Area to become the Westport container terminal; access will change", "\u2691 Drawn 100 m around the jetty line (approximate)"],
+         "link": "https://www.surveymonkey.com/r/WestportEngagement",
+         "source": "Westport / Fremantle Ports notice on the Bulk Jetty Dive Site (2026). Jetty line from OpenStreetMap berth points, approximate."}, kbt)]
 PENGUIN = [
   ({"local_law_id": "penguin-island", "name": "Penguin Island (day visits; closed June – mid-October)", "zone_type": "restricted", "prohibits": ["spear"],
     "daylight_only": True, "no_halo": True, "closed_md": [["06-08", "09-30"]], "maybe_closed_md": [["06-01", "06-07"], ["10-01", "10-20"]],
@@ -121,7 +132,7 @@ EXTRA = [
     "note": "The lakes on Heirisson Island downstream of the Causeway are closed to all fishing. Fishing in the Swan River around the island follows the normal river rules (no spearfishing in rivers).",
     "details": ["\u2717 No fishing in the lakes on the island", "\u2713 Line fishing in the river around the island (normal rules)", "\u2717 Spearfishing (all rivers and estuaries)"],
     "link": DP, "source": "DPIRD West Coast bioregion rules; island outline OpenStreetMap"}, osm['Heirisson Island']),
-] + PENGUIN + [({"local_law_id": "hamelin-rays", "name": "Hamelin Bay — rays and skates protected", "zone_type": "species", "prohibits": [],
+] + PENGUIN + KBT + [({"local_law_id": "hamelin-rays", "name": "Hamelin Bay — rays and skates protected", "zone_type": "species", "prohibits": [],
       "note": "All ray and skate species are protected in Hamelin Bay.", "details": ["\u2717 Rays and skates (all species)"], "link": DP,
       "source": "DPIRD West Coast bioregion rules"}, g) for g in hamelin]
 
