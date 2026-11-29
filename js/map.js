@@ -26,7 +26,7 @@ import { openWindy, placeReport } from './coastmap.js';
 import { makeDepthLayer, loadDepthIndex, depthAt, depthText, DEPTH_BANDS } from './depth.js';
 import { offshorePoint } from './shore.js';
 
-let map, markerLayer, zoneLayer, zoneLabels, amenityLayer, zonesDrawn = null, sheetRefresher = null, clarityLayer = null;
+let map, markerLayer, zoneLayer, zoneHalo, zoneStyledFor = null, zoneLabels, amenityLayer, zonesDrawn = null, sheetRefresher = null, clarityLayer = null;
 export const FISH_SVG = '<svg viewBox="0 0 32 20" width="26" height="16"><path d="M2 10c5-7 14-8 20-3l7-5v16l-7-5c-6 5-15 4-20-3z" fill="#56b4e9" stroke="#fff" stroke-width="1.5"/><circle cx="8" cy="9" r="1.6" fill="#04121f"/></svg>';
 export const SPEAR_SVG = '<svg viewBox="0 0 32 20" width="26" height="16"><path d="M1 10h24" stroke="#fff" stroke-width="2.2"/><path d="M25 5l6 5-6 5z" fill="#ffd166"/><path d="M3 6l4 4-4 4" stroke="#ffd166" stroke-width="1.6" fill="none"/></svg>';
 const baseLayers = {};
@@ -44,7 +44,7 @@ const LAYERS = [
   { group: 'Background', id: 'aerial', label: 'Sharp aerial photos when zoomed in', note: 'WA Government (Landgate) aerial photos on top of the satellite map once you zoom in a little — reefs, rocks and tracks in detail. Photos are at least about a year old. Turn off to save data.' },
   { group: 'Fishing', id: 'spots', label: 'Fishing spots & scores', note: 'Checked spots plus OpenStreetMap spots (zoom in for more)' },
   { group: 'Fishing', id: 'coast', label: 'Coast colour (conditions)', note: 'Conditions every ~8 km of coast at the chosen time — tap the coast for details' },
-  { group: 'Rules & hazards', id: 'zones', label: 'Marine parks, sanctuaries & closures', note: 'Red = no fishing, orange = special rules, green = spearfishing area, purple dashed = special purpose zone (fishing allowed, extra care), purple dotted = gear or species rules (official DPIRD orders and DBCA zoning maps). Tap inside any zone for exactly what is allowed.' },
+  { group: 'Rules & hazards', id: 'zones', label: 'Marine parks, sanctuaries & closures', note: 'Red striped = not allowed for what you picked (Fishing or Spear), with a yellow band ~100 m either side of the line — stay clear of it. Orange dashed = special rules (or the other activity is banned), green = spearfishing area, purple dashed = special purpose zone (fishing allowed, extra care), purple dotted = gear or species rules (official DPIRD orders and DBCA zoning maps). Tap inside any zone for exactly what is allowed.' },
   { group: 'Rules & hazards', id: 'incidents', label: 'Past shark incidents', note: 'Australian Shark-Incident Database (Taronga). Skull = fatal, ! = injury, grey = no injury.' },
   { group: 'Marine conditions', id: 'buoys', label: 'Wave buoys (measured)', note: 'Transport WA buoys; green < 1 h old, orange 1–3 h, red older' },
   { group: 'Marine conditions', id: 'windFlow', label: 'Wind animation', note: 'Forecast — streaks follow the wind (white light → red strong)' },
@@ -94,6 +94,36 @@ function trackMapTopHeight() {
   if (!el || !window.ResizeObserver) return;
   const set = () => document.documentElement.style.setProperty('--maptop-h', `${Math.ceil(el.getBoundingClientRect().height)}px`);
   new ResizeObserver(set).observe(el); set();
+}
+
+// ---- zone styling ------------------------------------------------------------------------------------------
+const bannedFor = (p, act) => p.zone_type === 'sanctuary' || (p.prohibits || []).includes(act);
+let hatchCache = {};
+function hatch(color) {   // diagonal stripes, so "not allowed" reads at a glance even on satellite photos
+  if (hatchCache[color]) return hatchCache[color];
+  const c = document.createElement('canvas'); c.width = c.height = 10;
+  const g = c.getContext('2d');
+  g.fillStyle = 'rgba(255,59,48,.2)'; g.fillRect(0, 0, 10, 10);   // a red tint under the stripes, so it doesn't read like wind streaks
+  g.strokeStyle = color; g.lineWidth = 2.4;
+  g.beginPath(); g.moveTo(-2, 12); g.lineTo(12, -2); g.moveTo(-2, 2); g.lineTo(2, -2); g.moveTo(8, 12); g.lineTo(12, 8); g.stroke();
+  return (hatchCache[color] = g.createPattern(c, 'repeat'));
+}
+function zoneStyle(f) {
+  const p = f.properties || {}, act = state.activity;
+  if (bannedFor(p, act)) return { stroke: true, color: '#ff3b30', weight: 3, opacity: 0.95, fillColor: hatch('rgba(255,59,48,.85)'), fillOpacity: 1, dashArray: p.approx ? '8 5' : null };
+  if ((p.prohibits || []).length) return { color: '#f5a524', weight: 1.5, opacity: 0.8, fillOpacity: 0, dashArray: '5 5' };   // bans only the other activity
+  if (p.zone_type === 'permit') return { color: '#30d158', weight: 2, fillOpacity: 0.06, dashArray: '8 5' };
+  if (p.zone_type === 'special_purpose') return { color: '#a970ff', weight: 1.5, fillOpacity: 0.08, dashArray: '5 4' };
+  if (p.zone_type === 'restricted') return { color: '#f5a524', weight: 1.5, fillOpacity: 0.05, dashArray: '5 4' };
+  if (p.zone_type === 'gear' || p.zone_type === 'species') return { color: '#b37feb', weight: 1.2, fillOpacity: 0, dashArray: '2 5' };
+  return { color: '#4e79a7', weight: 1, fillOpacity: 0, dashArray: '6 6' };
+}
+function zoneHaloStyle(f) {
+  const p = f.properties || {};
+  if (!map || !bannedFor(p, state.activity) || map.getZoom() < 12) return { stroke: false, fill: false };
+  const c = map.getCenter(), mpp = 40075016.686 * Math.cos(c.lat * Math.PI / 180) / Math.pow(2, map.getZoom() + 8);
+  const w = Math.min(90, Math.max(4, 2 * (p.approx ? 250 : 100) / mpp));   // the stroke is centred on the edge: half outside, half inside
+  return { stroke: true, color: '#ffd60a', weight: w, opacity: 0.3, fill: false, lineJoin: 'round' };
 }
 
 export function initMap() {
@@ -181,16 +211,12 @@ export function initMap() {
   // Every official zone is drawn (tap inside one for its exact rules):
   //  red = no fishing · orange dashed = special rules · green dashed = spearfishing allowed area (Marmion)
   //  blue dashed = marine park edge · purple dotted = gear or species rules (lobster pots, wire trace, closures)
-  zoneLayer = L.geoJSON(null, { interactive: false, style: f => {
-    const p = f.properties || {};
-    if (p.zone_type === 'sanctuary') return { color: '#e15759', weight: 2, fillOpacity: 0.25 };
-    if (p.zone_type === 'restricted') return { color: '#f5a524', weight: 2, fillOpacity: 0.14, dashArray: '5 4' };
-    if (p.zone_type === 'special_purpose') return (p.prohibits || []).length ? { color: '#e15759', weight: 1.5, fillOpacity: 0.18, dashArray: '4 3' } : { color: '#a970ff', weight: 1.5, fillOpacity: 0.1, dashArray: '5 4' };
-    if (p.zone_type === 'permit') return { color: '#30d158', weight: 1.5, fillOpacity: 0.06, dashArray: '8 5' };
-    if (p.zone_type === 'gear' || p.zone_type === 'species') return { color: '#b37feb', weight: 1.2, fillOpacity: 0, dashArray: '2 5' };
-    if (p.zone_type === 'general_use') return { color: '#4e79a7', weight: 1, fillOpacity: 0, dashArray: '6 6' };
-    return { color: '#4e79a7', weight: 1, fillOpacity: 0, dashArray: '6 6' };
-  } }).addTo(map);
+  // Zones are styled for what you're doing (Fishing or Spear): where it's NOT allowed the area is red, hatched, with a
+  // solid edge; a soft yellow band runs ~100 m either side of that edge ("stay clear — the line isn't marked on the water").
+  // Zones that only ban the other activity are a thin dashed outline.
+  zoneHalo = L.geoJSON(null, { interactive: false, style: zoneHaloStyle }).addTo(map);
+  zoneLayer = L.geoJSON(null, { interactive: false, style: zoneStyle }).addTo(map);
+  map.on('zoomend', () => { if (zonesDrawn) { zoneHalo.setStyle(zoneHaloStyle); } });
   zoneLabels = L.layerGroup().addTo(map);
   amenityLayer = L.layerGroup().addTo(map);
   initCoastMap(map);
@@ -538,24 +564,39 @@ export function refreshMap() {
   }
   zoneLabels.clearLayers();
   const zkey = on.zones && state.data?.zones?.features?.length ? state.data.zones : null;
-  if (zkey !== zonesDrawn) { zoneLayer.clearLayers(); if (zkey) zoneLayer.addData(zkey); zonesDrawn = zkey; }   // polygons only redrawn when they change
+  if (zkey !== zonesDrawn) {   // polygons only redrawn when they change
+    zoneLayer.clearLayers(); zoneHalo.clearLayers();
+    if (zkey) { zoneLayer.addData(zkey); zoneHalo.addData({ type: 'FeatureCollection', features: zkey.features.filter(f => f.properties?.zone_type === 'sanctuary' || (f.properties?.prohibits || []).length) }); }
+    zonesDrawn = zkey; zoneStyledFor = state.activity;
+  } else if (zkey && zoneStyledFor !== state.activity) { zoneLayer.setStyle(zoneStyle); zoneHalo.setStyle(zoneHaloStyle); zoneStyledFor = state.activity; }
   if (zkey) {
     // names on the water when zoomed in, so you can see exactly which zone you are looking at
     if (map.getZoom() >= 13) {
       const vb = map.getBounds();
-      const zroom = boxes(2);
+      const zroom = boxes(2), seenLbl = new Set();
+      // the search bar, buttons, time slider and key float over the map — keep zone names out from under them
+      const mr = map.getContainer().getBoundingClientRect();
+      for (const el of document.querySelectorAll('#map-wrap .topbar, #map-wrap .seg, #notes-slot > *, #map-wrap .map-ctrl, #map-wrap .timebar-wrap, #legend-box, #back-view')) {
+        const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
+        zroom.add(r.left - mr.left + r.width / 2, r.top - mr.top + r.height / 2, r.width, r.height);
+      }
       for (const [la, ln, d, sub] of pinsLL) { const q = map.latLngToContainerPoint([la, ln]); zroom.add(q.x, q.y, d, d); if (sub) zroom.add(q.x, q.y + d / 2 + 9, 52, 16); }
       for (const f of state.data.zones.features) {
         const p = f.properties || {};
         if (!['sanctuary', 'restricted', 'permit', 'special_purpose'].includes(p.zone_type)) continue;
         const c = labelPoint(f.geometry); if (!c || !vb.contains(c)) continue;
-        const ic = p.zone_type === 'sanctuary' || (p.prohibits || []).length > 1 ? '⛔' : p.zone_type === 'permit' ? '🔱✓' : '⚠';
+        const base = p.name.replace(/\s+Area$/, ''); if (seenLbl.has(base)) continue; seenLbl.add(base);   // e.g. 'Saxon Ranger Wreck Site' and '… Site Area' are the same place
+        const ban = bannedFor(p, state.activity);
+        const ic = ban ? `⛔ No ${p.zone_type === 'sanctuary' || ['shore', 'spear'].every(a => (p.prohibits || []).includes(a)) ? 'fishing' : state.activity === 'spear' ? 'spearfishing' : 'line fishing'} ·` : p.zone_type === 'permit' ? '🔱✓' : '⚠';
         const short = p.name.replace(/\s*\((Ngari Capes|Marmion|Shoalwater Islands) Marine Park\)/, '').replace(/\s*\(Rottnest Island\)/, '');
         // keep zone names clear of spot pins and of each other (nudge up/down, or skip — the zone is still drawn and tappable)
-        const q = map.latLngToContainerPoint(c), w = Math.min(170, 18 + short.length * 6.2);
-        const o = zroom.place(q.x, q.y, w, 20, [[0, 0], [0, -26], [0, 26], [0, -52], [0, 52]]);
+        // on a phone the label is capped (the rest is '…') and slid sideways so it never runs off-screen or under the buttons
+        const W = map.getSize().x, maxW = Math.min(230, Math.round(W * 0.62));
+        const q = map.latLngToContainerPoint(c), w = Math.min(maxW, 18 + (short.length + (ban ? 22 : 0)) * 6.2);
+        const dx = Math.round(Math.min(Math.max(q.x, 10 + w / 2), W - 70 - w / 2) - q.x);
+        const o = zroom.place(q.x + dx, q.y, w, 20, [[0, 0], [0, -26], [0, 26], [0, -52], [0, 52]]);
         if (!o) continue;
-        L.marker(c, { interactive: false, keyboard: false, icon: L.divIcon({ className: `zone-label zl-${p.zone_type}`, html: `<span>${ic} ${esc(short)}</span>`, iconSize: [160, 20], iconAnchor: [80 - o[0], 10 - o[1]] }) }).addTo(zoneLabels);
+        L.marker(c, { interactive: false, keyboard: false, icon: L.divIcon({ className: `zone-label zl-${ban ? 'banned' : p.zone_type}`, html: `<span style="max-width:${maxW}px">${ic} ${esc(short)}</span>`, iconSize: [maxW, 20], iconAnchor: [maxW / 2 - o[0] - dx, 10 - o[1]] }) }).addTo(zoneLabels);
       }
     }
   }
