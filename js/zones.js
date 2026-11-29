@@ -42,6 +42,7 @@ function edgeDist(geom, pt) {
 const NEAR_M = 250;
 const nearCache = new Map();
 // Sanctuary / no-fishing zones traced from a map that end just outside this point (within NEAR_M)
+const EDGE_M = 100;   // exact zone edges: warn within this distance
 export function nearZonesFor(zones, loc) {
   if (!zones?.loaded || !zones.features?.length) return [];
   if (nearCache.has(loc.id)) return nearCache.get(loc.id);
@@ -49,13 +50,13 @@ export function nearZonesFor(zones, loc) {
   const out = [];
   for (const f of zones.features) {
     const p = f.properties || {};
-    if (!p.approx || !(p.zone_type === 'sanctuary' || (p.prohibits || []).length)) continue;
+    if (!(p.zone_type === 'sanctuary' || (p.prohibits || []).length)) continue;
     contains(f.geometry, [0, 0]);   // makes sure the bounding box exists
     const [a, b, c, d] = f.geometry._bb;
     if (pt[0] < a - dLng || pt[0] > c + dLng || pt[1] < b - dLat || pt[1] > d + dLat) continue;
     if (contains(f.geometry, pt)) continue;
     const dist = edgeDist(f.geometry, pt);
-    if (dist <= NEAR_M) out.push({ ...p, dist: Math.round(dist) });
+    if (dist <= (p.approx ? NEAR_M : EDGE_M)) out.push({ ...p, dist: Math.round(dist) });
   }
   nearCache.set(loc.id, out);
   return out;
@@ -138,7 +139,9 @@ export function legalStatus(zones, loc, activity = 'shore', { t } = {}) {
   // only warn about a nearby traced edge if that zone bans what you're doing
   const close = nearZonesFor(zones, loc).find(z => z.zone_type === 'sanctuary' || (z.prohibits || []).includes(activity));
   const what = c => c.zone_type === 'sanctuary' || ['shore', 'spear'].every(a => (c.prohibits || []).includes(a)) ? 'no fishing' : (c.prohibits || []).includes('spear') ? 'no spearfishing' : 'no line fishing';
-  if (close) return { ...base, state: 'caution', unverified: true, text: `Only about ${close.dist} m from the ${close.name} (${what(close)}). Its line in the app is traced from the official map and can be out by ~100 m — check the signs and the DBCA map before you fish here.`, link: close.link };
+  if (close && close.approx) return { ...base, state: 'caution', unverified: true, text: `Only about ${close.dist} m from the ${close.name} (${what(close)}). Its line in the app is traced from the official map and can be out by ~100 m — check the signs and the DBCA map before you fish here.`, link: close.link };
+  // exact (gazetted) edges: the line still isn't marked on the water, so warn within 100 m
+  if (close) return { ...base, state: 'caution', text: `About ${close.dist} m from the edge of the ${close.name} (${what(close)}). The line isn't marked on the water — tap the locate button (⌖) to see where you are, and stay well clear (currents drift you).`, link: close.link, nearEdge: close.dist };
   const special = zonesHere.find(z => z.type === 'restricted' || z.type === 'special_purpose' || z.type === 'general_use' && (z.details || []).some(d => d.startsWith('✗')));
   if (special) return { ...base, state: 'caution', text: `${special.name} — ${special.note}`, link: special.link };
   if (park && /nature reserve/i.test(park.park_type || '') && !parkCovered)

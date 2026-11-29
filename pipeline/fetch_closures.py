@@ -133,7 +133,7 @@ def classify(kind, a):
                  ["✓ Line fishing and spearfishing outside the reef observation areas", "✗ No samsonfish or yellowtail kingfish near the island jetties and anchorages (marked areas)",
                   "⚠ Extra Abrolhos rules (landing, anchoring, demersal limits) — check DPIRD before you go"])
     if kind == "lancelin":
-        return z("restricted", "Lancelin Island Lagoon Fish Habitat Protection Area", BOTH, "Set aside for watching fish (snorkelling) — treat it as no fishing and check DPIRD's rules before fishing here.",
+        return z("restricted", "Lancelin Island Lagoon Fish Habitat Protection Area", BOTH, "No fishing of any kind in the lagoon (Fish Resources Management Regulations 1995, Part 9A Div 2, reg 113B; Lancelin visitor guide: \"NO FISHING is allowed\").",
                  ["✓ Snorkelling and diving to look", "✗ Treat as no fishing or collecting (fish habitat protection area for fish observation)"])
     if kind == "samson_abrolhos":
         return {**z("species", f"No samsonfish or kingfish — {desc.split(' –')[0].strip()} (Abrolhos)", [], "Samsonfish and yellowtail kingfish can't be taken here.",
