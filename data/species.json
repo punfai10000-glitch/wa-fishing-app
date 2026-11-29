@@ -1004,7 +1004,7 @@
     "spear"
    ],
    "status": "protected",
-   "protection": "Totally protected — release immediately.",
+   "protection": "Totally protected — release immediately. Usually seen hovering near sandy gutters, caves and inshore reefs at 15–40 m; generally harmless to people (DBCA).",
    "traits": {
     "shape": [
      "shark"
@@ -1036,9 +1036,13 @@
     {
      "name": "DPIRD Marine protected species identification guide (Feb 2025)",
      "url": "https://library.dpird.wa.gov.au/fr_fop/"
+    },
+    {
+     "name": "DBCA Marine wildlife of southern WA identification guide (2023)",
+     "url": "https://www.dbca.wa.gov.au/"
     }
    ],
-   "last_checked": "2026-11-25",
+   "last_checked": "2026-11-29",
    "rule_ids": [],
    "limits_verified": true,
    "group": "Sharks & rays"
@@ -1055,7 +1059,7 @@
     "spear"
    ],
    "status": "protected",
-   "protection": "Totally protected. Report sightings to Water Police (9442 8600) and check SharkSmart.",
+   "protection": "Totally protected. Report sightings to Water Police (9442 8600) and check SharkSmart. DBCA: in WA mostly found in the south, especially near seal and sea lion colonies, and they follow migrating humpback whales — move away if seals or whales are close while you're spearing.",
    "traits": {
     "shape": [
      "shark"
@@ -1086,9 +1090,13 @@
     {
      "name": "DPIRD Marine protected species identification guide (Feb 2025)",
      "url": "https://library.dpird.wa.gov.au/fr_fop/"
+    },
+    {
+     "name": "DBCA Marine wildlife of southern WA identification guide (2023)",
+     "url": "https://www.dbca.wa.gov.au/"
     }
    ],
-   "last_checked": "2026-11-25",
+   "last_checked": "2026-11-29",
    "rule_ids": [],
    "limits_verified": true,
    "group": "Sharks & rays"
@@ -6998,10 +7006,14 @@
     {
      "name": "DPIRD Marine protected species identification guide (Feb 2025)",
      "url": "https://library.dpird.wa.gov.au/fr_fop/"
+    },
+    {
+     "name": "DBCA Marine wildlife of southern WA identification guide (2023)",
+     "url": "https://www.dbca.wa.gov.au/"
     }
    ],
-   "last_checked": "2026-11-26",
-   "protection": "Totally protected — may not be taken."
+   "last_checked": "2026-11-29",
+   "protection": "Totally protected — may not be taken. If you swim with one, stay at least 3 m from its head and body and 4 m from its tail (DBCA). It is illegal to disturb, harm or fish for whale sharks."
   },
   {
    "id": "balstons_pygmy_perch",

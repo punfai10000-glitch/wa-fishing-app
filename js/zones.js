@@ -121,10 +121,14 @@ export function legalStatus(zones, loc, activity = 'shore', { t } = {}) {
   const v = { shore: verdict(hits, loc, 'shore'), spear: verdict(hits, loc, 'spear') };
   const allow = { shore: v.shore.ok, spear: v.spear.ok }, why = { shore: v.shore.why, spear: v.spear.why };
   // every zone that adds a rule here, with its exact allowed / not-allowed list
-  const zonesHere = hits.filter(h => h.zone_type !== 'marine_park').map(h => {
+  // a park's catch-all 'general use' area overlaps its own special zones; where a more specific zone of the same order
+  // applies (e.g. Shoalwater Bay wildlife area), show that one only — otherwise the card lists "✓ Spearfishing" and "✗ Spearfishing"
+  const specific = h => !['marine_park', 'general_use', 'species', 'gear'].includes(h.zone_type);
+  const shadowed = h => h.zone_type === 'general_use' && h.order && hits.some(o => o !== h && specific(o) && o.order === h.order);
+  const zonesHere = hits.filter(h => h.zone_type !== 'marine_park' && !shadowed(h)).map(h => {
     const seasonal = h.months?.length;
     const active = !seasonal || h.months.includes(m);
-    return { name: h.name, type: h.zone_type, note: h.note, details: h.details || [], link: h.link, seasonal: !!seasonal, active, approx: !!h.approx };
+    return { name: h.name, type: h.zone_type, note: h.note, details: h.details || [], link: h.link, guide: h.guide, danger: !!h.danger, seasonal: !!seasonal, active, approx: !!h.approx };
   });
   const notes = zonesHere.filter(z => z.type === 'species' || z.type === 'gear').map(z => ({ text: `${z.name}${z.seasonal ? (z.active ? ' — closed now' : ' — open now') : ''}`, link: z.link }));
   const me = v[activity] || v.shore;
@@ -134,6 +138,11 @@ export function legalStatus(zones, loc, activity = 'shore', { t } = {}) {
   const sun = window.SunCalc && t != null ? window.SunCalc.getTimes(new Date(`${new Date(t + 8 * 3600e3).toISOString().slice(0, 10)}T12:00:00+08:00`), loc.geometry.coordinates[1], loc.geometry.coordinates[0]) : null;
   const dl = sun && hits.find(h => h.daylight_only);
   if (dl && (t < +sun.sunrise || t > +sun.sunset)) for (const a of ['shore', 'spear']) if (allow[a]) { allow[a] = false; Object.assign(v[a], { ok: false, why: `${dl.name} — open to the public in daylight only. Visitors must leave before dark.`, link: dl.link }); why[a] = v[a].why; }
+  // closed for part of the year (Penguin Island: June to mid-October); 'maybe' dates are the fuzzy edges ("early June", "mid-October")
+  const md = new Date((t ?? Date.now()) + 8 * 3600e3).toISOString().slice(5, 10);
+  const inMd = r => (r || []).some(([a, b]) => md >= a && md <= b);
+  const shut = hits.find(h => inMd(h.closed_md)), maybeShut = !shut && hits.find(h => inMd(h.maybe_closed_md));
+  if (shut) for (const a of ['shore', 'spear']) if (allow[a]) { allow[a] = false; Object.assign(v[a], { ok: false, why: shut.closed_why || `${shut.name} — closed at this time of year.`, link: shut.link }); why[a] = v[a].why; }
   const base = { notes, allow, why, zones: zonesHere, park: park?.name || null };
   if (!me.ok) return { ...base, state: 'blocked', text: me.why, link: me.link };
   // only warn about a nearby traced edge if that zone bans what you're doing
@@ -142,6 +151,9 @@ export function legalStatus(zones, loc, activity = 'shore', { t } = {}) {
   if (close && close.approx) return { ...base, state: 'caution', unverified: true, text: `Only about ${close.dist} m from the ${close.name} (${what(close)}). Its line in the app is traced from the official map and can be out by ~100 m — check the signs and the DBCA map before you fish here.`, link: close.link };
   // exact (gazetted) edges: the line still isn't marked on the water, so warn within 100 m
   if (close) return { ...base, state: 'caution', text: `About ${close.dist} m from the edge of the ${close.name} (${what(close)}). The line isn't marked on the water — tap the locate button (⌖) to see where you are, and stay well clear (currents drift you).`, link: close.link, nearEdge: close.dist };
+  if (maybeShut) return { ...base, state: 'caution', text: `${maybeShut.name} — it may be closed on these dates (the seasonal closure starts after the June long weekend and ends mid-October). Check DBCA Park Alerts before you go.`, link: maybeShut.link };
+  const danger = zonesHere.find(z => z.danger);
+  if (danger) return { ...base, state: 'caution', danger: true, text: `${danger.name} — ${danger.note}`, link: danger.link };
   const special = zonesHere.find(z => z.type === 'restricted' || z.type === 'special_purpose' || z.type === 'general_use' && (z.details || []).some(d => d.startsWith('✗')));
   if (special) return { ...base, state: 'caution', text: `${special.name} — ${special.note}`, link: special.link };
   if (park && /nature reserve/i.test(park.park_type || '') && !parkCovered)
@@ -163,7 +175,7 @@ export function legalHTML(ls, { small = true } = {}) {
     ${(!ls.allow[a] || ls.why[a]) && !(same && a === 'shore') ? `<div class="allow-why">${esc(ls.why[a])}</div>` : ''}`;
   const zoneBox = z => `<div class="zone-rules${z.seasonal && !z.active ? ' inactive' : ''}"><strong>${esc(z.name)}</strong>${z.seasonal ? ` <span class="pill ${z.active ? 'blk-legal' : 'good'}">${z.active ? 'Closed now' : 'Open now'}</span>` : ''}
       ${z.details.length ? `<ul>${z.details.map(d => `<li class="${d.startsWith('✗') ? 'no' : d.startsWith('✓') ? 'yes' : ''}">${esc(d)}</li>`).join('')}</ul>` : `<div>${esc(z.note)}</div>`}
-      ${z.link ? `<a href="${esc(z.link)}" target="_blank" rel="noopener">${z.approx ? 'Official zoning map & plan ↗' : 'Read the official order ↗'}</a>` : ''}</div>`;
+      ${z.link ? `<a href="${esc(z.link)}" target="_blank" rel="noopener">${z.approx ? 'Official zoning map & plan ↗' : 'Read the official order ↗'}</a>` : ''}${z.guide ? ` · <a href="${esc(z.guide)}" target="_blank" rel="noopener">Park visitor guide &amp; map ↗</a>` : ''}</div>`;
   // name the activity that is banned, so "Not allowed" never sits above "Line fishing ✓ Allowed"
   const banned = ['shore', 'spear'].filter(a => !ls.allow[a]);
   const blockedHead = banned.length === 2 ? '⛔ No fishing allowed here' : banned.length === 1 ? `⛔ ${ACT[banned[0]]} not allowed here` : '⛔ Not allowed here';

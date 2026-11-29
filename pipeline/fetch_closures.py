@@ -76,21 +76,34 @@ def classify(kind, a):
                  ["✓ Line fishing", "✗ Spearfishing within 1.8 km of the mainland shore (allowed further out, breath-hold only)",
                   "✓ Rock lobster and Roe's abalone (licence), blue manna and sand crabs, octopus pots", "✗ Nets and any other collecting (shells, urchins, bait)"])
     if kind == "shoalwater":
+        # Rules cross-checked against DBCA's Shoalwater Islands Marine Park visitor guide (Nov 2023) permitted-uses table and map.
         park = "Shoalwater Islands Marine Park"
         title = re.sub(r"^Schedule \d+ - ", "", desc) or legal
         t = title + " " + legal
+        GUIDE = "https://exploreparks.dbca.wa.gov.au/park/shoalwater-islands-marine-park"
+        BUOYS = "⚑ The sanctuary corners are marked by yellow buoys standing over 1 m out of the water — line them up to see where the boundary runs (don't tie up to them, it's an offence)"
+        NO_LAND = "⚠ Every island and rock in the park except Penguin Island is a nature reserve — don't land on them"
+        SEALS = "🦭 Australian sea lions rest and hunt here: keep 50 m away in the water and 100 m in a boat. They can bite, and seal areas draw white sharks"
+        SLOW = "⚠ 8-knot speed limit for motor boats (little penguins, sea lions and dolphins near the surface)"
         if re.search(r"sanctuary", t, re.I):
-            return z("sanctuary", f"{title} ({park})", BOTH, "Sanctuary zone — no fishing or collecting of any kind.", NO_ALL)
+            extra = [BUOYS] + ([SEALS, NO_LAND, SLOW] if re.search(r"Seal Island", t, re.I) else [NO_LAND])
+            return z("sanctuary", f"{title} ({park})", BOTH, "Sanctuary zone — no fishing or collecting of any kind.", NO_ALL + extra, guide=GUIDE)
         if re.search(r"Murray Reef", t, re.I):
             return z("restricted", f"{title} ({park})", BOTH, "Scientific reference area — no line fishing or spearfishing. Only rock lobster.",
-                     ["✗ Line fishing", "✗ Spearfishing", "✓ Rock lobster only (with a licence)", "✗ Crabs, abalone, octopus, collecting"])
+                     ["✗ Line fishing", "✗ Spearfishing", "✓ Rock lobster only (with a licence)", "✗ Crabs, abalone, octopus, collecting", BUOYS.replace("sanctuary corners", "corners")], guide=GUIDE)
         if re.search(r"Saxon", t, re.I):
-            return z("sanctuary", f"{title} ({park})", BOTH, "Wreck site — no fishing of any kind.", NO_ALL)
+            return z("sanctuary", f"{title} ({park})", BOTH, "Wreck site — no fishing of any kind.",
+                     NO_ALL + ["⚠ Diving the wreck needs a permit (Rockingham Visitor Centre, 08 9592 3464), shown on your boat",
+                               "✗ No anchoring, and don't drive over the wreck · 8-knot limit for all boats"], guide=GUIDE)
         if re.search(r"Wildlife|Shoalwater Bay", t, re.I):
             return z("restricted", f"{title} ({park})", ["spear"], "Wildlife area: line fishing OK, no spearfishing.",
-                     ["✓ Line fishing", "✗ Spearfishing", "✓ Abalone, crabs, mussels, rock lobster, octopus pots", "✗ Nets and other collecting"])
+                     ["✓ Line fishing", "✗ Spearfishing", "✓ Abalone (in season, with a licence), crabs, mussels, rock lobster, octopus pots", "✗ Nets and other collecting",
+                      SEALS, NO_LAND, SLOW], guide=GUIDE)
         return z("general_use", f"General use area ({park})", [], "General use — line fishing and spearfishing (breath-hold only) allowed.",
-                 ["✓ Line fishing", "✓ Spearfishing — breath-hold only, no scuba", "✓ Abalone, crabs, mussels, rock lobster, octopus pots, haul/throw nets", "✗ Any other collecting (shells, urchins)"])
+                 ["✓ Line fishing", "✓ Spearfishing — breath-hold only, no scuba or hookah anywhere in the park",
+                  "✓ Abalone (in season, with a licence), crabs, mussels, rock lobster, octopus pots, haul/throw nets (licence)",
+                  "✗ Sea urchins and all shellfish (turban shells, whelks, periwinkles, baler shells) — only mussels, abalone, squid, cuttlefish and octopus may be taken",
+                  "✗ Set nets", NO_LAND], guide=GUIDE)
     if kind == "rottnest":
         t = re.sub(r"^Schedule \d+ - ", "", desc or legal)
         common = ["✗ Spearfishing anywhere at Rottnest", "✗ Nets within 800 m of the island", "✗ Taking live shells, urchins, starfish, sea cucumbers, corals or seahorses within 800 m"]

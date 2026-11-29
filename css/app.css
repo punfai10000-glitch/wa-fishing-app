@@ -278,6 +278,7 @@ dialog li { margin-bottom: 8px; }
 .key-zone { display: inline-block; width: 40px; height: 24px; border-radius: 4px; }
 .key-zone.sanct { background: rgba(225,87,89,.3); border: 2px solid #e15759; }
 .key-zone.banned { border:3px solid #ff3b30; background: repeating-linear-gradient(135deg, rgba(255,59,48,.85) 0 3px, transparent 3px 7px); }
+.key-zone.danger { border:2px dashed #ffd60a; background:repeating-linear-gradient(45deg, rgba(255,214,10,.75) 0 2px, rgba(255,214,10,.15) 2px 6px); }
 .key-zone.halo { border:0; background: linear-gradient(90deg, rgba(255,214,10,.35) 0 45%, #ff3b30 45% 55%, rgba(255,59,48,.35) 55%); }
 .key-zone.other { background: rgba(78,121,167,.2); border: 2px solid #4e79a7; }
 .key-sym .best-now svg { width: 26px; height: 16px; }
@@ -512,6 +513,7 @@ html, body { height: 100%; height: 100dvh; overscroll-behavior: none; }
 .zone-label span { display:inline-block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; vertical-align:top; transform:translateX(-0%); font: 600 11px/1.2 system-ui, sans-serif; color:#fff; padding:2px 6px; border-radius:6px; background:rgba(120,20,25,.82); box-shadow:0 1px 3px rgba(0,0,0,.4); }
 .zone-label.zl-restricted span { background:rgba(140,85,0,.85); }
 .zone-label.zl-banned span { background:rgba(200,25,20,.92); }
+.zone-label.zl-danger span { background:rgba(255,214,10,.95); color:#1a1400; }
 .zone-label.zl-permit span { background:rgba(10,110,50,.85); }
 .zone-label.zl-special_purpose span { background:rgba(95,40,150,.85); }
 .cur-slow { color:#7ee2c8; } .cur-moderate { color:#ffe066; } .cur-strong { color:#ff9f43; } .cur-vstrong { color:#ff5a6e; }

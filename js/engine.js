@@ -48,7 +48,7 @@ export function blockKindOf(blocks) {
   return 'dark';
 }
 
-const cautionRank = c => /zone|Marine park/i.test(c.reason) ? 0 : /^BOM/.test(c.reason) ? 1 : 2;
+const cautionRank = c => /^Danger/.test(c.reason) ? -1 : /zone|Marine park/i.test(c.reason) ? 0 : /^BOM/.test(c.reason) ? 1 : 2;
 
 export function evaluate(loc, hours, activity, ctx = {}) {
   const now = ctx.now ?? Date.now();
@@ -61,7 +61,8 @@ export function evaluate(loc, hours, activity, ctx = {}) {
   // rules that can't be confirmed (zone map not loaded, park zones not mapped, edge of a traced zone): never 'Good to go'
   const lsNow = legalUnchecked ? null : ctx.legalFn?.(loc, activity);
   const legalNote = legalUnchecked ? 'Marine park zones not loaded — can\'t confirm fishing is allowed here'
-    : lsNow?.unverified ? `Check the zone map before fishing: ${lsNow.text}` : null;
+    : lsNow?.unverified ? `Check the zone map before fishing: ${lsNow.text}`
+    : lsNow?.danger ? `Danger: ${lsNow.text.replace(/\.\s*$/, "")}` : null;   // e.g. Penguin Island sandbar (drownings)
   // Forecast wind is often too low near the coast. If a BOM station close by is MEASURING clearly stronger wind
   // right now, use the measured value for the current hour (only ever raises the wind — never makes it look calmer).
   const meas = ctx.measuredFn?.(loc);

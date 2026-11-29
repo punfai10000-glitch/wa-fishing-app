@@ -97,19 +97,21 @@ function trackMapTopHeight() {
 }
 
 // ---- zone styling ------------------------------------------------------------------------------------------
-const bannedFor = (p, act) => p.zone_type === 'sanctuary' || (p.prohibits || []).includes(act);
+const todayMd = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(5, 10);   // Perth date, MM-DD
+const bannedFor = (p, act) => p.zone_type === 'sanctuary' || (p.prohibits || []).includes(act) || (p.closed_md || []).some(([a, b]) => todayMd() >= a && todayMd() <= b);
 let hatchCache = {};
-function hatch(color) {   // diagonal stripes, so "not allowed" reads at a glance even on satellite photos
-  if (hatchCache[color]) return hatchCache[color];
+function hatch(color, tint = 'rgba(255,59,48,.2)') {   // diagonal stripes, so "not allowed" reads at a glance even on satellite photos
+  const key = color + tint; if (hatchCache[key]) return hatchCache[key];
   const c = document.createElement('canvas'); c.width = c.height = 10;
   const g = c.getContext('2d');
-  g.fillStyle = 'rgba(255,59,48,.2)'; g.fillRect(0, 0, 10, 10);   // a red tint under the stripes, so it doesn't read like wind streaks
+  g.fillStyle = tint; g.fillRect(0, 0, 10, 10);   // a red tint under the stripes, so it doesn't read like wind streaks
   g.strokeStyle = color; g.lineWidth = 2.4;
   g.beginPath(); g.moveTo(-2, 12); g.lineTo(12, -2); g.moveTo(-2, 2); g.lineTo(2, -2); g.moveTo(8, 12); g.lineTo(12, 8); g.stroke();
-  return (hatchCache[color] = g.createPattern(c, 'repeat'));
+  return (hatchCache[key] = g.createPattern(c, 'repeat'));
 }
 function zoneStyle(f) {
   const p = f.properties || {}, act = state.activity;
+  if (p.danger && !bannedFor(p, act)) return { stroke: true, color: '#ffd60a', weight: 3, opacity: 0.95, fillColor: hatch('rgba(255,214,10,.8)', 'rgba(255,214,10,.15)'), fillOpacity: 1, dashArray: '6 4' };   // drowning risk (Penguin Island sandbar)
   if (bannedFor(p, act)) return { stroke: true, color: '#ff3b30', weight: 3, opacity: 0.95, fillColor: hatch('rgba(255,59,48,.85)'), fillOpacity: 1, dashArray: p.approx ? '8 5' : null };
   if ((p.prohibits || []).length) return { color: '#f5a524', weight: 1.5, opacity: 0.8, fillOpacity: 0, dashArray: '5 5' };   // bans only the other activity
   if (p.zone_type === 'permit') return { color: '#30d158', weight: 2, fillOpacity: 0.06, dashArray: '8 5' };
@@ -566,7 +568,7 @@ export function refreshMap() {
   const zkey = on.zones && state.data?.zones?.features?.length ? state.data.zones : null;
   if (zkey !== zonesDrawn) {   // polygons only redrawn when they change
     zoneLayer.clearLayers(); zoneHalo.clearLayers();
-    if (zkey) { zoneLayer.addData(zkey); zoneHalo.addData({ type: 'FeatureCollection', features: zkey.features.filter(f => f.properties?.zone_type === 'sanctuary' || (f.properties?.prohibits || []).length) }); }
+    if (zkey) { zoneLayer.addData(zkey); zoneHalo.addData({ type: 'FeatureCollection', features: zkey.features.filter(f => !f.properties?.no_halo && (f.properties?.zone_type === 'sanctuary' || (f.properties?.prohibits || []).length)) }); }   // no_halo: a zone drawn inside a bigger one (Penguin Island)
     zonesDrawn = zkey; zoneStyledFor = state.activity;
   } else if (zkey && zoneStyledFor !== state.activity) { zoneLayer.setStyle(zoneStyle); zoneHalo.setStyle(zoneHaloStyle); zoneStyledFor = state.activity; }
   if (zkey) {
@@ -576,18 +578,19 @@ export function refreshMap() {
       const zroom = boxes(2), seenLbl = new Set();
       // the search bar, buttons, time slider and key float over the map — keep zone names out from under them
       const mr = map.getContainer().getBoundingClientRect();
-      for (const el of document.querySelectorAll('#map-wrap .topbar, #map-wrap .seg, #notes-slot > *, #map-wrap .map-ctrl, #map-wrap .timebar-wrap, #legend-box, #back-view')) {
+      for (const el of document.querySelectorAll('#map-wrap .topbar, #map-wrap .seg, #notes-slot > *, #map-wrap .map-ctrl, #map-wrap .timebar-wrap, #legend-box, #back-view, .leaflet-control-attribution')) {
         const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
         zroom.add(r.left - mr.left + r.width / 2, r.top - mr.top + r.height / 2, r.width, r.height);
       }
       for (const [la, ln, d, sub] of pinsLL) { const q = map.latLngToContainerPoint([la, ln]); zroom.add(q.x, q.y, d, d); if (sub) zroom.add(q.x, q.y + d / 2 + 9, 52, 16); }
-      for (const f of state.data.zones.features) {
+      for (const f of [...state.data.zones.features].sort((a, b) => !!b.properties?.danger - !!a.properties?.danger)) {   // danger labels get first pick of the space
         const p = f.properties || {};
         if (!['sanctuary', 'restricted', 'permit', 'special_purpose'].includes(p.zone_type)) continue;
         const c = labelPoint(f.geometry); if (!c || !vb.contains(c)) continue;
         const base = p.name.replace(/\s+Area$/, ''); if (seenLbl.has(base)) continue; seenLbl.add(base);   // e.g. 'Saxon Ranger Wreck Site' and '… Site Area' are the same place
         const ban = bannedFor(p, state.activity);
-        const ic = ban ? `⛔ No ${p.zone_type === 'sanctuary' || ['shore', 'spear'].every(a => (p.prohibits || []).includes(a)) ? 'fishing' : state.activity === 'spear' ? 'spearfishing' : 'line fishing'} ·` : p.zone_type === 'permit' ? '🔱✓' : '⚠';
+        const shutNow = (p.closed_md || []).some(([a, b]) => todayMd() >= a && todayMd() <= b);
+        const ic = p.danger && !ban ? '⚠ Danger ·' : shutNow ? '⛔ Closed now ·' : ban ? `⛔ No ${p.zone_type === 'sanctuary' || ['shore', 'spear'].every(a => (p.prohibits || []).includes(a)) ? 'fishing' : state.activity === 'spear' ? 'spearfishing' : 'line fishing'} ·` : p.zone_type === 'permit' ? '🔱✓' : '⚠';
         const short = p.name.replace(/\s*\((Ngari Capes|Marmion|Shoalwater Islands) Marine Park\)/, '').replace(/\s*\(Rottnest Island\)/, '');
         // keep zone names clear of spot pins and of each other (nudge up/down, or skip — the zone is still drawn and tappable)
         // on a phone the label is capped (the rest is '…') and slid sideways so it never runs off-screen or under the buttons
@@ -596,7 +599,7 @@ export function refreshMap() {
         const dx = Math.round(Math.min(Math.max(q.x, 10 + w / 2), W - 70 - w / 2) - q.x);
         const o = zroom.place(q.x + dx, q.y, w, 20, [[0, 0], [0, -26], [0, 26], [0, -52], [0, 52]]);
         if (!o) continue;
-        L.marker(c, { interactive: false, keyboard: false, icon: L.divIcon({ className: `zone-label zl-${ban ? 'banned' : p.zone_type}`, html: `<span style="max-width:${maxW}px">${ic} ${esc(short)}</span>`, iconSize: [maxW, 20], iconAnchor: [maxW / 2 - o[0] - dx, 10 - o[1]] }) }).addTo(zoneLabels);
+        L.marker(c, { interactive: false, keyboard: false, icon: L.divIcon({ className: `zone-label zl-${ban ? 'banned' : p.danger ? 'danger' : p.zone_type}`, html: `<span style="max-width:${maxW}px">${ic} ${esc(short)}</span>`, iconSize: [maxW, 20], iconAnchor: [maxW / 2 - o[0] - dx, 10 - o[1]] }) }).addTo(zoneLabels);
       }
     }
   }

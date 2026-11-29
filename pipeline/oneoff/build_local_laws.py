@@ -9,6 +9,10 @@
    Lake Clifton (no fishing), Yallingup Reef observation area (400 m radius of the Yallingup Brook mouth: only squid,
    cuttlefish, rock lobster and blue swimmer crab may be taken), Heirisson Island lakes (no fishing), Hamelin Bay
    (rays and skates protected). Shapes from OpenStreetMap via Nominatim (pipeline/oneoff/osm_places.geojson).
+4. Penguin Island (Shoalwater Islands Marine Park) - day visits only; closed from after the WA Day long weekend
+   (early June) to mid-October for penguin breeding, and on days of 35 C+ (DBCA visitor guide Nov 2023, Explore
+   Parks page checked 29 Nov 2026). Island outline = OSM coastline, grown 100 m. Plus the sandbar to Mersey Point
+   (people have drowned crossing it; infringements during sandbar closures) as a 120 m corridor.
 2. Woodman Point Ammo Jetty - closed to the public while it is rebuilt (approximate corridor; jetty geometry
    was not available, ~250 m west from the shore, 40 m wide).
 """
@@ -78,6 +82,33 @@ mouth = osm['Yallingup Brook'].coords[-1] if osm['Yallingup Brook'].coords[-1][0
 yal = transform(to_ll, transform(to_m, __import__('shapely.geometry', fromlist=['Point']).Point(mouth)).buffer(400, 32))
 closed = closures = json.load(open('data/zones/closures.geojson'))['features']
 hamelin = [shape(f['geometry']) for f in closures if f['properties'].get('name', '').startswith('Hamelin Bay Recreation Zone')]
+from shapely.geometry import Polygon, Point
+pen_ring = next(l for l in coast['lines'] if len(l) > 10 and l[0] == l[-1] and 115.688 < min(p[0] for p in l) and max(p[0] for p in l) < 115.695 and -32.31 < min(p[1] for p in l) and max(p[1] for p in l) < -32.30)
+pen = Polygon(pen_ring)
+pen_zone = transform(to_ll, transform(to_m, pen).buffer(100, 16)).simplify(0.00003)
+mersey = (115.7007, -32.3044)   # Mersey Point shore (OSM coastline)
+from shapely.ops import nearest_points
+p_end = nearest_points(pen.exterior, Point(mersey))[0]
+bar = transform(to_ll, transform(to_m, LineString([p_end.coords[0], mersey])).buffer(120, 8)).simplify(0.00003)
+PG = "https://exploreparks.dbca.wa.gov.au/park/penguin-island-conservation-park"
+PENGUIN = [
+  ({"local_law_id": "penguin-island", "name": "Penguin Island (day visits; closed June – mid-October)", "zone_type": "restricted", "prohibits": ["spear"],
+    "daylight_only": True, "no_halo": True, "closed_md": [["06-08", "09-30"]], "maybe_closed_md": [["06-01", "06-07"], ["10-01", "10-20"]],
+    "closed_why": "Penguin Island is closed to all visitors from after the WA Day long weekend in June to mid-October, while the little penguins breed.",
+    "note": "Day visits only, mid-October to early June (ferry from Mersey Point). Line fishing OK from the beaches; no spearfishing \u2014 the water around the island is the Shoalwater Bay wildlife zone.",
+    "details": ["\u2717 Closed to everyone from after the WA Day long weekend (early June) to mid-October \u2014 little penguin breeding",
+                "\u2717 Also closed on days forecast 35 \u00b0C or hotter (1 Dec \u2013 28 Feb) and when weather makes the crossing unsafe \u2014 check DBCA Park Alerts (alerts.dbca.wa.gov.au)",
+                "\u26a0 Daylight only \u2014 keep to beaches, boardwalks and paths (penguin burrows and nesting birds)",
+                "\u2713 Line fishing from the beaches (Shoalwater Bay wildlife zone rules)", "\u2717 Spearfishing \u2014 the water around the island is the Shoalwater Bay wildlife zone",
+                "\u26a0 Don't walk the sandbar from Mersey Point \u2014 take the ferry"],
+    "link": PG, "source": "DBCA Shoalwater Islands Marine Park visitor guide (Nov 2023); DBCA Explore Parks, Penguin Island (checked 29 Nov 2026). Island outline OpenStreetMap."}, pen_zone),
+  ({"local_law_id": "penguin-sandbar", "name": "Penguin Island sandbar \u2014 don't walk across", "zone_type": "restricted", "prohibits": [], "danger": True,
+    "note": "People have drowned trying to cross the sandbar between Mersey Point and Penguin Island. Strong rips and currents can occur and the depth changes quickly. Take the ferry.",
+    "details": ["\u26a0 People have drowned crossing here \u2014 strong rips and currents, depth changes fast", "\u2717 Infringements may be issued for ignoring sandbar closures",
+                "\u2713 Take the ferry from Mersey Point (mid-October to early June)"],
+    "link": PG, "source": "DBCA Shoalwater Islands Marine Park visitor guide (Nov 2023). Corridor drawn 120 m each side of a straight line, approximate.", "approx": True}, bar),
+]
+print('penguin', [round(v, 4) for v in pen_zone.bounds], 'bar', [round(v, 4) for v in bar.bounds])
 EXTRA = [
   ({"local_law_id": "lake-clifton", "name": "Lake Clifton (closed to all fishing)", "zone_type": "sanctuary", "prohibits": ["shore", "spear"],
     "note": "Lake Clifton is closed to all fishing (DPIRD year-round closure). It protects the living thrombolites.",
@@ -90,7 +121,7 @@ EXTRA = [
     "note": "The lakes on Heirisson Island downstream of the Causeway are closed to all fishing. Fishing in the Swan River around the island follows the normal river rules (no spearfishing in rivers).",
     "details": ["\u2717 No fishing in the lakes on the island", "\u2713 Line fishing in the river around the island (normal rules)", "\u2717 Spearfishing (all rivers and estuaries)"],
     "link": DP, "source": "DPIRD West Coast bioregion rules; island outline OpenStreetMap"}, osm['Heirisson Island']),
-] + [({"local_law_id": "hamelin-rays", "name": "Hamelin Bay — rays and skates protected", "zone_type": "species", "prohibits": [],
+] + PENGUIN + [({"local_law_id": "hamelin-rays", "name": "Hamelin Bay — rays and skates protected", "zone_type": "species", "prohibits": [],
       "note": "All ray and skate species are protected in Hamelin Bay.", "details": ["\u2717 Rays and skates (all species)"], "link": DP,
       "source": "DPIRD West Coast bioregion rules"}, g) for g in hamelin]
 
