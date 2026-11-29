@@ -111,6 +111,7 @@ function hatch(color, tint = 'rgba(255,59,48,.2)') {   // diagonal stripes, so "
 }
 function zoneStyle(f) {
   const p = f.properties || {}, act = state.activity;
+  if (p.quiet) return { stroke: false, fill: false };   // rules-not-checked placeholders: in the tap card only, not on the map
   if (p.danger && !bannedFor(p, act)) return { stroke: true, color: '#ffd60a', weight: 3, opacity: 0.95, fillColor: hatch('rgba(255,214,10,.8)', 'rgba(255,214,10,.15)'), fillOpacity: 1, dashArray: '6 4' };   // drowning risk (Penguin Island sandbar)
   if (bannedFor(p, act)) return { stroke: true, color: '#ff3b30', weight: 3, opacity: 0.95, fillColor: hatch('rgba(255,59,48,.85)'), fillOpacity: 1, dashArray: p.approx ? '8 5' : null };
   if ((p.prohibits || []).length) return { color: '#f5a524', weight: 1.5, opacity: 0.8, fillOpacity: 0, dashArray: '5 5' };   // bans only the other activity

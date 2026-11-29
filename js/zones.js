@@ -152,10 +152,10 @@ export function legalStatus(zones, loc, activity = 'shore', { t } = {}) {
   // applies (e.g. Shoalwater Bay wildlife area), show that one only — otherwise the card lists "✓ Spearfishing" and "✗ Spearfishing"
   const specific = h => !['marine_park', 'general_use', 'species', 'gear'].includes(h.zone_type);
   const shadowed = h => h.zone_type === 'general_use' && h.order && hits.some(o => o !== h && specific(o) && o.order === h.order);
-  const zonesHere = hits.filter(h => h.zone_type !== 'marine_park' && !shadowed(h)).map(h => {
+  const zonesHere = hits.filter(h => h.zone_type !== 'marine_park' && !shadowed(h) && (!h.caution_for || h.caution_for.includes(activity))).map(h => {
     const seasonal = h.months?.length;
     const active = !seasonal || h.months.includes(m);
-    return { name: h.name, type: h.zone_type, note: h.note, details: h.details || [], link: h.link, guide: h.guide, danger: !!h.danger, seasonal: !!seasonal, active, approx: !!h.approx };
+    return { name: h.name, type: h.zone_type, note: h.note, details: h.details || [], link: h.link, guide: h.guide, danger: !!h.danger, okFor: h.ok_for || [], seasonal: !!seasonal, active, approx: !!h.approx };
   });
   const notes = zonesHere.filter(z => z.type === 'species' || z.type === 'gear').map(z => ({ text: `${z.name}${z.seasonal ? (z.active ? ' — closed now' : ' — open now') : ''}`, link: z.link }));
   const me = v[activity] || v.shore;
@@ -179,9 +179,12 @@ export function legalStatus(zones, loc, activity = 'shore', { t } = {}) {
   // exact (gazetted) edges: the line still isn't marked on the water, so warn within 100 m
   if (close) return { ...base, state: 'caution', text: `About ${close.dist} m from the edge of the ${close.name} (${what(close)}). The line isn't marked on the water — tap the locate button (⌖) to see where you are, and stay well clear (currents drift you).`, link: close.link, nearEdge: close.dist };
   if (maybeShut) return { ...base, state: 'caution', text: `${maybeShut.name} — it may be closed on these dates (the seasonal closure starts after the June long weekend and ends mid-October). Check DBCA Park Alerts before you go.`, link: maybeShut.link };
+  // council beach rules for spearguns not read yet (many councils ban spearguns on their beaches): never show a plain 'allowed'
+  const unchecked = activity === 'spear' && zonesHere.find(z => z.type === 'council_unchecked');
   const danger = zonesHere.find(z => z.danger);
   if (danger) return { ...base, state: 'caution', danger: true, text: `${danger.name} — ${danger.note}`, link: danger.link };
-  const special = zonesHere.find(z => z.type === 'restricted' || z.type === 'special_purpose' || z.type === 'general_use' && (z.details || []).some(d => d.startsWith('✗')));
+  if (unchecked) return { ...base, state: 'caution', unverified: true, text: unchecked.note, link: unchecked.link };
+  const special = zonesHere.find(z => !z.okFor.includes(activity) && ( z.type === 'restricted' || z.type === 'special_purpose' || z.type === 'general_use' && (z.details || []).some(d => d.startsWith('✗'))));
   if (special) return { ...base, state: 'caution', text: `${special.name} — ${special.note}`, link: special.link };
   if (park && /nature reserve/i.test(park.park_type || '') && !parkCovered)
     return { ...base, state: 'ok', text: `Next to ${park.name} Nature Reserve (islands). Normal fishing rules apply in the water; landing on the islands may be restricted — check DBCA.`, link: 'https://exploreparks.dbca.wa.gov.au/' };

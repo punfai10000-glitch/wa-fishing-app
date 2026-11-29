@@ -32,6 +32,11 @@ export async function loadStatic() {
     const ac = await json('data/zones/access.geojson');
     if (ac?.features?.length && zones) zones.features = [...ac.features, ...(zones.features || [])];
   } catch { /* optional */ }
+  // Council beach speargun rules and Spear-guns Control Act 1955 prohibited areas (pipeline/oneoff/build_council_spear.py)
+  try {
+    const co = await json('data/zones/councils.geojson');
+    if (co?.features?.length && zones) zones.features = [...co.features, ...(zones.features || [])];
+  } catch { /* optional */ }
   if (zones?.features) fillEnclosedHoles(zones);
   return { locations: loc.locations, species, rules: rules.rules, ruleGuide: rules.guide, ruleLinks: rules.official_links, thresholds: thresholds.thresholds, thresholdSources: thresholds.sources || [], zones, sources: sources.sources };
 }
