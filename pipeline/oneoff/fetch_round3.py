@@ -17,10 +17,10 @@ for base, where in [("https://geo.abs.gov.au/arcgis/rest/services/ASGS2021/LGA/M
     if feats: break
 seen, uniq = set(), []
 for f in feats:
-    k = json.dumps({k: v for k, v in f["properties"].items() if "NAME" in k or "CODE" in k}, sort_keys=True)
+    k = json.dumps(f["properties"], sort_keys=True)
     if k not in seen: seen.add(k); uniq.append(f)
 json.dump({"type": "FeatureCollection", "features": uniq}, open(f"{OUT}/lga_coast.geojson", "w")); print("lga", len(uniq)); print(json.dumps(log, indent=0))
-Q = ["Meelup Brook, Dunsborough", "Meelup Beach", "Spence Street, Hopetoun, Western Australia", "Hopetoun, Western Australia", "Hopetoun Jetty",
+Q = [] and ["Meelup Brook, Dunsborough", "Meelup Beach", "Spence Street, Hopetoun, Western Australia", "Hopetoun, Western Australia", "Hopetoun Jetty",
      "Hamersley Pool, North Beach", "Lynne Street, Trigg", "Beachton Street, North Beach", "Busselton Jetty", "Guilderton", "Moore River mouth, Guilderton",
      "Eagle Bay, Western Australia", "Point Picquet", "Castle Rock, Dunsborough"]
 geo = {}
