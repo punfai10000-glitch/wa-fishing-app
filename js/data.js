@@ -32,7 +32,7 @@ export async function loadStatic() {
     const ac = await json('data/zones/access.geojson');
     if (ac?.features?.length && zones) zones.features = [...ac.features, ...(zones.features || [])];
   } catch { /* optional */ }
-  // Council beach speargun rules and Spear-guns Control Act 1955 prohibited areas (pipeline/oneoff/build_council_spear.py)
+  // Council beach speargun rules and DoT prohibited swimming areas (pipeline/oneoff/build_council_spear.py)
   try {
     const co = await json('data/zones/councils.geojson');
     if (co?.features?.length && zones) zones.features = [...co.features, ...(zones.features || [])];

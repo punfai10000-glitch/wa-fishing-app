@@ -1,4 +1,4 @@
-"""Council beach speargun rules + Spear-guns Control Act 1955 prohibited areas -> data/zones/councils.geojson
+"""Council beach speargun rules + DoT prohibited swimming areas -> data/zones/councils.geojson
 
 Sources (all read in full text, Nov 2026 — see docs in the changelog):
 - Council property local laws, clause 'A person must not use on, or take on to, any local government property, a spear gun,
@@ -6,9 +6,7 @@ Sources (all read in full text, Nov 2026 — see docs in the changelog):
   Greater Geraldton (Public Places and LG Property Local Law 2020), Wanneroo (2015, GG 2016/33), Stirling (LGP Local Law 2009 as
   amended 2026), Rockingham (2018, GG 2019/63), Busselton (LGP Local Law 2010). Cottesloe Beaches and Beach Reserves Local Law 2012
   cl 7.1(d) + 1.5: no speargun possession on its beaches/reserves and 200 m seaward; cl 2.1: no taking marine life except line fishing.
-- Spear-guns Control Act 1955 s5 proclamations: GG 26 May 1978 p1597 (Geographe Bay, Shire of Busselton, 400 m from HWM between the
-  Shire's eastern boundary and Meelup Brook; Busselton Jetty and 400 m seaward of any point of it); GG 2 Jul 1965 (Scarborough Beach
-  etc., 200 yards). Others are named in the zone details where their exact lines can't be drawn yet.
+- The Spear-guns Control Act 1955 prohibited areas are no longer used: the Act was repealed from 29 Nov 2016 (Statutes (Repeals) Act 2016 s 20).
 Coastline: OpenStreetMap (data/coastline.json). Council boundaries: ABS ASGS 2021 LGA (pipeline/oneoff/src/lga_coast.geojson)."""
 import json, math, warnings; warnings.filterwarnings("ignore")
 from shapely.geometry import shape, mapping, LineString, Point, box, Polygon
@@ -70,11 +68,9 @@ CHECKED_NO_BAN = {   # read in full: no speargun clause (other rules noted)
   "Jerramungup": "Its Public Places and Local Government Property Local Law 2026 has no speargun clause.",
   "Esperance": "Its property local law has no speargun clause.", "Cockburn": None, "Cottesloe": None,
 }
-EXTRA = {   # Spear-guns Control Act areas that can't be drawn exactly yet, shown on the council's 'not checked' card
-  "Ravensthorpe": "Spear-guns Control Act prohibited area (GG 14 Jul 1961): part of Mary Ann Haven at Hopetoun, between Spence Street and Hopetoun Town Lot 93, out about 230 m from high water — no spearguns there.",
-  "Gingin": "Spear-guns Control Act prohibited areas (GG 13 Jul 1956): the Moore River mouth and part of the Guilderton townsite — no spearguns there. The Shire is replacing its property local law (2025); not yet checked.",
+EXTRA = {   # other council rules that aren't drawn, shown on the council's card
+  "Gingin": "The Shire is replacing its property local law (2025); not yet checked.",
   "Cambridge": "Town of Cambridge: no fishing between the City Beach and Floreat groynes (designated swimming area); no fishing on or within 50 m of the groynes 5-7 am to 7 pm; the Town can sign areas as no fishing or no spearfishing (Local Government and Public Property Local Law 2017 cl 5.7).",
-  "Wanneroo": "1992 Spear-guns Control Act proclamation: an area shown on DOLA Miscellaneous Plan 1741 (not yet located).",
 }
 feats = []
 for name, segs in sorted(pieces.items()):
@@ -115,33 +111,9 @@ feats.append({"type": "Feature", "geometry": mapping(cg), "properties": {
   "link": "https://www.cottesloe.wa.gov.au/documents/849/beaches-and-beach-reserves-local-law-2012",
   "source": "Town of Cottesloe Beaches and Beach Reserves Local Law 2012 cl 1.5, 2.1, 7.1 (read in full, Nov 2026)."}})
 
-# Spear-guns Control Act 1955 — Geographe Bay (GG 26 May 1978): Shire of Busselton shore from its eastern boundary to Meelup Brook, 400 m
-to_m, to_ll = proj(-33.62)
-bus = unary_union(pieces["Busselton"])
-geo_bay = bus.intersection(box(115.0867, -33.70, 115.70, -33.52))   # west end: Meelup Brook at Meelup Beach (115.0867 E)
-gb = transform(to_ll, transform(to_m, geo_bay).buffer(400, cap_style=2, join_style=1)).simplify(0.0001)
-jetty = shape(next(f for f in json.load(open('pipeline/oneoff/src/places_r2.json'))['Busselton Jetty']['features'] if f['properties'].get('type') == 'pier')['geometry'])
-jb = transform(to_ll, transform(to_m, jetty).buffer(400, 16)).simplify(0.0001)
-SG = "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1978_036.pdf/$FILE/Gg1978_036.pdf"
-for title, geom, d in [("Geographe Bay 400 m from shore — Spear-guns Control Act prohibited area", gb,
-                        "That portion of Geographe Bay next to the Shire of Busselton, 400 m wide from high water mark, from the Shire's eastern boundary to Meelup Brook (western end drawn at Meelup Beach)."),
-                       ("Busselton Jetty and 400 m around it — Spear-guns Control Act prohibited area", jb, "The Busselton Jetty and 400 m seaward of any point of the jetty.")]:
-    feats.append({"type": "Feature", "geometry": mapping(geom), "properties": {
-      "local_law_id": "spearguns-act-" + ("geographe" if "Geographe" in title else "busselton-jetty"), "name": title, "zone_type": "restricted", "prohibits": ["spear"], "ok_for": ["shore"], "approx": False,
-      "note": "State law (Spear-guns Control Act 1955): using a speargun to spearfish is an offence here. " + d,
-      "details": ["✗ Spearfishing with a speargun (Spear-guns Control Act 1955 s4, proclamation 10 May 1978)", "✓ Line fishing (normal rules)", "ⓘ " + d],
-      "link": SG, "source": "Government Gazette 26 May 1978 p1597-8 (read in full, Nov 2026). Jetty outline and coastline OpenStreetMap."}})
-
-# Spear-guns Control Act — Scarborough Beach (GG 2 Jul 1965): 200 yards from HWM, Reserve Street to Brighton Road
-to_m, to_ll = proj(-31.894)
-sc = unary_union(pieces["Stirling"]).intersection(box(115.70, -31.8981, 115.80, -31.8904))
-scg = transform(to_ll, transform(to_m, sc).buffer(183, cap_style=2, join_style=1)).simplify(0.0001)
-feats.append({"type": "Feature", "geometry": mapping(scg), "properties": {
-  "local_law_id": "spearguns-act-scarborough", "name": "Scarborough Beach — Spear-guns Control Act prohibited area", "zone_type": "restricted", "prohibits": ["spear"], "ok_for": ["shore"], "approx": False,
-  "note": "State law (Spear-guns Control Act 1955): no spearfishing within 200 yards (183 m) of high water between Reserve Street and Brighton Road.",
-  "details": ["✗ Spearfishing with a speargun (proclamation 23 Jun 1965)", "ⓘ Also proclaimed in 1965 (all inside Marmion Marine Park, where shore spearfishing is already banned): Trigg Island, Mettams Pool, Hamersley Pool, North Beach and Watermans Bay"],
-  "link": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1966_042.pdf/$FILE/Gg1966_042.pdf",
-  "source": "Government Gazette 2 Jul 1965 (reprinted GG 9 May 1966 p1176-7). Street ends OpenStreetMap."}})
+# Spear-guns Control Act 1955 prohibited areas (Geographe Bay, Busselton Jetty, Scarborough, Hopetoun, Guilderton...) are NOT drawn:
+# the Act was repealed by the Statutes (Repeals) Act 2016 s 20 from 29 Nov 2016, with no savings provision, so the areas
+# proclaimed under its s 5 lapsed with it (EM: the Weapons Act 1999 now covers spear guns). Removed 30 Nov 2026.
 
 # Department of Transport: Prohibited Swimming Areas (DOT-005) — you can't spearfish where you can't swim
 seen = set()
