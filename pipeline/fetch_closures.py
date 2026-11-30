@@ -35,46 +35,61 @@ def classify(kind, a):
         return {**base, "name": title, "zone_type": zone_type, "prohibits": prohibits, "note": note, "details": details or [], **extra}
     NO_ALL = ["✗ No fishing or collecting of any kind — line, spear, crabs, lobster, shells, bait"]
     if kind == "ngari":
+        # Zone types and permitted uses cross-checked against DBCA's Ngari Capes Marine Park visitor guide (Nov 2021):
+        # 15 sanctuary, 12 special purpose (2 shore-based + 10 surfing), 2 recreation zones and one general use zone.
         park = "Ngari Capes Marine Park"
         title = re.sub(r"^Schedule \d+ - ", "", desc) or legal
         t = title + " " + legal
+        GUIDE = "https://exploreparks.dbca.wa.gov.au/park/ngari-capes-marine-park"
+        BUOYS = "⚑ Marked by yellow buoys about 1 m above the water — line them up to see the boundary (tying up to them is an offence)"
+        SIGNS = "⚑ On land, signs show where the zone starts and finishes"
+        ROCKS = ("⚠ Rock fishing here has washed people off the rocks. Wear a lifejacket (free loan from Augusta X-Treme Outdoor Sports, Down South Camping "
+                 "Margaret River, Dunsborough Outdoor Sportz or Access Fishing Dunsborough), fish with a friend, watch a full set of waves first, use angel rings and rock anchors")
         if re.search(r"General Use", t, re.I) or title.strip() == park:
             return z("general_use", f"General use area ({park})", [], "General use — normal fishing rules apply.",
-                     ["✓ Line fishing, spearfishing, crabbing and lobster diving under normal rules"])
+                     ["✓ Line fishing, spearfishing, crabbing and lobster diving under normal rules", ROCKS], guide=GUIDE)
         if re.search(r"sanctuary", legal + desc, re.I):
-            return z("sanctuary", f"{title} ({park})", BOTH, "Sanctuary zone — no fishing or collecting of any kind.", NO_ALL)
+            marked = [BUOYS] if re.search(r"Geographe|Busselton|Eagle Bay|East Flinders", title, re.I) else []
+            return z("sanctuary", f"{title} ({park})", BOTH, "Sanctuary zone — no fishing or collecting of any kind.", NO_ALL + marked + [SIGNS], guide=GUIDE)
         if re.search(r"Cowaramup", t, re.I):
             return z("restricted", f"{title} ({park})", [], "Recreation zone: line fishing and spearfishing OK, some species banned.",
-                     ["✓ Line fishing and spearfishing", "✗ Crabs other than blue manna crabs", "✗ Octopus", "✗ Shells (specimen shells)", "✗ Fishing from a charter boat"])
+                     ["✓ Line fishing and spearfishing", "✗ Crabs other than blue manna crabs", "✗ Octopus", "✗ Shells (specimen shells)", "✗ Fishing from a charter boat"], guide=GUIDE)
         if re.search(r"Hamelin", t, re.I):
             return z("restricted", f"{title} ({park})", [], "Recreation zone: line fishing and spearfishing OK.",
-                     ["✓ Line fishing, spearfishing, crabbing, lobster", "✗ Live shells (specimen shells)", "✗ Fishing from a charter boat"])
+                     ["✓ Line fishing, spearfishing, crabbing, lobster", "✗ Live shells (specimen shells)", "✗ Fishing from a charter boat"], guide=GUIDE)
         if re.search(r"Surfing", t, re.I):
             mr = re.search(r"Margaret River", t, re.I)
             return z("restricted", f"{title} ({park})", [], "Surfing zone: line fishing and spearfishing OK; no lobster or octopus pots.",
                      ["✓ Line fishing and spearfishing", "✓ Diving for rock lobster by hand (with a licence)" if not mr else "✓ Rock lobster (pots or diving, with a licence)",
-                      *([] if mr else ["✗ Rock lobster pots"]), "✗ Octopus pots or traps", "✗ Live shells (specimen shells)"])
+                      *([] if mr else ["✗ Rock lobster pots (for surfers' safety)"]), "✗ Octopus pots or traps", "✗ Live shells (specimen shells)", ROCKS], guide=GUIDE)
         if re.search(r"Shore", t, re.I):
             return z("restricted", f"{title} ({park})", ["spear"], "Shore-based activities zone: line fishing from the shore only — no spearfishing.",
                      ["✓ Line fishing from the shore", "✗ Spearfishing (spearguns, gidgies, Hawaiian slings)", "✗ Fishing from a boat (line, net, crabs, lobster, abalone)",
-                      "✗ Octopus pots or traps", "✗ Live shells (specimen shells)"])
+                      "✗ Octopus pots or traps", "✗ Live shells (specimen shells)", SIGNS], guide=GUIDE)
         return z("restricted", f"{title} ({park})", [], "Special rules apply — read the order.", ["⚠ Special rules — read the order"])
     if kind == "marmion":
+        # Zones and permitted uses checked against DBCA's Marmion Marine Park zoning map (Oct 2015): printed corners within 9 m.
         park = "Marmion Marine Park"
         title = re.sub(r"^Schedule \d+ - ", "", desc) or legal
         t = title + " " + legal
+        GUIDE = "https://exploreparks.dbca.wa.gov.au/park/marmion-marine-park"
+        SEALS = ("🦭 Australian sea lions live on and around Little Island and Burns Rocks most of the year: keep at least 10 m away at all times (DBCA advises 50 m in the water, 100 m by boat). "
+                 "If one comes up to you in the water, move away or get out. They can bite. Don't feed any wildlife")
         if re.search(r"pointed instrument", t, re.I):
             # the polygon is the water 1.8 km+ from the mainland shore, where spearfishing IS allowed
             return z("permit", f"Spearfishing area 1.8 km+ offshore ({park})", [], "Spearfishing allowed here (1.8 km or more from the mainland shore) — breath-hold only, no scuba.",
-                     ["✓ Spearfishing — breath-hold only, no scuba or hookah"], permits=["spear"])
+                     ["✓ Spearfishing — breath-hold only, no scuba or hookah", SEALS], permits=["spear"], guide=GUIDE)
         if re.search(r"Waterman", t, re.I):
             return z("restricted", f"Waterman Recreation Area ({park})", ["spear"], "Only line fishing from the shore is allowed here.",
-                     ["✓ Line fishing from the shore", "✗ Spearfishing", "✗ Fishing from a boat", "✗ Crabs, lobster, abalone, octopus or any collecting"])
+                     ["✓ Line fishing from the shore", "✗ Spearfishing", "✗ Fishing from a boat", "✗ Crabs, lobster, abalone, octopus or any collecting"], guide=GUIDE)
         if re.search(r"sanctuary", legal + desc, re.I):
-            return z("sanctuary", f"{title} ({park})", BOTH, "Sanctuary zone — no fishing or collecting of any kind.", NO_ALL)
+            extra = [SEALS] if re.search(r"Little Island", t, re.I) else []
+            if re.search(r"Boyinaboat", t, re.I):
+                extra = ["⚠ Part of Boyinaboat Reef is 'Closed waters — all vessels': no boats there (Department of Transport). It's a dive trail — dive flag up, watch for divers"]
+            return z("sanctuary", f"{title} ({park})", BOTH, "Sanctuary zone — no fishing or collecting of any kind.", NO_ALL + extra, guide=GUIDE)
         return z("general_use", f"General use area ({park})", ["spear"], "Line fishing OK. Spearfishing only 1.8 km or more from the mainland shore — not from the beach.",
                  ["✓ Line fishing", "✗ Spearfishing within 1.8 km of the mainland shore (allowed further out, breath-hold only)",
-                  "✓ Rock lobster and Roe's abalone (licence), blue manna and sand crabs, octopus pots", "✗ Nets and any other collecting (shells, urchins, bait)"])
+                  "✓ Rock lobster and Roe's abalone (licence, abalone in season), blue manna and sand crabs, octopus pots", "✗ Nets and any other collecting (aquarium fish, shells, urchins, bait)", SEALS], guide=GUIDE)
     if kind == "shoalwater":
         # Rules cross-checked against DBCA's Shoalwater Islands Marine Park visitor guide (Nov 2023) permitted-uses table and map.
         park = "Shoalwater Islands Marine Park"
