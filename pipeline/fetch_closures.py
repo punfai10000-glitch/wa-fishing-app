@@ -121,20 +121,28 @@ def classify(kind, a):
         return z("restricted", "Rottnest Island Reserve", ["spear"], "No spearfishing anywhere at Rottnest. Line fishing allowed outside the protected areas.",
                  ["✓ Line fishing (outside sanctuary and protected areas)", *common])
     if kind == "jurien":
+        # Zone lines checked against DBCA's Jurien Bay Marine Park visitor guide (Dec 2023) map: printed corners match within 2 m.
         park = "Jurien Bay Marine Park"
         t = (desc or legal).strip()
+        GUIDE = "https://exploreparks.dbca.wa.gov.au/park/jurien-bay-marine-park"
+        BUOYS = "⚑ Zone lines are marked by yellow buoys standing about 1 m out of the water, and yellow reflective markers on land you can see from the sea — use GPS to be sure"
+        ISLANDS = ("⚠ All 25 islands and rocks are nature reserves. Day visits to the beach only (no walking into the vegetation) are allowed on Favorite, Boullanger, "
+                   "Whitlock, Escape, North Cervantes, North and South Green, and Wedge islands — landing anywhere else is prohibited. No pets on any island")
+        SEALS = ("🦭 Australian sea lions breed at North Fisherman and Buller islands: keep 100 m in a boat, 50 m in the water and 10 m on land. They can bite. "
+                 "Sick or injured sea lion: Jurien Parks and Wildlife 08 9688 6000 or Wildcare 08 9474 9055")
+        seals = [SEALS] if re.search(r"Fisherman|Green Islands|Grey|Cavanagh", t, re.I) else []
         if re.search(r"Schedule 4|Sanctuary", legal + desc, re.I):
             t = re.sub(r"Sanctuary (Area|Zone)", "Sanctuary Zone", t)
-            return z("sanctuary", f"{t} ({park})", BOTH, "Sanctuary zone — no fishing or collecting of any kind.", NO_ALL)
+            return z("sanctuary", f"{t} ({park})", BOTH, "Sanctuary zone — no fishing or collecting of any kind.", NO_ALL + [BUOYS] + seals + [ISLANDS], guide=GUIDE)
         if re.search(r"Schedule 1|Shore", legal, re.I):
             return z("restricted", f"{t} ({park})", ["spear"], "Shore-based activities area: line fishing from the shore only — no spearfishing, no fishing from a boat.",
                      ["✓ Line or net fishing from the shore (not from or with a boat)", "✓ Abalone and rock lobster from the shore without diving (licence)",
-                      "✗ Spearfishing and any diving", "✗ Fishing from a boat"])
+                      "✗ Spearfishing and any diving", "✗ Fishing from a boat", BUOYS], guide=GUIDE)
         if re.search(r"Schedule 2|Puerulus", legal, re.I):
             return z("restricted", f"Puerulus monitoring area — Boullanger, Tern, Whitlock & Osprey islands ({park})", ["spear"], "Only line fishing allowed here.",
-                     ["✓ Line fishing (shore or boat)", "✗ Spearfishing", "✗ Rock lobster, abalone, crabs, nets and any other fishing"])
+                     ["✓ Line fishing (shore or boat)", "✗ Spearfishing", "✗ Rock lobster, abalone, crabs, nets and any other fishing", ISLANDS], guide=GUIDE)
         return z("restricted", f"{t} ({park})", ["spear"], "Scientific reference area: rock lobster OK; from the shore only line, net or abalone. No spearfishing.",
-                 ["✓ Rock lobster (licence)", "✓ From the shore (no boat): line fishing, nets, abalone", "✗ Spearfishing", "✗ Line fishing from a boat"])
+                 ["✓ Rock lobster (licence)", "✓ From the shore (no boat): line fishing, nets, abalone", "✗ Spearfishing", "✗ Line fishing from a boat", BUOYS] + seals + [ISLANDS], guide=GUIDE)
     if kind == "abrolhos_roa":
         if re.search(r"Schedule 2", legal, re.I):
             return None   # traditional island fishers' areas inside the reef observation areas — no change for visitors
