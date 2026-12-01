@@ -12,7 +12,7 @@ jobs:
           import json, sys; sys.path.insert(0, 'pipeline')
           import overpass
           q = lambda s, w, n, e: f'[out:json][timeout:90];(nwr["leisure"="marina"]({s},{w},{n},{e});nwr["harbour"="yes"]({s},{w},{n},{e});nwr["landuse"="harbour"]({s},{w},{n},{e}););out geom tags;'
-          els = overpass.run(q)
+          els = overpass.run(q, tiles=[(-33.4, 115.3, -32.6, 116.2), (-34.6, 118.5, -33.3, 120.5), (-34.2, 120.5, -33.3, 122.4)])
           json.dump(els, open('/tmp/o/marinas_osm.json', 'w'))
           print(len(els), 'elements', 'failed tiles', overpass.FAILED)
           for e in els: print(e['type'], e['id'], e.get('tags', {}).get('name'), {k: v for k, v in e.get('tags', {}).items() if k in ('leisure', 'harbour', 'landuse', 'operator')})
