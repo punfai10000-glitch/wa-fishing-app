@@ -111,6 +111,24 @@ feats.append({"type": "Feature", "geometry": mapping(cg), "properties": {
   "link": "https://www.cottesloe.wa.gov.au/documents/849/beaches-and-beach-reserves-local-law-2012",
   "source": "Town of Cottesloe Beaches and Beach Reserves Local Law 2012 cl 1.5, 2.1, 7.1 (read in full, Nov 2026)."}})
 
+# Marinas and boat harbours (OpenStreetMap, built by build_marinas.py): their own rules (port authority, Department of
+# Transport boat harbour, council or marina operator) often ban swimming, diving or spearfishing, and the app hasn't read them,
+# so spearfishing there is a quiet "not checked" caution, never a plain OK. Line fishing isn't affected.
+GENERIC = {'Marina / boat harbour', 'Inner Harbour', 'Fishing Boat Harbour'}
+for f in json.load(open('pipeline/oneoff/src/marinas.geojson'))['features']:
+    g, pr = shape(f['geometry']), f['properties']
+    c = g.centroid
+    near = min(lga, key=lambda x: x[1].distance(c))[0]
+    name = pr['name'] if pr['name'] not in GENERIC else f"{pr['name']} ({near})"
+    feats.append({"type": "Feature", "geometry": mapping(g), "properties": {
+      "local_law_id": "marina-" + pr['osm'][0].replace('/', '-'), "name": f"{name} — marina rules not checked",
+      "zone_type": "council_unchecked", "marina": True, "prohibits": [], "caution_for": ["spear"], "quiet": True, "approx": bool(pr['approx']),
+      "note": "Marinas and boat harbours often ban swimming, diving and spearfishing (port, Department of Transport, council or marina rules). This one's rules haven't been checked — read the signs at the entrance before you go in the water.",
+      "details": ["⚠ Spearfishing: the harbour's own rules not checked yet", "⚠ Boat traffic in the channel and around the ramps",
+                  *(["ⓘ Outline is a 150 m circle around the OpenStreetMap point — the real harbour may be bigger"] if pr['approx'] else [])],
+      "link": "https://www.transport.wa.gov.au/imarine/restricted-areas-of-navigable-waters.asp",
+      "source": "Outline: OpenStreetMap (" + ", ".join(pr['osm'][:3]) + "), Dec 2026. Rules: not read yet."}})
+
 # Spear-guns Control Act 1955 prohibited areas (Geographe Bay, Busselton Jetty, Scarborough, Hopetoun, Guilderton...) are NOT drawn:
 # the Act was repealed by the Statutes (Repeals) Act 2016 s 20 from 29 Nov 2016, with no savings provision, so the areas
 # proclaimed under its s 5 lapsed with it (EM: the Weapons Act 1999 now covers spear guns). Removed 30 Nov 2026.
