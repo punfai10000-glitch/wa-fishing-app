@@ -23,12 +23,14 @@ function addVisibilityContext(hours, loc) {
   hours.forEach((h, i) => {
     const prior = (n) => hours.slice(Math.max(0, i - n), i + 1);
     const w24 = prior(24).map(x => x.wave_height ?? x.swell_height).filter(v => v != null);
+    // big swell 24–48 h ago still stirs up sand and weed (counted at 75 %)
+    const w48 = hours.slice(Math.max(0, i - 48), Math.max(0, i - 24)).map(x => x.wave_height ?? x.swell_height).filter(v => v != null);
     const dirs = prior(24).map(x => x.wave_direction ?? x.swell_direction).filter(v => v != null);
     const onshore = dirs.filter(d => exposureOf(d, loc.exposure) === 'onshore').length;
     const rain = prior(48).map(x => x.precipitation).filter(v => v != null);
     const wind12 = prior(12).filter(x => x.wind_speed != null && exposureOf(x.wind_direction, loc.exposure) === 'onshore').map(x => x.wind_speed);
     h.vis_ctx = {
-      maxWave24: w24.length >= 6 ? Math.max(...w24) : null,
+      maxWave24: w24.length >= 6 ? Math.max(...w24, ...(w48.length ? [0.75 * Math.max(...w48)] : [])) : null,
       onshoreShare: dirs.length ? onshore / dirs.length : 0,
       rain48: rain.length >= 12 ? rain.reduce((a, b) => a + b, 0) : null,
       onshoreWind12: wind12.length ? wind12.reduce((a, b) => a + b, 0) / wind12.length : 0
@@ -77,6 +79,23 @@ export function evaluate(loc, hours, activity, ctx = {}) {
       measNote = `Windier than forecast: ${meas.site} is measuring ${Math.round(meas.wind_kmh)} km/h${meas.gust_kmh != null ? ` (gusts ${Math.round(meas.gust_kmh)})` : ''} right now, forecast said ${Math.round(h.wind_speed)} km/h`;
     }
   }
+  // Same idea for waves: a DoT wave buoy within 50 km measuring clearly bigger seas than the model forecast AT THE BUOY
+  // (reading under 3 h old) raises the wave forecast here by that ratio for the next few hours (never lowers it).
+  const mw = ctx.measuredWavesFn?.(loc);
+  let waveNote = null;
+  if (mw && mw.hs != null && mw.fc_hs > 0 && now - mw.time < 3 * HOUR && mw.hs >= mw.fc_hs * 1.25 && mw.hs - mw.fc_hs >= 0.3) {
+    const k = Math.min(2, mw.hs / mw.fc_hs);
+    const up = v => v == null ? v : Math.round(v * k * 100) / 100;
+    let changed = false;
+    hours = hours.map(h => {
+      if (h.t + HOUR <= now || h.t >= now + 3 * HOUR || (h.wave_height == null && h.swell_height == null)) return h;
+      changed = true;
+      return { ...h, wave_height: up(h.wave_height), swell_height: up(h.swell_height), measuredWaves: mw, forecastWave: h.wave_height ?? h.swell_height,
+        types: { ...(h.types || {}), wave_height: 'measured', swell_height: 'measured' } };
+    });
+    if (changed) waveNote = `Bigger waves than forecast: the ${mw.site} buoy measured ${mw.hs.toFixed(1)} m at ${new Date(mw.time).toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Perth' })}, `
+      + `the forecast there was ${mw.fc_hs.toFixed(1)} m — waves here raised ×${k.toFixed(1)} for the next few hours`;
+  }
   addVisibilityContext(hours, loc);   // spear score + species targets (squid needs clear water)
   const sunCache = new Map();
   const hourly = hours.map(h => {
@@ -89,6 +108,7 @@ export function evaluate(loc, hours, activity, ctx = {}) {
       warnings: ctx.warningsFn?.(loc, h.t) ?? [] });
     if (legalNote) all.push({ kind: 'caution', reason: legalNote });
     if (measNote && h.measuredWind) all.push({ kind: 'caution', reason: measNote, measured: true });
+    if (waveNote && h.measuredWaves) all.push({ kind: 'caution', reason: waveNote, measured: true });
     const blocks = all.filter(b => b.kind !== 'caution'), cautions = blocks.some(b => b.kind === 'safety') ? [] : all.filter(b => b.kind === 'caution')
       .sort((a, b) => cautionRank(a) - cautionRank(b));
     return { t: h.t, hour: h, result, score: result.score, blocks, cautions, blocked: blocks.length > 0, blockKind: blockKindOf(blocks) };

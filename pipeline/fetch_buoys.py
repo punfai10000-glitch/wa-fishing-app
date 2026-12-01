@@ -95,6 +95,28 @@ def latest_values(nc_path):
         return out
 
 
+def add_forecast_at_buoys(buoys):
+    """Model wave height AT each buoy for the hour of its reading (Open-Meteo marine, same model the app uses), so the
+    app can compare measured with forecast like for like and raise nearby wave forecasts when the sea is bigger."""
+    try:
+        lats = ",".join(str(b["lat"]) for b in buoys); lons = ",".join(str(b["lon"]) for b in buoys)
+        url = ("https://marine-api.open-meteo.com/v1/marine?latitude=" + lats + "&longitude=" + lons +
+               "&hourly=wave_height&past_days=3&forecast_days=1&timezone=UTC&timeformat=unixtime")
+        req = urllib.request.Request(url, headers=UA)
+        with urllib.request.urlopen(req, timeout=60) as r:
+            res = json.loads(r.read())
+        res = res if isinstance(res, list) else [res]
+        for b, m in zip(buoys, res):
+            t = int(datetime.fromisoformat(b["time"]).timestamp()) // 3600 * 3600
+            hrs = m.get("hourly", {})
+            if t in hrs.get("time", []):
+                v = hrs["wave_height"][hrs["time"].index(t)]
+                b["fc_hs"] = round(v, 2) if v is not None else None
+        print("forecast at buoys:", [(b["site"], b["hs"], b.get("fc_hs")) for b in buoys])
+    except Exception as ex:
+        print("::warning::forecast at buoys failed:", ex)
+
+
 def main(outdir):
     os.makedirs(outdir, exist_ok=True)
     files = list(crawl(ROOT))
@@ -136,6 +158,7 @@ def main(outdir):
         if k not in best or b["time"] > best[k]["time"]:
             best[k] = b
     buoys = sorted(best.values(), key=lambda b: -b["lat"])
+    add_forecast_at_buoys(buoys)
     out = {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
            "source": "WA Department of Transport wave buoys via AODN (near real-time, not quality controlled). CC BY.",
            "type": "measured", "buoys": buoys}
