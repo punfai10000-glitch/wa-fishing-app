@@ -8,11 +8,10 @@ jobs:
     steps:
       - run: |
           python3 - <<'PY'
-          import ftplib, io
+          import ftplib, io, re
           f = ftplib.FTP('ftp.bom.gov.au', timeout=60); f.login()
-          for p in ['/anon/gen/Notification_of_file_removal.txt', '/anon/gen/README']:
-              b = io.BytesIO(); f.retrbinary('RETR ' + p, b.write); print('=====', p); print(b.getvalue().decode('latin-1')[:4000])
-          for d in ['/anon/gen/nwp', '/anon/gen/difacs']:
-              L = []; f.dir(d, L.append); print('=====', d, len(L)); print('\n'.join(L[:80]))
-          b = io.BytesIO(); f.retrbinary('RETR /anon/gen/fwo/IDW11160.xml', b.write); print('===== IDW11160.xml'); print(b.getvalue().decode('utf-8')[:5000])
+          for p in ['IDW60920.xml', 'IDW11130.txt', 'IDW11160.xml']:
+              b = io.BytesIO(); f.retrbinary('RETR /anon/gen/fwo/' + p, b.write); t = b.getvalue().decode('latin-1')
+              print('=====', p, len(t)); print(t[:1500])
+              for m in re.finditer(r'(?i)(copyright|licen[cs]e|creative commons|cc by)[^<\n]{0,200}', t): print('LIC>', m.group(0))
           PY
