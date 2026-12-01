@@ -1,0 +1,19 @@
+name: explore (temporary)
+on: { workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  x:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: |
+          mkdir -p /tmp/o && python3 - <<'PY'
+          import ftplib
+          f = ftplib.FTP('ftp.bom.gov.au', timeout=60); f.login()
+          for p in ['IDW11160.xml', 'IDW11130.xml', 'IDW11140.xml', 'IDW11400.xml', 'IDW11410.xml', 'IDW11120.xml', 'IDW11150.xml', 'IDW11155.xml', 'IDW11200.xml', 'IDW11210.xml']:
+              try:
+                  with open('/tmp/o/' + p, 'wb') as fh: f.retrbinary('RETR /anon/gen/fwo/' + p, fh.write)
+              except Exception as e: print(p, e)
+          PY
+      - run: |
+          cd /tmp/o && git init -q -b explore-out && git add . && git -c user.name=bot -c user.email=bot@x commit -qm out && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" explore-out
