@@ -1,0 +1,21 @@
+name: explore (temporary)
+on: { workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  x:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          mkdir -p /tmp/o && python3 - <<'PY'
+          import json, sys; sys.path.insert(0, 'pipeline')
+          import overpass
+          q = lambda s, w, n, e: f'[out:json][timeout:90];(nwr["leisure"="marina"]({s},{w},{n},{e});nwr["harbour"="yes"]({s},{w},{n},{e});nwr["landuse"="harbour"]({s},{w},{n},{e}););out geom tags;'
+          els = overpass.run(q)
+          json.dump(els, open('/tmp/o/marinas_osm.json', 'w'))
+          print(len(els), 'elements', 'failed tiles', overpass.FAILED)
+          for e in els: print(e['type'], e['id'], e.get('tags', {}).get('name'), {k: v for k, v in e.get('tags', {}).items() if k in ('leisure', 'harbour', 'landuse', 'operator')})
+          PY
+      - run: |
+          cd /tmp/o && git init -q -b explore-out && git add . && git -c user.name=bot -c user.email=bot@x commit -qm out && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" explore-out
