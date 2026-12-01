@@ -1,0 +1,25 @@
+name: explore (temporary)
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  x:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - run: pip install netCDF4 numpy
+      - run: |
+          python3 - <<'PY'
+          import ftplib, io, gzip, re
+          f = ftplib.FTP('ftp.bom.gov.au', timeout=60); f.login()
+          for d in ['/anon/gen/adfd', '/anon/gen/gms']:
+              try:
+                  names = f.nlst(d)
+                  print('=====', d, len(names))
+                  for n in names:
+                      if 'IDW' in n or 'WA' in n: print(n)
+              except Exception as e: print(d, e)
+          # sizes + times
+          lines=[]; f.dir('/anon/gen/adfd', lines.append)
+          for l in lines:
+              if 'IDW' in l: print(l)
+          PY
