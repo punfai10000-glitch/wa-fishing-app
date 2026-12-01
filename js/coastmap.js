@@ -580,7 +580,10 @@ function glanceHTML(loc, h, vis, legal, ev, t, rs, rp, pillFor) {
     const st = Math.abs(t - Date.now()) < 2 * 3600e3 ? nearestStation(state.bom, loc.geometry.coordinates[1], loc.geometry.coordinates[0], 40) : null;
     const meas = st && st.s.wind_kmh != null && Date.now() - Date.parse(st.s.time) < 3 * 3600e3
       ? `<br><span class="small muted">Measured now at ${esc(st.s.site)} (${st.d.toFixed(0)} km): ${Math.round(st.s.wind_kmh)} km/h${st.s.gust_kmh != null ? `, gusts ${Math.round(st.s.gust_kmh)}` : ''} · forecast ${Math.round(fc)} km/h${st.s.wind_kmh > fc * 1.4 && st.s.wind_kmh - fc >= 8 ? ' — <strong>windier than forecast</strong>' : ''}${h.measuredWind ? ' (the app is using the measured wind for now)' : ''}</span>` : '';
-    rows.push(['💨', 'Wind', sp == null ? 'No forecast' : `${strength}${dirWords ? `, ${dirWords}` : ''}${h.wind_gust != null && h.wind_gust > 40 ? ' · <strong>gusty</strong>' : ''}${meas}`]);
+    // BOM's coastal waters forecast was stronger than the model for this hour: say so, with BOM's own words
+    const bf = h.bomFloor, kn = v => Math.round(v / 1.852);
+    const bomLine = bf ? `<br><span class="small muted">BOM forecast for ${esc(bf.zone)}: ${kn(bf.lo)}${bf.hi != null ? `–${kn(bf.hi)}` : '+'} knots (${Math.round(bf.lo)}${bf.hi != null ? `–${Math.round(bf.hi)}` : '+'} km/h) at this time · the model said ${Math.round(bf.model)} km/h, so the app uses ${bf.used >= bf.lo ? "BOM's lower end" : `${Math.round(bf.used)} km/h (at most double the model)`}${bf.text ? ` — “${esc(bf.text)}”` : ''}</span>` : '';
+    rows.push(['💨', 'Wind', sp == null ? 'No forecast' : `${strength}${dirWords ? `, ${dirWords}` : ''}${h.wind_gust != null && h.wind_gust > 40 ? ' · <strong>gusty</strong>' : ''}${bomLine}${meas}`]);
     if (!loc.estuary) {
       const wh = h.wave_height ?? h.swell_height, per = h.wave_period ?? h.swell_period;
       rows.push(['🌊', 'Waves', wh == null ? 'No forecast' : `${fmtHeight(wh)} — ${waveWords(wh)}${per != null && per >= 12 ? ' · <strong>long swell: surges further up the beach and rocks than it looks</strong>' : ''}`]);

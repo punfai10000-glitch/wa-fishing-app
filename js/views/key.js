@@ -205,6 +205,7 @@ export function renderKey(view) {
 
     <div class="card"><h2>Data labels</h2>
       ${row('<span class="tag">measured</span>', 'Measured', 'A real sensor reading (wave buoys, BOM weather stations).')}
+      ${row('<span class="tag">BOM</span>', 'BOM forecast wind', 'Where BOM\'s coastal waters forecast gives stronger wind for that time of day than the model (often the afternoon sea breeze), the app raises the wind to BOM\'s lower end — at most double the model, and never when the wind blows off the land. It never lowers the wind.')}
       ${row('<span class="tag">forecast</span>', 'Forecast', 'From weather and ocean forecast models, updated hourly.')}
       ${row('<span class="tag">estimate</span>', 'Estimate', 'Our rule of thumb (e.g. underwater visibility). Never measured.')}
     </div>

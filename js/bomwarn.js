@@ -51,6 +51,33 @@ export function warningHTML(data, lat, lng, t) {
     Wind and seas can be dangerous for small boats, kayaks and rock fishing. <a href="${esc(data.link || 'https://www.bom.gov.au/wa/warnings/')}" target="_blank" rel="noopener">Full warning on BOM ↗</a></div>`;
 }
 
+// BOM Coastal Waters Forecast winds as an hourly wind floor per zone (pipeline/fetch_bom_cwf.py). The forecasters'
+// own text forecast catches things the ~9-15 km models miss (the afternoon sea breeze). Used only to RAISE Open-Meteo.
+export async function loadBomCwf() {
+  if (!CONFIG.GITHUB_REPO) return null;
+  try {
+    const r = await fetch(`https://raw.githubusercontent.com/${CONFIG.GITHUB_REPO}/live-data/bom_cwf.json?t=${Math.floor(Date.now() / 300000)}`);
+    if (!r.ok) return null;
+    const d = await r.json();
+    return d.fetched_at && Date.now() - Date.parse(d.fetched_at) < 18 * 3600e3 ? d : null;   // older than ~3 issues: ignore
+  } catch { return null; }
+}
+
+// BOM's forecast wind range for the hour containing t (ms) at this point: { zone, lo, hi (km/h), text } or null.
+// Uses the most specific zone (Perth Local Waters before Perth Coast).
+export function bomForecastWind(data, lat, lng, t) {
+  if (!data?.zones) return null;
+  const s = Math.floor(t / 1000);
+  for (const zone of bomZones(lat, lng).slice().reverse()) {
+    const z = data.zones[zone];
+    const row = z?.hours?.find(r => r[0] <= s && s < r[0] + 3600);
+    if (!row) continue;
+    const day = z.days?.find(d => Date.parse(d.start) <= t && t < Date.parse(d.end));
+    return { zone, lo: row[1], hi: row[2], text: day?.text || '' };
+  }
+  return null;
+}
+
 // Per-source data age written by pipeline/check_freshness.py each hour
 export async function loadLiveStatus() {
   if (!CONFIG.GITHUB_REPO) return null;

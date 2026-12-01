@@ -29,6 +29,7 @@ jobs:
       - run: python pipeline/fetch_buoys.py out || echo "::warning::buoys fetch failed — last good file kept"
       - run: python pipeline/fetch_bom_obs.py out || echo "::warning::BOM fetch failed — last good file kept"
       - run: python pipeline/fetch_bom_warnings.py out || echo "::warning::BOM warnings fetch failed — last good file kept"
+      - run: python pipeline/fetch_bom_cwf.py out || echo "::warning::BOM coastal waters forecast fetch failed — last good file kept"
       - run: python pipeline/fetch_tides.py out || echo "::warning::tides fetch failed — last good file kept"
       - run: python pipeline/fetch_clarity.py out || echo "::warning::clarity fetch failed — last good file kept"
         env:

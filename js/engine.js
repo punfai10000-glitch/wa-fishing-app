@@ -65,6 +65,25 @@ export function evaluate(loc, hours, activity, ctx = {}) {
   const legalNote = legalUnchecked ? 'Marine park zones not loaded — can\'t confirm fishing is allowed here'
     : lsNow?.unverified ? `Check the zone map before fishing: ${lsNow.text}`
     : lsNow?.danger ? `Danger: ${lsNow.text.replace(/\.\s*$/, "")}` : null;   // e.g. Penguin Island sandbar (drownings)
+  // BOM's Coastal Waters Forecast (the forecasters' text forecast for this coastal zone) gives a wind range per part
+  // of the day. Where the model is clearly below the LOWER end of BOM's range for that hour, use BOM's lower end.
+  // Only ever raises; each hour uses only BOM's wind for that hour (an afternoon increase never touches the morning),
+  // and never when the wind blows off the land at this spot.
+  if (ctx.bomFloorFn && !loc.estuary) {
+    hours = hours.map(h => {
+      if (h.t < now - HOUR || h.wind_speed == null) return h;
+      const b = ctx.bomFloorFn(loc, h.t);
+      if (!b || b.lo == null || h.wind_speed >= b.lo - 2) return h;
+      // BOM's range is for the open coastal waters. Wind blowing off the land (e.g. the early-morning easterly on the
+      // west coast) is lighter at the shore, so only onshore / along-shore wind (the sea breeze) is raised.
+      if (exposureOf(h.wind_direction, loc.exposure) === 'sheltered') return h;
+      // at most double the model: fixes a sea breeze the model has too weak, but can't turn a calm dawn into a fresh wind
+      const w = Math.min(b.lo, h.wind_speed * 2);
+      if (w < h.wind_speed + 2) return h;
+      const gust = h.wind_gust == null ? null : Math.max(h.wind_gust, Math.min(h.wind_gust * w / Math.max(h.wind_speed, 1), w * 1.4));
+      return { ...h, wind_speed: w, wind_gust: gust, bomFloor: { ...b, model: h.wind_speed, modelGust: h.wind_gust, used: w } };
+    });
+  }
   // Forecast wind is often too low near the coast. If a BOM station close by is MEASURING clearly stronger wind
   // right now, use the measured value for the current hour (only ever raises the wind — never makes it look calmer).
   const meas = ctx.measuredFn?.(loc);

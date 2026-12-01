@@ -9,7 +9,7 @@ import { initSheet, closeSheet } from './sheet.js';
 import { renderLocation } from './views/location.js';
 import { loadCoastPoints, loadCoastConditions, nearestCoastPoint } from './coast.js';
 import { loadBuoys, loadBomObs, nearestStation, nearestBuoy } from './buoys.js';
-import { loadBomWarnings, warningsAt, loadLiveStatus } from './bomwarn.js';
+import { loadBomWarnings, warningsAt, loadLiveStatus, loadBomCwf, bomForecastWind } from './bomwarn.js';
 import { loadTides, loadClarity, clarityAt } from './ocean.js';
 import { loadTargets, seasonGuide, guideCovers } from './targets.js';
 import { zoneHitsFor, legalStatus } from './zones.js';
@@ -22,6 +22,7 @@ export const state = {
   coast: { points: [], byId: {}, fetchedAt: null, errors: [] },
   buoys: null,
   bom: null,
+  bomCwf: null,
   osmSpots: [],
   tapLoc: null, tapCond: null,
   showOsm: store.get('showOsm', true),
@@ -48,7 +49,7 @@ export function evalFor(loc, activity = state.activity) {
     const n = nearestCoastPoint(loc.geometry.coordinates[1], loc.geometry.coordinates[0], 15);
     if (n && state.coast.byId[n.p.id]?.length) { src = state.coast; id = n.p.id; }
   }
-  const key = `${loc.id}|${activity}|${state.species}|${src.fetchedAt}|${id}|${state.bomWarn?.fetched_at || ''}|${state.bom?.generated_at || ''}|${state.buoys?.generated_at || ''}`;
+  const key = `${loc.id}|${activity}|${state.species}|${src.fetchedAt}|${id}|${state.bomWarn?.fetched_at || ''}|${state.bomCwf?.fetched_at || ''}|${state.bom?.generated_at || ''}|${state.buoys?.generated_at || ''}`;
   if (!state.evalCache.has(key)) {
     // satellite water clarity for this spot (used by the spearfishing visibility estimate)
     if (state.clarity && loc._satFor !== (state.clarity.fine?.newest || state.clarity.date)) {
@@ -62,6 +63,7 @@ export function evalFor(loc, activity = state.activity) {
       warningsFn: (l, t) => warningsAt(state.bomWarn, l.geometry.coordinates[1], l.geometry.coordinates[0], t),
       legalFn: (l, a) => legalStatus(state.data.zones, l, a),
       measuredFn: l => measuredWindNear(l),
+      bomFloorFn: (l, t) => bomForecastWind(state.bomCwf, l.geometry.coordinates[1], l.geometry.coordinates[0], t),
       measuredWavesFn: l => measuredWavesNear(l),
       zoneHits: l => zoneHitsFor(state.data.zones, l)
     }));
@@ -125,7 +127,7 @@ function banners() {
   const ls = state.liveStatus;
   if (ls) {
     const runAge = (Date.now() - Date.parse(ls.generated_at)) / 3600e3;
-    const NAMES = { coast_forecast: 'coast forecast', bom_warnings: 'BOM wind warnings', bom_obs: 'BOM measured wind', buoys: 'wave buoys', tides: 'measured tide', clarity: 'water clarity' };
+    const NAMES = { coast_forecast: 'coast forecast', bom_warnings: 'BOM wind warnings', bom_obs: 'BOM measured wind', bom_cwf: 'BOM coastal waters forecast', buoys: 'wave buoys', tides: 'measured tide', clarity: 'water clarity' };
     if (runAge > 3) out.push(['warn', `Live data hasn't updated for ${Math.round(runAge)} hours (the hourly job may be paused). Measured values and warnings may be out of date.`]);
     else {
       const bad = Object.entries(ls.sources || {}).filter(([, v]) => v.state !== 'ok');
@@ -206,13 +208,14 @@ async function refreshConditions(force = false) {
   state.loading = false;
   rerender();
   // Coastline + measured buoys load after the main spots so the app is usable sooner
-  const [coast, buoys, bom, tides, clarity, bomWarn, liveStatus] = await Promise.all([loadCoastConditions(force), loadBuoys(force), loadBomObs(force), loadTides(), loadClarity(), loadBomWarnings(), loadLiveStatus()]);
+  const [coast, buoys, bom, tides, clarity, bomWarn, liveStatus, bomCwf] = await Promise.all([loadCoastConditions(force), loadBuoys(force), loadBomObs(force), loadTides(), loadClarity(), loadBomWarnings(), loadLiveStatus(), loadBomCwf()]);
   state.coast = { points: state.coast.points, ...coast };
   state.buoys = buoys;
   state.bom = bom;
   state.tides = tides;
   state.clarity = clarity;
   state.bomWarn = bomWarn;
+  state.bomCwf = bomCwf;
   state.liveStatus = liveStatus;
   banners();
   rerender();

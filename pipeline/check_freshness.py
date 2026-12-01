@@ -29,6 +29,7 @@ def newest(items, key):
 SOURCES = {
     'coast_forecast': ('coast_forecast.json', lambda d: ts(d.get('generated_at')), 3, True),
     'bom_warnings': ('bom_warnings.json', lambda d: ts(d.get('fetched_at')), 3, True),
+    'bom_cwf': ('bom_cwf.json', lambda d: ts(d.get('fetched_at')), 8, False),
     'bom_obs': ('bom_obs.json', lambda d: newest(d.get('stations'), 'time'), 3, False),
     'buoys': ('buoys.json', lambda d: newest(d.get('buoys'), 'time'), 6, False),
     'tides': ('tides.json', lambda d: max((ts(s['hourly'][-1][0]) for s in d.get('stations', []) if s.get('hourly')), default=None), 6, False),
