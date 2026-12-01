@@ -70,7 +70,16 @@ export function renderKey(view) {
       ${row('<span style="font-size:24px">📍</span>', 'A place you searched', 'Your campsite, town or beach. The card shows how far the sea is and the nearest fishing spots.')}
     </div>
 
-    <div class="card"><h2>Score now vs best time</h2>
+    <div class="card"><h2>Spear map (Spear tab)</h2>
+      <p class="small">The Spear map is kept clean so the reef shows through. Tap a dot, a zone or the water for the name, the rules and the score.</p>
+      ${row('<span class="sp-dot st-ok" style="display:inline-block"></span>', 'Green dot', 'Spearfishing allowed here (normal rules).')}
+      ${row('<span class="sp-dot st-care" style="display:inline-block"></span>', 'Amber dot', 'Check the rules first — a marina or boat harbour, or a council beach whose rules aren\'t checked yet.')}
+      ${row('<span class="sp-dot st-ban" style="display:inline-block"></span>', 'Red dot', 'No spearfishing (sanctuary, no-spear zone, council ban, no-swimming area).')}
+      ${row('<span class="sp-dot st-ok dim" style="display:inline-block"></span>', 'Faded dot', 'Allowed, but not safe or too dark at the chosen time.')}
+      ${row('<span class="sp-cluster st-ok" style="display:inline-grid">4</span>', 'Number bubble', 'Several spots close together — colour of the best one. Tap to zoom in.')}
+      ${row('<span style="display:inline-block;width:28px;height:12px;background:rgba(255,59,48,.12);border:1.5px solid #ff3b30"></span>', 'Light red area', 'No spearfishing. Small zones and marinas appear when you zoom in close.')}
+      <p class="small">Spots · Zones · Weather (under the Spear button) switch the dots, the zones and the wind and current animation on or off.</p></div>
+        <div class="card"><h2>Score now vs best time</h2>
       <p class="small">When you open a spot, the top line is the score <strong>right now</strong> (or at the time on the slider): e.g. <span class="pill good">Good 84</span>. The line under it, ⏱ <strong>Best time in the next 24 h: tomorrow 4–6 am (about 88)</strong>, is a different, later time. The two numbers are never mixed: drag the time slider to that time to see its own score.</p>
     </div>
 

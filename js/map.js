@@ -49,7 +49,7 @@ const LAYERS = [
   { group: 'Marine conditions', id: 'buoys', label: 'Wave buoys (measured)', note: 'Transport WA buoys; green < 1 h old, orange 1–3 h, red older' },
   { group: 'Marine conditions', id: 'windFlow', label: 'Wind animation', note: 'Forecast — streaks follow the wind (white light → red strong)' },
   { group: 'Marine conditions', id: 'swellFlow', label: 'Swell lines', note: 'Forecast — sea tinted by swell height, slow crests show its direction, labels e.g. 1.8 m · 13 s SW (zoom in)' },
-  { group: 'Marine conditions', id: 'currentFlow', label: 'Water movement (currents)', note: 'Forecast — streaks follow the ocean current: green slow, yellow moderate, orange strong, red too strong to dive. On by default in Spear. Offshore drift only — rips near the beach are too small for any forecast.' },
+  { group: 'Marine conditions', id: 'currentFlow', label: 'Water movement (currents)', note: 'Forecast — streaks follow the ocean current: green slow, yellow moderate, orange strong, red too strong to dive. In Spear, the Weather pill switches it on. Offshore drift only — rips near the beach are too small for any forecast.' },
   { group: 'Marine conditions', id: 'wind', label: 'Wind speed labels', note: 'Forecast km/h with direction (zoom in)' },
   { group: 'Marine conditions', id: 'waves', label: 'Wave height labels', note: 'Forecast metres with direction (zoom in)' },
   { group: 'Marine conditions', id: 'sst', label: 'Sea temperature', note: 'Coloured dots with °C all along the coast (blue cold → red warm). Forecast model.' },
@@ -83,7 +83,7 @@ export const viewOn = () => lite() ? { ...viewOnFull(), windFlow: false, swellFl
 const viewOnFull = () => { const on = layerOn(); return isWeatherView()
   ? { ...on, coast: false, zones: false, incidents: false, tackle: false, fuel: false, toilets: false, food24: false, parking: false,
       windFlow: true, swellFlow: true, wind: true, waves: true, buoys: true, sst: true, currentFlow: on.currentFlow === true }
-  : { ...on, currentFlow: on.currentFlow ?? state.activity === 'spear' }; };
+  : { ...on, currentFlow: on.currentFlow === true }; };   // 1 Dec 2026: off by default in Spear too (quick 'Weather' pill)
 const setLayer = (k, v) => store.set('layers', { ...layerOn(), [k]: v });
 
 export function getMap() { return map; }
@@ -109,8 +109,27 @@ function hatch(color, tint = 'rgba(255,59,48,.2)') {   // diagonal stripes, so "
   g.beginPath(); g.moveTo(-2, 12); g.lineTo(12, -2); g.moveTo(-2, 2); g.lineTo(2, -2); g.moveTo(8, 12); g.lineTo(12, 8); g.stroke();
   return (hatchCache[key] = g.createPattern(c, 'repeat'));
 }
+// Spear map is kept clean (1 Dec 2026): compact status dots, clusters when zoomed out, see-through zones, no text on the water
+const spearClean = () => state.activity === 'spear' && !isWeatherView();
+// largest side of a zone's bounding box in metres (cached on the feature) — small zones wait until you zoom in
+function extentM(f) {
+  if (f._ext != null) return f._ext;
+  let a = 90, b = -90, c = 180, d = -180;
+  const walk = x => { if (typeof x[0] === 'number') { a = Math.min(a, x[1]); b = Math.max(b, x[1]); c = Math.min(c, x[0]); d = Math.max(d, x[0]); } else x.forEach(walk); };
+  walk(f.geometry?.coordinates || []);
+  return (f._ext = Math.max((b - a) * 111e3, (d - c) * 111e3 * Math.cos((a + b) / 2 * Math.PI / 180)));
+}
 function zoneStyle(f) {
   const p = f.properties || {}, act = state.activity;
+  if (spearClean()) {
+    const z = map ? map.getZoom() : 10, small = extentM(f) < 800;
+    if (p.marina) return z >= 14 ? { stroke: true, color: '#f5a524', weight: 1, opacity: 0.85, fillColor: '#f5a524', fillOpacity: 0.12, dashArray: '3 3' } : { stroke: false, fill: false };
+    if (p.quiet || (small && z < 14)) return { stroke: false, fill: false };
+    if (p.danger && !bannedFor(p, act)) return { stroke: true, color: '#ffd60a', weight: 1.5, opacity: 0.9, fillColor: '#ffd60a', fillOpacity: 0.12, dashArray: '6 4' };
+    // council beach strips and no-swimming areas follow the shore (the coast line is already red/purple there): fill only, no ladder of edges
+    if (bannedFor(p, act) && p.local_law_id && p.zone_type === 'restricted') return { stroke: false, fillColor: '#ff3b30', fillOpacity: 0.12 };
+    if (bannedFor(p, act)) return { stroke: true, color: '#ff3b30', weight: 1.5, opacity: 0.9, fillColor: '#ff3b30', fillOpacity: 0.12, dashArray: p.approx ? '6 4' : null };
+  }
   if (p.quiet) return { stroke: false, fill: false };   // rules-not-checked placeholders: in the tap card only, not on the map
   if (p.danger && !bannedFor(p, act)) return { stroke: true, color: '#ffd60a', weight: 3, opacity: 0.95, fillColor: hatch('rgba(255,214,10,.8)', 'rgba(255,214,10,.15)'), fillOpacity: 1, dashArray: '6 4' };   // drowning risk (Penguin Island sandbar)
   if (bannedFor(p, act)) return { stroke: true, color: '#ff3b30', weight: 3, opacity: 0.95, fillColor: hatch('rgba(255,59,48,.85)'), fillOpacity: 1, dashArray: p.approx ? '8 5' : null };
@@ -124,6 +143,7 @@ function zoneStyle(f) {
 function zoneHaloStyle(f) {
   const p = f.properties || {};
   if (!map || !bannedFor(p, state.activity) || map.getZoom() < 12) return { stroke: false, fill: false };
+  if (spearClean()) return { stroke: false, fill: false };   // Spear: no stay-clear band over the reef — the tap card still warns within 100 m of an edge
   const c = map.getCenter(), mpp = 40075016.686 * Math.cos(c.lat * Math.PI / 180) / Math.pow(2, map.getZoom() + 8);
   const w = Math.min(90, Math.max(4, 2 * (p.approx ? 250 : 100) / mpp));   // the stroke is centred on the edge: half outside, half inside
   return { stroke: true, color: '#ffd60a', weight: w, opacity: 0.3, fill: false, lineJoin: 'round' };
@@ -251,7 +271,7 @@ export function initMap() {
   // Zones that only ban the other activity are a thin dashed outline.
   zoneHalo = L.geoJSON(null, { interactive: false, style: zoneHaloStyle }).addTo(map);
   zoneLayer = L.geoJSON(null, { interactive: false, style: zoneStyle }).addTo(map);
-  map.on('zoomend', () => { if (zonesDrawn) { zoneHalo.setStyle(zoneHaloStyle); } });
+  map.on('zoomend', () => { if (zonesDrawn) { zoneHalo.setStyle(zoneHaloStyle); if (spearClean()) zoneLayer.setStyle(zoneStyle); } });
   zoneLabels = L.layerGroup().addTo(map);
   amenityLayer = L.layerGroup().addTo(map);
   initCoastMap(map);
@@ -317,6 +337,22 @@ function buildControls() {
     { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
   });
   document.getElementById('layers-btn').addEventListener('click', openLayersSheet);
+  // Spear quick switches: Spots · Zones · Weather (wind + current animation)
+  document.getElementById('spear-pills')?.addEventListener('click', e => {
+    const b = e.target.closest('[data-pill]'); if (!b) return;
+    const on = layerOn(), k = b.dataset.pill;
+    if (k === 'weather') { const v = !(on.windFlow || on.currentFlow); store.set('layers', { ...on, windFlow: v, currentFlow: v }); }
+    else store.set('layers', { ...on, [k]: !on[k] });
+    applyLayers(); refreshMap();
+  });
+}
+function syncPills(on) {
+  const bar = document.getElementById('spear-pills'); if (!bar) return;
+  bar.hidden = !spearClean();
+  for (const b of bar.querySelectorAll('[data-pill]')) {
+    const k = b.dataset.pill, v = k === 'weather' ? !!(on.windFlow || on.currentFlow) : !!on[k];
+    b.setAttribute('aria-pressed', String(v));
+  }
 }
 
 // ---- Layers & "what to show" — one bottom sheet -------------------------------------
@@ -507,6 +543,17 @@ function markSelected() {
   document.querySelectorAll('.leaflet-marker-pane .mk-wrap').forEach(w => w.classList.toggle('selected', w.dataset.loc === state.selectedId));
 }
 
+const spearStatusCache = new Map();   // OSM spot id|Perth day -> ok/care/ban (zones don't change within a day)
+function spearDot({ loc, ev, st, dim }) {
+  const L = window.L, [lng, lat] = loc.geometry.coordinates;
+  const label = { ok: 'spearfishing allowed', care: 'check the rules first', ban: 'no spearfishing' }[st];
+  const m = L.marker([lat, lng], { locId: loc.id, keyboard: true, zIndexOffset: 1000, title: `${loc.name}: ${label}${dim ? ' — not safe / dark at this time' : ''}`, alt: loc.name,
+    icon: L.divIcon({ className: loc.osm ? 'mk-wrap osm' : 'mk-wrap', html: `<div class="sp-dot st-${st}${dim ? ' dim' : ''}" aria-hidden="true"></div>`, iconSize: [22, 22], iconAnchor: [11, 11] }) });
+  m.on('click', () => openSpotSheet(loc));
+  m.on('add', () => { const el = m.getElement(); if (el) { el.dataset.loc = loc.id; el.classList.toggle('selected', loc.id === state.selectedId); } });
+  return m;
+}
+
 function applyLayers() {
   const on = viewOn();
   // Satellite = Sentinel-2, plus Landgate aerial photos from zoom 12 when "Sharp aerial photos" is on
@@ -558,6 +605,7 @@ export function refreshMap() {
   const L = window.L;
   const on = viewOn();
   updateLegend(on);
+  syncPills(on);
   syncClarity(on);
   if (lastView !== (state.mapView || 'spots')) { lastView = state.mapView || 'spots'; renderAmenities(); }
   markerLayer.clearLayers();
@@ -572,6 +620,7 @@ export function refreshMap() {
     .filter(loc => !loc.osm || (zoom >= (lite() ? 13 : 12) && bounds.contains([loc.geometry.coordinates[1], loc.geometry.coordinates[0]])))
     .map(loc => { const ev = evalFor(loc); return { loc, ev, hr: hourRow(ev) }; })
     .sort((a, b) => (a.loc.osm ? 1 : 0) - (b.loc.osm ? 1 : 0) || (b.hr?.score ?? -1) - (a.hr?.score ?? -1));
+  const spear = spearClean(), clusters = [];
   for (const { loc, ev, hr } of cand) {
     if (isWeatherView() || !on.spots) break;   // Weather view or spots switched off: no spot pins
     if (ev.applicable === false) continue;   // e.g. beach spots in Spear mode: don't clutter the map
@@ -580,6 +629,22 @@ export function refreshMap() {
       if (!t || !(t.level === 'good' || t.level === 'possible')) continue;
     }
     const pt = map.latLngToContainerPoint([loc.geometry.coordinates[1], loc.geometry.coordinates[0]]);
+    if (spear) {   // compact status dot: green allowed · amber rules to check (marinas, councils) · red banned; faded = not safe / dark now
+      const ls = legalStatus(state.data.zones, loc, 'spear', { t: selectedTime() });
+      const st = ls.state === 'blocked' || hr?.blockKind === 'legal' ? 'ban' : ls.state === 'caution' ? 'care' : 'ok';
+      const dim = !!hr && hr.blocked && hr.blockKind !== 'legal';
+      const item = { loc, ev, hr, st, dim, pt };
+      if (zoom < 12) {   // zoomed out: group pins within ~56 px into one bubble with a count (tap to zoom in)
+        const c = clusters.find(c => Math.abs(c.pt.x - pt.x) < 56 && Math.abs(c.pt.y - pt.y) < 56);
+        if (c) { c.items.push(item); continue; }
+        clusters.push({ pt, items: [item] }); continue;
+      }
+      if (placed.some(q => Math.abs(q.x - pt.x) < 22 && Math.abs(q.y - pt.y) < 22) && zoom < 16) continue;
+      placed.push(pt);
+      pinsLL.push([loc.geometry.coordinates[1], loc.geometry.coordinates[0], 22, false]);
+      markerLayer.addLayer(spearDot(item));
+      continue;
+    }
     if ((loc.osm ? zoom < 16 : zoom < 12) && placed.some(q => Math.abs(q.x - pt.x) < 40 && Math.abs(q.y - pt.y) < 40 + (on.sst ? 16 : 0))) continue;
     placed.push(pt);
     pinsLL.push([loc.geometry.coordinates[1], loc.geometry.coordinates[0], loc.osm ? 30 : 38, !!(on.sst && ev?.current?.hour)]);
@@ -597,6 +662,32 @@ export function refreshMap() {
     m.on('add', () => { const el = m.getElement(); if (el) { el.dataset.loc = loc.id; el.classList.toggle('selected', loc.id === state.selectedId); } });
     markerLayer.addLayer(m);
   }
+  // Spear zoomed out (zoom 8-11): OpenStreetMap spearfishing spots go into the bubbles too (rules check only, no forecast
+  // score per spot — the bubble is about where you may spear; tap in to see each spot's conditions)
+  if (spear && on.spots && zoom < 12 && zoom >= 8 && !state.targetSpecies) {
+    const vb = map.getBounds().pad(0.1), day = new Date(selectedTime() + 8 * 3600e3).toISOString().slice(0, 10);
+    for (const loc of state.osmSpots || []) {
+      if (!loc.activities?.includes('spear')) continue;
+      const [lng, lat] = loc.geometry.coordinates; if (!vb.contains([lat, lng])) continue;
+      const k = `${loc.id}|${day}`;
+      let st = spearStatusCache.get(k);
+      if (!st) { const ls = legalStatus(state.data.zones, loc, 'spear', { t: selectedTime() }); st = ls.state === 'blocked' ? 'ban' : ls.state === 'caution' ? 'care' : 'ok'; spearStatusCache.set(k, st); }
+      const pt = map.latLngToContainerPoint([lat, lng]), item = { loc, st, dim: false, pt };
+      const c = clusters.find(c => Math.abs(c.pt.x - pt.x) < 56 && Math.abs(c.pt.y - pt.y) < 56);
+      if (c) c.items.push(item); else clusters.push({ pt, items: [item] });
+    }
+  }
+  for (const c of clusters) {   // Spear, zoomed out
+    if (c.items.length === 1) { markerLayer.addLayer(spearDot(c.items[0])); continue; }
+    const n = c.items.length, best = ['ok', 'care', 'ban'].find(s => c.items.some(i => i.st === s));
+    const ll = map.containerPointToLatLng([c.items.reduce((a, i) => a + i.pt.x, 0) / n, c.items.reduce((a, i) => a + i.pt.y, 0) / n]);
+    const counts = ['ok', 'care', 'ban'].map(s => c.items.filter(i => i.st === s).length);
+    const m = L.marker(ll, { keyboard: true, zIndexOffset: 1000, title: `${n} spots: ${counts[0]} allowed, ${counts[1]} check rules, ${counts[2]} not allowed — tap to zoom in`,
+      icon: L.divIcon({ className: 'mk-wrap', html: `<div class="sp-cluster st-${best}" aria-hidden="true">${n}</div>`, iconSize: [30, 30], iconAnchor: [15, 15] }) });
+    m.on('click', () => map.flyTo(ll, Math.min(zoom + 2, 13), { duration: 0.6 }));
+    markerLayer.addLayer(m);
+    pinsLL.push([ll.lat, ll.lng, 30, false]);
+  }
   zoneLabels.clearLayers();
   const zkey = on.zones && state.data?.zones?.features?.length ? state.data.zones : null;
   if (zkey !== zonesDrawn) {   // polygons only redrawn when they change
@@ -606,7 +697,7 @@ export function refreshMap() {
   } else if (zkey && zoneStyledFor !== state.activity) { zoneLayer.setStyle(zoneStyle); zoneHalo.setStyle(zoneHaloStyle); zoneStyledFor = state.activity; }
   if (zkey) {
     // names on the water when zoomed in, so you can see exactly which zone you are looking at
-    if (map.getZoom() >= 13) {
+    if (map.getZoom() >= 13 && !spearClean()) {   // Spear: no names on the water — tap the zone for its card
       const vb = map.getBounds();
       const zroom = boxes(2), seenLbl = new Set();
       // the search bar, buttons, time slider and key float over the map — keep zone names out from under them
@@ -688,8 +779,12 @@ async function renderAmenities() {
 function updateLegend(on) {
   const parts = [];
   const dot = (c, t) => `<span><i class="dot ${c}"></i>${t}</span>`;
-  if (on.spots && !isWeatherView()) parts.push('<div class="lg-h">Spots & coast</div>' + [['good', 'Good 70+'], ['fair', 'Fair 40–69'], ['poor', 'Poor &lt;40'], ['blk-legal', 'Not allowed'], ['blk-safety', 'Not safe'], ['unknown', 'Unknown']].map(([c, t]) => dot(c, t)).join('') + '<span class="muted">dashed pin = lower confidence</span>');
-  if (on.zones) parts.push('<div class="lg-h">Rules (tap inside for the exact rules)</div><span><i class="key-zone sanct" style="width:16px;height:10px"></i> No fishing</span><span><i class="key-zone restr" style="width:16px;height:10px"></i> Special rules</span><span><i class="key-zone permit" style="width:16px;height:10px"></i> Spearfishing area</span><span><i class="key-zone gear" style="width:16px;height:10px"></i> Gear / species rules</span><span><i class="key-zone park" style="width:16px;height:10px"></i> Marine park edge</span>');
+  if (on.spots && spearClean()) parts.push('<div class="lg-h">Spearfishing spots (tap one for name, rules and score)</div>'
+    + '<span><i class="dot" style="background:#30d158"></i>Allowed</span><span><i class="dot" style="background:#f5a524"></i>Check rules (marina, council)</span><span><i class="dot" style="background:#ff3b30"></i>Not allowed</span>'
+    + '<span class="muted">faded = not safe or dark at this time · numbers = several spots, tap to zoom in · ★ = best stretch</span>');
+  else if (on.spots && !isWeatherView()) parts.push('<div class="lg-h">Spots & coast</div>' + [['good', 'Good 70+'], ['fair', 'Fair 40–69'], ['poor', 'Poor &lt;40'], ['blk-legal', 'Not allowed'], ['blk-safety', 'Not safe'], ['unknown', 'Unknown']].map(([c, t]) => dot(c, t)).join('') + '<span class="muted">dashed pin = lower confidence</span>');
+  if (on.zones && spearClean()) parts.push('<div class="lg-h">Zones (tap inside for the exact rules)</div><span><i class="dot" style="background:rgba(255,59,48,.35);border:1px solid #ff3b30;border-radius:2px"></i>No spearfishing</span><span><i class="dot" style="background:rgba(245,165,36,.3);border:1px dashed #f5a524;border-radius:2px"></i>Marina (zoom in)</span><span class="muted">small zones appear when you zoom in</span>');
+  else if (on.zones) parts.push('<div class="lg-h">Rules (tap inside for the exact rules)</div><span><i class="key-zone sanct" style="width:16px;height:10px"></i> No fishing</span><span><i class="key-zone restr" style="width:16px;height:10px"></i> Special rules</span><span><i class="key-zone permit" style="width:16px;height:10px"></i> Spearfishing area</span><span><i class="key-zone gear" style="width:16px;height:10px"></i> Gear / species rules</span><span><i class="key-zone park" style="width:16px;height:10px"></i> Marine park edge</span>');
   if (on.buoys) parts.push('<div class="lg-h">Buoys (measured)</div><span style="color:#30d158">■ under 1 h old</span><span style="color:#f5a524">■ 1–3 h</span><span style="color:#e5484d">■ older — not current</span>');
   if (on.depth) parts.push('<div class="lg-h">Water depth</div>' + DEPTH_BANDS.map(([max, c], i) => `<span><i class="dot" style="background:rgb(${c.join(',')});border-radius:2px"></i>${i ? DEPTH_BANDS[i - 1][0] : 0}${max === Infinity ? '+' : '–' + max} m</span>`).join('') + '<span class="muted">zoom in for survey detail</span>');
   if (on.waves) parts.push('<div class="lg-h">Wave height (arrows point where waves go)</div>' + [[0.3, 'under 0.5 m calm'], [0.7, '0.5–1 m small'], [1.2, '1–1.5 m moderate'], [2, '1.5–2.5 m big'], [3, '2.5 m+ very big']].map(([v, t]) => `<span><i class="dot" style="background:${waveColor(v)}"></i>${t}</span>`).join(''));

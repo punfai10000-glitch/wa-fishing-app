@@ -113,7 +113,8 @@ export function refreshCoastMap() {
     const sh = shoreData();
     const rows = pts.map(p => hasData ? hourAt(evalFor(p), t) : null);
     const bandOf = r => r?.blocked ? `blk-${r.blockKind || 'safety'}` : r?.score != null ? band(r.score) : 'unknown';
-    const weight = map.getZoom() >= 10 ? 8 : 5;
+    const spearMap = state.activity === 'spear' && state.mapView !== 'weather';   // Spear map is kept clean: thinner coast line
+    const weight = spearMap ? (map.getZoom() >= 10 ? 4 : 3) : map.getZoom() >= 10 ? 8 : 5;
     if (sh?.lines.length && !sh.precise && map.getZoom() >= 12) {
       // rough bundled coastline is ~1 km out at this zoom: don't draw a misleading line (tap for details)
     } else if (sh?.lines.length) {
@@ -281,8 +282,10 @@ export function refreshCoastMap() {
       // tapping the label opens the SAME stretch and score it shows (it used to fall through to the map
       // and report a different point)
       const lbl = act === 'spear' ? 'Best for spearfishing' : 'Best for fishing';
-      L.marker([p.geometry.coordinates[1], p.geometry.coordinates[0]], { keyboard: true, zIndexOffset: 1500, title: `${lbl} at the chosen time`,
-        icon: L.divIcon({ className: 'best-pin', html: `<span>★ ${lbl} ${r.score}</span>`, iconSize: [150, 28], iconAnchor: [75 - o[0], 34 - o[1]] }) })
+      const compact = act === 'spear' && state.mapView !== 'weather';   // Spear: a small star, the words and score are in the card
+      L.marker([p.geometry.coordinates[1], p.geometry.coordinates[0]], { keyboard: true, zIndexOffset: 1500, title: `${lbl} at the chosen time (${r.score})`,
+        icon: compact ? L.divIcon({ className: 'best-pin best-star', html: '<span>★</span>', iconSize: [26, 26], iconAnchor: [13, 30] })
+          : L.divIcon({ className: 'best-pin', html: `<span>★ ${lbl} ${r.score}</span>`, iconSize: [150, 28], iconAnchor: [75 - o[0], 34 - o[1]] }) })
         .on('click', () => openBestSheet(p, r)).addTo(bestLayer);
     }
   }

@@ -652,3 +652,22 @@ details.guide summary { cursor:pointer; list-style:none; } details.guide summary
   .habitat-legend { top: calc(10px + var(--safe-t)) !important; }
   .habitat-legend.clarity-legend { top: calc(10px + var(--safe-t)) !important; }
 }
+
+/* ---- Spear map, kept clean (1 Dec 2026): status dots, clusters, quick pills ---- */
+.sp-dot { width: 16px; height: 16px; margin: 3px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.55), 0 1px 4px rgba(0,0,0,.5); cursor: pointer; }
+.sp-dot.st-ok, .sp-cluster.st-ok { background: #30d158; }
+.sp-dot.st-care, .sp-cluster.st-care { background: #f5a524; }
+.sp-dot.st-ban, .sp-cluster.st-ban { background: #ff3b30; }
+.sp-dot.dim { opacity: .5; border-style: dashed; }
+.mk-wrap.osm .sp-dot { width: 12px; height: 12px; margin: 5px; border-width: 1.5px; }
+.mk-wrap.selected .sp-dot { box-shadow: 0 0 0 3px #4fd1ff, 0 1px 6px rgba(0,0,0,.6); }
+.sp-cluster { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.55), 0 1px 5px rgba(0,0,0,.5);
+  display: grid; place-items: center; font: 700 12px/1 system-ui, sans-serif; color: #04121f; cursor: pointer; }
+.sp-cluster.st-ban { color: #fff; }
+.best-pin.best-star span { width: 22px; height: 22px; padding: 0; border-radius: 50%; display: grid; place-items: center; font-size: 13px; pointer-events: auto; cursor: pointer; }
+.pillbar { display: flex; gap: 6px; flex: 1 1 100%; }
+.pillbar[hidden] { display: none; }
+.pillbar button { flex: 1; min-width: 0; white-space: nowrap; padding: 0 6px; min-height: 34px; border-radius: 17px; border: 1px solid rgba(255,255,255,.25); background: rgba(10,22,34,.82); color: #cfe3f5;
+  font: 600 13px/1 system-ui, sans-serif; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.pillbar button[aria-pressed="true"] { background: #0a84ff; border-color: #0a84ff; color: #fff; }
+.pillbar button[aria-pressed="true"]::before { content: '✓ '; }
