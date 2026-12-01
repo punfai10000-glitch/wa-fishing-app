@@ -8,23 +8,11 @@ jobs:
     steps:
       - run: |
           python3 - <<'PY'
-          import ftplib, json, urllib.request
+          import ftplib, io
           f = ftplib.FTP('ftp.bom.gov.au', timeout=60); f.login()
-          print('===== /anon/gen', f.nlst('/anon/gen'))
-          print('===== /anon', f.nlst('/anon'))
-          names = f.nlst('/anon/gen/fwo')
-          print('===== fwo IDW', [n.split('/')[-1] for n in names if '/IDW' in n])
-          H = {"User-Agent": "wa-fishing-app (github.com/punfai10000-glitch/wa-fishing-app)", "Origin": "https://punfai10000-glitch.github.io"}
-          def get(u):
-              r = urllib.request.urlopen(urllib.request.Request(u, headers=H), timeout=30)
-              print('URL', u, r.status, 'ACAO=', r.headers.get('Access-Control-Allow-Origin'))
-              return json.load(r)
-          try:
-              loc = get('https://api.weather.bom.gov.au/v1/locations?search=-32.06,115.74')
-              print(json.dumps(loc)[:600])
-              gh = 'qd66hu'
-              for kind in ['forecasts/hourly', 'forecasts/3-hourly', 'forecasts/daily']:
-                  j = get(f'https://api.weather.bom.gov.au/v1/locations/{gh}/{kind}')
-                  print(json.dumps(j.get('metadata')), json.dumps(j['data'][:3] if isinstance(j['data'], list) else j['data'])[:1500])
-          except Exception as e: print('API ERR', e)
+          for p in ['/anon/gen/Notification_of_file_removal.txt', '/anon/gen/README']:
+              b = io.BytesIO(); f.retrbinary('RETR ' + p, b.write); print('=====', p); print(b.getvalue().decode('latin-1')[:4000])
+          for d in ['/anon/gen/nwp', '/anon/gen/difacs']:
+              L = []; f.dir(d, L.append); print('=====', d, len(L)); print('\n'.join(L[:80]))
+          b = io.BytesIO(); f.retrbinary('RETR /anon/gen/fwo/IDW11160.xml', b.write); print('===== IDW11160.xml'); print(b.getvalue().decode('utf-8')[:5000])
           PY
