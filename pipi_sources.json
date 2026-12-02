@@ -1,0 +1,3578 @@
+{
+ "fetched_at": "2026-12-02T01:43:02Z",
+ "box": {
+  "s": -35.3,
+  "n": -33.25,
+  "w": 114.95,
+  "e": 124.5
+ },
+ "candidates": [
+  {
+   "name": "Cosy Corner (West)",
+   "osm": [
+    "node/316592852"
+   ],
+   "lng": 117.64369,
+   "lat": -35.06451,
+   "waves": {
+    "daily_max_median_m": 2.96,
+    "daily_max_p90_m": 4.54,
+    "cell": [
+     -35.125,
+     117.625015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Mindalong Beach",
+   "osm": [
+    "node/1791347364"
+   ],
+   "lng": 115.61746,
+   "lat": -33.35891,
+   "waves": {
+    "daily_max_median_m": 1.14,
+    "daily_max_p90_m": 2.08,
+    "cell": [
+     -33.291668,
+     115.625015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "10 Mile Lagoon",
+   "osm": [
+    "node/7021524676"
+   ],
+   "lng": 121.75291,
+   "lat": -33.88337,
+   "waves": {
+    "daily_max_median_m": 2.06,
+    "daily_max_p90_m": 3.34,
+    "cell": [
+     -33.875,
+     121.79167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Meelup Beach",
+   "osm": [
+    "node/13061074397",
+    "way/185578231",
+    "way/371156462"
+   ],
+   "lng": 115.08758,
+   "lat": -33.57364,
+   "waves": {
+    "daily_max_median_m": 1.74,
+    "daily_max_p90_m": 3.14,
+    "cell": [
+     -33.541668,
+     115.125015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Koombana Bay Beach",
+   "osm": [
+    "way/46738450",
+    "way/93476900"
+   ],
+   "lng": 115.64714,
+   "lat": -33.32001,
+   "waves": {
+    "daily_max_median_m": 1.14,
+    "daily_max_p90_m": 2.08,
+    "cell": [
+     -33.291668,
+     115.625015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Kabbijgup Beach",
+   "osm": [
+    "way/70388155",
+    "way/140776310"
+   ],
+   "lng": 115.01447,
+   "lat": -33.58386,
+   "waves": {
+    "daily_max_median_m": 2.04,
+    "daily_max_p90_m": 3.6,
+    "cell": [
+     -33.625,
+     115.04167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Yallingup Beach",
+   "osm": [
+    "way/70946851",
+    "way/141893702"
+   ],
+   "lng": 115.02703,
+   "lat": -33.63443,
+   "waves": {
+    "daily_max_median_m": 2.04,
+    "daily_max_p90_m": 3.6,
+    "cell": [
+     -33.625,
+     115.04167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Smiths Beach",
+   "osm": [
+    "way/71185218",
+    "way/142370436"
+   ],
+   "lng": 115.01681,
+   "lat": -33.65877,
+   "waves": {
+    "daily_max_median_m": 2.04,
+    "daily_max_p90_m": 3.6,
+    "cell": [
+     -33.625,
+     115.04167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Misery Beach",
+   "osm": [
+    "way/76701133",
+    "way/153402266"
+   ],
+   "lng": 117.96751,
+   "lat": -35.0957,
+   "waves": {
+    "daily_max_median_m": 2.62,
+    "daily_max_p90_m": 3.96,
+    "cell": [
+     -35.125,
+     117.95836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Fisheries Beach",
+   "osm": [
+    "way/76712455",
+    "way/153424910"
+   ],
+   "lng": 117.925,
+   "lat": -35.0565,
+   "waves": {
+    "daily_max_median_m": 2.12,
+    "daily_max_p90_m": 3.06,
+    "cell": [
+     -35.041668,
+     117.95836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Goode Beach",
+   "osm": [
+    "way/76727619",
+    "way/153455238"
+   ],
+   "lng": 117.93668,
+   "lat": -35.0752,
+   "waves": {
+    "daily_max_median_m": 2.12,
+    "daily_max_p90_m": 3.06,
+    "cell": [
+     -35.041668,
+     117.95836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Outer Bramble Beach",
+   "osm": [
+    "way/76742832",
+    "way/153485664"
+   ],
+   "lng": 117.91872,
+   "lat": -35.04758,
+   "waves": {
+    "daily_max_median_m": 2.12,
+    "daily_max_p90_m": 3.06,
+    "cell": [
+     -35.041668,
+     117.95836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Cheyne Beach",
+   "osm": [
+    "way/76801155",
+    "way/153602310"
+   ],
+   "lng": 117.95553,
+   "lat": -35.09393,
+   "waves": {
+    "daily_max_median_m": 2.62,
+    "daily_max_p90_m": 3.96,
+    "cell": [
+     -35.125,
+     117.95836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Whalers Beach",
+   "osm": [
+    "way/76802219",
+    "way/153604438"
+   ],
+   "lng": 117.94629,
+   "lat": -35.09182,
+   "waves": {
+    "daily_max_median_m": 2.62,
+    "daily_max_p90_m": 3.96,
+    "cell": [
+     -35.125,
+     117.95836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Salmon Holes Beach",
+   "osm": [
+    "way/76802338",
+    "way/153604676"
+   ],
+   "lng": 117.96853,
+   "lat": -35.10206,
+   "waves": {
+    "daily_max_median_m": 2.62,
+    "daily_max_p90_m": 3.96,
+    "cell": [
+     -35.125,
+     117.95836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Cable Beach",
+   "osm": [
+    "way/76815967",
+    "way/153631934"
+   ],
+   "lng": 117.90649,
+   "lat": -35.11471,
+   "waves": {
+    "daily_max_median_m": 2.9,
+    "daily_max_p90_m": 4.52,
+    "cell": [
+     -35.125,
+     117.875015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Middleton Beach",
+   "osm": [
+    "way/77094610",
+    "way/154189220"
+   ],
+   "lng": 117.92346,
+   "lat": -35.01521,
+   "waves": {
+    "daily_max_median_m": 2.12,
+    "daily_max_p90_m": 3.06,
+    "cell": [
+     -35.041668,
+     117.95836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Emu Point Beach",
+   "osm": [
+    "way/77453175",
+    "way/154906350"
+   ],
+   "lng": 117.94618,
+   "lat": -34.99678,
+   "waves": {
+    "daily_max_median_m": 2.12,
+    "daily_max_p90_m": 3.06,
+    "cell": [
+     -35.041668,
+     117.95836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Emu Beach",
+   "osm": [
+    "way/77453265",
+    "way/154906530"
+   ],
+   "lng": 117.94617,
+   "lat": -34.99948,
+   "waves": {
+    "daily_max_median_m": 2.12,
+    "daily_max_p90_m": 3.06,
+    "cell": [
+     -35.041668,
+     117.95836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Little Beach",
+   "osm": [
+    "way/77488965",
+    "way/154977930"
+   ],
+   "lng": 118.19619,
+   "lat": -34.97388,
+   "waves": {
+    "daily_max_median_m": 2.44,
+    "daily_max_p90_m": 3.66,
+    "cell": [
+     -35.041668,
+     118.20836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Waterfall Beach",
+   "osm": [
+    "way/77489024",
+    "way/154978048"
+   ],
+   "lng": 118.1988,
+   "lat": -34.97515,
+   "waves": {
+    "daily_max_median_m": 2.44,
+    "daily_max_p90_m": 3.66,
+    "cell": [
+     -35.041668,
+     118.20836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Little Tagon Beach",
+   "osm": [
+    "way/156335020",
+    "way/312670040"
+   ],
+   "lng": 123.00298,
+   "lat": -33.87598,
+   "waves": {
+    "daily_max_median_m": 1.32,
+    "daily_max_p90_m": 2.06,
+    "cell": [
+     -33.875,
+     123.04167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Dolphin Cove Beach",
+   "osm": [
+    "way/156335021",
+    "way/312670042"
+   ],
+   "lng": 123.00651,
+   "lat": -33.86918,
+   "waves": {
+    "daily_max_median_m": 1.32,
+    "daily_max_p90_m": 2.06,
+    "cell": [
+     -33.875,
+     123.04167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Yokinup Beach",
+   "osm": [
+    "way/156335022",
+    "way/312670044"
+   ],
+   "lng": 123.12149,
+   "lat": -33.90859,
+   "waves": {
+    "daily_max_median_m": 1.12,
+    "daily_max_p90_m": 1.84,
+    "cell": [
+     -33.875,
+     123.125015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Normans Beach",
+   "osm": [
+    "way/166958380",
+    "way/333916760"
+   ],
+   "lng": 118.21941,
+   "lat": -34.92347,
+   "waves": {
+    "daily_max_median_m": 2.16,
+    "daily_max_p90_m": 3.34,
+    "cell": [
+     -34.958336,
+     118.29167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Bettys Beach",
+   "osm": [
+    "way/167053068",
+    "way/167053070",
+    "way/334106136",
+    "way/334106140"
+   ],
+   "lng": 118.20748,
+   "lat": -34.93586,
+   "waves": {
+    "daily_max_median_m": 2.16,
+    "daily_max_p90_m": 3.34,
+    "cell": [
+     -34.958336,
+     118.29167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Two Peoples Bay Beach",
+   "osm": [
+    "way/167055075",
+    "way/334110150"
+   ],
+   "lng": 118.17689,
+   "lat": -34.95875,
+   "waves": {
+    "daily_max_median_m": 2.44,
+    "daily_max_p90_m": 3.66,
+    "cell": [
+     -35.041668,
+     118.20836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Dillion Beach",
+   "osm": [
+    "way/169306741",
+    "way/338613482"
+   ],
+   "lng": 119.31581,
+   "lat": -34.44825,
+   "waves": {
+    "daily_max_median_m": 1.96,
+    "daily_max_p90_m": 2.84,
+    "cell": [
+     -34.541668,
+     119.29167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Little Boat Harbour",
+   "osm": [
+    "way/169326373",
+    "way/338652746"
+   ],
+   "lng": 119.36267,
+   "lat": -34.46955,
+   "waves": {
+    "daily_max_median_m": 2.26,
+    "daily_max_p90_m": 3.36,
+    "cell": [
+     -34.541668,
+     119.375015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Lovers Cove Beach",
+   "osm": [
+    "way/182021316",
+    "way/364042632"
+   ],
+   "lng": 121.89418,
+   "lat": -33.87905,
+   "waves": {
+    "daily_max_median_m": 1.96,
+    "daily_max_p90_m": 3.24,
+    "cell": [
+     -33.875,
+     121.875015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Bow Park",
+   "osm": [
+    "way/182021322",
+    "way/364042644"
+   ],
+   "lng": 121.89433,
+   "lat": -33.86317,
+   "waves": {
+    "daily_max_median_m": 1.96,
+    "daily_max_p90_m": 3.24,
+    "cell": [
+     -33.875,
+     121.875015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "West Beach",
+   "osm": [
+    "way/182023190",
+    "way/364046380"
+   ],
+   "lng": 121.87853,
+   "lat": -33.8777,
+   "waves": {
+    "daily_max_median_m": 1.96,
+    "daily_max_p90_m": 3.24,
+    "cell": [
+     -33.875,
+     121.875015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Barkers Inlet Beach",
+   "osm": [
+    "way/182230715",
+    "way/364461430",
+    "way/579386287",
+    "way/1158772574"
+   ],
+   "lng": 121.36461,
+   "lat": -33.81917,
+   "waves": {
+    "daily_max_median_m": 2.04,
+    "daily_max_p90_m": 3.24,
+    "cell": [
+     -33.791668,
+     121.375015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Wylie Head beach",
+   "osm": [
+    "way/182236924",
+    "way/364473848"
+   ],
+   "lng": 121.96363,
+   "lat": -33.83579,
+   "waves": {
+    "daily_max_median_m": 1.8,
+    "daily_max_p90_m": 2.98,
+    "cell": [
+     -33.875,
+     121.95836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Bunker Bay Beach",
+   "osm": [
+    "way/183140219",
+    "way/366280438"
+   ],
+   "lng": 115.04109,
+   "lat": -33.54418,
+   "waves": {
+    "daily_max_median_m": 2.3,
+    "daily_max_p90_m": 3.9,
+    "cell": [
+     -33.541668,
+     115.04167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Salmon Beach",
+   "osm": [
+    "way/183604121",
+    "way/367208242"
+   ],
+   "lng": 121.8559,
+   "lat": -33.88795,
+   "waves": {
+    "daily_max_median_m": 1.96,
+    "daily_max_p90_m": 3.24,
+    "cell": [
+     -33.875,
+     121.875015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Twilight Beach",
+   "osm": [
+    "way/183604125",
+    "way/367208250"
+   ],
+   "lng": 121.83501,
+   "lat": -33.88994,
+   "waves": {
+    "daily_max_median_m": 1.96,
+    "daily_max_p90_m": 3.24,
+    "cell": [
+     -33.875,
+     121.875015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Eagle Bay",
+   "osm": [
+    "way/185622328",
+    "way/371244656"
+   ],
+   "lng": 115.06749,
+   "lat": -33.55772,
+   "waves": {
+    "daily_max_median_m": 2.3,
+    "daily_max_p90_m": 3.9,
+    "cell": [
+     -33.541668,
+     115.04167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "River mouth",
+   "osm": [
+    "way/204016538",
+    "way/408033076"
+   ],
+   "lng": 114.98637,
+   "lat": -33.97034,
+   "waves": {
+    "daily_max_median_m": 3.06,
+    "daily_max_p90_m": 4.7,
+    "cell": [
+     -33.958336,
+     114.95836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Barrons Beach",
+   "osm": [
+    "way/227214253",
+    "way/454428506"
+   ],
+   "lng": 120.03313,
+   "lat": -33.92651,
+   "waves": {
+    "daily_max_median_m": 1.94,
+    "daily_max_p90_m": 2.96,
+    "cell": [
+     -33.958336,
+     120.125015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Waterfall Beach",
+   "osm": [
+    "way/228533435",
+    "way/457066870"
+   ],
+   "lng": 117.26153,
+   "lat": -35.02275,
+   "waves": {
+    "daily_max_median_m": 2.52,
+    "daily_max_p90_m": 3.98,
+    "cell": [
+     -35.041668,
+     117.29167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Lights Beach",
+   "osm": [
+    "way/228535345",
+    "way/457070690"
+   ],
+   "lng": 117.27458,
+   "lat": -35.02254,
+   "waves": {
+    "daily_max_median_m": 2.52,
+    "daily_max_p90_m": 3.98,
+    "cell": [
+     -35.041668,
+     117.29167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Back Beach",
+   "osm": [
+    "way/228562633",
+    "way/457125266"
+   ],
+   "lng": 117.29783,
+   "lat": -35.03013,
+   "waves": {
+    "daily_max_median_m": 2.52,
+    "daily_max_p90_m": 3.98,
+    "cell": [
+     -35.041668,
+     117.29167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Ocean Beach",
+   "osm": [
+    "way/228706910",
+    "way/457413820"
+   ],
+   "lng": 117.33066,
+   "lat": -35.02904,
+   "waves": {
+    "daily_max_median_m": 2.52,
+    "daily_max_p90_m": 3.98,
+    "cell": [
+     -35.041668,
+     117.29167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Anvil Beach",
+   "osm": [
+    "way/228716138",
+    "way/457432276"
+   ],
+   "lng": 117.3621,
+   "lat": -35.02055,
+   "waves": {
+    "daily_max_median_m": 2.5,
+    "daily_max_p90_m": 3.94,
+    "cell": [
+     -35.041668,
+     117.375015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Conto Beach",
+   "osm": [
+    "way/319975895",
+    "way/639951790"
+   ],
+   "lng": 115.00217,
+   "lat": -34.07812,
+   "waves": {
+    "daily_max_median_m": 2.78,
+    "daily_max_p90_m": 4.3,
+    "cell": [
+     -33.958336,
+     115.04167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Connelly Beach",
+   "osm": [
+    "way/320346808",
+    "way/640693616"
+   ],
+   "lng": 114.99812,
+   "lat": -34.06633,
+   "waves": {
+    "daily_max_median_m": 3.06,
+    "daily_max_p90_m": 4.7,
+    "cell": [
+     -33.958336,
+     114.95836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Gnarabup Beach",
+   "osm": [
+    "way/320346809",
+    "way/640693618"
+   ],
+   "lng": 114.9898,
+   "lat": -33.98326,
+   "waves": {
+    "daily_max_median_m": 3.06,
+    "daily_max_p90_m": 4.7,
+    "cell": [
+     -33.958336,
+     114.95836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Deepdene beach",
+   "osm": [
+    "way/320346814",
+    "way/640693628"
+   ],
+   "lng": 115.06822,
+   "lat": -34.29322,
+   "waves": {
+    "daily_max_median_m": 3.32,
+    "daily_max_p90_m": 5.1,
+    "cell": [
+     -34.291668,
+     115.04167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Redgate Beach",
+   "osm": [
+    "way/320346819",
+    "way/640693638"
+   ],
+   "lng": 115.00099,
+   "lat": -34.04343,
+   "waves": {
+    "daily_max_median_m": 2.78,
+    "daily_max_p90_m": 4.3,
+    "cell": [
+     -33.958336,
+     115.04167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Joey's Nose",
+   "osm": [
+    "way/320346828",
+    "way/640693656"
+   ],
+   "lng": 114.99197,
+   "lat": -33.95419,
+   "waves": {
+    "daily_max_median_m": 3.06,
+    "daily_max_p90_m": 4.7,
+    "cell": [
+     -33.958336,
+     114.95836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Boranup Beach",
+   "osm": [
+    "way/320346829",
+    "way/640693658"
+   ],
+   "lng": 115.03235,
+   "lat": -34.18629,
+   "waves": {
+    "daily_max_median_m": 3.28,
+    "daily_max_p90_m": 5.08,
+    "cell": [
+     -34.208336,
+     115.04167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Shelley Beach",
+   "osm": [
+    "way/320791742",
+    "way/641583484"
+   ],
+   "lng": 117.6302,
+   "lat": -35.10976,
+   "waves": {
+    "daily_max_median_m": 2.96,
+    "daily_max_p90_m": 4.54,
+    "cell": [
+     -35.125,
+     117.625015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Salmon Beach",
+   "osm": [
+    "way/325762979",
+    "way/651525958"
+   ],
+   "lng": 116.00069,
+   "lat": -34.80971,
+   "waves": {
+    "daily_max_median_m": 2.36,
+    "daily_max_p90_m": 3.54,
+    "cell": [
+     -34.791668,
+     116.04167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Wilyabrup Beach",
+   "osm": [
+    "way/330160013",
+    "way/660320026"
+   ],
+   "lng": 114.99999,
+   "lat": -33.7908,
+   "waves": {
+    "daily_max_median_m": 2.1,
+    "daily_max_p90_m": 3.86,
+    "cell": [
+     -33.791668,
+     114.95836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Moses Rock North",
+   "osm": [
+    "way/330301458",
+    "way/660602916"
+   ],
+   "lng": 114.99024,
+   "lat": -33.76068,
+   "waves": {
+    "daily_max_median_m": 2.1,
+    "daily_max_p90_m": 3.86,
+    "cell": [
+     -33.791668,
+     114.95836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Moses Rock South",
+   "osm": [
+    "way/332618515",
+    "way/665237030"
+   ],
+   "lng": 114.99283,
+   "lat": -33.77291,
+   "waves": {
+    "daily_max_median_m": 2.1,
+    "daily_max_p90_m": 3.86,
+    "cell": [
+     -33.791668,
+     114.95836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Circus Beach",
+   "osm": [
+    "way/335165989",
+    "way/670331978"
+   ],
+   "lng": 116.71382,
+   "lat": -35.03102,
+   "waves": {
+    "daily_max_median_m": 3.14,
+    "daily_max_p90_m": 4.92,
+    "cell": [
+     -35.041668,
+     116.70836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Shelley Beach",
+   "osm": [
+    "way/335165996",
+    "way/670331992"
+   ],
+   "lng": 116.73942,
+   "lat": -35.03615,
+   "waves": {
+    "daily_max_median_m": 3.14,
+    "daily_max_p90_m": 4.92,
+    "cell": [
+     -35.041668,
+     116.70836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Thompson Cove",
+   "osm": [
+    "way/355534479",
+    "way/711068958"
+   ],
+   "lng": 116.65717,
+   "lat": -35.04753,
+   "waves": {
+    "daily_max_median_m": 3.18,
+    "daily_max_p90_m": 4.96,
+    "cell": [
+     -35.041668,
+     116.625015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Storm Bay",
+   "osm": [
+    "way/361423817",
+    "way/722847634"
+   ],
+   "lng": 115.16836,
+   "lat": -34.34717,
+   "waves": {
+    "daily_max_median_m": 3.1,
+    "daily_max_p90_m": 4.74,
+    "cell": [
+     -34.375,
+     115.20836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Granny's Pool",
+   "osm": [
+    "way/361423828",
+    "way/722847656"
+   ],
+   "lng": 115.16969,
+   "lat": -34.34541,
+   "waves": {
+    "daily_max_median_m": 3.1,
+    "daily_max_p90_m": 4.74,
+    "cell": [
+     -34.375,
+     115.20836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Flinders Bay",
+   "osm": [
+    "way/361423840",
+    "way/722847680"
+   ],
+   "lng": 115.16837,
+   "lat": -34.34286,
+   "waves": {
+    "daily_max_median_m": 3.1,
+    "daily_max_p90_m": 4.74,
+    "cell": [
+     -34.375,
+     115.20836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Ben Dearg Beach",
+   "osm": [
+    "way/363986319",
+    "way/727972638"
+   ],
+   "lng": 118.05529,
+   "lat": -35.00505,
+   "waves": {
+    "daily_max_median_m": 2.06,
+    "daily_max_p90_m": 2.96,
+    "cell": [
+     -35.041668,
+     118.04167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Nanarup Beach",
+   "osm": [
+    "way/363994428",
+    "way/727988856"
+   ],
+   "lng": 118.08485,
+   "lat": -34.99144,
+   "waves": {
+    "daily_max_median_m": 2.22,
+    "daily_max_p90_m": 3.28,
+    "cell": [
+     -35.041668,
+     118.125015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Gardner Beach",
+   "osm": [
+    "way/373013221",
+    "way/746026442"
+   ],
+   "lng": 116.11666,
+   "lat": -34.84516,
+   "waves": {
+    "daily_max_median_m": 3.22,
+    "daily_max_p90_m": 5.1,
+    "cell": [
+     -34.875,
+     116.125015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Aldridge Cove",
+   "osm": [
+    "way/385230065",
+    "way/770460130"
+   ],
+   "lng": 116.64589,
+   "lat": -35.04708,
+   "waves": {
+    "daily_max_median_m": 3.18,
+    "daily_max_p90_m": 4.96,
+    "cell": [
+     -35.041668,
+     116.625015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Sandy Beach",
+   "osm": [
+    "way/441807819",
+    "way/883615638"
+   ],
+   "lng": 116.13663,
+   "lat": -33.37908,
+   "waves": null
+  },
+  {
+   "name": "Observatory Beach",
+   "osm": [
+    "way/479427003",
+    "way/958854006"
+   ],
+   "lng": 121.78051,
+   "lat": -33.90267,
+   "waves": {
+    "daily_max_median_m": 2.06,
+    "daily_max_p90_m": 3.34,
+    "cell": [
+     -33.875,
+     121.79167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Plumpudding Beach",
+   "osm": [
+    "way/479646609",
+    "way/959293218"
+   ],
+   "lng": 121.67146,
+   "lat": -33.87121,
+   "waves": {
+    "daily_max_median_m": 2.22,
+    "daily_max_p90_m": 3.6,
+    "cell": [
+     -33.875,
+     121.70836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Roses Beach",
+   "osm": [
+    "way/479774870",
+    "way/959549740"
+   ],
+   "lng": 121.59507,
+   "lat": -33.85352,
+   "waves": {
+    "daily_max_median_m": 2.48,
+    "daily_max_p90_m": 4.06,
+    "cell": [
+     -33.875,
+     121.625015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Quagi Beach",
+   "osm": [
+    "way/480578269",
+    "way/961156538"
+   ],
+   "lng": 121.29477,
+   "lat": -33.82905,
+   "waves": {
+    "daily_max_median_m": 2.48,
+    "daily_max_p90_m": 4.06,
+    "cell": [
+     -33.875,
+     121.29167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Eastern Beach",
+   "osm": [
+    "way/483363268",
+    "way/966726536"
+   ],
+   "lng": 115.6988,
+   "lat": -34.41808,
+   "waves": {
+    "daily_max_median_m": 3.0,
+    "daily_max_p90_m": 4.74,
+    "cell": [
+     -34.458336,
+     115.625015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Mylies Beach",
+   "osm": [
+    "way/485051636",
+    "way/970103272"
+   ],
+   "lng": 119.99888,
+   "lat": -33.93524,
+   "waves": {
+    "daily_max_median_m": 1.96,
+    "daily_max_p90_m": 2.96,
+    "cell": [
+     -34.041668,
+     119.95836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "West Beach",
+   "osm": [
+    "way/485051643",
+    "way/970103286"
+   ],
+   "lng": 119.97813,
+   "lat": -33.95279,
+   "waves": {
+    "daily_max_median_m": 1.96,
+    "daily_max_p90_m": 2.96,
+    "cell": [
+     -34.041668,
+     119.95836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Tagon Beach",
+   "osm": [
+    "way/485051655",
+    "way/970103310"
+   ],
+   "lng": 122.98765,
+   "lat": -33.88402,
+   "waves": {
+    "daily_max_median_m": 1.08,
+    "daily_max_p90_m": 1.68,
+    "cell": [
+     -33.875,
+     122.95836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Golden Gates Beach",
+   "osm": [
+    "way/485073739",
+    "way/970147478"
+   ],
+   "lng": 117.60488,
+   "lat": -35.11454,
+   "waves": {
+    "daily_max_median_m": 2.96,
+    "daily_max_p90_m": 4.54,
+    "cell": [
+     -35.125,
+     117.625015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Lowlands Beach",
+   "osm": [
+    "way/485091615",
+    "way/485091616",
+    "way/970183230",
+    "way/970183232"
+   ],
+   "lng": 117.51589,
+   "lat": -35.07489,
+   "waves": {
+    "daily_max_median_m": 2.92,
+    "daily_max_p90_m": 4.56,
+    "cell": [
+     -35.125,
+     117.54167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Stream Beach",
+   "osm": [
+    "way/572369608",
+    "way/1144739216"
+   ],
+   "lng": 119.27548,
+   "lat": -34.48397,
+   "waves": {
+    "daily_max_median_m": 1.96,
+    "daily_max_p90_m": 2.84,
+    "cell": [
+     -34.541668,
+     119.29167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Salmon Bay Beach",
+   "osm": [
+    "way/572810502",
+    "way/1145621004"
+   ],
+   "lng": 116.88218,
+   "lat": -35.04865,
+   "waves": {
+    "daily_max_median_m": 2.7,
+    "daily_max_p90_m": 4.14,
+    "cell": [
+     -35.041668,
+     116.875015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "The Channels Beach",
+   "osm": [
+    "way/572810505",
+    "way/1145621010"
+   ],
+   "lng": 116.87326,
+   "lat": -35.04913,
+   "waves": {
+    "daily_max_median_m": 2.7,
+    "daily_max_p90_m": 4.14,
+    "cell": [
+     -35.041668,
+     116.875015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "The Gap",
+   "osm": [
+    "way/572816513",
+    "way/1145633026"
+   ],
+   "lng": 116.9061,
+   "lat": -35.05595,
+   "waves": {
+    "daily_max_median_m": 2.7,
+    "daily_max_p90_m": 4.14,
+    "cell": [
+     -35.041668,
+     116.875015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "The Gap Beach",
+   "osm": [
+    "way/572816520",
+    "way/1145633040"
+   ],
+   "lng": 116.90335,
+   "lat": -35.0548,
+   "waves": {
+    "daily_max_median_m": 2.7,
+    "daily_max_p90_m": 4.14,
+    "cell": [
+     -35.041668,
+     116.875015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Soft Beach",
+   "osm": [
+    "way/572825706",
+    "way/1145651412"
+   ],
+   "lng": 116.92921,
+   "lat": -35.04758,
+   "waves": {
+    "daily_max_median_m": 2.34,
+    "daily_max_p90_m": 3.64,
+    "cell": [
+     -35.041668,
+     116.95836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Gropher Bay Beach",
+   "osm": [
+    "way/572825708",
+    "way/1145651416"
+   ],
+   "lng": 116.925,
+   "lat": -35.05312,
+   "waves": {
+    "daily_max_median_m": 2.34,
+    "daily_max_p90_m": 3.64,
+    "cell": [
+     -35.041668,
+     116.95836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Warren Beach",
+   "osm": [
+    "way/572843397",
+    "way/1145686794"
+   ],
+   "lng": 115.84327,
+   "lat": -34.62391,
+   "waves": {
+    "daily_max_median_m": 2.8,
+    "daily_max_p90_m": 4.36,
+    "cell": [
+     -34.625,
+     115.79167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Malimup Beach",
+   "osm": [
+    "way/572843398",
+    "way/1145686796"
+   ],
+   "lng": 115.90502,
+   "lat": -34.68177,
+   "waves": {
+    "daily_max_median_m": 2.78,
+    "daily_max_p90_m": 4.34,
+    "cell": [
+     -34.708336,
+     115.875015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Bottleneck Bay",
+   "osm": [
+    "way/573393508",
+    "way/1146787016"
+   ],
+   "lng": 116.48766,
+   "lat": -35.01221,
+   "waves": {
+    "daily_max_median_m": 3.2,
+    "daily_max_p90_m": 5.04,
+    "cell": [
+     -35.041668,
+     116.45836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Lost Beach",
+   "osm": [
+    "way/574079064",
+    "way/1148158128"
+   ],
+   "lng": 116.56427,
+   "lat": -35.01716,
+   "waves": {
+    "daily_max_median_m": 3.2,
+    "daily_max_p90_m": 5.02,
+    "cell": [
+     -35.041668,
+     116.54167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Little Long Point",
+   "osm": [
+    "way/574087372",
+    "way/1148174744"
+   ],
+   "lng": 116.57521,
+   "lat": -35.02473,
+   "waves": {
+    "daily_max_median_m": 3.2,
+    "daily_max_p90_m": 5.02,
+    "cell": [
+     -35.041668,
+     116.54167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Jasper Beach",
+   "osm": [
+    "way/574752015",
+    "way/1149504030"
+   ],
+   "lng": 115.61035,
+   "lat": -34.44188,
+   "waves": {
+    "daily_max_median_m": 3.0,
+    "daily_max_p90_m": 4.74,
+    "cell": [
+     -34.458336,
+     115.625015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Surfers Cove",
+   "osm": [
+    "way/574752018",
+    "way/1149504036"
+   ],
+   "lng": 115.559,
+   "lat": -34.4155,
+   "waves": {
+    "daily_max_median_m": 2.98,
+    "daily_max_p90_m": 4.58,
+    "cell": [
+     -34.375,
+     115.54167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Coodarmurrup Beach",
+   "osm": [
+    "way/574929099",
+    "way/1149858198"
+   ],
+   "lng": 116.232,
+   "lat": -34.87434,
+   "waves": {
+    "daily_max_median_m": 2.8,
+    "daily_max_p90_m": 4.82,
+    "cell": [
+     -34.875,
+     116.20836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Broke Inlet Sandbar",
+   "osm": [
+    "way/574938066",
+    "way/1149876132"
+   ],
+   "lng": 116.3748,
+   "lat": -34.93683,
+   "waves": {
+    "daily_max_median_m": 2.88,
+    "daily_max_p90_m": 4.08,
+    "cell": [
+     -34.958336,
+     116.375015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Yeagarup Beach",
+   "osm": [
+    "way/575135901",
+    "way/1150271802"
+   ],
+   "lng": 115.76744,
+   "lat": -34.56014,
+   "waves": {
+    "daily_max_median_m": 2.88,
+    "daily_max_p90_m": 4.48,
+    "cell": [
+     -34.541668,
+     115.70836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Boat Harbour beach",
+   "osm": [
+    "way/575211686",
+    "way/1150423372"
+   ],
+   "lng": 117.07316,
+   "lat": -35.03211,
+   "waves": {
+    "daily_max_median_m": 2.24,
+    "daily_max_p90_m": 3.6,
+    "cell": [
+     -35.041668,
+     117.04167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Quarram Beach",
+   "osm": [
+    "way/575211687",
+    "way/1150423374"
+   ],
+   "lng": 116.98097,
+   "lat": -35.02246,
+   "waves": {
+    "daily_max_median_m": 2.34,
+    "daily_max_p90_m": 3.64,
+    "cell": [
+     -35.041668,
+     116.95836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Little Quarram Beach",
+   "osm": [
+    "way/575211696",
+    "way/1150423392"
+   ],
+   "lng": 117.00845,
+   "lat": -35.02876,
+   "waves": {
+    "daily_max_median_m": 2.24,
+    "daily_max_p90_m": 3.6,
+    "cell": [
+     -35.041668,
+     117.04167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Back Beach",
+   "osm": [
+    "way/575211698",
+    "way/1150423396"
+   ],
+   "lng": 117.02505,
+   "lat": -35.02784,
+   "waves": {
+    "daily_max_median_m": 2.24,
+    "daily_max_p90_m": 3.6,
+    "cell": [
+     -35.041668,
+     117.04167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Dingo Beach",
+   "osm": [
+    "way/575230484",
+    "way/1150460968"
+   ],
+   "lng": 117.6403,
+   "lat": -35.08733,
+   "waves": {
+    "daily_max_median_m": 2.96,
+    "daily_max_p90_m": 4.54,
+    "cell": [
+     -35.125,
+     117.625015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Bornholm Beach",
+   "osm": [
+    "way/575235227",
+    "way/1150470454"
+   ],
+   "lng": 117.56834,
+   "lat": -35.09169,
+   "waves": {
+    "daily_max_median_m": 2.92,
+    "daily_max_p90_m": 4.56,
+    "cell": [
+     -35.125,
+     117.54167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Pallinup Beach",
+   "osm": [
+    "way/575490672",
+    "way/1150981344"
+   ],
+   "lng": 118.98177,
+   "lat": -34.45665,
+   "waves": {
+    "daily_max_median_m": 1.62,
+    "daily_max_p90_m": 2.42,
+    "cell": [
+     -34.541668,
+     118.95836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Reef Beach",
+   "osm": [
+    "way/575490673",
+    "way/1150981346"
+   ],
+   "lng": 119.11731,
+   "lat": -34.47309,
+   "waves": {
+    "daily_max_median_m": 1.58,
+    "daily_max_p90_m": 2.18,
+    "cell": [
+     -34.541668,
+     119.125015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Dillion Beach",
+   "osm": [
+    "way/575591128",
+    "way/1151182256"
+   ],
+   "lng": 119.27261,
+   "lat": -34.46624,
+   "waves": {
+    "daily_max_median_m": 1.96,
+    "daily_max_p90_m": 2.84,
+    "cell": [
+     -34.541668,
+     119.29167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Fosters Beach",
+   "osm": [
+    "way/575657078",
+    "way/1151314156"
+   ],
+   "lng": 119.20982,
+   "lat": -34.49697,
+   "waves": {
+    "daily_max_median_m": 1.7,
+    "daily_max_p90_m": 2.38,
+    "cell": [
+     -34.541668,
+     119.20836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Bremer beach",
+   "osm": [
+    "way/576932635",
+    "way/1153865270"
+   ],
+   "lng": 119.42309,
+   "lat": -34.37413,
+   "waves": {
+    "daily_max_median_m": 1.62,
+    "daily_max_p90_m": 2.34,
+    "cell": [
+     -34.375,
+     119.45836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Short Beach",
+   "osm": [
+    "way/576951222",
+    "way/1153902444"
+   ],
+   "lng": 119.3975,
+   "lat": -34.43943,
+   "waves": {
+    "daily_max_median_m": 2.26,
+    "daily_max_p90_m": 3.32,
+    "cell": [
+     -34.458336,
+     119.45836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Banky Beach",
+   "osm": [
+    "way/576951223",
+    "way/1153902446"
+   ],
+   "lng": 119.39184,
+   "lat": -34.459,
+   "waves": {
+    "daily_max_median_m": 2.26,
+    "daily_max_p90_m": 3.32,
+    "cell": [
+     -34.458336,
+     119.45836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Back Beach",
+   "osm": [
+    "way/576951224",
+    "way/1153902448"
+   ],
+   "lng": 119.39667,
+   "lat": -34.4076,
+   "waves": {
+    "daily_max_median_m": 1.62,
+    "daily_max_p90_m": 2.34,
+    "cell": [
+     -34.375,
+     119.45836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Peppermint Beach",
+   "osm": [
+    "way/577160057",
+    "way/1154320114"
+   ],
+   "lng": 119.48747,
+   "lat": -34.38152,
+   "waves": {
+    "daily_max_median_m": 1.62,
+    "daily_max_p90_m": 2.34,
+    "cell": [
+     -34.375,
+     119.45836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Torregullup Beach",
+   "osm": [
+    "way/577323103",
+    "way/1154646206"
+   ],
+   "lng": 119.50133,
+   "lat": -34.29923,
+   "waves": {
+    "daily_max_median_m": 2.02,
+    "daily_max_p90_m": 3.04,
+    "cell": [
+     -34.375,
+     119.54167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Little Boondadup",
+   "osm": [
+    "way/577339099",
+    "way/1154678198"
+   ],
+   "lng": 119.56912,
+   "lat": -34.18498,
+   "waves": {
+    "daily_max_median_m": 1.24,
+    "daily_max_p90_m": 1.82,
+    "cell": [
+     -34.208336,
+     119.625015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Whalebone Beach",
+   "osm": [
+    "way/577355981",
+    "way/1154711962"
+   ],
+   "lng": 119.53302,
+   "lat": -34.37307,
+   "waves": {
+    "daily_max_median_m": 2.02,
+    "daily_max_p90_m": 3.04,
+    "cell": [
+     -34.375,
+     119.54167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Torregullup Beach",
+   "osm": [
+    "way/577365199",
+    "way/1154730398"
+   ],
+   "lng": 119.53579,
+   "lat": -34.22559,
+   "waves": {
+    "daily_max_median_m": 1.24,
+    "daily_max_p90_m": 1.82,
+    "cell": [
+     -34.208336,
+     119.625015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Munglinup Beach",
+   "osm": [
+    "way/577635162",
+    "way/1155270324"
+   ],
+   "lng": 120.79981,
+   "lat": -33.88816,
+   "waves": {
+    "daily_max_median_m": 2.04,
+    "daily_max_p90_m": 3.2,
+    "cell": [
+     -33.875,
+     120.79167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Washpool Beach",
+   "osm": [
+    "way/577743807",
+    "way/1155487614"
+   ],
+   "lng": 120.84707,
+   "lat": -33.86404,
+   "waves": {
+    "daily_max_median_m": 2.12,
+    "daily_max_p90_m": 3.42,
+    "cell": [
+     -33.875,
+     120.875015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Pincer Point (E 1)",
+   "osm": [
+    "way/577826178",
+    "way/1155652356"
+   ],
+   "lng": 120.94906,
+   "lat": -33.86551,
+   "waves": {
+    "daily_max_median_m": 2.22,
+    "daily_max_p90_m": 3.56,
+    "cell": [
+     -33.875,
+     120.95836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Skippy Rocks W2",
+   "osm": [
+    "way/579055823",
+    "way/1158111646"
+   ],
+   "lng": 121.04758,
+   "lat": -33.85765,
+   "waves": {
+    "daily_max_median_m": 2.3,
+    "daily_max_p90_m": 3.68,
+    "cell": [
+     -33.875,
+     121.04167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Skippy Rocks",
+   "osm": [
+    "way/579055827",
+    "way/1158111654"
+   ],
+   "lng": 121.02733,
+   "lat": -33.85932,
+   "waves": {
+    "daily_max_median_m": 2.3,
+    "daily_max_p90_m": 3.68,
+    "cell": [
+     -33.875,
+     121.04167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Margaret Cove Beach",
+   "osm": [
+    "way/579055828",
+    "way/1158111656"
+   ],
+   "lng": 121.0093,
+   "lat": -33.86485,
+   "waves": {
+    "daily_max_median_m": 2.3,
+    "daily_max_p90_m": 3.68,
+    "cell": [
+     -33.875,
+     121.04167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Shoal Cape E1 beach",
+   "osm": [
+    "way/579304418",
+    "way/1158608836"
+   ],
+   "lng": 121.18061,
+   "lat": -33.86707,
+   "waves": {
+    "daily_max_median_m": 2.42,
+    "daily_max_p90_m": 3.92,
+    "cell": [
+     -33.875,
+     121.20836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Shoal Cape Beach",
+   "osm": [
+    "way/579304439",
+    "way/1158608878"
+   ],
+   "lng": 121.15785,
+   "lat": -33.86304,
+   "waves": {
+    "daily_max_median_m": 2.38,
+    "daily_max_p90_m": 3.82,
+    "cell": [
+     -33.875,
+     121.125015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Daniels Beach",
+   "osm": [
+    "way/580814919",
+    "way/580814920",
+    "way/1161629838",
+    "way/1161629840"
+   ],
+   "lng": 122.66782,
+   "lat": -33.88955,
+   "waves": {
+    "daily_max_median_m": 0.84,
+    "daily_max_p90_m": 1.32,
+    "cell": [
+     -33.875,
+     122.70836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Jays Beach",
+   "osm": [
+    "way/581237594",
+    "way/1162475188"
+   ],
+   "lng": 115.17028,
+   "lat": -34.3295,
+   "waves": {
+    "daily_max_median_m": 2.42,
+    "daily_max_p90_m": 3.54,
+    "cell": [
+     -34.291668,
+     115.20836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "River Mouth Beach",
+   "osm": [
+    "way/581237598",
+    "way/1162475196"
+   ],
+   "lng": 115.17989,
+   "lat": -34.3219,
+   "waves": {
+    "daily_max_median_m": 2.42,
+    "daily_max_p90_m": 3.54,
+    "cell": [
+     -34.291668,
+     115.20836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Twin Karri Beach",
+   "osm": [
+    "way/581324123",
+    "way/1162648246"
+   ],
+   "lng": 115.66334,
+   "lat": -34.47674,
+   "waves": {
+    "daily_max_median_m": 3.0,
+    "daily_max_p90_m": 4.74,
+    "cell": [
+     -34.458336,
+     115.625015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Lost Beach",
+   "osm": [
+    "way/582939712",
+    "way/1165879424"
+   ],
+   "lng": 116.61265,
+   "lat": -35.03439,
+   "waves": {
+    "daily_max_median_m": 3.18,
+    "daily_max_p90_m": 4.96,
+    "cell": [
+     -35.041668,
+     116.625015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Bellanger Beach",
+   "osm": [
+    "way/583226392",
+    "way/1166452784"
+   ],
+   "lng": 116.7838,
+   "lat": -35.02262,
+   "waves": {
+    "daily_max_median_m": 3.0,
+    "daily_max_p90_m": 4.66,
+    "cell": [
+     -35.041668,
+     116.79167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Fishery Beach",
+   "osm": [
+    "way/584426548",
+    "way/1168853096"
+   ],
+   "lng": 119.39861,
+   "lat": -34.42631,
+   "waves": {
+    "daily_max_median_m": 2.26,
+    "daily_max_p90_m": 3.32,
+    "cell": [
+     -34.458336,
+     119.45836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Thomas Fisheries beach",
+   "osm": [
+    "way/586234433",
+    "way/1172468866"
+   ],
+   "lng": 123.22185,
+   "lat": -33.99324,
+   "waves": {
+    "daily_max_median_m": 2.08,
+    "daily_max_p90_m": 3.32,
+    "cell": [
+     -34.041668,
+     123.20836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Jondee Beach",
+   "osm": [
+    "way/586424656",
+    "way/1172849312"
+   ],
+   "lng": 123.32511,
+   "lat": -33.93186,
+   "waves": {
+    "daily_max_median_m": 2.18,
+    "daily_max_p90_m": 3.38,
+    "cell": [
+     -34.041668,
+     123.29167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Seal Creek Beach",
+   "osm": [
+    "way/586429835",
+    "way/1172859670"
+   ],
+   "lng": 123.33475,
+   "lat": -33.91621,
+   "waves": {
+    "daily_max_median_m": 1.56,
+    "daily_max_p90_m": 2.34,
+    "cell": [
+     -33.875,
+     123.45836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Sandy Bight",
+   "osm": [
+    "way/586726868",
+    "way/1173453736"
+   ],
+   "lng": 123.43331,
+   "lat": -33.90232,
+   "waves": {
+    "daily_max_median_m": 1.56,
+    "daily_max_p90_m": 2.34,
+    "cell": [
+     -33.875,
+     123.45836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Quarry Beach",
+   "osm": [
+    "way/587457720",
+    "way/1174915440"
+   ],
+   "lng": 115.13714,
+   "lat": -34.36473,
+   "waves": {
+    "daily_max_median_m": 3.24,
+    "daily_max_p90_m": 5.0,
+    "cell": [
+     -34.375,
+     115.125015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Cosy Corner Beach",
+   "osm": [
+    "way/587793417",
+    "way/1175586834"
+   ],
+   "lng": 115.02992,
+   "lat": -34.25744,
+   "waves": {
+    "daily_max_median_m": 3.32,
+    "daily_max_p90_m": 5.1,
+    "cell": [
+     -34.291668,
+     115.04167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Elephant Rock Beach",
+   "osm": [
+    "way/587856972",
+    "way/1175713944"
+   ],
+   "lng": 115.0347,
+   "lat": -34.26673,
+   "waves": {
+    "daily_max_median_m": 3.32,
+    "daily_max_p90_m": 5.1,
+    "cell": [
+     -34.291668,
+     115.04167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Hassell Beach",
+   "osm": [
+    "way/590243663",
+    "way/1180487326"
+   ],
+   "lng": 118.44755,
+   "lat": -34.76792,
+   "waves": {
+    "daily_max_median_m": 1.3,
+    "daily_max_p90_m": 1.92,
+    "cell": [
+     -34.791668,
+     118.45836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Cheynes Beach",
+   "osm": [
+    "way/590243691",
+    "way/1180487382"
+   ],
+   "lng": 118.40467,
+   "lat": -34.88074,
+   "waves": {
+    "daily_max_median_m": 1.88,
+    "daily_max_p90_m": 2.9,
+    "cell": [
+     -34.875,
+     118.375015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Cordinup Beach",
+   "osm": [
+    "way/590524075",
+    "way/1181048150"
+   ],
+   "lng": 118.56155,
+   "lat": -34.70366,
+   "waves": {
+    "daily_max_median_m": 1.08,
+    "daily_max_p90_m": 1.5,
+    "cell": [
+     -34.708336,
+     118.54167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Warriup Beach",
+   "osm": [
+    "way/590524082",
+    "way/1181048164"
+   ],
+   "lng": 118.54259,
+   "lat": -34.71032,
+   "waves": {
+    "daily_max_median_m": 1.08,
+    "daily_max_p90_m": 1.5,
+    "cell": [
+     -34.708336,
+     118.54167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Willyun Beach",
+   "osm": [
+    "way/591024079",
+    "way/1182048158"
+   ],
+   "lng": 118.65638,
+   "lat": -34.67481,
+   "waves": {
+    "daily_max_median_m": 1.26,
+    "daily_max_p90_m": 1.76,
+    "cell": [
+     -34.708336,
+     118.625015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Schooner Beach",
+   "osm": [
+    "way/591099970",
+    "way/1182199940"
+   ],
+   "lng": 118.74377,
+   "lat": -34.58898,
+   "waves": {
+    "daily_max_median_m": 1.64,
+    "daily_max_p90_m": 2.36,
+    "cell": [
+     -34.708336,
+     118.70836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Boatharbour Beach",
+   "osm": [
+    "way/591188602",
+    "way/1182377204"
+   ],
+   "lng": 118.80557,
+   "lat": -34.51284,
+   "waves": {
+    "daily_max_median_m": 1.44,
+    "daily_max_p90_m": 2.14,
+    "cell": [
+     -34.541668,
+     118.875015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Long Beach",
+   "osm": [
+    "way/591278342",
+    "way/1182556684"
+   ],
+   "lng": 118.78097,
+   "lat": -34.52768,
+   "waves": {
+    "daily_max_median_m": 1.44,
+    "daily_max_p90_m": 2.14,
+    "cell": [
+     -34.541668,
+     118.875015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "12 Mile Beach",
+   "osm": [
+    "way/591338103",
+    "way/1182676206"
+   ],
+   "lng": 120.18427,
+   "lat": -33.93736,
+   "waves": {
+    "daily_max_median_m": 2.04,
+    "daily_max_p90_m": 3.14,
+    "cell": [
+     -33.958336,
+     120.20836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "12 Mile Beach",
+   "osm": [
+    "way/591338126",
+    "way/1182676252"
+   ],
+   "lng": 120.14096,
+   "lat": -33.94601,
+   "waves": {
+    "daily_max_median_m": 1.94,
+    "daily_max_p90_m": 2.96,
+    "cell": [
+     -33.958336,
+     120.125015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Daringdella Beach",
+   "osm": [
+    "way/591919321",
+    "way/1183838642"
+   ],
+   "lng": 123.805,
+   "lat": -33.67955,
+   "waves": {
+    "daily_max_median_m": 1.58,
+    "daily_max_p90_m": 2.32,
+    "cell": [
+     -33.708336,
+     123.875015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Point Malcolm Beach",
+   "osm": [
+    "way/592193453",
+    "way/1184386906"
+   ],
+   "lng": 123.75156,
+   "lat": -33.80096,
+   "waves": {
+    "daily_max_median_m": 1.68,
+    "daily_max_p90_m": 2.5,
+    "cell": [
+     -33.791668,
+     123.79167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Coalmine Beach",
+   "osm": [
+    "way/669503220",
+    "way/1339006440"
+   ],
+   "lng": 116.73582,
+   "lat": -34.99015,
+   "waves": {
+    "daily_max_median_m": 3.14,
+    "daily_max_p90_m": 4.92,
+    "cell": [
+     -35.041668,
+     116.70836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Parrys Beach",
+   "osm": [
+    "way/679258313",
+    "way/1358516626"
+   ],
+   "lng": 117.16025,
+   "lat": -35.03373,
+   "waves": {
+    "daily_max_median_m": 2.38,
+    "daily_max_p90_m": 3.78,
+    "cell": [
+     -35.041668,
+     117.125015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Mazzoletti Beach",
+   "osm": [
+    "way/679258314",
+    "way/1358516628"
+   ],
+   "lng": 117.20721,
+   "lat": -35.02116,
+   "waves": {
+    "daily_max_median_m": 2.48,
+    "daily_max_p90_m": 3.92,
+    "cell": [
+     -35.041668,
+     117.20836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Injidup Beach",
+   "osm": [
+    "way/680681757",
+    "way/1361363514"
+   ],
+   "lng": 114.98897,
+   "lat": -33.69745,
+   "waves": {
+    "daily_max_median_m": 2.04,
+    "daily_max_p90_m": 3.78,
+    "cell": [
+     -33.708336,
+     114.95836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Quinninup Beach",
+   "osm": [
+    "way/682104427",
+    "way/1364208854"
+   ],
+   "lng": 114.99006,
+   "lat": -33.74448,
+   "waves": {
+    "daily_max_median_m": 2.04,
+    "daily_max_p90_m": 3.78,
+    "cell": [
+     -33.708336,
+     114.95836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Shelley Beach",
+   "osm": [
+    "way/682696114",
+    "way/1365392228"
+   ],
+   "lng": 115.03178,
+   "lat": -33.53726,
+   "waves": {
+    "daily_max_median_m": 2.3,
+    "daily_max_p90_m": 3.9,
+    "cell": [
+     -33.541668,
+     115.04167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Whalebone Beach",
+   "osm": [
+    "way/684176264",
+    "way/1368352528"
+   ],
+   "lng": 119.89095,
+   "lat": -33.96936,
+   "waves": {
+    "daily_max_median_m": 1.8,
+    "daily_max_p90_m": 2.72,
+    "cell": [
+     -34.041668,
+     119.875015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Sandy Beach",
+   "osm": [
+    "way/973458938",
+    "way/1946917876"
+   ],
+   "lng": 116.71192,
+   "lat": -34.99672,
+   "waves": {
+    "daily_max_median_m": 3.14,
+    "daily_max_p90_m": 4.92,
+    "cell": [
+     -35.041668,
+     116.70836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Inner Bramble Beach",
+   "osm": [
+    "way/1016501028",
+    "way/2033002056"
+   ],
+   "lng": 117.91683,
+   "lat": -35.04711,
+   "waves": {
+    "daily_max_median_m": 2.12,
+    "daily_max_p90_m": 3.06,
+    "cell": [
+     -35.041668,
+     117.95836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Big Rock",
+   "osm": [
+    "way/1167656077",
+    "way/2335312154"
+   ],
+   "lng": 114.98351,
+   "lat": -33.88312,
+   "waves": {
+    "daily_max_median_m": 3.06,
+    "daily_max_p90_m": 4.68,
+    "cell": [
+     -33.875,
+     114.95836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Cowaramup Pt (S)",
+   "osm": [
+    "way/1167656182",
+    "way/2335312364"
+   ],
+   "lng": 114.97807,
+   "lat": -33.86859,
+   "waves": {
+    "daily_max_median_m": 3.06,
+    "daily_max_p90_m": 4.68,
+    "cell": [
+     -33.875,
+     114.95836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Jane's Beach",
+   "osm": [
+    "way/1208189754",
+    "way/2416379508"
+   ],
+   "lng": 115.16938,
+   "lat": -34.33727,
+   "waves": {
+    "daily_max_median_m": 3.1,
+    "daily_max_p90_m": 4.74,
+    "cell": [
+     -34.375,
+     115.20836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Cape Le Grand Beach East",
+   "osm": [
+    "way/32697483"
+   ],
+   "lng": 122.12795,
+   "lat": -34.01051,
+   "waves": {
+    "daily_max_median_m": 1.54,
+    "daily_max_p90_m": 2.28,
+    "cell": [
+     -34.041668,
+     122.125015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Cape Le Grand Beach West",
+   "osm": [
+    "way/32697485"
+   ],
+   "lng": 122.11174,
+   "lat": -33.99959,
+   "waves": {
+    "daily_max_median_m": 1.36,
+    "daily_max_p90_m": 2.12,
+    "cell": [
+     -33.958336,
+     122.125015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Abbey Beach",
+   "osm": [
+    "way/1299928961",
+    "way/2599857922"
+   ],
+   "lng": 115.25362,
+   "lat": -33.65674,
+   "waves": {
+    "daily_max_median_m": 0.8,
+    "daily_max_p90_m": 1.7,
+    "cell": [
+     -33.541668,
+     115.29167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Le Grand Beach",
+   "osm": [
+    "way/32697465"
+   ],
+   "lng": 122.07486,
+   "lat": -33.89834,
+   "waves": {
+    "daily_max_median_m": 1.42,
+    "daily_max_p90_m": 2.4,
+    "cell": [
+     -33.875,
+     122.04167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Hellfire Bay Beach",
+   "osm": [
+    "way/32697463"
+   ],
+   "lng": 122.16489,
+   "lat": -34.00295,
+   "waves": {
+    "daily_max_median_m": 1.54,
+    "daily_max_p90_m": 2.28,
+    "cell": [
+     -34.041668,
+     122.125015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Little Hellfire Bay Beach",
+   "osm": [
+    "way/32714381"
+   ],
+   "lng": 122.17334,
+   "lat": -34.00511,
+   "waves": {
+    "daily_max_median_m": 1.44,
+    "daily_max_p90_m": 1.98,
+    "cell": [
+     -34.041668,
+     122.20836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Mississippi Point Beach",
+   "osm": [
+    "way/32726135"
+   ],
+   "lng": 122.27669,
+   "lat": -33.99183,
+   "waves": {
+    "daily_max_median_m": 1.44,
+    "daily_max_p90_m": 1.96,
+    "cell": [
+     -34.041668,
+     122.29167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Mississippi Hill Beach",
+   "osm": [
+    "way/32726137"
+   ],
+   "lng": 122.26351,
+   "lat": -33.99606,
+   "waves": {
+    "daily_max_median_m": 1.44,
+    "daily_max_p90_m": 1.96,
+    "cell": [
+     -34.041668,
+     122.29167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Thistle Cove Beach",
+   "osm": [
+    "way/32714379"
+   ],
+   "lng": 122.20114,
+   "lat": -33.99963,
+   "waves": {
+    "daily_max_median_m": 1.44,
+    "daily_max_p90_m": 1.98,
+    "cell": [
+     -34.041668,
+     122.20836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Lucky Bay Beach",
+   "osm": [
+    "way/32714375"
+   ],
+   "lng": 122.23158,
+   "lat": -33.99195,
+   "waves": {
+    "daily_max_median_m": 1.44,
+    "daily_max_p90_m": 1.98,
+    "cell": [
+     -34.041668,
+     122.20836
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Wharton Beach",
+   "osm": [
+    "way/33038333"
+   ],
+   "lng": 122.53572,
+   "lat": -33.94189,
+   "waves": {
+    "daily_max_median_m": 1.64,
+    "daily_max_p90_m": 2.54,
+    "cell": [
+     -33.958336,
+     122.54167
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Menbinup (W 2)",
+   "osm": [
+    "way/36348855"
+   ],
+   "lng": 122.64614,
+   "lat": -33.8926,
+   "waves": {
+    "daily_max_median_m": 0.9,
+    "daily_max_p90_m": 1.4,
+    "cell": [
+     -33.875,
+     122.625015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Barrier Anchorage",
+   "osm": [
+    "way/36351609"
+   ],
+   "lng": 123.16424,
+   "lat": -33.98266,
+   "waves": {
+    "daily_max_median_m": 1.56,
+    "daily_max_p90_m": 2.6,
+    "cell": [
+     -33.958336,
+     123.125015
+    ],
+    "days": 365
+   }
+  },
+  {
+   "name": "Four Mile Beach",
+   "osm": [
+    "way/36365273"
+   ],
+   "lng": 120.04592,
+   "lat": -33.92553,
+   "waves": {
+    "daily_max_median_m": 1.94,
+    "daily_max_p90_m": 2.96,
+    "cell": [
+     -33.958336,
+     120.125015
+    ],
+    "days": 365
+   }
+  }
+ ],
+ "gbif": [
+  {
+   "gbifID": "1100931455",
+   "scientificName": "Donax francisensis (Cotton & Godfrey, 1938)",
+   "decimalLatitude": -34.21389,
+   "decimalLongitude": 121.1,
+   "coordinateUncertaintyInMeters": 1000.0,
+   "year": 1981,
+   "eventDate": "1981-02",
+   "basisOfRecord": "PRESERVED_SPECIMEN",
+   "institutionCode": "AM",
+   "datasetName": null,
+   "locality": null,
+   "occurrenceRemarks": null,
+   "references": null,
+   "license": "http://creativecommons.org/licenses/by/4.0/legalcode"
+  },
+  {
+   "gbifID": "1100931386",
+   "scientificName": "Donax Linnaeus, 1758",
+   "decimalLatitude": -35.15,
+   "decimalLongitude": 117.875,
+   "coordinateUncertaintyInMeters": 1000.0,
+   "year": 1980,
+   "eventDate": "1980-03-07",
+   "basisOfRecord": "PRESERVED_SPECIMEN",
+   "institutionCode": "AM",
+   "datasetName": null,
+   "locality": null,
+   "occurrenceRemarks": null,
+   "references": null,
+   "license": "http://creativecommons.org/licenses/by/4.0/legalcode"
+  },
+  {
+   "gbifID": "1100931392",
+   "scientificName": "Donax Linnaeus, 1758",
+   "decimalLatitude": -35.12,
+   "decimalLongitude": 117.64167,
+   "coordinateUncertaintyInMeters": 1000.0,
+   "year": 1980,
+   "eventDate": "1980-03-13",
+   "basisOfRecord": "PRESERVED_SPECIMEN",
+   "institutionCode": "AM",
+   "datasetName": null,
+   "locality": null,
+   "occurrenceRemarks": null,
+   "references": null,
+   "license": "http://creativecommons.org/licenses/by/4.0/legalcode"
+  },
+  {
+   "gbifID": "1100931460",
+   "scientificName": "Donax francisensis (Cotton & Godfrey, 1938)",
+   "decimalLatitude": -35.24,
+   "decimalLongitude": 118.34167,
+   "coordinateUncertaintyInMeters": 1000.0,
+   "year": 1980,
+   "eventDate": "1980-03-12",
+   "basisOfRecord": "PRESERVED_SPECIMEN",
+   "institutionCode": "AM",
+   "datasetName": null,
+   "locality": null,
+   "occurrenceRemarks": null,
+   "references": null,
+   "license": "http://creativecommons.org/licenses/by/4.0/legalcode"
+  },
+  {
+   "gbifID": "2570094594",
+   "scientificName": "Donax veruinus Hedley, 1913",
+   "decimalLatitude": -33.873,
+   "decimalLongitude": 121.902,
+   "coordinateUncertaintyInMeters": 111.0,
+   "year": 1975,
+   "eventDate": "1975-05-04",
+   "basisOfRecord": "PRESERVED_SPECIMEN",
+   "institutionCode": "NMR",
+   "datasetName": null,
+   "locality": "Esperance",
+   "occurrenceRemarks": "at low tide",
+   "references": null,
+   "license": "http://creativecommons.org/licenses/by/4.0/legalcode"
+  },
+  {
+   "gbifID": "1132293738",
+   "scientificName": "Donax Linnaeus, 1758",
+   "decimalLatitude": -33.95,
+   "decimalLongitude": 115.06666,
+   "coordinateUncertaintyInMeters": 10000.0,
+   "year": 1975,
+   "eventDate": "1975-07",
+   "basisOfRecord": "PRESERVED_SPECIMEN",
+   "institutionCode": "QVMAG",
+   "datasetName": null,
+   "locality": "Margaret River",
+   "occurrenceRemarks": null,
+   "references": null,
+   "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode"
+  },
+  {
+   "gbifID": "1100931792",
+   "scientificName": "Donax Linnaeus, 1758",
+   "decimalLatitude": -35.0,
+   "decimalLongitude": 117.95,
+   "coordinateUncertaintyInMeters": 1000.0,
+   "year": 1972,
+   "eventDate": "1972-01-04/1972-01-05",
+   "basisOfRecord": "PRESERVED_SPECIMEN",
+   "institutionCode": "AM",
+   "datasetName": null,
+   "locality": null,
+   "occurrenceRemarks": null,
+   "references": null,
+   "license": "http://creativecommons.org/licenses/by/4.0/legalcode"
+  },
+  {
+   "gbifID": "1100931869",
+   "scientificName": "Donax Linnaeus, 1758",
+   "decimalLatitude": -35.0,
+   "decimalLongitude": 117.95,
+   "coordinateUncertaintyInMeters": 1000.0,
+   "year": 1972,
+   "eventDate": "1972-01-04/1972-01-05",
+   "basisOfRecord": "PRESERVED_SPECIMEN",
+   "institutionCode": "AM",
+   "datasetName": null,
+   "locality": null,
+   "occurrenceRemarks": null,
+   "references": null,
+   "license": "http://creativecommons.org/licenses/by/4.0/legalcode"
+  },
+  {
+   "gbifID": "1100931782",
+   "scientificName": "Donax Linnaeus, 1758",
+   "decimalLatitude": -33.95,
+   "decimalLongitude": 120.05,
+   "coordinateUncertaintyInMeters": 10000.0,
+   "year": 1972,
+   "eventDate": "1972-02-05",
+   "basisOfRecord": "PRESERVED_SPECIMEN",
+   "institutionCode": "AM",
+   "datasetName": null,
+   "locality": null,
+   "occurrenceRemarks": null,
+   "references": null,
+   "license": "http://creativecommons.org/licenses/by/4.0/legalcode"
+  },
+  {
+   "gbifID": "1100931309",
+   "scientificName": "Donax Linnaeus, 1758",
+   "decimalLatitude": -33.883335,
+   "decimalLongitude": 114.98333,
+   "coordinateUncertaintyInMeters": 1000.0,
+   "year": 1972,
+   "eventDate": "1972",
+   "basisOfRecord": "PRESERVED_SPECIMEN",
+   "institutionCode": "AM",
+   "datasetName": null,
+   "locality": null,
+   "occurrenceRemarks": null,
+   "references": null,
+   "license": "http://creativecommons.org/licenses/by/4.0/legalcode"
+  },
+  {
+   "gbifID": "1100931336",
+   "scientificName": "Donax francisensis (Cotton & Godfrey, 1938)",
+   "decimalLatitude": -33.883335,
+   "decimalLongitude": 114.98333,
+   "coordinateUncertaintyInMeters": 1000.0,
+   "year": 1972,
+   "eventDate": "1972",
+   "basisOfRecord": "PRESERVED_SPECIMEN",
+   "institutionCode": "AM",
+   "datasetName": null,
+   "locality": null,
+   "occurrenceRemarks": null,
+   "references": null,
+   "license": "http://creativecommons.org/licenses/by/4.0/legalcode"
+  },
+  {
+   "gbifID": "1100931827",
+   "scientificName": "Donax Linnaeus, 1758",
+   "decimalLatitude": -33.55,
+   "decimalLongitude": 115.066666,
+   "coordinateUncertaintyInMeters": 1000.0,
+   "year": 1971,
+   "eventDate": "1971-12-26",
+   "basisOfRecord": "PRESERVED_SPECIMEN",
+   "institutionCode": "AM",
+   "datasetName": null,
+   "locality": null,
+   "occurrenceRemarks": null,
+   "references": null,
+   "license": "http://creativecommons.org/licenses/by/4.0/legalcode"
+  },
+  {
+   "gbifID": "1100931875",
+   "scientificName": "Donax Linnaeus, 1758",
+   "decimalLatitude": -33.883335,
+   "decimalLongitude": 121.75,
+   "coordinateUncertaintyInMeters": 1000.0,
+   "year": 1971,
+   "eventDate": "1971-12-09",
+   "basisOfRecord": "PRESERVED_SPECIMEN",
+   "institutionCode": "AM",
+   "datasetName": null,
+   "locality": null,
+   "occurrenceRemarks": null,
+   "references": null,
+   "license": "http://creativecommons.org/licenses/by/4.0/legalcode"
+  },
+  {
+   "gbifID": "1101165858",
+   "scientificName": "Donax Linnaeus, 1758",
+   "decimalLatitude": -33.65,
+   "decimalLongitude": 115.01667,
+   "coordinateUncertaintyInMeters": 1000.0,
+   "year": 1970,
+   "eventDate": "1970",
+   "basisOfRecord": "PRESERVED_SPECIMEN",
+   "institutionCode": "AM",
+   "datasetName": null,
+   "locality": null,
+   "occurrenceRemarks": null,
+   "references": null,
+   "license": "http://creativecommons.org/licenses/by/4.0/legalcode"
+  },
+  {
+   "gbifID": "1100931359",
+   "scientificName": "Donax francisensis (Cotton & Godfrey, 1938)",
+   "decimalLatitude": -34.35,
+   "decimalLongitude": 121.26667,
+   "coordinateUncertaintyInMeters": 1000.0,
+   "year": 1962,
+   "eventDate": "1962-07-09",
+   "basisOfRecord": "PRESERVED_SPECIMEN",
+   "institutionCode": "AM",
+   "datasetName": null,
+   "locality": null,
+   "occurrenceRemarks": null,
+   "references": null,
+   "license": "http://creativecommons.org/licenses/by/4.0/legalcode"
+  },
+  {
+   "gbifID": "3127281622",
+   "scientificName": "Donax faba Gmelin, 1791",
+   "decimalLatitude": -33.85,
+   "decimalLongitude": 121.88,
+   "coordinateUncertaintyInMeters": null,
+   "year": 1950,
+   "eventDate": "1950-12-02",
+   "basisOfRecord": "PRESERVED_SPECIMEN",
+   "institutionCode": "NMV",
+   "datasetName": null,
+   "locality": "Esperance",
+   "occurrenceRemarks": null,
+   "references": null,
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/legalcode"
+  },
+  {
+   "gbifID": "1100931850",
+   "scientificName": "Donax Linnaeus, 1758",
+   "decimalLatitude": -33.925,
+   "decimalLongitude": 122.58806,
+   "coordinateUncertaintyInMeters": 1000.0,
+   "year": 1944,
+   "eventDate": "1944-01-14",
+   "basisOfRecord": "PRESERVED_SPECIMEN",
+   "institutionCode": "AM",
+   "datasetName": null,
+   "locality": null,
+   "occurrenceRemarks": null,
+   "references": null,
+   "license": "http://creativecommons.org/licenses/by/4.0/legalcode"
+  },
+  {
+   "gbifID": "1100931873",
+   "scientificName": "Donax Linnaeus, 1758",
+   "decimalLatitude": -33.866665,
+   "decimalLongitude": 121.683334,
+   "coordinateUncertaintyInMeters": 1000.0,
+   "year": 1944,
+   "eventDate": "1944-02-09",
+   "basisOfRecord": "PRESERVED_SPECIMEN",
+   "institutionCode": "AM",
+   "datasetName": null,
+   "locality": null,
+   "occurrenceRemarks": null,
+   "references": null,
+   "license": "http://creativecommons.org/licenses/by/4.0/legalcode"
+  },
+  {
+   "gbifID": "1100931815",
+   "scientificName": "Donax Linnaeus, 1758",
+   "decimalLatitude": -33.316666,
+   "decimalLongitude": 115.63333,
+   "coordinateUncertaintyInMeters": 10000.0,
+   "year": 1943,
+   "eventDate": "1943-07",
+   "basisOfRecord": "PRESERVED_SPECIMEN",
+   "institutionCode": "AM",
+   "datasetName": null,
+   "locality": null,
+   "occurrenceRemarks": null,
+   "references": null,
+   "license": "http://creativecommons.org/licenses/by/4.0/legalcode"
+  },
+  {
+   "gbifID": "1100931821",
+   "scientificName": "Donax Linnaeus, 1758",
+   "decimalLatitude": -35.0,
+   "decimalLongitude": 118.06167,
+   "coordinateUncertaintyInMeters": 1000.0,
+   "year": 1943,
+   "eventDate": "1943-09-17",
+   "basisOfRecord": "PRESERVED_SPECIMEN",
+   "institutionCode": "AM",
+   "datasetName": null,
+   "locality": null,
+   "occurrenceRemarks": null,
+   "references": null,
+   "license": "http://creativecommons.org/licenses/by/4.0/legalcode"
+  },
+  {
+   "gbifID": "1101154442",
+   "scientificName": "Donax Linnaeus, 1758",
+   "decimalLatitude": -35.033333,
+   "decimalLongitude": 117.88333,
+   "coordinateUncertaintyInMeters": 10000.0,
+   "year": 1931,
+   "eventDate": "1931",
+   "basisOfRecord": "PRESERVED_SPECIMEN",
+   "institutionCode": "AM",
+   "datasetName": null,
+   "locality": null,
+   "occurrenceRemarks": null,
+   "references": null,
+   "license": "http://creativecommons.org/licenses/by/4.0/legalcode"
+  },
+  {
+   "gbifID": "1100931332",
+   "scientificName": "Donax Linnaeus, 1758",
+   "decimalLatitude": -34.81278,
+   "decimalLongitude": 116.00278,
+   "coordinateUncertaintyInMeters": null,
+   "year": null,
+   "eventDate": null,
+   "basisOfRecord": "PRESERVED_SPECIMEN",
+   "institutionCode": "AM",
+   "datasetName": null,
+   "locality": null,
+   "occurrenceRemarks": null,
+   "references": null,
+   "license": "http://creativecommons.org/licenses/by/4.0/legalcode"
+  },
+  {
+   "gbifID": "1100931436",
+   "scientificName": "Donax francisensis (Cotton & Godfrey, 1938)",
+   "decimalLatitude": -35.155,
+   "decimalLongitude": 117.625,
+   "coordinateUncertaintyInMeters": null,
+   "year": null,
+   "eventDate": null,
+   "basisOfRecord": "PRESERVED_SPECIMEN",
+   "institutionCode": "AM",
+   "datasetName": null,
+   "locality": null,
+   "occurrenceRemarks": null,
+   "references": null,
+   "license": "http://creativecommons.org/licenses/by/4.0/legalcode"
+  },
+  {
+   "gbifID": "1100931593",
+   "scientificName": "Donax Linnaeus, 1758",
+   "decimalLatitude": -35.155,
+   "decimalLongitude": 117.625,
+   "coordinateUncertaintyInMeters": null,
+   "year": null,
+   "eventDate": null,
+   "basisOfRecord": "PRESERVED_SPECIMEN",
+   "institutionCode": "AM",
+   "datasetName": null,
+   "locality": null,
+   "occurrenceRemarks": null,
+   "references": null,
+   "license": "http://creativecommons.org/licenses/by/4.0/legalcode"
+  },
+  {
+   "gbifID": "1978541818",
+   "scientificName": "Donax Linnaeus, 1758",
+   "decimalLatitude": -34.683333,
+   "decimalLongitude": 118.583333,
+   "coordinateUncertaintyInMeters": null,
+   "year": null,
+   "eventDate": null,
+   "basisOfRecord": "PRESERVED_SPECIMEN",
+   "institutionCode": "ELMC",
+   "datasetName": "East London Museum, Malacology Collection",
+   "locality": "Australia",
+   "occurrenceRemarks": null,
+   "references": null,
+   "license": "http://creativecommons.org/licenses/by/4.0/legalcode"
+  },
+  {
+   "gbifID": "3127269520",
+   "scientificName": "Donax faba Gmelin, 1791",
+   "decimalLatitude": -33.62,
+   "decimalLongitude": 115.3,
+   "coordinateUncertaintyInMeters": null,
+   "year": null,
+   "eventDate": null,
+   "basisOfRecord": "PRESERVED_SPECIMEN",
+   "institutionCode": "NMV",
+   "datasetName": null,
+   "locality": "Geographe Bay",
+   "occurrenceRemarks": null,
+   "references": null,
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/legalcode"
+  },
+  {
+   "gbifID": "3127276385",
+   "scientificName": "Donax faba Gmelin, 1791",
+   "decimalLatitude": -33.6,
+   "decimalLongitude": 115.1,
+   "coordinateUncertaintyInMeters": null,
+   "year": null,
+   "eventDate": null,
+   "basisOfRecord": "PRESERVED_SPECIMEN",
+   "institutionCode": "NMV",
+   "datasetName": null,
+   "locality": "Dunsborough, Geographe Bay",
+   "occurrenceRemarks": null,
+   "references": null,
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/legalcode"
+  },
+  {
+   "gbifID": "3127273558",
+   "scientificName": "Plebidonax Iredale, 1930",
+   "decimalLatitude": -33.62,
+   "decimalLongitude": 115.3,
+   "coordinateUncertaintyInMeters": null,
+   "year": null,
+   "eventDate": null,
+   "basisOfRecord": "PRESERVED_SPECIMEN",
+   "institutionCode": "NMV",
+   "datasetName": null,
+   "locality": "Geographe Bay",
+   "occurrenceRemarks": null,
+   "references": null,
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/legalcode"
+  }
+ ]
+}
