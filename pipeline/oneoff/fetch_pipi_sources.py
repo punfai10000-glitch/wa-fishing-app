@@ -2,8 +2,8 @@
 
 Runs where the internet is reachable (GitHub Actions). Writes pipi_sources.json with:
   candidates  named beaches from data/osm-spots.geojson (OpenStreetMap natural=beach + name), same name within 3 km merged
-  waves       per candidate: median and 90th-percentile significant wave height over 2025 (Open-Meteo marine archive,
-              nearest SEA cell) -> how exposed the beach is (pipis live on open / semi-exposed surf beaches)
+  waves       per candidate: median and 90th percentile of the DAILY MAXIMUM wave height over 2025 (Open-Meteo marine
+              archive, nearest SEA cell) -> how exposed the beach is (pipis live on open / semi-exposed surf beaches)
   gbif        GBIF occurrence records of the surf-clam genera Donax / Plebidonax in the area (museum specimens and
               research-grade iNaturalist photos) with dataset, date, basis of record and coordinates
 
@@ -48,14 +48,16 @@ def candidates():
 
 
 def waves(c):
-    q = urllib.parse.urlencode({'latitude': c['lat'], 'longitude': c['lng'], 'hourly': 'wave_height', 'start_date': '2025-01-01',
+    # daily maximum wave height over 2025 (365 values: much lighter than hourly, and the daily peak is what decides
+    # whether the swash zone is workable that day)
+    q = urllib.parse.urlencode({'latitude': c['lat'], 'longitude': c['lng'], 'daily': 'wave_height_max', 'start_date': '2025-01-01',
                                 'end_date': '2025-12-31', 'cell_selection': 'sea', 'timezone': 'Australia/Perth'})
     j = get('https://marine-api.open-meteo.com/v1/marine?' + q)
-    h = [v for v in j.get('hourly', {}).get('wave_height', []) if v is not None]
-    if len(h) < 1000: return None
+    h = [v for v in j.get('daily', {}).get('wave_height_max', []) if v is not None]
+    if len(h) < 300: return None
     h.sort()
-    return {'median_m': round(statistics.median(h), 2), 'p90_m': round(h[int(len(h) * 0.9)], 2),
-            'cell': [j.get('latitude'), j.get('longitude')], 'hours': len(h)}
+    return {'daily_max_median_m': round(statistics.median(h), 2), 'daily_max_p90_m': round(h[int(len(h) * 0.9)], 2),
+            'cell': [j.get('latitude'), j.get('longitude')], 'days': len(h)}
 
 
 def gbif():
@@ -80,11 +82,13 @@ def gbif():
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else 'pipi_sources.json'
     cands = candidates()
-    print(len(cands), 'candidate beaches')
-    for i, c in enumerate(cands):
-        try: c['waves'] = waves(c)
-        except Exception as e: c['waves'] = None; print('waves failed', c['name'], e)
-        time.sleep(0.6)
+    print(len(cands), 'candidate beaches', flush=True)
     g = gbif()
-    print(len(g), 'GBIF records')
+    print(len(g), 'GBIF records', flush=True)
+    for i, c in enumerate(cands):
+        t0 = time.time()
+        try: c['waves'] = waves(c)
+        except Exception as e: c['waves'] = None; print('waves failed', c['name'], e, flush=True)
+        if i % 10 == 0: print(i, c['name'], c['waves'], f'{time.time() - t0:.1f}s', flush=True)
+        time.sleep(0.3)
     json.dump({'fetched_at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'box': BOX, 'candidates': cands, 'gbif': g}, open(out, 'w'), indent=1)
