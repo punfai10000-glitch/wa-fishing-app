@@ -182,6 +182,11 @@ function route() {
   if (name !== 'loc') try { sessionStorage.setItem('lastTab', name); } catch { /* ignore */ }
   document.querySelectorAll('#tabbar a').forEach(a => { if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
 
+  // the Pipis page borrows the map's time bar: put it back in the map BEFORE this page is cleared (synchronously),
+  // then let the map catch up on any time change it skipped while hidden
+  const docked = document.querySelector('.timebar-wrap.tb-docked');
+  if (docked) { docked.classList.remove('tb-docked'); document.getElementById('map-wrap').appendChild(docked); }
+  import('./coastmap.js').then(m => m.undockTimeBar());
   if (name === 'map' || !ROUTES[name]) {
     view.hidden = true;
     showMap(true);

@@ -88,3 +88,32 @@ export const TIERS = {
   2: { label: 'Tier 2 — Single public report', short: 'Needs confirmation', cls: 't2' },
   1: { label: 'Tier 1 — Habitat match only', short: 'Unverified', cls: 't1' }
 };
+
+// Highs from the same series (mirror of lowTides)
+export function highTides(series) {
+  return lowTides(series.map(h => ({ ...h, sea_level: h.sea_level == null ? null : -h.sea_level }))).map(l => ({ t: l.t, level: -l.level }));
+}
+
+// Where the tide is at time T: level, rising/falling, the low and high around it, and 0..1 from low (0) to high (1)
+export function tideAt(series, T) {
+  const hs = series.filter(h => h.sea_level != null);
+  if (hs.length < 3) return null;
+  const i = hs.findIndex(h => h.t > T);
+  if (i <= 0) return null;
+  const a = hs[i - 1], b = hs[i], f = (T - a.t) / (b.t - a.t), level = a.sea_level + (b.sea_level - a.sea_level) * f;
+  const lows = lowTides(series), highs = highTides(series);
+  const prevLow = [...lows].reverse().find(l => l.t <= T), nextLow = lows.find(l => l.t > T);
+  const prevHigh = [...highs].reverse().find(l => l.t <= T), nextHigh = highs.find(l => l.t > T);
+  const trend = b.sea_level > a.sea_level ? 'rising' : b.sea_level < a.sea_level ? 'falling' : 'turning';
+  // the low and high bracketing this part of the cycle (if one falls outside the forecast, the other side's stands in)
+  const lo = trend === 'falling' ? nextLow || prevLow : prevLow || nextLow, hi = trend === 'falling' ? prevHigh || nextHigh : nextHigh || prevHigh;
+  const pos = lo && hi && hi.level > lo.level ? Math.max(0, Math.min(1, (level - lo.level) / (hi.level - lo.level))) : null;
+  return { level, trend, pos, nextLow, nextHigh, prevLow, prevHigh };
+}
+
+export function swellFit(m) {
+  if (m == null) return { key: 'unk', text: 'no wave forecast' };
+  if (m <= SWELL_OK) return { key: 'ok', text: 'swell fine for the swash zone' };
+  if (m <= SWELL_MAX) return { key: 'care', text: 'swell marginal — work it with care' };
+  return { key: 'bad', text: 'swell too big — dangerous even at low tide' };
+}

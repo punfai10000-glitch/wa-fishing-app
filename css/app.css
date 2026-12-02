@@ -692,3 +692,11 @@ details.guide summary { cursor:pointer; list-style:none; } details.guide summary
 .pp-tier.t4 { color: #30d158; } .pp-tier.t3 { color: #4fd1ff; } .pp-tier.t2 { color: #ffd60a; } .pp-tier.t1 { color: #a0a7b0; }
 .pp-rep { margin: 6px 0; }
 .btn.small { padding: 6px 10px; font-size: 13px; }
+/* the map's time bar docked into the Pipis page (2 Dec 2026): same control, stays at the top while you scroll */
+.pp-timebar { position: sticky; top: -16px; z-index: 60; margin: 0 -16px; padding: 22px 16px 8px; background: var(--bg, #0b1220); box-shadow: 0 6px 10px -8px rgba(0,0,0,.6); }   /* top: -16px covers #view's padding so nothing shows above it */
+.timebar-wrap.tb-docked { position: static !important; left: auto !important; right: auto !important; bottom: auto !important; pointer-events: auto; }
+.timebar-wrap.tb-docked .timebar { max-width: none; }
+.timebar-wrap.tb-docked .coast-status { display: none; }
+.pp-when { margin: 2px 0 10px; }
+.pp-at { margin: 4px 0; }
+.pp-sw-ok { color: #30d158; } .pp-sw-care { color: #ffd60a; } .pp-sw-bad { color: #ff9f0a; font-weight: 600; }

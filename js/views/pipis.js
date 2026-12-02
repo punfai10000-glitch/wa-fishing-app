@@ -5,10 +5,11 @@ import { esc } from '../ui.js';
 import { nearestCoastPoint } from '../coast.js';
 import { legalStatus } from '../zones.js';
 import { listTrips, setDraft } from '../diary.js';
-import { summarise, STATUS, TIERS, fieldCheck, SWELL_OK, SWELL_MAX } from '../pipis.js';
+import { summarise, STATUS, TIERS, fieldCheck, SWELL_OK, SWELL_MAX, tideAt, swellFit } from '../pipis.js';
+import { onTimeChange, dockTimeBar, selectedTimeRaw, timeOffset, measuredTide } from '../coastmap.js';
 
 const HOUR = 3600e3;
-let data = null, sortBy = 'timing', showAll = false, mini = null;
+let data = null, sortBy = 'timing', showAll = false, mini = null, markers = new Map(), unlisten = null, rafId = 0;
 
 export async function loadPipis() {
   if (!data) data = await fetch('data/pipis.json').then(r => r.json());
@@ -48,44 +49,52 @@ export function pipiLegal(loc) {
   return hand ? { ...ls, state: 'caution', text: `${hand.name}: no line fishing, but hand collection of abalone, rock lobster, octopus and shells is allowed. It doesn't say whether live pipis count — check with DBCA before collecting.` } : ls;
 }
 
-function beachState(b, now) {
+// Per beach, two hourly series built once per forecast: "live" (with the engine's live corrections — a DoT buoy
+// measuring bigger seas raises the next few hours) and "forecast" (the model only). The live one is used only when the
+// time bar is at Now; any scrubbed hour uses the plain forecast.
+function beachBase(b) {
+  const key = `${state.coast?.fetchedAt || ''}|${state.data?.zones?.loaded ? 1 : 0}`;
+  if (b._base?.key === key) return b._base;
   const loc = pipiLoc(b);
   const ls = pipiLegal(loc);
   const banned = ls.state === 'blocked' || ls.state === 'edge';
   const ev = loc.condFrom ? evalFor(loc, 'shore') : null;
-  const series = (ev?.hourly || []).map(h => ({ t: h.t, sea_level: h.hour?.sea_level, wave_height: h.hour?.wave_height }));
-  const sum = summarise(series, now, { banned });
-  // daylight at the start of the next window (pipi beds are worked in daylight more safely)
+  const live = (ev?.hourly || []).map(h => ({ t: h.t, sea_level: h.hour?.sea_level, wave_height: h.hour?.wave_height }));
+  const forecast = (ev?.hourly || []).map(h => ({ t: h.t, sea_level: h.hour?.sea_level, wave_height: h.hour?.measuredWaves ? h.hour.forecastWave : h.hour?.wave_height }));
+  return (b._base = { key, loc, ls, banned, live, forecast, hasData: live.length > 0 });
+}
+
+// Everything time-dependent for one beach at time T (ms, start of the selected hour)
+function beachAt(b, T, isNow) {
+  const base = beachBase(b);
+  const series = isNow ? base.live : base.forecast;
+  const sum = summarise(series, T + (isNow ? (Date.now() - T) : 1), { banned: base.banned });
+  const h = series.find(x => x.t === T);
+  const tide = tideAt(series, T + 1800e3);
+  const gauge = isNow ? measuredTide(b.lat, b.lng) : null;
   const sun = sum.next && window.SunCalc ? window.SunCalc.getTimes(new Date(sum.next.start), b.lat, b.lng) : null;
   const dark = sun ? (sum.next.start < sun.dawn.getTime() - HOUR || sum.next.start > sun.dusk.getTime()) : false;
-  return { loc, ls, banned, sum, dark, hasData: series.length > 0 };
+  const corrected = isNow && base.live.some(x => x.t >= T && x.t < T + 3 * HOUR && x.wave_height !== base.forecast.find(y => y.t === x.t)?.wave_height);
+  return { ...base, sum, swell: h?.wave_height ?? null, tide, gauge: gauge?.usable ? gauge : null, dark, corrected };
 }
 
 const tierOf = (b, check) => check?.found ? 4 : b.tier;
+const fmtWhen = (T, off) => off === 0 ? 'Now' : fmtT(T);
 
 export async function renderPipis(view) {
   view.innerHTML = '<p class="muted">Loading pipi beaches…</p>';
   await loadPipis();
   const trips = await listTrips().catch(() => []);
-  const now = Date.now();
-  const rows = data.beaches.map(b => { const check = fieldCheck(trips, b.id); return { b, check, tier: tierOf(b, check), st: beachState(b, now) }; });
-  const usable = rows.filter(r => !r.st.banned && r.st.hasData);
-  const best = usable.filter(r => r.st.sum.next).sort((x, y) => (x.st.sum.next.status === 'prime' ? 0 : 1) - (y.st.sum.next.status === 'prime' ? 0 : 1) || x.st.sum.next.start - y.st.sum.next.start || y.tier - x.tier || y.b.habitat.score - x.b.habitat.score);
-  const primeNow = usable.filter(r => r.st.sum.status === 'prime');
-  const sorters = {
-    timing: (x, y) => STATUS[x.st.sum.status].rank - STATUS[y.st.sum.status].rank || (x.st.sum.next?.start ?? 9e15) - (y.st.sum.next?.start ?? 9e15) || y.tier - x.tier,
-    tier: (x, y) => y.tier - x.tier || y.b.habitat.score - x.b.habitat.score,
-    habitat: (x, y) => y.b.habitat.score - x.b.habitat.score || y.tier - x.tier
-  };
-  const list = rows.slice().sort(sorters[sortBy]);
-  const shown = showAll ? list : list.slice(0, 25);
+  const checks = Object.fromEntries(data.beaches.map(b => [b.id, fieldCheck(trips, b.id)]));
   const rep = Object.fromEntries(data.reports.map(r => [r.id, r]));
-  const counts = [4, 3, 2, 1].map(t => rows.filter(r => r.tier === t).length);
+  const counts = [4, 3, 2, 1].map(t => data.beaches.filter(b => tierOf(b, checks[b.id]) === t).length);
 
   view.innerHTML = `
     <p class="small"><a href="#/fish">← Species</a></p>
     <h1>🐚 Pipis (surf clams)</h1>
     <p class="small muted">${data.beaches.length} sandy beaches from Bunbury to Esperance, with when the swash zone is workable (tide and swell) and how well each beach is verified. Built ${esc(data.built)}.</p>
+    <div id="pp-timebar" class="pp-timebar" aria-label="Time — the same time bar as the map"></div>
+    <p class="small muted pp-when" id="pp-when" aria-live="polite"></p>
 
     <div class="notice warn pipi-rules" role="note">
       <strong>Rules &amp; safety</strong>
@@ -101,26 +110,21 @@ export async function renderPipis(view) {
       <br><b>Which pipi?</b> The east-coast pipi (<i>Donax deltoides</i>) isn't confirmed in WA. WA's own surf-beach wedge clam is <i>Donax columbella</i>, first described from King George Sound (Albany). Cockles and mussels from inlets and harbours are different animals — this page is only about open sandy surf beaches.
     </div>
 
-    <div class="card pipi-best">
-      <h2>Best window — now and next 48 h</h2>
-      ${primeNow.length ? `<p><span class="pp-badge pp-prime">Prime now</span> at ${primeNow.slice(0, 4).map(r => `<a href="#pp-${esc(r.b.id)}">${esc(r.b.name)}</a>`).join(', ')}${primeNow.length > 4 ? ` and ${primeNow.length - 4} more` : ''}.</p>` : '<p class="small">No beach is in a prime low-tide window right now.</p>'}
-      ${best.length ? `<ol class="pipi-next">${best.slice(0, 5).map(r => { const w = r.st.sum.next; return `<li><a href="#pp-${esc(r.b.id)}"><b>${esc(r.b.name)}</b></a> <span class="muted small">${esc(r.b.area || '')}</span><br><span class="pp-badge ${STATUS[w.status].cls}">${STATUS[w.status].short}</span> ${fmtT(w.start)}–${fmtHM(w.end)}${w.low ? ` · low ${fmtHM(w.low.t)}${w.low.bigger ? ' (bigger low)' : ''}` : ''} · swell up to ${w.peakSwell.toFixed(1)} m${r.st.dark ? ' · 🌙 dark' : ''} · ${TIERS[r.tier].short}</li>`; }).join('')}</ol>` : '<p class="small muted">No workable window in the next 48 h (swell too big or no forecast).</p>'}
-      <p class="small muted">Window = 2 h before to 1 h after each low tide. Prime = swell ${SWELL_OK} m or less; workable up to ${SWELL_MAX} m; above that it's too rough even at low tide. Swell is the model's offshore value — tucked-in beaches are calmer. Tides on this coast are small (often under 1 m), so the window matters less on small-tide days.</p>
-    </div>
+    <div class="card pipi-best" id="pp-best"></div>
 
-    <div id="pp-map" class="pp-map" role="img" aria-label="Map of pipi beaches coloured by the current window"></div>
-    <p class="small muted pp-legend"><span class="pp-dot pp-prime"></span>Prime <span class="pp-dot pp-work"></span>Workable <span class="pp-dot pp-high"></span>High tide <span class="pp-dot pp-rough"></span>Too rough <span class="pp-dot pp-ban"></span>Not allowed · ring = verified (Tier 2+)</p>
+    <div id="pp-map" class="pp-map" role="img" aria-label="Map of pipi beaches coloured by the window at the chosen time"></div>
+    <p class="small muted pp-legend"><span class="pp-dot pp-prime"></span>Prime <span class="pp-dot pp-work"></span>Workable <span class="pp-dot pp-high"></span>High tide <span class="pp-dot pp-rough"></span>Too rough <span class="pp-dot pp-ban"></span>Not allowed / check zone · ring = verified (Tier 2+)</p>
 
     <div class="filters">
       <label class="small">Sort by <select id="pp-sort">
-        <option value="timing" ${sortBy === 'timing' ? 'selected' : ''}>Current timing window</option>
+        <option value="timing" ${sortBy === 'timing' ? 'selected' : ''}>Timing window at the chosen time</option>
         <option value="tier" ${sortBy === 'tier' ? 'selected' : ''}>Verification status</option>
         <option value="habitat" ${sortBy === 'habitat' ? 'selected' : ''}>Habitat score</option>
       </select></label>
       <span class="small muted">Tier 4: ${counts[0]} · Tier 3: ${counts[1]} · Tier 2: ${counts[2]} · Tier 1: ${counts[3]}</span>
     </div>
-    <div id="pp-list">${shown.map(r => cardHTML(r, rep)).join('')}</div>
-    ${list.length > shown.length ? `<button class="btn ghost" id="pp-more">Show all ${list.length} beaches</button>` : ''}
+    <div id="pp-list"></div>
+    <div id="pp-more-slot"></div>
 
     <details class="card"><summary><b>How beaches are verified</b></summary>
       <ul class="small">
@@ -149,26 +153,83 @@ export async function renderPipis(view) {
       </ul>
     </details>`;
 
-  view.querySelector('#pp-sort').addEventListener('change', e => { sortBy = e.target.value; renderPipis(view); });
-  view.querySelector('#pp-more')?.addEventListener('click', () => { showAll = true; renderPipis(view); });
+  // the map's own time bar, docked at the top of this page (same slider, same ▶ play, same selected time)
+  dockTimeBar(view.querySelector('#pp-timebar'));
+  drawMap(view);
+  const update = () => updateAt(view, rep, checks);
+  view.querySelector('#pp-sort').addEventListener('change', e => { sortBy = e.target.value; update(); });
+  view.querySelector('#pp-more-slot').addEventListener('click', e => { if (e.target.closest('#pp-more')) { showAll = true; update(); } });
   view.querySelector('#pp-list').addEventListener('click', e => {
     const b = e.target.closest('[data-log]'); if (!b) return;
     setDraft({ loc: b.dataset.log, species: 'pipi', act: 'shore', t: Math.floor(Date.now() / HOUR) * HOUR });
     location.hash = '#/diary';
   });
-  view.querySelectorAll('a[href^="#pp-"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); const el = view.querySelector(a.getAttribute('href')); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.classList.add('pp-flash'); setTimeout(() => el.classList.remove('pp-flash'), 1500); } }));
-  drawMap(view, rows);
+  view.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#pp-"]'); if (!a) return;
+    e.preventDefault(); flash(view, a.getAttribute('href').slice(4));
+  });
+  unlisten?.();
+  unlisten = onTimeChange(() => { if (!view.isConnected || !view.querySelector('#pp-list')) { unlisten?.(); unlisten = null; return; } cancelAnimationFrame(rafId); rafId = requestAnimationFrame(update); });
+  update();
 }
 
-function cardHTML({ b, check, tier, st }, rep) {
-  const s = st.ls.state === 'edge' ? 'edge' : st.banned ? 'banned' : st.sum.status, w = st.sum.next;
+function flash(view, id) {
+  const el = view.querySelector(`#pp-${CSS.escape(id)}`);
+  if (!el) { showAll = true; updateAt(view); return requestAnimationFrame(() => flash(view, id)); }
+  el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.classList.add('pp-flash'); setTimeout(() => el.classList.remove('pp-flash'), 1500);
+}
+
+let lastArgs = null;
+function updateAt(view, rep, checks) {
+  if (rep) lastArgs = { rep, checks }; else ({ rep, checks } = lastArgs);
+  const off = timeOffset(), T = selectedTimeRaw(), isNow = off === 0;
+  const rows = data.beaches.map(b => { const check = checks[b.id]; return { b, check, tier: tierOf(b, check), st: beachAt(b, T, isNow) }; });
+  const usable = rows.filter(r => !r.st.banned && r.st.hasData);
+  const primeAt = usable.filter(r => r.st.sum.status === 'prime');
+  const best = usable.filter(r => r.st.sum.next).sort((x, y) => (x.st.sum.next.status === 'prime' ? 0 : 1) - (y.st.sum.next.status === 'prime' ? 0 : 1) || x.st.sum.next.start - y.st.sum.next.start || y.tier - x.tier || y.b.habitat.score - x.b.habitat.score);
+  const sorters = {
+    timing: (x, y) => STATUS[stOf(x)].rank - STATUS[stOf(y)].rank || (x.st.sum.next?.start ?? 9e15) - (y.st.sum.next?.start ?? 9e15) || y.tier - x.tier || y.b.habitat.score - x.b.habitat.score,
+    tier: (x, y) => y.tier - x.tier || y.b.habitat.score - x.b.habitat.score,
+    habitat: (x, y) => y.b.habitat.score - x.b.habitat.score || y.tier - x.tier
+  };
+  const list = rows.slice().sort(sorters[sortBy]);
+  const shown = showAll ? list : list.slice(0, 25);
+  const corrected = isNow && rows.some(r => r.st.corrected);
+
+  view.querySelector('#pp-when').innerHTML = isNow
+    ? `Showing <b>now</b>${corrected ? ' — live wave-buoy readings are raising the next few hours where seas are bigger than forecast' : ''}. Drag the time bar to see any hour in the next 48 h.`
+    : `Showing <b>${esc(fmtT(T))}</b> (${off} h ahead) — forecast only; live buoy and station readings apply only at Now.`;
+  view.querySelector('#pp-best').innerHTML = `
+      <h2>Best window — ${isNow ? 'now' : esc(fmtT(T))} and the 48 h after</h2>
+      ${primeAt.length ? `<p><span class="pp-badge pp-prime">Prime ${isNow ? 'now' : 'at this time'}</span> at ${primeAt.slice(0, 4).map(r => `<a href="#pp-${esc(r.b.id)}">${esc(r.b.name)}</a>`).join(', ')}${primeAt.length > 4 ? ` and ${primeAt.length - 4} more` : ''}.</p>` : `<p class="small">No beach is in a prime low-tide window ${isNow ? 'right now' : 'at this time'}.</p>`}
+      ${best.length ? `<ol class="pipi-next">${best.slice(0, 5).map(r => { const w = r.st.sum.next; return `<li><a href="#pp-${esc(r.b.id)}"><b>${esc(r.b.name)}</b></a> <span class="muted small">${esc(r.b.area || '')}</span><br><span class="pp-badge ${STATUS[w.status].cls}">${STATUS[w.status].short}</span> ${fmtT(w.start)}–${fmtHM(w.end)}${w.low ? ` · low ${fmtHM(w.low.t)}${w.low.bigger ? ' (bigger low)' : ''}` : ''} · swell up to ${w.peakSwell.toFixed(1)} m${r.st.dark ? ' · 🌙 dark' : ''} · ${TIERS[r.tier].short}</li>`; }).join('')}</ol>` : '<p class="small muted">No workable window in the 48 h from this time (swell too big or the forecast runs out).</p>'}
+      <p class="small muted">Window = 2 h before to 1 h after each low tide. Prime = swell ${SWELL_OK} m or less; workable up to ${SWELL_MAX} m; above that it's too rough even at low tide. Swell is the model's offshore value — tucked-in beaches are calmer. Tides on this coast are small (often under 1 m), so the window matters less on small-tide days.</p>`;
+  view.querySelector('#pp-list').innerHTML = shown.map(r => cardHTML(r, rep, T, isNow)).join('');
+  view.querySelector('#pp-more-slot').innerHTML = list.length > shown.length ? `<button class="btn ghost" id="pp-more">Show all ${list.length} beaches</button>` : '';
+  recolourMap(rows);
+}
+
+const stOf = r => r.st.ls.state === 'edge' ? 'edge' : r.st.banned ? 'banned' : r.st.sum.status;
+
+function tideText(t, gauge) {
+  if (!t) return 'no tide forecast';
+  const word = t.trend === 'falling' ? '↘ falling' : t.trend === 'rising' ? '↗ rising' : 'turning';
+  const pct = t.pos == null ? '' : ` · ${Math.round(t.pos * 100)}% of the way from low to high`;
+  const nxt = t.trend === 'falling' && t.nextLow ? ` · low ${fmtHM(t.nextLow.t)}` : t.nextHigh ? ` · high ${fmtHM(t.nextHigh.t)}` : '';
+  const g = gauge && Math.abs(gauge.offset) >= 0.05 ? ` · ${esc(gauge.station)} gauge: ${gauge.offset > 0 ? '+' : ''}${Math.round(gauge.offset * 100)} cm vs forecast` : '';
+  return `${word}${pct}${nxt}${g}`;
+}
+
+function cardHTML({ b, check, tier, st }, rep, T, isNow) {
+  const s = stOf({ st }), w = st.sum.next, sw = swellFit(st.swell);
   const reps = b.reports.map(id => rep[id]).filter(Boolean);
   return `<div class="card pp-card" id="pp-${esc(b.id)}">
-    <div class="pp-head"><div><b>${esc(b.name)}</b> <span class="muted small">${esc(b.area || '')}</span></div><span class="pp-badge ${STATUS[s].cls}">${STATUS[s].short}</span></div>
+    <div class="pp-head"><div><b>${esc(b.name)}</b> <span class="muted small">${esc(b.area || '')}</span></div><span class="pp-badge ${STATUS[s].cls}" title="${esc(STATUS[s].label)} ${isNow ? 'now' : 'at ' + esc(fmtT(T))}">${STATUS[s].short}</span></div>
     <div class="small"><span class="pp-tier ${TIERS[tier].cls}">${TIERS[tier].label}</span> · Habitat ${b.habitat.score}/100</div>
-    ${st.banned ? `<div class="small">⛔ ${esc(st.ls.text || 'Collecting not allowed here')}</div>`
-      : w ? `<div class="small">Next: <b>${STATUS[w.status].short}</b> ${fmtT(w.start)}–${fmtHM(w.end)}${w.low ? ` · low ${fmtHM(w.low.t)}${w.low.bigger ? ' (bigger low)' : ''}` : ''} · swell to ${w.peakSwell.toFixed(1)} m${st.dark ? ' · 🌙 in the dark' : ''}</div>`
-      : `<div class="small muted">${st.hasData ? 'No workable window in the next 48 h.' : 'No forecast for this beach yet.'}</div>`}
+    ${st.banned ? `<div class="small">⛔ ${esc(st.ls.text || 'Collecting not allowed here')}</div>` : `
+    <div class="small pp-at">${isNow ? 'Now' : esc(fmtT(T))}: tide ${tideText(st.tide, st.gauge)}<br>Swell ${st.swell == null ? '—' : st.swell.toFixed(1) + ' m'}${st.swell != null && isNow && st.corrected ? ' (buoy-adjusted)' : ''} — <span class="pp-sw-${sw.key}">${sw.text}</span></div>
+    ${w ? `<div class="small">${w.start <= T ? 'In window until' : 'Next:'} <b>${STATUS[w.status].short}</b> ${w.start <= T ? fmtHM(w.end) : `${fmtT(w.start)}–${fmtHM(w.end)}`}${w.low ? ` · low ${fmtHM(w.low.t)}${w.low.bigger ? ' (bigger low)' : ''}` : ''} · swell to ${w.peakSwell.toFixed(1)} m${st.dark ? ' · 🌙 in the dark' : ''}</div>`
+      : `<div class="small muted">${st.hasData ? 'No workable window in the 48 h from this time.' : 'No forecast for this beach yet.'}</div>`}`}
     ${st.ls.state === 'caution' ? `<div class="small">⚠ ${esc(st.ls.text || 'Check the zone rules here')}</div>` : ''}
     <details class="small"><summary>Why this score · evidence</summary>
       <ul>${b.habitat.notes.map(n => `<li>${esc(n)}</li>`).join('')}${b.habitat.waves ? `<li>Waves in 2025 (nearest sea cell, daily top wave): typical ${b.habitat.waves.daily_max_median_m} m, 1 day in 10 above ${b.habitat.waves.daily_max_p90_m} m</li>` : ''}</ul>
@@ -184,20 +245,27 @@ function cardHTML({ b, check, tier, st }, rep) {
   </div>`;
 }
 
-function drawMap(view, rows) {
+const COL = { prime: '#30d158', workable: '#ffd60a', high: '#8e8e93', rough: '#ff9f0a', banned: '#ff3b30', edge: '#ff3b30', unknown: '#636366' };
+function drawMap(view) {
   const el = view.querySelector('#pp-map'), L = window.L;
   if (!el || !L) return;
-  mini?.remove();
+  mini?.remove(); markers = new Map();
   mini = L.map(el, { zoomControl: true, attributionControl: true, scrollWheelZoom: false, preferCanvas: true });
   L.tileLayer('https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg', { maxNativeZoom: 14, maxZoom: 17, attribution: 'Sentinel-2 cloudless by EOX' }).addTo(mini);
-  const col = { prime: '#30d158', workable: '#ffd60a', high: '#8e8e93', rough: '#ff9f0a', banned: '#ff3b30', edge: '#ff3b30', unknown: '#636366' };
-  for (const r of rows) {
-    const s = r.st.ls.state === 'edge' ? 'edge' : r.st.banned ? 'banned' : r.st.sum.status;
-    L.circleMarker([r.b.lat, r.b.lng], { radius: r.tier >= 2 ? 8 : 6, color: r.tier >= 2 ? '#fff' : 'rgba(0,0,0,.6)', weight: r.tier >= 2 ? 2.5 : 1, fillColor: col[s], fillOpacity: 0.95 })
-      .bindTooltip(`${esc(r.b.name)} — ${STATUS[s].short} · ${TIERS[r.tier].short}`)
-      .on('click', () => { const c = view.querySelector(`#pp-${CSS.escape(r.b.id)}`); if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'start' }); c.classList.add('pp-flash'); setTimeout(() => c.classList.remove('pp-flash'), 1500); } else { showAll = true; renderPipis(view); } })
-      .addTo(mini);
+  for (const b of data.beaches) {
+    const v = b.tier >= 2;
+    const m = L.circleMarker([b.lat, b.lng], { radius: v ? 8 : 6, color: v ? '#fff' : 'rgba(0,0,0,.6)', weight: v ? 2.5 : 1, fillColor: COL.unknown, fillOpacity: 0.95 })
+      .on('click', () => flash(view, b.id)).addTo(mini);
+    markers.set(b.id, m);
   }
-  const fit = () => { mini.invalidateSize(); mini.fitBounds(L.latLngBounds(rows.map(r => [r.b.lat, r.b.lng])).pad(0.05)); };
+  const fit = () => { mini.invalidateSize(); mini.fitBounds(L.latLngBounds(data.beaches.map(b => [b.lat, b.lng])).pad(0.05)); };
   fit(); setTimeout(fit, 150);
+}
+function recolourMap(rows) {
+  for (const r of rows) {
+    const m = markers.get(r.b.id); if (!m) continue;
+    const s = stOf(r);
+    m.setStyle({ fillColor: COL[s], radius: r.tier >= 2 ? 8 : 6, color: r.tier >= 2 ? '#fff' : 'rgba(0,0,0,.6)', weight: r.tier >= 2 ? 2.5 : 1 });
+    m.unbindTooltip().bindTooltip(`${esc(r.b.name)} — ${STATUS[s].short} · ${TIERS[r.tier].short}`);
+  }
 }

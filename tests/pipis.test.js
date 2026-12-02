@@ -1,7 +1,7 @@
 // 2 Dec 2026: pipi dig / swash windows from tide + swell, and Tier 4 from the diary.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { lowTides, hourStatus, windows, summarise, fieldCheck } from '../js/pipis.js';
+import { lowTides, hourStatus, windows, summarise, fieldCheck, tideAt, swellFit } from '../js/pipis.js';
 
 const H = 3600e3, T0 = Date.parse('2026-12-02T00:00:00+08:00');
 // a semidiurnal-ish tide: lows at 06:00 and 18:30 (period 12.5 h), range 0.6 m; swell 1.0 m unless changed
@@ -73,4 +73,23 @@ test('diary check: newest pipi trip at that beach wins (beds move)', () => {
   assert.deepEqual(fieldCheck(trips, 'pipi-x'), { t: T0 - 2 * 24 * H, found: false, count: 0 });
   assert.equal(fieldCheck(trips, 'pipi-y').found, true);
   assert.equal(fieldCheck(trips, 'pipi-z'), null);
+});
+
+test('tide position at a scrubbed time: falling towards the 06:00 low, rising after it', () => {
+  const s = series();
+  const a = tideAt(s, T0 + 4.5 * H);
+  assert.equal(a.trend, 'falling');
+  assert.ok(Math.abs(a.nextLow.t - (T0 + 6 * H)) < 0.3 * H);
+  assert.ok(a.pos > 0 && a.pos < 0.5, `low on the falling tide: ${a.pos}`);
+  const b = tideAt(s, T0 + 9 * H);
+  assert.equal(b.trend, 'rising');
+  assert.ok(b.pos > 0.4, `${b.pos}`);
+  assert.ok(Math.abs(b.nextHigh.t - (T0 + 12.25 * H)) < 0.4 * H, 'next high about 12:15');
+});
+
+test('summary follows the scrubbed time, not the clock', () => {
+  const s = series();
+  assert.equal(summarise(s, T0 + 17 * H + 60e3).status, 'prime', 'scrubbed to 17:00, inside the 18:30 low window');
+  assert.equal(summarise(s, T0 + 12 * H).next.start, T0 + 16 * H, 'from noon the next window starts 16:00 (2 h before the 18:30 low, rounded to the hour)');
+  assert.deepEqual([swellFit(1.2).key, swellFit(1.8).key, swellFit(2.4).key], ['ok', 'care', 'bad']);
 });

@@ -38,7 +38,29 @@ export function setSelectedTime(t) {
   offset = Math.max(0, Math.min(48, Math.round((t - now) / HOUR)));
   userMovedTime = true;
   const r = document.getElementById('tb-range'); if (r) r.value = offset;
-  refreshMap();
+  timeMoved();
+}
+
+// Other pages (Pipis) can use the same time bar: they listen for changes and can dock the bar into their own page.
+const timeListeners = new Set();
+export function onTimeChange(fn) { timeListeners.add(fn); return () => timeListeners.delete(fn); }
+export function timeOffset() { return offset; }
+export function selectedTimeRaw() { return Math.floor(Date.now() / HOUR) * HOUR + offset * HOUR; }   // no Spear night jump
+let mapStale = false;
+function timeMoved() {
+  if (document.getElementById('map-wrap')?.hidden) { mapStale = true; updateTimeLabel(); }   // map hidden: redraw it later, not on every tick
+  else refreshMap();
+  for (const fn of timeListeners) { try { fn(selectedTimeRaw(), offset); } catch (e) { console.warn(e); } }
+}
+// move the time bar into another page (it keeps its slider, play button and the same selected time) and back again
+export function dockTimeBar(slot) {
+  const wrap = document.querySelector('.timebar-wrap'); if (!wrap || !slot) return;
+  slot.appendChild(wrap); wrap.classList.add('tb-docked'); updateTimeLabel();
+}
+export function undockTimeBar() {
+  const wrap = document.querySelector('.timebar-wrap.tb-docked');
+  if (wrap) { wrap.classList.remove('tb-docked'); document.getElementById('map-wrap').appendChild(wrap); }
+  if (mapStale && !document.getElementById('map-wrap')?.hidden) { mapStale = false; refreshMap(); }
 }
 
 export function selectedTime() {
@@ -623,12 +645,12 @@ function buildTimeBar() {
     <input id="tb-range" type="range" min="0" max="48" step="1" value="0" aria-label="Forecast time">
     <span id="tb-label" class="small"></span>`;
   const range = bar.querySelector('#tb-range');
-  range.addEventListener('input', () => { offset = +range.value; userMovedTime = true; refreshMap(); });
+  range.addEventListener('input', () => { offset = +range.value; userMovedTime = true; timeMoved(); });
   bar.querySelector('#tb-play').addEventListener('click', e => {
     if (playing) { clearInterval(playing); playing = null; e.currentTarget.textContent = '▶'; return; }
     e.currentTarget.textContent = '❚❚';
     playing = setInterval(() => {
-      offset = (offset + 1) % 49; range.value = offset; userMovedTime = true; refreshMap();
+      offset = (offset + 1) % 49; range.value = offset; userMovedTime = true; timeMoved();
     }, 800);
   });
 }
