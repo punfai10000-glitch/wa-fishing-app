@@ -671,3 +671,24 @@ details.guide summary { cursor:pointer; list-style:none; } details.guide summary
   font: 600 13px/1 system-ui, sans-serif; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .pillbar button[aria-pressed="true"] { background: #0a84ff; border-color: #0a84ff; color: #fff; }
 .pillbar button[aria-pressed="true"]::before { content: '✓ '; }
+
+/* ---- Pipis (2 Dec 2026) ---- */
+.pipi-pin { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; border: 1px solid rgba(79,209,255,.45); background: linear-gradient(90deg, rgba(79,209,255,.12), rgba(79,209,255,.02)); margin-bottom: 12px; }
+.pipi-pin-ic { font-size: 30px; line-height: 1; }
+.pipi-pin-go { margin-left: auto; font-size: 26px; opacity: .7; }
+.pipi-rules ul { margin: 6px 0 0; padding-left: 18px; }
+.pipi-rules li { margin: 3px 0; }
+.pipi-next { padding-left: 20px; margin: 6px 0; }
+.pipi-next li { margin: 6px 0; }
+.pp-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.pp-prime { background: #30d158; color: #04121f; } .pp-work { background: #ffd60a; color: #04121f; } .pp-high { background: #8e8e93; color: #fff; }
+.pp-rough { background: #ff9f0a; color: #04121f; } .pp-ban { background: #ff3b30; color: #fff; } .pp-unk { background: #636366; color: #fff; }
+.pp-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin: 0 3px 0 8px; vertical-align: -1px; }
+.pp-map { height: 300px; border-radius: 12px; overflow: hidden; margin: 8px 0 4px; }
+.pp-card { scroll-margin-top: 12px; transition: box-shadow .3s; }
+.pp-card.pp-flash { box-shadow: 0 0 0 3px #4fd1ff; }
+.pp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.pp-tier { font-weight: 600; }
+.pp-tier.t4 { color: #30d158; } .pp-tier.t3 { color: #4fd1ff; } .pp-tier.t2 { color: #ffd60a; } .pp-tier.t1 { color: #a0a7b0; }
+.pp-rep { margin: 6px 0; }
+.btn.small { padding: 6px 10px; font-size: 13px; }

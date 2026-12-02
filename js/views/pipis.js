@@ -1,0 +1,203 @@
+// Pipis (surf clams) page: Bunbury -> Esperance beaches, when the swash zone is workable (tide + swell), how well
+// each beach is verified (4 tiers), and the rules/safety. Opened from the pinned card at the top of the Species tab.
+import { state, evalFor } from '../app.js';
+import { esc } from '../ui.js';
+import { nearestCoastPoint } from '../coast.js';
+import { legalStatus } from '../zones.js';
+import { listTrips, setDraft } from '../diary.js';
+import { summarise, STATUS, TIERS, fieldCheck, SWELL_OK, SWELL_MAX } from '../pipis.js';
+
+const HOUR = 3600e3;
+let data = null, sortBy = 'timing', showAll = false, mini = null;
+
+export async function loadPipis() {
+  if (!data) data = await fetch('data/pipis.json').then(r => r.json());
+  return data;
+}
+
+// a location object the engine can score: the matching OpenStreetMap beach if the app has it (its own shore facing),
+// otherwise the nearest coast forecast point's facing
+export function pipiLoc(b) {
+  if (b._loc) return b._loc;
+  const osm = (state.osmSpots || []).find(l => l.type === 'beach' && l.name === b.name && Math.hypot((l.geometry.coordinates[0] - b.lng) * 0.83, l.geometry.coordinates[1] - b.lat) * 111 < 3);
+  const n = nearestCoastPoint(b.lat, b.lng, 40);
+  b._loc = {
+    id: b.id, name: b.name, type: 'beach', activities: ['shore'], status: 'osm', osm: true, virtual: true, pipi: true,
+    condFrom: osm?.condFrom || n?.p.id, region: osm?.region || n?.p.region, sea: osm?.sea || n?.p.sea,
+    exposure: osm?.exposure || n?.p.exposure, facing: osm?.facing ?? n?.p.facing,
+    geometry: { type: 'Point', coordinates: [b.lng, b.lat] }, terrain: ['sand'], species_evidence: [], restrictions: [], sources: ['OpenStreetMap']
+  };
+  return b._loc;
+}
+
+const fmtT = t => new Date(t).toLocaleString('en-AU', { timeZone: 'Australia/Perth', weekday: 'short', hour: 'numeric', minute: '2-digit' }).replace(':00', '');
+const fmtHM = t => new Date(t).toLocaleTimeString('en-AU', { timeZone: 'Australia/Perth', hour: 'numeric', minute: '2-digit' }).replace(':00', '');
+const dayOf = t => new Date(t + 8 * HOUR).toISOString().slice(0, 10);
+
+// Collecting pipis is hand collection. The app's zone check is for line fishing, so: sanctuaries stay banned, but a
+// zone that bans line fishing while allowing hand collection (Wudjari wildlife zones: "abalone, rock lobster, octopus,
+// shells") becomes a caution — whether live pipis count as "shells" there isn't stated.
+export function pipiLegal(loc) {
+  const ls = legalStatus(state.data.zones, loc, 'shore');
+  // pipis live at the water's edge: a beach whose point is within 100 m of a sanctuary edge has its swash zone in or
+  // right at the sanctuary, so it is flagged (not counted as a normal beach)
+  const near = ls.state === 'caution' && /about (\d+) m from (?:the edge of )?the (.+?Sanctuary Zone[^(.]*)/i.exec(ls.text || '');
+  if (near && +near[1] <= 100) return { ...ls, state: 'edge', text: `The beach is about ${near[1]} m from the ${near[2].trim()} — the water's edge where pipis live is likely inside it. No collecting in a sanctuary: check the DBCA zone map before you go.` };
+  if (ls.state !== 'blocked' || (ls.zones || []).some(z => z.type === 'sanctuary')) return ls;
+  const hand = (ls.zones || []).find(z => (z.details || []).some(d => /hand collection/i.test(d)));
+  return hand ? { ...ls, state: 'caution', text: `${hand.name}: no line fishing, but hand collection of abalone, rock lobster, octopus and shells is allowed. It doesn't say whether live pipis count — check with DBCA before collecting.` } : ls;
+}
+
+function beachState(b, now) {
+  const loc = pipiLoc(b);
+  const ls = pipiLegal(loc);
+  const banned = ls.state === 'blocked' || ls.state === 'edge';
+  const ev = loc.condFrom ? evalFor(loc, 'shore') : null;
+  const series = (ev?.hourly || []).map(h => ({ t: h.t, sea_level: h.hour?.sea_level, wave_height: h.hour?.wave_height }));
+  const sum = summarise(series, now, { banned });
+  // daylight at the start of the next window (pipi beds are worked in daylight more safely)
+  const sun = sum.next && window.SunCalc ? window.SunCalc.getTimes(new Date(sum.next.start), b.lat, b.lng) : null;
+  const dark = sun ? (sum.next.start < sun.dawn.getTime() - HOUR || sum.next.start > sun.dusk.getTime()) : false;
+  return { loc, ls, banned, sum, dark, hasData: series.length > 0 };
+}
+
+const tierOf = (b, check) => check?.found ? 4 : b.tier;
+
+export async function renderPipis(view) {
+  view.innerHTML = '<p class="muted">Loading pipi beaches…</p>';
+  await loadPipis();
+  const trips = await listTrips().catch(() => []);
+  const now = Date.now();
+  const rows = data.beaches.map(b => { const check = fieldCheck(trips, b.id); return { b, check, tier: tierOf(b, check), st: beachState(b, now) }; });
+  const usable = rows.filter(r => !r.st.banned && r.st.hasData);
+  const best = usable.filter(r => r.st.sum.next).sort((x, y) => (x.st.sum.next.status === 'prime' ? 0 : 1) - (y.st.sum.next.status === 'prime' ? 0 : 1) || x.st.sum.next.start - y.st.sum.next.start || y.tier - x.tier || y.b.habitat.score - x.b.habitat.score);
+  const primeNow = usable.filter(r => r.st.sum.status === 'prime');
+  const sorters = {
+    timing: (x, y) => STATUS[x.st.sum.status].rank - STATUS[y.st.sum.status].rank || (x.st.sum.next?.start ?? 9e15) - (y.st.sum.next?.start ?? 9e15) || y.tier - x.tier,
+    tier: (x, y) => y.tier - x.tier || y.b.habitat.score - x.b.habitat.score,
+    habitat: (x, y) => y.b.habitat.score - x.b.habitat.score || y.tier - x.tier
+  };
+  const list = rows.slice().sort(sorters[sortBy]);
+  const shown = showAll ? list : list.slice(0, 25);
+  const rep = Object.fromEntries(data.reports.map(r => [r.id, r]));
+  const counts = [4, 3, 2, 1].map(t => rows.filter(r => r.tier === t).length);
+
+  view.innerHTML = `
+    <p class="small"><a href="#/fish">← Species</a></p>
+    <h1>🐚 Pipis (surf clams)</h1>
+    <p class="small muted">${data.beaches.length} sandy beaches from Bunbury to Esperance, with when the swash zone is workable (tide and swell) and how well each beach is verified. Built ${esc(data.built)}.</p>
+
+    <div class="notice warn pipi-rules" role="note">
+      <strong>Rules &amp; safety</strong>
+      <ul>
+        <li><b>Limit:</b> 2 litres per person per day for pipis, cockles, ark shells and venus clams combined. No minimum size. Keep them whole, in the shell, until you're more than 200 m inland from the high-water mark (DPIRD Recreational fishing guide 2026).</li>
+        <li><b>Toxins:</b> don't collect or eat wild shellfish during an algal bloom (not all are visible), for several days after heavy rain, where a sewage or health warning is up, or near harbours, marinas, moorings and ports (WA Health). Check <a href="https://www.health.wa.gov.au/sitecore/content/Healthy-WA/Articles/U_Z/Wild-shellfish-collection" target="_blank" rel="noopener">HealthyWA</a> and signs at the beach first.</li>
+        <li><b>Zones:</b> no collecting in marine park sanctuary zones — beaches inside one show ⛔ here. Check <a href="https://www.dpird.wa.gov.au/individuals/recreational-fishing/recreational-fishing-rules/" target="_blank" rel="noopener">DPIRD's rules</a> for any new closure.</li>
+        <li><b>Surf:</b> never turn your back on the waves. Work the wet sand facing the sea, keep out of rips and leave when sets get bigger.</li>
+      </ul>
+    </div>
+    <div class="notice info small">
+      <b>Pipi beds move.</b> They shift up and down the beach with the tide and can disappear after winter storms and big swells, then come back. A beach that had them last year may not now — and the opposite. That's why your own checks (Tier 4) count most.
+      <br><b>Which pipi?</b> The east-coast pipi (<i>Donax deltoides</i>) isn't confirmed in WA. WA's own surf-beach wedge clam is <i>Donax columbella</i>, first described from King George Sound (Albany). Cockles and mussels from inlets and harbours are different animals — this page is only about open sandy surf beaches.
+    </div>
+
+    <div class="card pipi-best">
+      <h2>Best window — now and next 48 h</h2>
+      ${primeNow.length ? `<p><span class="pp-badge pp-prime">Prime now</span> at ${primeNow.slice(0, 4).map(r => `<a href="#pp-${esc(r.b.id)}">${esc(r.b.name)}</a>`).join(', ')}${primeNow.length > 4 ? ` and ${primeNow.length - 4} more` : ''}.</p>` : '<p class="small">No beach is in a prime low-tide window right now.</p>'}
+      ${best.length ? `<ol class="pipi-next">${best.slice(0, 5).map(r => { const w = r.st.sum.next; return `<li><a href="#pp-${esc(r.b.id)}"><b>${esc(r.b.name)}</b></a> <span class="muted small">${esc(r.b.area || '')}</span><br><span class="pp-badge ${STATUS[w.status].cls}">${STATUS[w.status].short}</span> ${fmtT(w.start)}–${fmtHM(w.end)}${w.low ? ` · low ${fmtHM(w.low.t)}${w.low.bigger ? ' (bigger low)' : ''}` : ''} · swell up to ${w.peakSwell.toFixed(1)} m${r.st.dark ? ' · 🌙 dark' : ''} · ${TIERS[r.tier].short}</li>`; }).join('')}</ol>` : '<p class="small muted">No workable window in the next 48 h (swell too big or no forecast).</p>'}
+      <p class="small muted">Window = 2 h before to 1 h after each low tide. Prime = swell ${SWELL_OK} m or less; workable up to ${SWELL_MAX} m; above that it's too rough even at low tide. Swell is the model's offshore value — tucked-in beaches are calmer. Tides on this coast are small (often under 1 m), so the window matters less on small-tide days.</p>
+    </div>
+
+    <div id="pp-map" class="pp-map" role="img" aria-label="Map of pipi beaches coloured by the current window"></div>
+    <p class="small muted pp-legend"><span class="pp-dot pp-prime"></span>Prime <span class="pp-dot pp-work"></span>Workable <span class="pp-dot pp-high"></span>High tide <span class="pp-dot pp-rough"></span>Too rough <span class="pp-dot pp-ban"></span>Not allowed · ring = verified (Tier 2+)</p>
+
+    <div class="filters">
+      <label class="small">Sort by <select id="pp-sort">
+        <option value="timing" ${sortBy === 'timing' ? 'selected' : ''}>Current timing window</option>
+        <option value="tier" ${sortBy === 'tier' ? 'selected' : ''}>Verification status</option>
+        <option value="habitat" ${sortBy === 'habitat' ? 'selected' : ''}>Habitat score</option>
+      </select></label>
+      <span class="small muted">Tier 4: ${counts[0]} · Tier 3: ${counts[1]} · Tier 2: ${counts[2]} · Tier 1: ${counts[3]}</span>
+    </div>
+    <div id="pp-list">${shown.map(r => cardHTML(r, rep)).join('')}</div>
+    ${list.length > shown.length ? `<button class="btn ghost" id="pp-more">Show all ${list.length} beaches</button>` : ''}
+
+    <details class="card"><summary><b>How beaches are verified</b></summary>
+      <ul class="small">
+        <li><b>Tier 1 — Habitat match only (unverified):</b> an open or semi-exposed sandy beach by wave exposure, with no report of pipis found yet. Most beaches are here — that doesn't mean people don't get pipis there, only that no public report was found.</li>
+        <li><b>Tier 2 — Single public report (needs confirmation):</b> one forum post or video, or a museum / iNaturalist record of a <i>Donax</i> wedge clam within 2 km (position stated to within 1 km, and only on a beach that matches the habitat). A museum shell can be a beach-washed empty shell, so it shows the clam lives on this stretch — not that there's a bed today. Reports from sheltered water (inlets, harbours, rivers) don't count — those are usually cockles.</li>
+        <li><b>Tier 3 — Multi-source verified:</b> a surf-beach collecting report plus at least one more independent source.</li>
+        <li><b>Tier 4 — Field logged (you):</b> your own diary check found pipis. Log "0" if you found none — the newest check wins, because beds move.</li>
+      </ul>
+      <p class="small muted">Habitat score uses the beach's wave exposure (2025 wave history at the nearest sea cell), sheltered-water names and rocky ground nearby. Sand grain size and beach slope aren't scored — there's no data for them.</p>
+    </details>
+
+    <details class="card"><summary><b>Reports checked (${data.reports.length}) and where we searched</b></summary>
+      ${data.reports.map(r => `<div class="small pp-rep"><b>${esc(r.area)}</b> — ${esc(r.says)} <span class="muted">(${esc(r.source)}, ${esc(r.posted)}; ${esc(r.read_how)})</span><br>${r.surf === false ? '✗ Set aside: ' : r.surf === true ? '✓ Surf beach: ' : '? Unclear: '}${esc(r.why)} <a href="${esc(r.url)}" target="_blank" rel="noopener">source</a></div>`).join('')}
+      ${data.searched.map(s => `<p class="small muted"><b>${esc(s.where)}</b> (${esc(s.date)}): ${esc(s.found)}</p>`).join('')}
+      <p class="small"><b>Museum and iNaturalist records (GBIF), Bunbury → Esperance:</b> ${data.gbif_total} <i>Donax</i> records. Most are Australian Museum specimens whose position is rounded to 1–10 km, so only the ones placed within 1 km count for a beach.</p>
+      <ul class="small muted pp-gbif">${(data.gbif_regional || []).map(g => `<li><a href="https://www.gbif.org/occurrence/${esc(g.id)}" target="_blank" rel="noopener">${esc(g.name)}</a> — ${g.where ? esc(g.where) + ', ' : ''}${g.lat}, ${g.lng}${g.within_m ? ` (±${g.within_m >= 1000 ? g.within_m / 1000 + ' km' : g.within_m + ' m'})` : ' (position accuracy not given)'}${g.year ? `, ${g.year}` : ''}${g.by ? `, ${esc(g.by)}` : ''}</li>`).join('')}</ul>
+    </details>
+
+    <details class="card"><summary><b>Help verify: search terms</b></summary>
+      <p class="small">Paste anything you find (post text, link, date) into the chat — it gets read, checked for surf beach vs inlet, and logged.</p>
+      <ul class="small">
+        <li>Facebook groups (Fishing WA, Albany Fishing, Esperance Fishing, South West fishing): <code>pipis</code>, <code>pippies</code>, <code>surf clams</code>, <code>pipi bait</code></li>
+        <li><code>pipis Esperance</code>, <code>pipis Albany beach</code>, <code>pipis Bremer Bay</code>, <code>pipis Hopetoun</code>, <code>pipis Denmark Ocean Beach</code>, <code>pipis Augusta</code>, <code>pipis Bunbury Back Beach</code>, <code>pipis Lucky Bay</code></li>
+        <li>YouTube / TikTok: <code>pipi WA</code>, <code>digging pipis Western Australia</code>, <code>pipi twist WA</code>, <code>Donax WA beach</code></li>
+        <li>Chinese / Vietnamese community groups: <code>西澳 蚬</code>, <code>珀斯 挖蚬</code>, <code>ngao WA</code></li>
+      </ul>
+    </details>`;
+
+  view.querySelector('#pp-sort').addEventListener('change', e => { sortBy = e.target.value; renderPipis(view); });
+  view.querySelector('#pp-more')?.addEventListener('click', () => { showAll = true; renderPipis(view); });
+  view.querySelector('#pp-list').addEventListener('click', e => {
+    const b = e.target.closest('[data-log]'); if (!b) return;
+    setDraft({ loc: b.dataset.log, species: 'pipi', act: 'shore', t: Math.floor(Date.now() / HOUR) * HOUR });
+    location.hash = '#/diary';
+  });
+  view.querySelectorAll('a[href^="#pp-"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); const el = view.querySelector(a.getAttribute('href')); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.classList.add('pp-flash'); setTimeout(() => el.classList.remove('pp-flash'), 1500); } }));
+  drawMap(view, rows);
+}
+
+function cardHTML({ b, check, tier, st }, rep) {
+  const s = st.ls.state === 'edge' ? 'edge' : st.banned ? 'banned' : st.sum.status, w = st.sum.next;
+  const reps = b.reports.map(id => rep[id]).filter(Boolean);
+  return `<div class="card pp-card" id="pp-${esc(b.id)}">
+    <div class="pp-head"><div><b>${esc(b.name)}</b> <span class="muted small">${esc(b.area || '')}</span></div><span class="pp-badge ${STATUS[s].cls}">${STATUS[s].short}</span></div>
+    <div class="small"><span class="pp-tier ${TIERS[tier].cls}">${TIERS[tier].label}</span> · Habitat ${b.habitat.score}/100</div>
+    ${st.banned ? `<div class="small">⛔ ${esc(st.ls.text || 'Collecting not allowed here')}</div>`
+      : w ? `<div class="small">Next: <b>${STATUS[w.status].short}</b> ${fmtT(w.start)}–${fmtHM(w.end)}${w.low ? ` · low ${fmtHM(w.low.t)}${w.low.bigger ? ' (bigger low)' : ''}` : ''} · swell to ${w.peakSwell.toFixed(1)} m${st.dark ? ' · 🌙 in the dark' : ''}</div>`
+      : `<div class="small muted">${st.hasData ? 'No workable window in the next 48 h.' : 'No forecast for this beach yet.'}</div>`}
+    ${st.ls.state === 'caution' ? `<div class="small">⚠ ${esc(st.ls.text || 'Check the zone rules here')}</div>` : ''}
+    <details class="small"><summary>Why this score · evidence</summary>
+      <ul>${b.habitat.notes.map(n => `<li>${esc(n)}</li>`).join('')}${b.habitat.waves ? `<li>Waves in 2025 (nearest sea cell, daily top wave): typical ${b.habitat.waves.daily_max_median_m} m, 1 day in 10 above ${b.habitat.waves.daily_max_p90_m} m</li>` : ''}</ul>
+      ${reps.length ? `<p><b>Reports:</b> ${reps.map(r => `${esc(r.says)} (<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.source)}</a>, ${esc(r.posted)}) — ${esc(r.why)}`).join('<br>')}</p>` : ''}
+      ${b.records.length ? `<p><b>Species records within 2 km:</b> ${b.records.map(g => `<a href="https://www.gbif.org/occurrence/${esc(g.id)}" target="_blank" rel="noopener">${esc(g.name)}</a> (${esc(g.basis === 'PRESERVED_SPECIMEN' ? 'museum specimen — may be a washed-up shell' : g.basis === 'HUMAN_OBSERVATION' ? 'observation' : String(g.basis || '').toLowerCase())}${g.year ? `, ${g.year}` : ''}${g.by ? `, ${esc(g.by)}` : ''}, ${g.km} km)`).join('; ')}</p>` : ''}
+      ${!reps.length && !b.records.length ? '<p class="muted">No public pipi report or species record found for this beach — habitat match only.</p>' : ''}
+      ${check ? `<p><b>Your check:</b> ${check.found === true ? `found pipis (${check.count})` : check.found === false ? 'none found' : 'logged'} on ${dayOf(check.t)}</p>` : ''}
+    </details>
+    <div class="row" style="gap:8px;margin-top:6px">
+      <button class="btn ghost small" data-log="${esc(b.id)}">📓 Log a pipi check</button>
+      <a class="btn ghost small" href="https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lng}" target="_blank" rel="noopener">Directions</a>
+    </div>
+  </div>`;
+}
+
+function drawMap(view, rows) {
+  const el = view.querySelector('#pp-map'), L = window.L;
+  if (!el || !L) return;
+  mini?.remove();
+  mini = L.map(el, { zoomControl: true, attributionControl: true, scrollWheelZoom: false, preferCanvas: true });
+  L.tileLayer('https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg', { maxNativeZoom: 14, maxZoom: 17, attribution: 'Sentinel-2 cloudless by EOX' }).addTo(mini);
+  const col = { prime: '#30d158', workable: '#ffd60a', high: '#8e8e93', rough: '#ff9f0a', banned: '#ff3b30', edge: '#ff3b30', unknown: '#636366' };
+  for (const r of rows) {
+    const s = r.st.ls.state === 'edge' ? 'edge' : r.st.banned ? 'banned' : r.st.sum.status;
+    L.circleMarker([r.b.lat, r.b.lng], { radius: r.tier >= 2 ? 8 : 6, color: r.tier >= 2 ? '#fff' : 'rgba(0,0,0,.6)', weight: r.tier >= 2 ? 2.5 : 1, fillColor: col[s], fillOpacity: 0.95 })
+      .bindTooltip(`${esc(r.b.name)} — ${STATUS[s].short} · ${TIERS[r.tier].short}`)
+      .on('click', () => { const c = view.querySelector(`#pp-${CSS.escape(r.b.id)}`); if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'start' }); c.classList.add('pp-flash'); setTimeout(() => c.classList.remove('pp-flash'), 1500); } else { showAll = true; renderPipis(view); } })
+      .addTo(mini);
+  }
+  const fit = () => { mini.invalidateSize(); mini.fitBounds(L.latLngBounds(rows.map(r => [r.b.lat, r.b.lng])).pad(0.05)); };
+  fit(); setTimeout(fit, 150);
+}

@@ -99,6 +99,11 @@ export function renderFish(view, sub) {
     (!query || [s.name, s.scientific, ...(s.aka || [])].join(' ').toLowerCase().includes(query.toLowerCase())));
 
   view.innerHTML = `${subnav('')}
+    <a class="card pipi-pin" href="#/pipis">
+      <span class="pipi-pin-ic" aria-hidden="true">🐚</span>
+      <span><b>Pipis (surf clams)</b> — where and when to look, Bunbury → Esperance<br><span class="small muted">Live low-tide &amp; swell windows · verified beaches · rules &amp; toxin warnings</span></span>
+      <span class="pipi-pin-go" aria-hidden="true">›</span>
+    </a>
     <h1>Fish library</h1>
     <div class="notice small">${local.length} species you can meet from Geraldton to Esperance, plus ${all.length - local.length} mostly northern ones (pick "All of WA" or search). Extra names, groups and ID tips come from DPIRD's 2026 identification guides. Photos from iNaturalist and Wikimedia Commons (credit under each photo). Size and bag limits are from DPIRD's Recreational fishing guide 2026 (June 2026 edition), checked 27 Nov 2026 against the guide and DPIRD's 1 June 2026 statewide limits sheet. Kalbarri → Augusta is the West Coast bioregion (the Abrolhos Islands have their own, lower demersal limits); east of Augusta (Black Point) → Esperance is the South Coast. If DPIRD changes a rule, the official rule applies.</div>
     <div class="filters">

@@ -1,0 +1,77 @@
+{
+  "about": "Hand-checked public reports of pipis / surf clams, Bunbury to Esperance. One entry per report. Never add a report that hasn't been read: give the URL, the date read, who posted it, what it actually says (paraphrased, short quotes only) and whether it describes an OCEAN SURF BEACH (surf: true), sheltered water such as a harbour, inlet, river or estuary (surf: false, usually cockles or other clams) or can't tell (surf: 'unclear'). build_pipis.py turns these into tiers: only surf: true / 'unclear' reports count towards a beach's tier; surf: false reports are listed as checked-and-set-aside.",
+  "reports": [
+    {
+      "id": "fishwrecked-2009-emu-point",
+      "beach": "Emu Point Beach",
+      "area": "Albany",
+      "source": "Fishwrecked forum — thread \"PIPIS / COCKLES\"",
+      "url": "http://fishwrecked.com/forum/pipis-cockles",
+      "posted": "2009-07-22",
+      "author": "Faulkner Family",
+      "read": "2026-12-02",
+      "read_how": "Search-engine excerpt only — the page itself redirects in a loop and couldn't be opened",
+      "says": "Asked whether pipis/cockles are found in WA, a member replied that the only place they knew was Albany, and that you can “guarantee a good haul at Emu Point”.",
+      "surf": "unclear",
+      "why": "Emu Point is the north end of Middleton Beach (King George Sound, small surf) but also the Oyster Harbour channel (sheltered). The post doesn't say which, or what shell it was.",
+      "kind": "collecting report"
+    },
+    {
+      "id": "fishwrecked-2009-albany-town-jetty",
+      "beach": null,
+      "area": "Albany — Princess Royal Harbour (town jetty)",
+      "source": "Fishwrecked forum — thread \"PIPIS / COCKLES\"",
+      "url": "http://fishwrecked.com/forum/pipis-cockles",
+      "posted": "2009-07-22",
+      "author": "Faulkner Family",
+      "read": "2026-12-02",
+      "read_how": "Search-engine excerpt only — the page itself redirects in a loop and couldn't be opened",
+      "says": "Same post: they “used to get them near the town jetty”.",
+      "surf": false,
+      "why": "Princess Royal Harbour is a sheltered harbour, not a surf beach — more likely cockles or another sheltered-water clam.",
+      "kind": "collecting report"
+    },
+    {
+      "id": "fishwrecked-2008-emu-point-diving",
+      "beach": null,
+      "area": "Albany — off Emu Point (by boat, diving)",
+      "source": "Fishwrecked forum — thread \"Pipis and sand worms\"",
+      "url": "http://fishwrecked.com/forum/pipis-and-sand-worms",
+      "posted": "2008-06-09",
+      "author": "thread started by Colin Hay; the photo reply's author isn't shown in the excerpt",
+      "read": "2026-12-02",
+      "read_how": "Search-engine excerpt only — the page returned a server error",
+      "says": "The thread asks about another member diving for pipis off Albany; a reply with a photo of a dinghy at Emu Point says the pipis “were just out from there”.",
+      "surf": false,
+      "why": "Collected by diving from a boat (below low tide, in the channel), not in a surf beach's swash zone.",
+      "kind": "collecting report"
+    },
+    {
+      "id": "fishwrecked-kalgan",
+      "beach": null,
+      "area": "Albany — Kalgan River",
+      "source": "Fishwrecked forum — thread \"Your top 10 fishing locations in WA\"",
+      "url": "http://fishwrecked.com/forum/your-top-10-fishing-locations-wa",
+      "posted": "about 2006 (page age ~7,300 days on 2 Dec 2026)",
+      "author": "not shown in the excerpt",
+      "read": "2026-12-02",
+      "read_how": "Search-engine excerpt only — the page itself redirects in a loop and couldn't be opened",
+      "says": "A member lists the Kalgan in Albany, where “you can always catch a KG and some big big pippies”.",
+      "surf": false,
+      "why": "The Kalgan is a river / estuary (Oyster Harbour), not a surf beach — not the surf pipi this list is about.",
+      "kind": "collecting report"
+    }
+  ],
+  "searched": [
+    {"date": "2026-12-02", "where": "Web search", "terms": "DPIRD pipis bag limit; pipis south west WA beach collecting; pipis Albany / Esperance / Lucky Bay / Bunbury / Busselton; pipis Ocean Beach Denmark / Flinders Bay / Peaceful Bay; youtube pipis WA south coast; \"Donax columbella\" Western Australia", "found": "Only the four Fishwrecked posts above name WA places. No YouTube video or forum post was found that names a WA south-coast SURF beach for pipis."},
+    {"date": "2026-12-02", "where": "Reddit (posts and comments)", "terms": "pipis Western Australia beach; pipis Esperance/Albany/Denmark/Augusta/Bunbury/Busselton beach", "found": "Nothing about WA beaches (all results were eastern states, SA or NZ)."},
+    {"date": "2026-12-02", "where": "Facebook groups, Instagram, TikTok", "terms": "—", "found": "Not searched: they need a login. Chloe can search them with the keyword list and paste posts in."}
+  ],
+  "species_notes": [
+    {"claim": "The eastern pipi (Donax / Plebidonax deltoides) is common on high-energy sandy beaches from southern Queensland to the Murray mouth in SA; its range 'may extend further westwards' — it is not confirmed in WA.", "source": "Status of Australian Fish Stocks — Pipi (2023)", "url": "https://fish.gov.au/report/405-Pipi-2023"},
+    {"claim": "WA's own surf-beach wedge clam is Donax (Latona) columbella, a WA endemic first described from King George Sound (Albany).", "source": "Australian Faunal Directory", "url": "https://biodiversity.org.au/afd/taxa/Donax_%28Latona%29_columbella"},
+    {"claim": "WA bag limit: 2 litres per person per day for ark shells, cockles, pipis and venus clams combined (families Arcidae, Donacidae, Veneridae); no minimum size; no boat limit.", "source": "DPIRD Recreational fishing guide 2026, Molluscs and other invertebrates table (p. 40)", "url": "https://www.dpird.wa.gov.au/individuals/recreational-fishing/recreational-fishing-rules/"},
+    {"claim": "All edible molluscs (except oysters) must be landed whole and kept in the shell until you are more than 200 m inland from the high water mark.", "source": "DPIRD Recreational fishing guide 2026, Landing molluscs (p. 52)", "url": "https://www.dpird.wa.gov.au/individuals/recreational-fishing/recreational-fishing-rules/"},
+    {"claim": "WA Health: don't collect wild shellfish during algal blooms (not all are visible), for several days after heavy rain, from water closed for sewage overflows, or from harbours, boat moorings, marinas or ports.", "source": "HealthyWA — Wild shellfish collection (reviewed 28 Jan 2026)", "url": "https://www.health.wa.gov.au/sitecore/content/Healthy-WA/Articles/U_Z/Wild-shellfish-collection"}
+  ]
+}

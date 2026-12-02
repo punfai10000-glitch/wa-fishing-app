@@ -21,7 +21,9 @@ function predicted(locId, t, activity) {
 
 export async function renderDiary(view) {
   const d = takeDraft() || {};
-  const spots = [...state.data.locations, ...(state.osmSpots || [])].slice().sort((a, b) => a.name.localeCompare(b.name));
+  // pipi beaches (stable ids) so a pipi check can be logged against the beach the Pipis page shows
+  const pipiBeaches = await import('./pipis.js').then(m => m.loadPipis()).then(p => p.beaches.map(b => ({ id: b.id, name: `🐚 ${b.name} (pipi beach)` }))).catch(() => []);
+  const spots = [...state.data.locations, ...(state.osmSpots || []), ...pipiBeaches].slice().sort((a, b) => a.name.localeCompare(b.name));
   const sp = state.data.species.species.slice().sort((a, b) => a.name.localeCompare(b.name));
   const t0 = d.t || Math.floor(Date.now() / HOUR) * HOUR;
   view.innerHTML = `
@@ -43,6 +45,7 @@ export async function renderDiary(view) {
           <label style="flex:1">Biggest (cm) <input type="number" name="length" min="0" max="400" step="0.1" value="${d.length ?? ''}"></label>
         </div>
         <div class="optrow"><span>Kept or released</span>${opts('kept', [['kept', 'Kept'], ['released', 'Released'], ['mixed', 'Some of each']], '')}</div>
+        <p class="small muted" id="d-pipi-hint" ${d.species === 'pipi' ? '' : 'hidden'}>🐚 Pipi check: put how many you found — <b>0 if none</b>. The Pipis page uses your newest check for this beach (beds move after storms).</p>
         <label>Notes <textarea name="notes" rows="2" placeholder="Bait, rig, tide, anything worth remembering">${esc(d.notes || '')}</textarea></label>
         <label class="btn ghost" style="display:inline-block">📷 ${d.photo ? 'Change photo' : 'Add a photo'}<input type="file" name="photo" accept="image/*" capture="environment" hidden></label>
         <img id="d-prev" class="d-prev" ${d.photo ? `src="${d.photo}"` : 'hidden'} alt="Catch photo">
@@ -57,6 +60,7 @@ export async function renderDiary(view) {
       <div id="d-list" class="small muted">Loading…</div>
     </div>`;
   let photo = d.photo || null;
+  view.querySelector('select[name=species]').addEventListener('change', e => { view.querySelector('#d-pipi-hint').hidden = e.target.value !== 'pipi'; });
   const form = view.querySelector('#trip');
   form.photo.addEventListener('change', async e => { const f = e.target.files?.[0]; if (!f) return; photo = await shrinkPhoto(f); const im = view.querySelector('#d-prev'); im.src = photo; im.hidden = false; });
   form.addEventListener('submit', async e => {
