@@ -107,3 +107,19 @@ test('coast regions, west to east', async () => {
   assert.equal(r('Lucky Bay Beach', -33.99, 122.23, 'Esperance'), 'esperance');
   assert.equal(REGIONS[0].id, 'all');
 });
+
+test('pipi data: every beach has its verification fields, and no tier above 1 without a public report', async () => {
+  const { readFileSync } = await import('node:fs');
+  const d = JSON.parse(readFileSync(new URL('../data/pipis.json', import.meta.url)));
+  const reports = Object.fromEntries(d.reports.map(r => [r.id, r]));
+  for (const b of d.beaches) {
+    for (const k of ['tier', 'sources', 'species_confirmed', 'last_verified_date', 'notes']) assert.ok(k in b, `${b.name}: missing ${k}`);
+    assert.match(b.last_verified_date, /^\d{4}-\d{2}-\d{2}$/);
+    for (const s of b.sources) assert.match(s.url, /^https?:\/\//, `${b.name}: source without a link`);
+    const reps = b.reports.map(id => reports[id]);
+    assert.ok(reps.every(r => r && r.surf !== false), `${b.name}: a sheltered-water report counted`);
+    if (b.tier >= 2) assert.ok(reps.length >= 1, `${b.name}: tier ${b.tier} without a public report`);
+    if (!reps.length) assert.equal(b.tier, 1, `${b.name}: museum records alone must stay Tier 1`);
+    assert.equal(b.species_confirmed, false, 'no report confirms live surf pipis yet');
+  }
+});

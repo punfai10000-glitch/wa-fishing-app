@@ -15,7 +15,12 @@ let swellSea = null;
 let lastFrame = 0;
 const CELL = 20;
 const MAX_KM = 70;              // don't draw wind further than this from any forecast point
-const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+import * as store from './storage.js';
+// Reduce Motion is respected: a still picture is drawn instead. The person can choose "Play anyway" (this device only).
+const deviceReduced = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const reduced = () => deviceReduced() && !store.get('playMotion', false);
+export const motionState = () => ({ device: deviceReduced(), override: !!store.get('playMotion', false) });
+export function setPlayMotion(v) { store.set('playMotion', !!v); }
 
 export function initFlow(m) {
   map = m;

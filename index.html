@@ -41,8 +41,9 @@
         <div class="pillbar" id="spear-pills" role="group" aria-label="Show on the map" hidden>
           <button data-pill="spots" aria-pressed="true">Spots</button>
           <button data-pill="zones" aria-pressed="true">Zones</button>
-          <button data-pill="weather" aria-pressed="false">Weather</button>
+          <button data-pill="weather" aria-pressed="false">Wind &amp; current</button>
         </div>
+        <div id="flow-note" class="small motion-note" hidden role="status"></div>
         <div id="notes-slot"></div>
       </div>
       <button id="back-view" class="chip back-view" hidden>↶ Previous view</button>
@@ -54,7 +55,7 @@
         <button id="home-btn" class="ctl" aria-label="Show the whole coast (Geraldton to Esperance)" title="Whole coast"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
         <button id="layers-btn" class="ctl" aria-haspopup="dialog" aria-label="Map layers and what to show" title="Layers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5Zm-8 9 8 4 8-4M4 16l8 4 8-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
       </div>
-      <div class="timebar-wrap"><div id="timebar" class="timebar"></div><div id="coast-status" class="small muted coast-status"></div><div id="flow-note" class="small muted coast-status" hidden>Animation paused: your device has Reduce Motion switched on.</div></div>
+      <div class="timebar-wrap"><div id="timebar" class="timebar"></div><div id="coast-status" class="small muted coast-status"></div></div>
       <details id="legend-box" class="legend-box"><summary>Key</summary><div id="legend" class="legend" aria-label="Legend"></div></details>
       <div id="habitat-legend" class="habitat-legend" hidden></div>
       <div id="amenity-note" class="amenity-note" hidden></div>
@@ -100,6 +101,7 @@
       <li>Conditions change fast. Always check official warnings and look at the water yourself before fishing.</li>
       <li>Rock fishing and spearfishing are dangerous. Wear a lifejacket on rocks, never fish or dive alone.</li>
       <li>Official DPIRD fishing rules always prevail over anything shown here.</li>
+      <li>Wild shellfish (pipis, cockles, mussels) can carry toxins after algal blooms or heavy rain. Check WA Health warnings and signs before you collect or eat them.</li>
       <li>This is an early version: locations are still being verified and safety limits are drafts. Underwater visibility is an estimate, not a measurement.</li>
     </ul>
     <button id="ack-ok" class="btn primary">I understand</button>

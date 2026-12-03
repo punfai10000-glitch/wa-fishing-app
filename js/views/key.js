@@ -78,7 +78,7 @@ export function renderKey(view) {
       ${row('<span class="sp-dot st-ok dim" style="display:inline-block"></span>', 'Faded dot', 'Allowed, but not safe or too dark at the chosen time.')}
       ${row('<span class="sp-cluster st-ok" style="display:inline-grid">4</span>', 'Number bubble', 'Several spots close together — colour of the best one. Tap to zoom in.')}
       ${row('<span style="display:inline-block;width:28px;height:12px;background:rgba(255,59,48,.12);border:1.5px solid #ff3b30"></span>', 'Light red area', 'No spearfishing. Small zones and marinas appear when you zoom in close.')}
-      <p class="small">Spots · Zones · Weather (under the Spear button) switch the dots, the zones and the wind and current animation on or off.</p></div>
+      <p class="small">Spots · Zones · Wind &amp; current (under the Spear button) switch the dots, the zones and the wind and current animation on or off. (The Weather button next to Spear is a different, full weather map.)</p></div>
         <div class="card"><h2>Score now vs best time</h2>
       <p class="small">When you open a spot, the top line is the score <strong>right now</strong> (or at the time on the slider): e.g. <span class="pill good">Good 84</span>. The line under it, ⏱ <strong>Best time in the next 24 h: tomorrow 4–6 am (about 88)</strong>, is a different, later time. The two numbers are never mixed: drag the time slider to that time to see its own score.</p>
     </div>

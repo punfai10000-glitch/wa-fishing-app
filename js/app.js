@@ -228,10 +228,13 @@ async function refreshConditions(force = false) {
 }
 
 async function boot() {
+  // "Before you go fishing": shown until you tap "I understand", and again only when its text changes (ACK_VERSION).
+  // Closing it with Escape doesn't count as understood, so it shows again next time.
+  const ACK_VERSION = 2;   // 2 = added the wild-shellfish toxin line (3 Dec 2026)
   const ack = document.getElementById('ack');
-  if (!store.get('ack')) {
+  if (store.get('ackVersion') !== ACK_VERSION) {
     ack.showModal?.();
-    document.getElementById('ack-ok').addEventListener('click', () => { store.set('ack', Date.now()); ack.close(); });
+    document.getElementById('ack-ok').addEventListener('click', () => { store.set('ack', Date.now()); store.set('ackVersion', ACK_VERSION); ack.close(); });
   }
   syncToggles();
   try {

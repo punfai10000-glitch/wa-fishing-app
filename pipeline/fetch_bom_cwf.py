@@ -18,6 +18,8 @@ Rule for each hour: a change takes effect from the START of its window ("in the 
 afternoon increase never touches the morning. For a decrease that simply means the app goes back to trusting Open-Meteo
 sooner — this file can only ever raise Open-Meteo's wind, never lower it.
 The floor is the LOWER end of BOM's range for that hour.
+A speed change whose time phrase isn't in TIMES could happen at any hour: that day keeps only the lower of the two
+speeds as its floor, and the phrase is logged ('unparsed' in the output, and a warning in the Actions log).
 Only an explicit "A to B knots" range sets a floor ("about 10 knots", "below 10 knots" and "variable" don't).
 "Reaching up to N knots offshore/inshore..." clauses are local peaks, not the zone's wind, so they're left out.
 """
@@ -25,6 +27,7 @@ import ftplib, io, json, os, re, sys, xml.etree.ElementTree as ET
 from datetime import datetime, timedelta
 
 KN = 1.852
+UNPARSED = []   # speed changes whose time phrase isn't in TIMES (logged, never used to raise the wind)
 PRODUCTS = ['IDW11160', 'IDW11400']
 
 # (regex, (from_hour, to_hour)) — longest phrases first
@@ -74,11 +77,19 @@ def parse(text):
     out, cur = [], (None, None)
     for i, ph in enumerate(chain):
         s = speed(ph)
-        if s != 'same': cur = s
         win = when(ph) if i else None
         if i and win is None:
             if s == 'same': continue                   # a bare direction change with no time: nothing to do
-            win = (0, 24)                               # a speed change with no time word: could be any time that day
+            # A speed change with a time phrase we don't recognise could happen at ANY hour of the day, so the only
+            # floor we can be sure of all day is the LOWER of the two speeds (never raise a morning on a guess).
+            # The phrase is logged so a matching time window can be added to TIMES.
+            UNPARSED.append(ph)
+            lo = None if cur[0] is None or s[0] is None else min(cur[0], s[0])
+            hi = max([x for x in (cur[1], s[1]) if x is not None], default=None)
+            cur = (lo, hi)
+            out.append(((0, 24), lo, hi))
+            continue
+        if s != 'same': cur = s
         out.append((win, cur[0], cur[1]))
     return out
 
@@ -99,7 +110,7 @@ def floors(steps, start, end):
 
 
 def main(out):
-    zones, issued = {}, []
+    zones, issued, unparsed = {}, [], []
     with ftplib.FTP('ftp.bom.gov.au', timeout=60) as ftp:
         ftp.login()
         for pid in PRODUCTS:
@@ -117,9 +128,13 @@ def main(out):
                     if not text or not text.strip(): continue
                     s, e = datetime.fromisoformat(p.get('start-time-local')), datetime.fromisoformat(p.get('end-time-local'))
                     z['days'].append({'start': p.get('start-time-local'), 'end': p.get('end-time-local'), 'text': text})
+                    n0 = len(UNPARSED)
                     z['hours'] += floors(parse(text), s, e)
+                    for ph in UNPARSED[n0:]:
+                        unparsed.append({'zone': name, 'day': p.get('start-time-local')[:10], 'phrase': ph})
+                        print(f'::warning::BOM wind phrase with an unknown time word (not used to raise wind): {name}: "{ph}"')
                 zones[name] = z
-    json.dump({'fetched_at': datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%SZ'), 'issued': issued, 'source': 'BOM Coastal Waters Forecasts ' + ', '.join(PRODUCTS),
+    json.dump({'fetched_at': datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%SZ'), 'issued': issued, 'source': 'BOM Coastal Waters Forecasts ' + ', '.join(PRODUCTS), 'unparsed': unparsed,
                'zones': zones}, open(os.path.join(out, 'bom_cwf.json'), 'w'), separators=(',', ':'))
     print(len(zones), 'zones:', ', '.join(zones))
 

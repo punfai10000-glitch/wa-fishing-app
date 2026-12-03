@@ -337,7 +337,7 @@ function buildControls() {
     { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
   });
   document.getElementById('layers-btn').addEventListener('click', openLayersSheet);
-  // Spear quick switches: Spots · Zones · Weather (wind + current animation)
+  // Spear quick switches: Spots · Zones · Wind & current (the animation; 'Weather' is the separate map view)
   document.getElementById('spear-pills')?.addEventListener('click', e => {
     const b = e.target.closest('[data-pill]'); if (!b) return;
     const on = layerOn(), k = b.dataset.pill;

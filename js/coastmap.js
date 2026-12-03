@@ -14,7 +14,7 @@ import { nearestBuoy, nearestStation } from './buoys.js';
 import { loadPointConditions } from './data.js';
 import { legalStatus, legalHTML, bannedAt } from './zones.js';
 import { boxes } from './declutter.js';
-import { initFlow, setFlowData, flowPausedByDevice } from './flow.js';
+import { initFlow, setFlowData, flowPausedByDevice, motionState, setPlayMotion } from './flow.js';
 import { loadShore, shoreData, offshorePoint, nearestShore, riverWaterAt, estuaryNotes, placeIncident } from './shore.js';
 import { band, BAND_LABEL, visibilityEstimate } from './scoring/score.js';
 import { degToCompass, exposureOf } from './scoring/geo.js';
@@ -69,6 +69,11 @@ export function selectedTime() {
 }
 
 export function initCoastMap(m) {
+  // Reduce Motion note: "Play animation anyway" / "Show a still picture" (remembered on this device)
+  document.getElementById('flow-note')?.addEventListener('click', e => {
+    const b = e.target.closest('[data-motion]'); if (!b) return;
+    setPlayMotion(b.dataset.motion === 'on'); refreshMap();
+  });
   map = m;
   const L = window.L;
   map.createPane('coast'); map.getPane('coast').style.zIndex = 420;
@@ -225,7 +230,13 @@ export function refreshCoastMap() {
     setFlowData(wind, swell, { wind: on.windFlow, swell: on.swellFlow, current: on.currentFlow, currents, seaTest, swellSea });
   } else setFlowData([], [], {});
   const note = document.getElementById('flow-note');
-  if (note) note.hidden = !(flowPausedByDevice() && (on.windFlow || on.swellFlow || on.currentFlow));
+  if (note) {
+    const ms = motionState(), anim = on.windFlow || on.swellFlow || on.currentFlow;
+    note.hidden = !(ms.device && anim);
+    note.innerHTML = ms.override
+      ? '<span>Playing despite Reduce Motion</span><button type="button" data-motion="off">Still picture</button>'
+      : '<span>Still picture (Reduce Motion is on)</span><button type="button" data-motion="on">Play anyway</button>';
+  }
 
   const buoyOff = new Map();
   if (on.buoys && state.buoys?.buoys) for (const b of state.buoys.buoys) {   // buoys are measurements: they claim space before arrows and labels

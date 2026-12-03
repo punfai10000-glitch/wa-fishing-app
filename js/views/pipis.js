@@ -149,10 +149,12 @@ export async function renderPipis(view) {
     <details class="card"><summary><b>How beaches are verified</b></summary>
       <ul class="small">
         <li><b>Tier 1 — Habitat match only (unverified):</b> an open or semi-exposed sandy beach by wave exposure, with no report of pipis found yet. Most beaches are here — that doesn't mean people don't get pipis there, only that no public report was found.</li>
-        <li><b>Tier 2 — Single public report (needs confirmation):</b> one forum post or video, or a museum / iNaturalist record of a <i>Donax</i> wedge clam within 2 km (position stated to within 1 km, and only on a beach that matches the habitat). A museum shell can be a beach-washed empty shell, so it shows the clam lives on this stretch — not that there's a bed today. Reports from sheltered water (inlets, harbours, rivers) don't count — those are usually cockles.</li>
-        <li><b>Tier 3 — Multi-source verified:</b> a surf-beach collecting report plus at least one more independent source.</li>
+        <li><b>Tier 2 — Single public report (needs confirmation):</b> one forum post, video or comment about collecting pipis there. Reports from sheltered water (inlets, harbours, rivers) don't count — those are usually cockles.</li>
+        <li><b>Tier 3 — Multi-source verified:</b> two or more independent reports, at least one clearly about the surf beach.</li>
         <li><b>Tier 4 — Field logged (you):</b> your own diary check found pipis. Log "0" if you found none — the newest check wins, because beds move.</li>
       </ul>
+      <p class="small"><b>Museum notes:</b> some beaches have a museum or iNaturalist record of a <i>Donax</i> wedge clam within 2 km (mostly 1940s–1980s shells). They're shown on the card as a note but <b>don't raise the tier</b> — a museum shell may have washed up dead, so it shows the clam lives on this stretch, not that there's a bed today.</p>
+      <p class="small muted">"Evidence checked" is the date the sources for a beach were last looked at — not a date anyone confirmed pipis there. "Species confirmed" is yes only when a report clearly describes live surf pipis at that beach (none do yet), or your own diary check found them.</p>
       <p class="small muted">Habitat score uses the beach's wave exposure (2025 wave history at the nearest sea cell), sheltered-water names and rocky ground nearby. Sand grain size and beach slope aren't scored — there's no data for them.</p>
     </details>
 
@@ -286,6 +288,7 @@ function cardHTML({ b, check, tier, st }, rep, T, isNow) {
   return `<div class="card pp-card" id="pp-${esc(b.id)}">
     <div class="pp-head"><div><b>${esc(b.name)}</b> <span class="muted small">${esc(b.area || '')}</span></div><span class="pp-badge ${STATUS[s].cls}" title="${esc(STATUS[s].label)} ${isNow ? 'now' : 'at ' + esc(fmtT(T))}">${STATUS[s].short}</span></div>
     <div class="small"><span class="pp-tier ${TIERS[tier].cls}">${TIERS[tier].label}</span> · Habitat ${b.habitat.score}/100</div>
+    <div class="small muted pp-verif">Species confirmed: ${check?.found ? '<b class="pp-tier t4">yes — your check</b>' : b.species_confirmed ? 'yes' : 'no'} · Evidence checked ${esc(b.last_verified_date || data.built)}${b.records.length ? ' · 🏛 museum note' : ''}</div>
     ${st.banned ? `<div class="small">⛔ ${esc(st.ls.text || 'Collecting not allowed here')}</div>` : `
     <div class="small pp-at">${isNow ? 'Now' : esc(fmtT(T))}: tide ${tideText(st.tide, st.gauge)}<br>Swell ${st.swell == null ? '—' : st.swell.toFixed(1) + ' m'}${st.swell != null && isNow && st.corrected ? ' (buoy-adjusted)' : ''} — <span class="pp-sw-${sw.key}">${sw.text}</span></div>
     ${w ? `<div class="small">${w.start <= T ? 'In window until' : 'Next:'} <b>${STATUS[w.status].short}</b> ${w.start <= T ? fmtHM(w.end) : `${fmtT(w.start)}–${fmtHM(w.end)}`}${w.low ? ` · low ${fmtHM(w.low.t)}${w.low.bigger ? ' (bigger low)' : ''}` : ''} · swell to ${w.peakSwell.toFixed(1)} m${st.dark ? ' · 🌙 in the dark' : ''}</div>`
@@ -294,8 +297,9 @@ function cardHTML({ b, check, tier, st }, rep, T, isNow) {
     <details class="small"><summary>Why this score · evidence</summary>
       <ul>${b.habitat.notes.map(n => `<li>${esc(n)}</li>`).join('')}${b.habitat.waves ? `<li>Waves in 2025 (nearest sea cell, daily top wave): typical ${b.habitat.waves.daily_max_median_m} m, 1 day in 10 above ${b.habitat.waves.daily_max_p90_m} m</li>` : ''}</ul>
       ${reps.length ? `<p><b>Reports:</b> ${reps.map(r => `${esc(r.says)} (<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.source)}</a>, ${esc(r.posted)}) — ${esc(r.why)}`).join('<br>')}</p>` : ''}
-      ${b.records.length ? `<p><b>Species records within 2 km:</b> ${b.records.map(g => `<a href="https://www.gbif.org/occurrence/${esc(g.id)}" target="_blank" rel="noopener">${esc(g.name)}</a> (${esc(g.basis === 'PRESERVED_SPECIMEN' ? 'museum specimen — may be a washed-up shell' : g.basis === 'HUMAN_OBSERVATION' ? 'observation' : String(g.basis || '').toLowerCase())}${g.year ? `, ${g.year}` : ''}${g.by ? `, ${esc(g.by)}` : ''}, ${g.km} km)`).join('; ')}</p>` : ''}
-      ${!reps.length && !b.records.length ? '<p class="muted">No public pipi report or species record found for this beach — habitat match only.</p>' : ''}
+      ${b.notes ? `<p>${esc(b.notes)}.</p>` : ''}
+      ${b.records.length ? `<p><b>Museum note (doesn't change the tier) — records within 2 km:</b> ${b.records.map(g => `<a href="https://www.gbif.org/occurrence/${esc(g.id)}" target="_blank" rel="noopener">${esc(g.name)}</a> (${esc(g.basis === 'PRESERVED_SPECIMEN' ? 'museum specimen — may be a washed-up shell' : g.basis === 'HUMAN_OBSERVATION' ? 'observation' : String(g.basis || '').toLowerCase())}${g.year ? `, ${g.year}` : ''}${g.by ? `, ${esc(g.by)}` : ''}, ${g.km} km)`).join('; ')}</p>` : ''}
+
       ${check ? `<p><b>Your check:</b> ${check.found === true ? `found pipis (${check.count})` : check.found === false ? 'none found' : 'logged'} on ${dayOf(check.t)}</p>` : ''}
     </details>
     <div class="row" style="gap:8px;margin-top:6px">

@@ -12,12 +12,17 @@ Habitat score (0-100) — only what the data can show, nothing guessed:
   * rocky ground (OSM bare rock / reef / headland) within 300 m: -15
   Not scored (no data): sand grain size, beach slope, how wide the swash zone is.
 
-Tiers (Tier 4 — your own diary check — is added in the app):
-  3  a surf-beach collecting report AND at least one more independent source (another report, or a GBIF record <= 2 km)
-  2  one source: a collecting report that is surf or unclear, or a GBIF Donax record (position stated to within 1 km)
-     within 2 km of a beach whose habitat score is at least 40
+Tiers — from public REPORTS only (forum posts, videos, comments; Tier 4 — your own diary check — is added in the app):
+  3  two or more independent reports, at least one clearly about a surf beach
+  2  one report that is about a surf beach or unclear (reports from inlets, harbours and rivers don't count)
   1  habitat match only (score >= 40)
   beaches scoring < 40 with no reports are left out of the list (kept in 'excluded' with the reason)
+Museum / iNaturalist (GBIF) Donax records within 2 km (position stated to within 1 km) do NOT change the tier (decision
+3 Dec 2026): most are 1940s-1980s museum shells that may have washed up dead. They are kept per beach as a separate note.
+
+Verification fields per beach: tier, sources (every report and museum record with its link and date), species_confirmed
+(true only when a report clearly describes live surf pipis at that beach — none do yet), last_verified_date (the date the
+evidence for this beach was last checked, NOT a date anyone confirmed pipis there) and notes (one-line summary).
 """
 import json, math, re, sys, unicodedata
 
@@ -89,23 +94,32 @@ for c in src['candidates']:
     reps = [r for r in reports if r.get('beach') == c['name'] and r['surf'] is not False]
     recs = [g for g in gbif if km(p, (g['decimalLongitude'], g['decimalLatitude'])) <= 2.0]
     surf_reps = [r for r in reps if r['surf'] is True]
-    if score < 40: recs_t = []          # a museum shell next to an inlet or rock pool isn't evidence of a surf pipi bed
-    else: recs_t = recs
-    if surf_reps and len(reps) + len(recs_t) >= 2: tier = 3
-    elif reps or recs_t: tier = 2
+    if surf_reps and len(reps) >= 2: tier = 3
+    elif reps: tier = 2
     elif score >= 40: tier = 1
     else:
         excluded.append({'name': c['name'], 'lat': c['lat'], 'lng': c['lng'], 'score': score, 'why': '; '.join(notes)}); continue
     bid = 'pipi-' + slug(c['name'])
     while bid in seen_ids: bid += '-2'
     seen_ids.add(bid)
+    records = [{'id': g['gbifID'], 'name': g['scientificName'], 'year': g.get('year'), 'basis': g.get('basisOfRecord'),
+                'by': g.get('institutionCode') or g.get('datasetName'), 'km': round(km(p, (g['decimalLongitude'], g['decimalLatitude'])), 1)} for g in recs]
+    sources = [{'type': 'report', 'title': r['source'], 'url': r['url'], 'date': r['posted'], 'surf': r['surf']} for r in reps] + \
+              [{'type': 'museum record', 'title': f"{g['name']} ({'museum specimen' if g['basis'] == 'PRESERVED_SPECIMEN' else 'observation'}, {g['by'] or 'GBIF'})",
+                'url': f"https://www.gbif.org/occurrence/{g['id']}", 'date': str(g['year'] or ''), 'km': g['km']} for g in records]
+    years = sorted({str(g['year']) for g in records if g['year']})
+    note = ('One public report' + (' (surf beach)' if surf_reps else ' (unclear whether it was the surf beach or sheltered water)') if len(reps) == 1 else f'{len(reps)} public reports' if reps else 'Habitat match only — no public pipi report found')
+    if records: note += f"; Donax recorded within 2 km ({', '.join(years) or 'year unknown'} — museum shells may have washed up dead, so this doesn't show a bed today)"
     beaches.append({
         'id': bid, 'name': c['name'], 'area': area_of(*p), 'lat': c['lat'], 'lng': c['lng'], 'osm': c['osm'],
         'habitat': {'score': score, 'notes': notes, 'waves': c.get('waves')},
         'tier': tier,
+        'sources': sources,
+        'species_confirmed': any(r['surf'] is True and r.get('species_confirmed') for r in reps),
+        'last_verified_date': max([r['read'] for r in reps] + [src['fetched_at'][:10]]),
+        'notes': note,
         'reports': [r['id'] for r in reps],
-        'records': [{'id': g['gbifID'], 'name': g['scientificName'], 'year': g.get('year'), 'basis': g.get('basisOfRecord'),
-                     'by': g.get('institutionCode') or g.get('datasetName'), 'km': round(km(p, (g['decimalLongitude'], g['decimalLatitude'])), 1)} for g in recs]
+        'records': records
     })
 
 beaches.sort(key=lambda b: (-b['tier'], -b['habitat']['score'], b['name']))
