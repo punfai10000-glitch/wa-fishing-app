@@ -117,3 +117,24 @@ export function swellFit(m) {
   if (m <= SWELL_MAX) return { key: 'care', text: 'swell marginal — work it with care' };
   return { key: 'bad', text: 'swell too big — dangerous even at low tide' };
 }
+
+// Coast regions for the quick filter (west to east). Bunbury-area beaches count as Geographe Bay.
+export const REGIONS = [
+  { id: 'all', label: 'All' },
+  { id: 'geographe', label: 'Bunbury & Geographe Bay' },
+  { id: 'capes', label: 'Margaret River coast' },
+  { id: 'augusta', label: 'Augusta – Walpole' },
+  { id: 'albany', label: 'Denmark – Albany' },
+  { id: 'bremer', label: 'Bremer Bay – Hopetoun' },
+  { id: 'esperance', label: 'Esperance & Lucky Bay' }
+];
+export function regionOf(b) {
+  const { lat, lng } = b;
+  if (b.area === 'Bunbury') return 'geographe';
+  if (lng < 115.25 && lat >= -34.25 && !(lat > -33.66 && lng > 115.03)) return 'capes';
+  if (lat > -33.75 && lng < 115.8) return 'geographe';
+  if (lng < 116.8) return 'augusta';
+  if (lng < 118.5) return 'albany';
+  if (lng < 121.0) return 'bremer';
+  return 'esperance';
+}

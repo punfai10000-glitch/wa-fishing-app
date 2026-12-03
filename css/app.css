@@ -693,10 +693,26 @@ details.guide summary { cursor:pointer; list-style:none; } details.guide summary
 .pp-rep { margin: 6px 0; }
 .btn.small { padding: 6px 10px; font-size: 13px; }
 /* the map's time bar docked into the Pipis page (2 Dec 2026): same control, stays at the top while you scroll */
-.pp-timebar { position: sticky; top: -16px; z-index: 60; margin: 0 -16px; padding: 22px 16px 8px; background: var(--bg, #0b1220); box-shadow: 0 6px 10px -8px rgba(0,0,0,.6); }   /* top: -16px covers #view's padding so nothing shows above it */
+/* (time bar slot now lives inside .pp-sticky) */
 .timebar-wrap.tb-docked { position: static !important; left: auto !important; right: auto !important; bottom: auto !important; pointer-events: auto; }
 .timebar-wrap.tb-docked .timebar { max-width: none; }
 .timebar-wrap.tb-docked .coast-status { display: none; }
 .pp-when { margin: 2px 0 10px; }
 .pp-at { margin: 4px 0; }
 .pp-sw-ok { color: #30d158; } .pp-sw-care { color: #ffd60a; } .pp-sw-bad { color: #ff9f0a; font-weight: 600; }
+/* Pipis navigation (3 Dec 2026): sticky time bar + region chips, search & filters, collapsed notices, back to top */
+.pp-sticky { position: sticky; top: -16px; z-index: 60; margin: 0 -16px; padding: 22px 16px 6px; background: var(--bg, #0b1220); box-shadow: 0 6px 10px -8px rgba(0,0,0,.6); }
+.pp-regions { display: flex; gap: 6px; overflow-x: auto; padding: 6px 0 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.pp-regions::-webkit-scrollbar { display: none; }
+.pp-regions button { flex: 0 0 auto; min-height: 34px; padding: 0 10px; border-radius: 17px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.06); color: #cfe3f5; font: 600 13px/1 system-ui, sans-serif; white-space: nowrap; }
+.pp-regions button[aria-pressed="true"] { background: #0a84ff; border-color: #0a84ff; color: #fff; }
+.pp-regions .pp-n { opacity: .7; font-weight: 500; margin-left: 3px; }
+.pp-regions .pp-ok { display: inline-block; min-width: 18px; margin-left: 5px; padding: 2px 5px; border-radius: 9px; background: #30d158; color: #04121f; font-size: 11px; }
+.pipi-rules > summary, details.notice > summary { cursor: pointer; list-style-position: outside; }
+.pipi-rules[open] > summary { margin-bottom: 4px; }
+.pp-find { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 14px 0 6px; scroll-margin-top: 150px; }
+.pp-find input[type=search] { flex: 1 1 220px; min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.06); color: inherit; font-size: 16px; }
+.pp-card { scroll-margin-top: 150px; }
+#pp-best { scroll-margin-top: 140px; }
+.pp-top { position: fixed; right: 16px; bottom: calc(var(--tabbar-h) + 16px + var(--safe-b, 0px)); z-index: 70; min-height: 40px; padding: 0 14px; border-radius: 20px; border: 0; background: #0a84ff; color: #fff; font: 600 14px system-ui, sans-serif; box-shadow: 0 3px 10px rgba(0,0,0,.4); }
+.pp-top[hidden] { display: none; }

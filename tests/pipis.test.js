@@ -93,3 +93,17 @@ test('summary follows the scrubbed time, not the clock', () => {
   assert.equal(summarise(s, T0 + 12 * H).next.start, T0 + 16 * H, 'from noon the next window starts 16:00 (2 h before the 18:30 low, rounded to the hour)');
   assert.deepEqual([swellFit(1.2).key, swellFit(1.8).key, swellFit(2.4).key], ['ok', 'care', 'bad']);
 });
+
+test('coast regions, west to east', async () => {
+  const { regionOf, REGIONS } = await import('../js/pipis.js');
+  const r = (name, lat, lng, area) => regionOf({ name, lat, lng, area });
+  assert.equal(r('Back Beach', -33.32, 115.63, 'Bunbury'), 'geographe');
+  assert.equal(r('Eagle Bay', -33.56, 115.07, 'Dunsborough'), 'geographe');
+  assert.equal(r('Yallingup Beach', -33.64, 115.03, 'Yallingup'), 'capes');
+  assert.equal(r('Redgate Beach', -34.04, 115.0, 'Prevelly / Gnarabup'), 'capes');
+  assert.equal(r('Flinders Bay', -34.33, 115.17, 'Augusta'), 'augusta');
+  assert.equal(r('Middleton Beach', -35.03, 117.92, 'Albany'), 'albany');
+  assert.equal(r('Hopetoun beach', -33.95, 120.13, 'Hopetoun'), 'bremer');
+  assert.equal(r('Lucky Bay Beach', -33.99, 122.23, 'Esperance'), 'esperance');
+  assert.equal(REGIONS[0].id, 'all');
+});

@@ -5,8 +5,11 @@ import { esc } from '../ui.js';
 import { nearestCoastPoint } from '../coast.js';
 import { legalStatus } from '../zones.js';
 import { listTrips, setDraft } from '../diary.js';
-import { summarise, STATUS, TIERS, fieldCheck, SWELL_OK, SWELL_MAX, tideAt, swellFit } from '../pipis.js';
-import { onTimeChange, dockTimeBar, selectedTimeRaw, timeOffset, measuredTide } from '../coastmap.js';
+import { summarise, STATUS, TIERS, fieldCheck, SWELL_OK, SWELL_MAX, tideAt, swellFit, REGIONS, regionOf } from '../pipis.js';
+import { onTimeChange, dockTimeBar, undockTimeBar, selectedTimeRaw, timeOffset, measuredTide } from '../coastmap.js';
+import * as store from '../storage.js';
+
+const nav = { region: store.get('pipiRegion', 'all'), q: '', workable: !!store.get('pipiWorkable', false), verified: !!store.get('pipiVerified', false) };
 
 const HOUR = 3600e3;
 let data = null, sortBy = 'timing', showAll = false, mini = null, markers = new Map(), unlisten = null, rafId = 0;
@@ -81,10 +84,17 @@ function beachAt(b, T, isNow) {
 const tierOf = (b, check) => check?.found ? 4 : b.tier;
 const fmtWhen = (T, off) => off === 0 ? 'Now' : fmtT(T);
 
+let renderSeq = 0;
 export async function renderPipis(view) {
+  // The app can re-draw this page while an earlier draw is still loading (e.g. when live data arrives). Only the newest
+  // draw continues, and the borrowed time bar always goes back to the map before the page is replaced.
+  const seq = ++renderSeq;
+  undockTimeBar();
   view.innerHTML = '<p class="muted">Loading pipi beaches…</p>';
   await loadPipis();
   const trips = await listTrips().catch(() => []);
+  if (seq !== renderSeq || !view.isConnected) return;
+  undockTimeBar();
   const checks = Object.fromEntries(data.beaches.map(b => [b.id, fieldCheck(trips, b.id)]));
   const rep = Object.fromEntries(data.reports.map(r => [r.id, r]));
   const counts = [4, 3, 2, 1].map(t => data.beaches.filter(b => tierOf(b, checks[b.id]) === t).length);
@@ -93,28 +103,37 @@ export async function renderPipis(view) {
     <p class="small"><a href="#/fish">← Species</a></p>
     <h1>🐚 Pipis (surf clams)</h1>
     <p class="small muted">${data.beaches.length} sandy beaches from Bunbury to Esperance, with when the swash zone is workable (tide and swell) and how well each beach is verified. Built ${esc(data.built)}.</p>
-    <div id="pp-timebar" class="pp-timebar" aria-label="Time — the same time bar as the map"></div>
+    <div class="pp-sticky">
+      <div id="pp-timebar" aria-label="Time — the same time bar as the map"></div>
+      <nav class="pp-regions" id="pp-regions" aria-label="Coast region"></nav>
+    </div>
     <p class="small muted pp-when" id="pp-when" aria-live="polite"></p>
 
-    <div class="notice warn pipi-rules" role="note">
-      <strong>Rules &amp; safety</strong>
+    <details class="notice warn pipi-rules" id="pp-rules" ${store.get('pipiRulesSeen', false) ? '' : 'open'}>
+      <summary><strong>Rules &amp; safety</strong> <span class="small">— 2 L a day · check toxin warnings · no sanctuaries · face the waves</span></summary>
       <ul>
         <li><b>Limit:</b> 2 litres per person per day for pipis, cockles, ark shells and venus clams combined. No minimum size. Keep them whole, in the shell, until you're more than 200 m inland from the high-water mark (DPIRD Recreational fishing guide 2026).</li>
         <li><b>Toxins:</b> don't collect or eat wild shellfish during an algal bloom (not all are visible), for several days after heavy rain, where a sewage or health warning is up, or near harbours, marinas, moorings and ports (WA Health). Check <a href="https://www.health.wa.gov.au/sitecore/content/Healthy-WA/Articles/U_Z/Wild-shellfish-collection" target="_blank" rel="noopener">HealthyWA</a> and signs at the beach first.</li>
         <li><b>Zones:</b> no collecting in marine park sanctuary zones — beaches inside one show ⛔ here. Check <a href="https://www.dpird.wa.gov.au/individuals/recreational-fishing/recreational-fishing-rules/" target="_blank" rel="noopener">DPIRD's rules</a> for any new closure.</li>
         <li><b>Surf:</b> never turn your back on the waves. Work the wet sand facing the sea, keep out of rips and leave when sets get bigger.</li>
       </ul>
-    </div>
-    <div class="notice info small">
+    </details>
+    <details class="notice info small">
+      <summary><b>Pipi beds move</b> — and which pipi this is</summary>
       <b>Pipi beds move.</b> They shift up and down the beach with the tide and can disappear after winter storms and big swells, then come back. A beach that had them last year may not now — and the opposite. That's why your own checks (Tier 4) count most.
       <br><b>Which pipi?</b> The east-coast pipi (<i>Donax deltoides</i>) isn't confirmed in WA. WA's own surf-beach wedge clam is <i>Donax columbella</i>, first described from King George Sound (Albany). Cockles and mussels from inlets and harbours are different animals — this page is only about open sandy surf beaches.
-    </div>
+    </details>
 
     <div class="card pipi-best" id="pp-best"></div>
 
     <div id="pp-map" class="pp-map" role="img" aria-label="Map of pipi beaches coloured by the window at the chosen time"></div>
     <p class="small muted pp-legend"><span class="pp-dot pp-prime"></span>Prime <span class="pp-dot pp-work"></span>Workable <span class="pp-dot pp-high"></span>High tide <span class="pp-dot pp-rough"></span>Too rough <span class="pp-dot pp-ban"></span>Not allowed / check zone · ring = verified (Tier 2+)</p>
 
+    <div class="pp-find" id="pp-beaches">
+      <input type="search" id="pp-q" placeholder="Find a beach…" aria-label="Find a beach by name" autocomplete="off">
+      <label class="small"><input type="checkbox" id="pp-workable" ${nav.workable ? 'checked' : ''}> Workable at this time</label>
+      <label class="small"><input type="checkbox" id="pp-verified" ${nav.verified ? 'checked' : ''}> Verified only (Tier 2+)</label>
+    </div>
     <div class="filters">
       <label class="small">Sort by <select id="pp-sort">
         <option value="timing" ${sortBy === 'timing' ? 'selected' : ''}>Timing window at the chosen time</option>
@@ -125,6 +144,7 @@ export async function renderPipis(view) {
     </div>
     <div id="pp-list"></div>
     <div id="pp-more-slot"></div>
+    <button class="pp-top" id="pp-top" hidden aria-label="Back to the top">↑ Top</button>
 
     <details class="card"><summary><b>How beaches are verified</b></summary>
       <ul class="small">
@@ -158,6 +178,20 @@ export async function renderPipis(view) {
   drawMap(view);
   const update = () => updateAt(view, rep, checks);
   view.querySelector('#pp-sort').addEventListener('change', e => { sortBy = e.target.value; update(); });
+  view.querySelector('#pp-rules').addEventListener('toggle', e => { if (!e.target.open) store.set('pipiRulesSeen', true); });   // open until you close it once
+  view.querySelector('#pp-regions').addEventListener('click', e => {
+    const c = e.target.closest('[data-region]'); if (!c) return;
+    nav.region = c.dataset.region; store.set('pipiRegion', nav.region); showAll = false; update(); fitRegion();
+    view.querySelector('#pp-best').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  let qTimer = 0;
+  view.querySelector('#pp-q').addEventListener('input', e => { clearTimeout(qTimer); qTimer = setTimeout(() => { nav.q = e.target.value.trim().toLowerCase(); showAll = !!nav.q; update(); }, 120); });
+  view.querySelector('#pp-workable').addEventListener('change', e => { nav.workable = e.target.checked; store.set('pipiWorkable', nav.workable); update(); });
+  view.querySelector('#pp-verified').addEventListener('change', e => { nav.verified = e.target.checked; store.set('pipiVerified', nav.verified); update(); });
+  const top = view.querySelector('#pp-top');
+  const onScroll = () => { if (!top.isConnected) return view.removeEventListener('scroll', onScroll); top.hidden = view.scrollTop < 700; };
+  view.addEventListener('scroll', onScroll, { passive: true });
+  top.addEventListener('click', () => view.scrollTo({ top: 0, behavior: 'smooth' }));
   view.querySelector('#pp-more-slot').addEventListener('click', e => { if (e.target.closest('#pp-more')) { showAll = true; update(); } });
   view.querySelector('#pp-list').addEventListener('click', e => {
     const b = e.target.closest('[data-log]'); if (!b) return;
@@ -174,8 +208,15 @@ export async function renderPipis(view) {
 }
 
 function flash(view, id) {
-  const el = view.querySelector(`#pp-${CSS.escape(id)}`);
-  if (!el) { showAll = true; updateAt(view); return requestAnimationFrame(() => flash(view, id)); }
+  let el = view.querySelector(`#pp-${CSS.escape(id)}`);
+  if (!el) {   // hidden by a filter or beyond the first 25: show it
+    const b = data.beaches.find(x => x.id === id);
+    if (b && nav.region !== 'all' && regionOf(b) !== nav.region) nav.region = regionOf(b);
+    nav.q = ''; nav.workable = false; nav.verified = false; showAll = true;
+    const q = view.querySelector('#pp-q'); if (q) q.value = '';
+    for (const k of ['workable', 'verified']) { const c = view.querySelector(`#pp-${k}`); if (c) c.checked = false; }
+    updateAt(view); el = view.querySelector(`#pp-${CSS.escape(id)}`); if (!el) return;
+  }
   el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.classList.add('pp-flash'); setTimeout(() => el.classList.remove('pp-flash'), 1500);
 }
 
@@ -183,7 +224,18 @@ let lastArgs = null;
 function updateAt(view, rep, checks) {
   if (rep) lastArgs = { rep, checks }; else ({ rep, checks } = lastArgs);
   const off = timeOffset(), T = selectedTimeRaw(), isNow = off === 0;
-  const rows = data.beaches.map(b => { const check = checks[b.id]; return { b, check, tier: tierOf(b, check), st: beachAt(b, T, isNow) }; });
+  const all = data.beaches.map(b => { const check = checks[b.id]; return { b, check, tier: tierOf(b, check), st: beachAt(b, T, isNow) }; });
+  const workableNow = r => ['prime', 'workable'].includes(stOf(r));
+  // region chips with how many beaches are workable at this time
+  view.querySelector('#pp-regions').innerHTML = REGIONS.map(R => {
+    const inR = R.id === 'all' ? all : all.filter(r => regionOf(r.b) === R.id), ok = inR.filter(workableNow).length;
+    return `<button data-region="${R.id}" aria-pressed="${nav.region === R.id}" title="${inR.length} beaches, ${ok} workable at this time">${esc(R.label)} <span class="pp-n">${inR.length}</span>${ok ? `<span class="pp-ok">${ok}</span>` : ''}</button>`;
+  }).join('');
+  const pressed = view.querySelector('#pp-regions [aria-pressed="true"]'), bar = view.querySelector('#pp-regions');
+  if (pressed && bar) bar.scrollLeft = pressed.offsetLeft - (bar.clientWidth - pressed.offsetWidth) / 2;   // keep the chosen region in view
+  const rows = all.filter(r => (nav.region === 'all' || regionOf(r.b) === nav.region)
+    && (!nav.q || r.b.name.toLowerCase().includes(nav.q) || (r.b.area || '').toLowerCase().includes(nav.q))
+    && (!nav.workable || workableNow(r)) && (!nav.verified || r.tier >= 2));
   const usable = rows.filter(r => !r.st.banned && r.st.hasData);
   const primeAt = usable.filter(r => r.st.sum.status === 'prime');
   const best = usable.filter(r => r.st.sum.next).sort((x, y) => (x.st.sum.next.status === 'prime' ? 0 : 1) - (y.st.sum.next.status === 'prime' ? 0 : 1) || x.st.sum.next.start - y.st.sum.next.start || y.tier - x.tier || y.b.habitat.score - x.b.habitat.score);
@@ -204,9 +256,17 @@ function updateAt(view, rep, checks) {
       ${primeAt.length ? `<p><span class="pp-badge pp-prime">Prime ${isNow ? 'now' : 'at this time'}</span> at ${primeAt.slice(0, 4).map(r => `<a href="#pp-${esc(r.b.id)}">${esc(r.b.name)}</a>`).join(', ')}${primeAt.length > 4 ? ` and ${primeAt.length - 4} more` : ''}.</p>` : `<p class="small">No beach is in a prime low-tide window ${isNow ? 'right now' : 'at this time'}.</p>`}
       ${best.length ? `<ol class="pipi-next">${best.slice(0, 5).map(r => { const w = r.st.sum.next; return `<li><a href="#pp-${esc(r.b.id)}"><b>${esc(r.b.name)}</b></a> <span class="muted small">${esc(r.b.area || '')}</span><br><span class="pp-badge ${STATUS[w.status].cls}">${STATUS[w.status].short}</span> ${fmtT(w.start)}–${fmtHM(w.end)}${w.low ? ` · low ${fmtHM(w.low.t)}${w.low.bigger ? ' (bigger low)' : ''}` : ''} · swell up to ${w.peakSwell.toFixed(1)} m${r.st.dark ? ' · 🌙 dark' : ''} · ${TIERS[r.tier].short}</li>`; }).join('')}</ol>` : '<p class="small muted">No workable window in the 48 h from this time (swell too big or the forecast runs out).</p>'}
       <p class="small muted">Window = 2 h before to 1 h after each low tide. Prime = swell ${SWELL_OK} m or less; workable up to ${SWELL_MAX} m; above that it's too rough even at low tide. Swell is the model's offshore value — tucked-in beaches are calmer. Tides on this coast are small (often under 1 m), so the window matters less on small-tide days.</p>`;
-  view.querySelector('#pp-list').innerHTML = shown.map(r => cardHTML(r, rep, T, isNow)).join('');
+  const filt = [nav.region !== 'all' && REGIONS.find(R => R.id === nav.region).label, nav.q && `“${nav.q}”`, nav.workable && 'workable at this time', nav.verified && 'verified only'].filter(Boolean);
+  view.querySelector('#pp-list').innerHTML = (filt.length ? `<p class="small muted">${rows.length} of ${all.length} beaches · ${esc(filt.join(' · '))} · <a href="#" id="pp-clear">show all</a></p>` : '')
+    + (shown.length ? shown.map(r => cardHTML(r, rep, T, isNow)).join('') : '<p class="muted">No beach matches. Try another region, or untick “Workable at this time” — then drag the time bar to a low tide.</p>');
+  view.querySelector('#pp-clear')?.addEventListener('click', e => {
+    e.preventDefault(); Object.assign(nav, { region: 'all', q: '', workable: false, verified: false });
+    store.set('pipiRegion', 'all'); store.set('pipiWorkable', false); store.set('pipiVerified', false);
+    view.querySelector('#pp-q').value = ''; view.querySelector('#pp-workable').checked = false; view.querySelector('#pp-verified').checked = false;
+    updateAt(view); fitRegion();
+  });
   view.querySelector('#pp-more-slot').innerHTML = list.length > shown.length ? `<button class="btn ghost" id="pp-more">Show all ${list.length} beaches</button>` : '';
-  recolourMap(rows);
+  recolourMap(all, new Set(rows.map(r => r.b.id)));
 }
 
 const stOf = r => r.st.ls.state === 'edge' ? 'edge' : r.st.banned ? 'banned' : r.st.sum.status;
@@ -258,14 +318,19 @@ function drawMap(view) {
       .on('click', () => flash(view, b.id)).addTo(mini);
     markers.set(b.id, m);
   }
-  const fit = () => { mini.invalidateSize(); mini.fitBounds(L.latLngBounds(data.beaches.map(b => [b.lat, b.lng])).pad(0.05)); };
-  fit(); setTimeout(fit, 150);
+  fitRegion(); setTimeout(fitRegion, 150);
 }
-function recolourMap(rows) {
+function fitRegion() {
+  if (!mini) return;
+  const bs = data.beaches.filter(b => nav.region === 'all' || regionOf(b) === nav.region);
+  mini.invalidateSize();
+  if (bs.length) mini.fitBounds(window.L.latLngBounds(bs.map(b => [b.lat, b.lng])).pad(0.08), { maxZoom: 12 });
+}
+function recolourMap(rows, keep) {
   for (const r of rows) {
     const m = markers.get(r.b.id); if (!m) continue;
-    const s = stOf(r);
-    m.setStyle({ fillColor: COL[s], radius: r.tier >= 2 ? 8 : 6, color: r.tier >= 2 ? '#fff' : 'rgba(0,0,0,.6)', weight: r.tier >= 2 ? 2.5 : 1 });
+    const s = stOf(r), on = !keep || keep.has(r.b.id);
+    m.setStyle({ fillColor: COL[s], radius: r.tier >= 2 ? 8 : 6, color: r.tier >= 2 ? '#fff' : 'rgba(0,0,0,.6)', weight: r.tier >= 2 ? 2.5 : 1, opacity: on ? 1 : 0.25, fillOpacity: on ? 0.95 : 0.2 });
     m.unbindTooltip().bindTooltip(`${esc(r.b.name)} — ${STATUS[s].short} · ${TIERS[r.tier].short}`);
   }
 }
