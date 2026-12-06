@@ -1,0 +1,61 @@
+{
+ "generated_at": "2026-12-06T16:04:50+00:00",
+ "sources": {
+  "coast_forecast": {
+   "file": "coast_forecast.json",
+   "max_age_h": 3,
+   "critical": true,
+   "data_time": "2026-12-06T16:04:50+00:00",
+   "age_h": 0.0,
+   "state": "ok"
+  },
+  "bom_warnings": {
+   "file": "bom_warnings.json",
+   "max_age_h": 3,
+   "critical": true,
+   "data_time": "2026-12-06T16:01:31+00:00",
+   "age_h": 0.1,
+   "state": "ok"
+  },
+  "bom_cwf": {
+   "file": "bom_cwf.json",
+   "max_age_h": 8,
+   "critical": false,
+   "data_time": "2026-12-06T16:01:35+00:00",
+   "age_h": 0.1,
+   "state": "ok"
+  },
+  "bom_obs": {
+   "file": "bom_obs.json",
+   "max_age_h": 3,
+   "critical": false,
+   "data_time": "2026-12-06T15:50:00+00:00",
+   "age_h": 0.2,
+   "state": "ok"
+  },
+  "buoys": {
+   "file": "buoys.json",
+   "max_age_h": 6,
+   "critical": false,
+   "data_time": "2026-12-06T12:00:00+00:00",
+   "age_h": 4.1,
+   "state": "ok"
+  },
+  "tides": {
+   "file": "tides.json",
+   "max_age_h": 6,
+   "critical": false,
+   "data_time": "2026-12-06T15:00:00+00:00",
+   "age_h": 1.1,
+   "state": "ok"
+  },
+  "clarity": {
+   "file": "clarity.json",
+   "max_age_h": 240,
+   "critical": false,
+   "data_time": "2026-12-06T06:54:01+00:00",
+   "age_h": 9.2,
+   "state": "ok"
+  }
+ }
+}
