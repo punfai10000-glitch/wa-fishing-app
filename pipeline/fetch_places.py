@@ -30,7 +30,9 @@ KINDS = [
     ("Locality", ["n/place=hamlet,locality,isolated_dwelling"]),
     ("Park / reserve", ["nwr/boundary=national_park,protected_area", "nwr/leisure=nature_reserve"]),
 ]
-MIN_GAP_KM = {"River / creek": 15, "Lake / estuary": 3}   # one entry per name within this distance (rivers are many pieces)
+# well-known coastal names OpenStreetMap has no matching tag for (checked 7 Dec 2026): name, kind, lat, lng
+EXTRA = [("Peel Inlet", "Lake / estuary", -32.59, 115.71), ("Woodman Point", "Point / cape", -32.1368, 115.7432)]
+MIN_GAP_KM = {"River / creek": 25, "Lake / estuary": 25, "Bay": 5, "Park / reserve": 10}   # one entry per name within this distance (rivers are many pieces)
 
 
 def where(el):
@@ -67,6 +69,25 @@ def main(out="data/places.json"):
                           for v in str(t.get(kk, "")).split(";") if v.strip() and v.strip().lower() != name.lower()})
             rows.append([name, ki, round(lat, 5), round(lng, 5), "; ".join(alt)[:80]])
         print(f"{label}: {len(rows) - n0}")
+    # tidal rivers and estuaries (Peel Inlet, Leschenault Estuary, Swan River…) are in data/coastline.json, not natural=water
+    try:
+        wi = [k for k, _ in KINDS].index("Lake / estuary")
+        for w in json.load(open("data/coastline.json")).get("water", []):
+            name = (w.get("name") or "").strip()
+            ring = max(w.get("rings") or [[]], key=len)
+            if not name or not ring:
+                continue
+            lng = sum(p[0] for p in ring) / len(ring); lat = sum(p[1] for p in ring) / len(ring)
+            key = (name.lower(), wi); k = math.cos(math.radians(lat))
+            if any(math.hypot((lng - x) * k, lat - y) * 111 < 25 for y, x in seen.get(key, [])):
+                continue
+            seen.setdefault(key, []).append((lat, lng))
+            rows.append([name, wi, round(lat, 5), round(lng, 5), ""])
+    except Exception as ex:
+        print("estuaries from coastline.json skipped:", ex)
+    kinds = [k for k, _ in KINDS]
+    have = {(r[0].lower(), r[1]) for r in rows}
+    rows += [[n, kinds.index(k), lat, lng, ""] for n, k, lat, lng in EXTRA if (n.lower(), kinds.index(k)) not in have]
     if len(rows) < 500:
         print("too few places — keeping the previous file"); return
     with open(out, "w", encoding="utf-8") as f:

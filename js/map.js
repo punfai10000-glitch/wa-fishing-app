@@ -17,6 +17,8 @@ import { setDraft } from './diary.js';
 import { currentColor } from './flow.js';
 import { CURRENT_BANDS } from './units.js';
 import { loadShore, nearestShore, shoreData } from './shore.js';
+import { nearestCoastPoint } from './coast.js';
+import { search as searchNames, loadPlaceIndex, placeIndex, nearestTown } from './search.js';
 import { fourChecks } from './checks.js';
 import { openSheet, closeSheet, setState as setSheetState, sheetState } from './sheet.js';
 import { renderLocation } from './views/location.js';
@@ -855,35 +857,40 @@ function buildHelp() {
 function buildSearch() {
   const input = document.getElementById('search');
   const list = document.getElementById('search-results');
-  let timer = null, seq = 0, lastPlaces = [];
+  let timer = null, drawTimer = null, seq = 0, lastPlaces = [];
   // while searching, the search box sits above every other map control (on phones it moves to the top of the screen,
   // clear of the keyboard, and results open downwards)
   const top = input.closest('.map-top');
   const setSearching = on => top?.classList.toggle('searching', on);
   const close = () => { list.hidden = true; list.innerHTML = ''; if (document.activeElement !== input) setSearching(false); };
-  input.addEventListener('focus', () => setSearching(true));
+  input.addEventListener('focus', () => { setSearching(true); loadPlaceIndex().then(() => { if (input.value.trim().length >= 2) draw(input.value.trim(), lastPlaces || [], false); }); });
   input.addEventListener('blur', () => setTimeout(() => { if (list.hidden && document.activeElement !== input) setSearching(false); }, 150));
   document.getElementById('search-cancel')?.addEventListener('click', e => { e.stopPropagation(); input.value = ''; input.blur(); close(); setSearching(false); });
   top?.querySelector('.search-backdrop')?.addEventListener('click', () => { input.blur(); close(); setSearching(false); });
   const row = i => `<li><button data-kind="${i.kind}" data-id="${esc(i.id ?? '')}" data-lat="${i.lat ?? ''}" data-lng="${i.lng ?? ''}" data-name="${esc(i.name)}">${i.kind === 'place' ? '📍 ' : i.kind === 'region' ? '🗺 ' : '🎣 '}${esc(i.name)}<small>${esc(i.sub ?? '')}</small></button></li>`;
   const draw = (q, places, loading) => {
-    q = q.toLowerCase();   // (the place search passes the typed text as-is)
-    const regions = Object.entries(REGIONS).filter(([, r]) => r.name.toLowerCase().includes(q)).map(([id, r]) => ({ kind: 'region', id, name: r.name, sub: 'Area' }));
-    const all = [...state.data.locations, ...(state.osmSpots || []).filter(l => !/^(Beach|Jetty|Groyne|Reef|Rock|Point)/.test(l.name))];
-    const spots = all.filter(l => l.name.toLowerCase().includes(q)).slice(0, 5)
-      .map(l => ({ kind: 'spot', id: l.id, name: l.name, sub: `Fishing spot · ${REGIONS[l.region]?.name ?? ''}` }));
-    // towns along the coast (works offline and when the place search is busy): first coast point named after each town
-    const seenT = new Set(places.map(p => p.name.toLowerCase()));
-    const towns = [];
+    // offline and typo-tolerant (js/search.js): areas, coast towns, fishing spots and the weekly OpenStreetMap place list
+    const regions = Object.entries(REGIONS).map(([id, r]) => ({ kind: 'region', id, name: r.name, sub: 'Area', rank: -2 }));
+    const spotsAll = [...state.data.locations.map(l => ({ l, rank: 2 })), ...(state.osmSpots || []).filter(l => !/^(Beach|Jetty|Groyne|Reef|Rock|Point)$/.test(l.name)).map(l => ({ l, rank: 9 }))]
+      .map(({ l, rank }) => ({ kind: 'spot', id: l.id, name: l.name, sub: `Fishing spot · ${REGIONS[l.region]?.name ?? ''}`, rank }));
+    const towns = [], seenT = new Set(), townNames = new Set(placeIndex().filter(p => p.rank <= 1).map(p => p.name.toLowerCase()));
     for (const c of state.coast?.points || []) {
-      const n = c.near || ''; if (!n.toLowerCase().includes(q) || seenT.has(n.toLowerCase())) continue;
+      const n = c.near || ''; if (!n || seenT.has(n.toLowerCase()) || townNames.has(n.toLowerCase())) continue;   // already a Town/Suburb in the place list
       seenT.add(n.toLowerCase());
-      const [lng, lat] = c.geometry.coordinates; towns.push({ kind: 'place', name: n, sub: 'Coast town', lat, lng });
+      const [lng, lat] = c.geometry.coordinates; towns.push({ kind: 'place', name: n, sub: 'Coast town', lat, lng, rank: -1 });
     }
-    const items = [...regions, ...towns.slice(0, 3), ...spots, ...places];
-    list.innerHTML = items.map(row).join('') +
+    const local = searchNames([...regions, ...towns, ...spotsAll, ...placeIndex()], q, 8).map(i => {
+      if (i.kind !== 'place' || i.sub === 'Coast town') return i;
+      const near = nearestTown(i.lat, i.lng) || nearestCoastPoint(i.lat, i.lng, 40)?.p.near;
+      return { ...i, sub: i.sub + (near && near.toLowerCase() !== i.name.toLowerCase() ? ` · near ${near}` : '') };
+    });
+    const have = new Set(local.map(i => i.name.toLowerCase()));
+    const online = places.filter(p => !have.has(p.name.toLowerCase()));
+    const fuzzy = local.length && local.every(i => i.fuzzy);
+    const items = [...local, ...online];
+    list.innerHTML = (fuzzy ? '<li class="muted small" style="padding:6px 10px">Did you mean…</li>' : '') + items.map(row).join('') +
       (loading ? '<li class="muted small" style="padding:10px">Searching places…</li>' : !items.length ? '<li class="muted small" style="padding:10px">Nothing found — try a town or beach name.</li>' : '') +
-      (places.length ? '<li class="muted small" style="padding:6px 10px">Places from OpenStreetMap (Nominatim)</li>' : '');
+      (online.length ? '<li class="muted small" style="padding:6px 10px">More places from OpenStreetMap (Nominatim)</li>' : '');
     list.hidden = false;
   };
   // Places (campgrounds, towns, beaches, boat ramps…) from OpenStreetMap's free search, limited to WA.
@@ -904,7 +911,7 @@ function buildSearch() {
     const q = input.value.trim().toLowerCase();
     clearTimeout(timer); seq++;
     if (q.length < 2) return close();
-    draw(q, [], q.length >= 3);
+    clearTimeout(drawTimer); drawTimer = setTimeout(() => draw(q, [], q.length >= 3), 90);   // short pause: phones stay smooth while typing
     if (q.length >= 3) { const my = seq; timer = setTimeout(() => lookPlaces(input.value.trim(), my), 600); }
   });
   input.addEventListener('keydown', e => { if (e.key === 'Enter') { const first = list.querySelector('button'); first?.click(); } if (e.key === 'Escape') { close(); input.blur(); } });

@@ -4,6 +4,7 @@ import { esc, pill, confText, activityToggle, bestTimeText } from '../ui.js';
 import { band, BAND_LABEL } from '../scoring/score.js';
 import { nextSafe, whenText } from '../verdict.js';
 import { findPlaces, kmBetween } from '../places.js';
+import { search as searchNames, loadPlaceIndex, placeIndex } from '../search.js';
 import { plainify } from '../plain.js';
 import { showSpotOnMap, showPlaceOnMap } from '../map.js';
 import { guideSpecies } from '../targets.js';
@@ -116,18 +117,21 @@ function wireSearch(view) {
       list.hidden = true; rerender();
     };
   };
+  loadPlaceIndex();
   input.addEventListener('input', () => {
     const q = input.value.trim().toLowerCase();
     clearTimeout(timer);
     if (q.length < 2) { list.hidden = true; return; }
-    const local = [
-      ...Object.values(REGIONS).filter(r => r.name.toLowerCase().includes(q) && r.center).map(r => ({ kind: 'region', name: r.name, lat: r.center[0], lng: r.center[1] })),
-      ...[...state.data.locations, ...(state.osmSpots || [])].filter(l => l.name?.toLowerCase().includes(q)).slice(0, 5)
-        .map(l => ({ kind: 'spot', name: l.name, sub: REGIONS[l.region]?.name, lat: l.geometry.coordinates[1], lng: l.geometry.coordinates[0] }))
-    ];
+    // offline + typo-tolerant (js/search.js): areas, fishing spots and the weekly OpenStreetMap place list
+    const local = searchNames([
+      ...Object.values(REGIONS).filter(r => r.center).map(r => ({ kind: 'region', name: r.name, lat: r.center[0], lng: r.center[1], rank: -2 })),
+      ...[...state.data.locations.map(l => [l, 2]), ...(state.osmSpots || []).map(l => [l, 9])].filter(([l]) => l.name)
+        .map(([l, rank]) => ({ kind: 'spot', name: l.name, sub: REGIONS[l.region]?.name, lat: l.geometry.coordinates[1], lng: l.geometry.coordinates[0], rank })),
+      ...placeIndex()
+    ], q, 8);
     show(local);
     const my = ++seq;
-    timer = setTimeout(async () => { const pl = await findPlaces(input.value.trim()); if (my === seq) show([...local, ...pl]); }, 600);
+    timer = setTimeout(async () => { const have = new Set(local.map(i => i.name.toLowerCase())); const pl = (await findPlaces(input.value.trim())).filter(p => !have.has(p.name.toLowerCase())); if (my === seq) show([...local, ...pl]); }, 600);
   });
   input.addEventListener('keydown', e => { if (e.key === 'Enter') list.querySelector('button')?.click(); });
 }
