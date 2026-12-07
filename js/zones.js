@@ -137,7 +137,7 @@ function verdict(hits, loc, act) {
   if (sanct) return { ok: false, why: `${sanct.name} — ${sanct.note}`, link: sanct.link };
   const ban = hits.find(h => (h.prohibits || []).includes(act));
   if (ban && !permit) return { ok: false, why: `${ban.name} — ${ban.note}`, link: ban.link };
-  if (act === 'spear' && loc.estuary) return { ok: false, why: 'Spearfishing is banned in all WA rivers, estuaries, creeks and inland waters.', link: 'https://www.dpird.wa.gov.au/individuals/recreational-fishing/' };
+  if (act === 'spear' && loc.estuary) return { ok: false, why: 'Spearfishing is banned in all WA rivers, estuaries, creeks and inland waters (the one exception: a hand spear, or gidgie, may be used to take estuarine cobbler in estuaries).', link: 'https://www.dpird.wa.gov.au/individuals/recreational-fishing/recreational-fishing-rules/' };
   return { ok: true, why: permit && ban ? permit.note : '' };
 }
 

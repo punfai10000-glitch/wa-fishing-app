@@ -139,7 +139,8 @@ def main(out="data/zones/marine-parks.geojson"):
         if com and zt == "sanctuary":
             f["properties"].update({"note": "National Park Zone in an Australian Marine Park (Commonwealth waters): no fishing of any kind, including spearfishing.",
                                     "details": ["✗ No line fishing or spearfishing", "✓ Boating, diving and snorkelling OK"],
-                                    "link": "https://parksaustralia.gov.au/marine/parks/south-west/"})
+                                    "link": "https://parksaustralia.gov.au/marine/parks/south-west/",
+                                    "source": "CAPAD 2024 Marine Protected Areas (DCCEEW), zone IUCN category II = National Park Zone; South-west Marine Parks Network Management Plan 2018."})
         elif com and zt == "general_use":
             f["properties"].update({"note": "Australian Marine Park zone (Commonwealth waters) that allows recreational fishing under the normal WA rules.",
                                     "details": ["✓ Line fishing and spearfishing under the normal WA rules"],

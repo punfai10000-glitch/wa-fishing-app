@@ -63,14 +63,22 @@ BAN = {   # council: (local law, gazette/doc link, 'unless permitted' wording)
   "Stirling": ("Local Government Property Local Law 2009 (as amended 2026), cl 2.6(4)", "https://www.stirling.wa.gov.au/awcontent/Web/Documents/City%20and%20Council/Governance%20and%20transparency/Policies/Local-Government-Property-Local-Law-2009-current-with-2026-amendment.pdf", False),
   "Rockingham": ("Public Places and Local Government Property Local Law 2018, cl 2.5(4)", "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg2019_063.pdf/$FILE/Gg2019_063.pdf", True),
   "Busselton": ("Local Government Property Local Law 2010, cl 2.5(4)", "https://www.busselton.wa.gov.au/documents/1892/property-local-law-2010", False),
+  "Waroona": ("Local Government Property Local Law 2014, cl 2.9(1)(m)", "https://waroona.wa.gov.au/documents/1439/local-government-property-local-law-2014", False),
+}
+TITLE = {"Waroona": "Shire of Waroona"}
+BAN_NOTE = {   # councils whose clause isn't the usual 'spear gun, hand spear, gidgee' wording
+  "Waroona": "Shire local law: on any property owned or controlled by the Shire you must not carry or discharge a 'firearm, air-gun, or other missile discharging device', or discharge a 'spear or missile' (cl 2.9(1)(m)). A speargun is a device that fires a spear, so the app treats this as no spearguns on Shire beaches and reserves — no spearfishing from the shore. The clause doesn't name spearguns; ask the Shire if you need it confirmed. Line fishing is fine (except the Preston Beach recreation strip, 1 Nov – 30 Apr).",
 }
 CHECKED_NO_BAN = {   # read in full: no speargun clause (other rules noted)
   "Joondalup": "Its property local law only bans *using* a speargun on council property (not carrying one across the beach).",
   "Fremantle": "Its property local law bans shark fishing (including with a speargun) on council property; no general speargun ban.",
   "Mandurah": "Its property local law has no speargun clause; the waterways local law bans using a gidgee or speargun so as to cause a nuisance.",
   "Capel": "Its property local law has no speargun clause.", "Augusta Margaret River": "Its property local law has no speargun clause.",
-  "Denmark": "Its Public Places and Local Government Property Local Law 2026 has no speargun clause.",
-  "Jerramungup": "Its Public Places and Local Government Property Local Law 2026 has no speargun clause.",
+  "Denmark": "Its Public Places and Local Government Property Local Law 2026 (gazetted 6 Jan 2026) has no speargun clause.",
+  "Kwinana": "Its Local Government Property Local Law 2026 (in force 30 Jun 2026) has no speargun clause (read Dec 2026).",
+  "Albany": "Its Local Government Property Local Law 2011 (consolidated Feb 2025) has no speargun clause (read Dec 2026).",
+  "Harvey": "Its Local Government Property Local Law 2017 has no speargun clause (read Dec 2026).",
+  "Northampton": "Its Local Government Property Local Law 2017 and Activities in Thoroughfares and Public Places and Trading Local Law 2017 have no speargun clause (read Dec 2026).",
   "Esperance": "Its property local law has no speargun clause.", "Cockburn": None, "Cottesloe": None,
 }
 # Councils whose local laws were read and have no speargun clause, but which can still ban 'projectiles' at particular places by
@@ -84,6 +92,10 @@ CHECKED_SIGNS = {
                          "ⓘ Moore River at Guilderton is a river mouth — WA closes rivers to spearfishing"]},
 }
 EXTRA = {   # other council rules that aren't drawn, shown on the council's card
+  "Jerramungup": "Laws in force: Local Government Property Local Law 2005, Beach Access Local Law 1997 and By-laws Relating to Reserves and Foreshores 1986 — not read yet. (A new Public Places and Local Government Property Local Law 2026 is still a draft.)",
+  "Bunbury": "Its Public Places and Local Government Property Local Law (consolidated 2025) couldn't be read online yet.",
+  "Nedlands": "Its Local Law Relating to Reserves, Foreshores and Beaches couldn't be read online yet.",
+  "Mosman Park": "Its Local Government Property, Activities and Trading in Thoroughfares and Public Places Local Law 2025 (gazetted June 2025) couldn't be found online yet.",
   "Wanneroo": "Yanchep Lagoon: Tourism WA's page also says spearfishing is prohibited at all times there and there's no fishing between the red and yellow flags. The City's new Public Places and Local Government Property Local Law 2026 (advertised May 2026; not in the Government Gazette as of Dec 2026) keeps the same speargun clause, so the rule carries on.",
   "Cambridge": "Town of Cambridge: no fishing between the City Beach and Floreat groynes (designated swimming area); no fishing on or within 50 m of the groynes 5-7 am to 7 pm; the Town can sign areas as no fishing or no spearfishing (Local Government and Public Property Local Law 2017 cl 5.7).",
 }
@@ -93,9 +105,9 @@ for name, segs in sorted(pieces.items()):
     if name in BAN:
         law, link, permit = BAN[name]
         g = strip(name, 200, lat0)
-        p = {"local_law_id": f"spear-{name.lower().replace(' ', '-')}", "name": f"{'City' if name != 'Busselton' else 'City'} of {name} beaches (no spearguns on council land)",
+        p = {"local_law_id": f"spear-{name.lower().replace(' ', '-')}", "name": f"{TITLE.get(name, 'City of ' + name)} beaches (no spearguns on council land)",
              "zone_type": "restricted", "prohibits": ["spear"], "ok_for": ["shore"], "approx": False,
-             "note": f"Council local law: you must not use, or take onto, council land a speargun, hand spear or gidgee{' unless the council has allowed it (a determination, permit or licence)' if permit else ''}. The beach accesses, dunes and foreshore reserves are council land, so no spearfishing from the shore. Line fishing is fine.",
+             "note": BAN_NOTE.get(name) or f"Council local law: you must not use, or take onto, council land a speargun, hand spear or gidgee{' unless the council has allowed it (a determination, permit or licence)' if permit else ''}. The beach accesses, dunes and foreshore reserves are council land, so no spearfishing from the shore. Line fishing is fine.",
              "details": ["✗ Spearguns, hand spears and gidgees on council beaches and reserves (" + law + ")",
                          "✓ Line fishing (normal rules)", "⚠ Not covered by this rule: entering over land the council doesn't manage (e.g. a State/Crown access track) or diving from a boat beyond the council foreshore — those depend on that land's manager and DPIRD state rules",
                          "✗ DPIRD state rules still apply: boat and kayak spearfishing for demersal fish is closed on the West Coast until spring 2027, and WA dhufish can't be speared from the shore",
@@ -103,7 +115,7 @@ for name, segs in sorted(pieces.items()):
                          "⚑ Drawn 200 m either side of the shoreline inside the council boundary — the rule is about the beach you'd enter from",
                          "ⓘ The rule covers land the council owns or manages. The app treats every beach access in the council area as council land; it hasn't been checked parcel by parcel, so signs at the access are the final word",
                          "ⓘ Shores managed by DBCA (national parks, conservation parks such as Point Peron, nature reserves) aren't council land, so this rule isn't drawn there; on DBCA land spearguns are only banned in sanctuary zones"],
-             "link": link, "source": f"{law} (read in full, Nov 2026). Council boundary ABS ASGS 2021; coastline OpenStreetMap."}
+             "link": link, "source": f"{law} (read in full, {'Dec' if name in BAN_NOTE else 'Nov'} 2026). Council boundary ABS ASGS 2021; coastline OpenStreetMap."}
     elif name == "Cottesloe":
         continue   # built below with the local law's own 200 m
     elif name in CHECKED_NO_BAN:
@@ -140,6 +152,9 @@ feats.append({"type": "Feature", "geometry": mapping(cg), "properties": {
 # so spearfishing there is a quiet "not checked" caution, never a plain OK. Line fishing isn't affected.
 GENERIC = {'Marina / boat harbour', 'Inner Harbour', 'Fishing Boat Harbour'}
 # Harbours whose own rules have been read: osm id -> rule
+MARINA_NOTES = {   # temporary notices shown on an otherwise unread marina's card
+  "node/3020493266": "DoT Temporary Notice 6938: two works zones in Ocean Reef Boat Harbour are closed to boating and swimming is prohibited there until 31 March 2027 (yellow buoys with flashing lights). Spearfishing here is already banned by the Marmion Marine Park rules.",
+}
 READ_RULES = {
   "way/758262613": {   # Two Rocks Marina
     "name": "Two Rocks Marina — no swimming or diving in the harbour and entrance",
@@ -169,6 +184,7 @@ for f in json.load(open('pipeline/oneoff/src/marinas.geojson'))['features']:
       "zone_type": "council_unchecked", "marina": True, "prohibits": [], "caution_for": ["spear"], "quiet": True, "approx": bool(pr['approx']),
       "note": "Marinas and boat harbours often ban swimming, diving and spearfishing (port, Department of Transport, council or marina rules). This one's rules haven't been checked — read the signs at the entrance before you go in the water.",
       "details": ["⚠ Spearfishing: the harbour's own rules not checked yet", "⚠ Boat traffic in the channel and around the ramps",
+                  *(["⚠ " + MARINA_NOTES[o] for o in pr['osm'] if o in MARINA_NOTES]),
                   *(["ⓘ Outline is a 150 m circle around the OpenStreetMap point — the real harbour may be bigger"] if pr['approx'] else [])],
       "link": "https://www.transport.wa.gov.au/imarine/restricted-areas-of-navigable-waters.asp",
       "source": "Outline: OpenStreetMap (" + ", ".join(pr['osm'][:3]) + "), Dec 2026. Rules: not read yet."}})

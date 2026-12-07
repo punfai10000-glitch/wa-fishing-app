@@ -136,6 +136,45 @@ EXTRA = [
       "note": "All ray and skate species are protected in Hamelin Bay.", "details": ["\u2717 Rays and skates (all species)"], "link": DP,
       "source": "DPIRD West Coast bioregion rules"}, g) for g in hamelin]
 
+# Shire of Waroona Local Government Property Local Law 2014 cl 5.3 + Schedule 2 (read Dec 2026): the Designated Recreation Area at
+# Preston Beach is the foreshore between low and high water, 150 m north and 150 m south of the prolonged northern boundary of the
+# pedestrian access way onto the beach via Reserve 32010. Fishing activities are banned there 1 Nov - 30 Apr. Reserve 32010's access
+# way isn't in our data, so the strip is centred on the shoreline point nearest the main beach car park and toilets (OSM) - approximate.
+from shapely.geometry import LineString as _LS
+from shapely.ops import nearest_points as _np
+_coast = json.load(open('data/coastline.json'))
+_pc = Point(115.6500, -32.8825)
+_best = None
+for _line in _coast['lines']:
+    if len(_line) < 2: continue
+    _ls = _LS(_line)
+    if _ls.distance(_pc) < 0.01 and (_best is None or _ls.distance(_pc) < _best.distance(_pc)): _best = _ls
+_q = _np(_best, _pc)[0]
+_d = _best.project(_q)
+from shapely.ops import substring as _sub
+_seg = _sub(_best, max(0, _d - 150 / KY), _d + 150 / KY)
+_pres = _seg.buffer(45 / KY, cap_style=2)
+PRESTON = [({"local_law_id": "preston-beach-rec-area", "name": "Preston Beach designated recreation area — no fishing 1 Nov – 30 Apr",
+    "zone_type": "restricted", "prohibits": [], "ok_for": ["shore", "spear"], "approx": True,
+    "closed_md": [["11-01", "12-31"], ["01-01", "04-30"]],
+    "closed_why": "Preston Beach designated recreation area — between 1 November and 30 April no fishing activities are allowed in this 300 m strip of beach (Shire of Waroona Local Government Property Local Law 2014, cl 5.3(2)). Fish outside the signposted area.",
+    "note": "A 300 m strip of beach by the main Preston Beach access (150 m each way). From 1 November to 30 April you must not carry out any activities associated with fishing there; from May to October normal rules apply.",
+    "details": ["\u2717 Any fishing activity, 1 November \u2013 30 April (cl 5.3(2))", "\u2717 Fishing for sharks with set or buoyed lines, or using blood or lures to attract sharks \u2014 all year (cl 5.3(4))",
+                "\u2717 Vehicles and sand boarding without Shire permission, 1 November \u2013 30 April (cl 5.3(3))",
+                "\u2691 Approximate: the law measures from the access way through Reserve 32010; the app centres it on the main beach car park \u2014 the signs mark it"],
+    "link": "https://waroona.wa.gov.au/documents/1439/local-government-property-local-law-2014",
+    "source": "Shire of Waroona Local Government Property Local Law 2014 cl 5.3 and Schedule 2 (read Dec 2026). Position approximate (main beach car park, OpenStreetMap)."}, _pres)]
+# DoT Temporary Notice to Mariners 6876 (read Dec 2026): Thomson Bay Marine Logistics Hub, Rottnest - exclusion zone around the works
+# at the Army Groyne (-32 0.01', 115 33.02'), 50 m during piling Oct 2026 - Nov 2027; entering the exclusion zone is prohibited.
+_ax, _ay = 115 + 33.02 / 60, -(32 + 0.01 / 60)
+ARMY = [({"local_law_id": "rottnest-army-groyne-works", "name": "Army Groyne, Thomson Bay (Rottnest) — works exclusion zone",
+    "zone_type": "restricted", "prohibits": ["shore", "spear"], "approx": True, "until": "2027-11-30",
+    "note": "Marine works at the Army Groyne (Thomson Bay Marine Logistics Hub). Entering the exclusion zone, marked by yellow special marks, is prohibited until the works finish (planned 30 November 2027).",
+    "details": ["\u2717 No entry to the 50 m exclusion zone during piling (Oct 2026 \u2013 Nov 2027)", "\u2691 Circle drawn from the notice's point; the yellow marks on the water show the real zone"],
+    "link": "https://www.transport.wa.gov.au/imarine/perth-tntm.asp",
+    "source": "Department of Transport Temporary Notice to Mariners 6876 (read Dec 2026)."}, Point(_ax, _ay).buffer(50 / KY))]
+EXTRA += PRESTON + ARMY
+
 path = 'data/zones/access.geojson'
 d = json.load(open(path))
 d['features'] = [f for f in d['features'] if not f['properties'].get('local_law_id')]
