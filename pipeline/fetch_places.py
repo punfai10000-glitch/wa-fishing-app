@@ -29,9 +29,31 @@ KINDS = [
     ("River / creek", ["w/waterway=river,stream"]),
     ("Locality", ["n/place=hamlet,locality,isolated_dwelling"]),
     ("Park / reserve", ["nwr/boundary=national_park,protected_area", "nwr/leisure=nature_reserve"]),
+    # coastal only (within COASTAL_KM of the shoreline): beach parks, lookouts, attractions, swimming areas
+    ("Coastal park / lookout", ["nwr/leisure=park,swimming_area,beach_resort", "nwr/tourism=viewpoint,attraction"]),
 ]
+COASTAL = {"Coastal park / lookout"}
+COASTAL_KM = 1.0
 # well-known coastal names OpenStreetMap has no matching tag for (checked 7 Dec 2026): name, kind, lat, lng
 EXTRA = [("Peel Inlet", "Lake / estuary", -32.59, 115.71), ("Woodman Point", "Point / cape", -32.1368, 115.7432)]
+# ...or placed at an OSM feature that IS there: name, kind, name of the OSM feature to put it at
+EXTRA_AT = [("Yanchep Lagoon", "Beach", "Yanchep Beach Lagoon Cafe Park")]
+
+
+def coast_index():
+    """grid of shoreline vertices (data/coastline.json) for a quick 'is it near the coast' test"""
+    grid = {}
+    try:
+        for line in json.load(open("data/coastline.json"))["lines"]:
+            for x, y in line:
+                grid.setdefault((round(x * 50), round(y * 50)), []).append((x, y))
+    except Exception as ex:
+        print("no coastline for the coastal filter:", ex)
+    def near(lat, lng, km):
+        k = math.cos(math.radians(lat)); gx, gy = round(lng * 50), round(lat * 50); r = int(km / 2.2) + 1
+        return any(math.hypot((x - lng) * k, y - lat) * 111 <= km
+                   for dx in range(-r, r + 1) for dy in range(-r, r + 1) for x, y in grid.get((gx + dx, gy + dy), []))
+    return near
 MIN_GAP_KM = {"River / creek": 25, "Lake / estuary": 25, "Bay": 5, "Park / reserve": 10}   # one entry per name within this distance (rivers are many pieces)
 
 
@@ -49,6 +71,7 @@ def main(out="data/places.json"):
     if not osm_local.available():
         print("no local OSM extract (OSM_PBF) — skipping places"); return
     rows, seen = [], {}
+    near_coast = coast_index()
     for ki, (label, filters) in enumerate(KINDS):
         n0 = len(rows)
         for el in osm_local.elements(filters):
@@ -59,6 +82,8 @@ def main(out="data/places.json"):
             if label == "Lake / estuary" and t.get("water") in ("pond", "basin", "wastewater", "reflecting_pool", "fountain"):
                 continue
             lat, lng = where(el)
+            if label in COASTAL and not near_coast(lat, lng, COASTAL_KM):
+                continue
             gap = MIN_GAP_KM.get(label, 1.5)
             key = (name.lower(), ki)
             k = math.cos(math.radians(lat))
@@ -88,6 +113,12 @@ def main(out="data/places.json"):
     kinds = [k for k, _ in KINDS]
     have = {(r[0].lower(), r[1]) for r in rows}
     rows += [[n, kinds.index(k), lat, lng, ""] for n, k, lat, lng in EXTRA if (n.lower(), kinds.index(k)) not in have]
+    for n, k, at in EXTRA_AT:
+        hit = next((r for r in rows if r[0].lower() == at.lower()), None)
+        if hit and (n.lower(), kinds.index(k)) not in have:
+            rows.append([n, kinds.index(k), hit[2], hit[3], at])
+        elif not hit:
+            print("EXTRA_AT: no OSM feature named", at)
     if len(rows) < 500:
         print("too few places — keeping the previous file"); return
     with open(out, "w", encoding="utf-8") as f:
