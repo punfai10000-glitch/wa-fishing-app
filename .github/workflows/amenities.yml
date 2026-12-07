@@ -34,6 +34,7 @@ jobs:
       - run: python pipeline/fetch_osm_spots.py || echo "spots failed"
       - run: python pipeline/fetch_coastline.py || echo "coastline failed"
       - run: python pipeline/fetch_inland_water.py || echo "inland water failed"
+      - run: python pipeline/fetch_places.py || echo "places failed"
       - run: python pipeline/fetch_zones.py || echo "zones failed"
       - run: python pipeline/fetch_community.py data/community.json || echo "community failed"
         env:
