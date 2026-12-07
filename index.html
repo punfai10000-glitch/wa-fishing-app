@@ -28,8 +28,10 @@
           <div class="search">
             <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
             <input id="search" type="search" placeholder="Search spots &amp; places" autocomplete="off" aria-label="Search places or fishing spots">
+            <button type="button" class="search-cancel" id="search-cancel">Cancel</button>
             <ul id="search-results" role="listbox" hidden></ul>
           </div>
+          <div class="search-backdrop" aria-hidden="true"></div>
           <button id="species-btn" class="chip species-chip" aria-haspopup="dialog" title="Choose a target species"><span aria-hidden="true">🎯</span> <span id="species-label">All species</span></button>
           <button id="help-btn" class="chip help-chip" aria-label="How to use the app" title="How to use">?</button>
         </div>

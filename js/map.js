@@ -58,7 +58,7 @@ const LAYERS = [
   { group: 'Under the water', id: 'depth', label: 'Water depth (colour bands)', note: 'Detailed near shore where Transport WA surveyed (zoom in); general depth when zoomed out. Tap the water for the depth in metres. Not for navigation.' },
   { group: 'Facilities', id: 'tackle', label: 'Tackle & bait shops', note: '' },
   { group: 'Facilities', id: 'fuel', label: 'Servos', note: 'Bait not confirmed — call ahead' },
-  { group: 'Facilities', id: 'toilets', label: 'Public toilets', note: 'Within 10 km of the coast' },
+  { group: 'Facilities', id: 'toilets', label: 'Public toilets', note: 'Within 30 km of the coast' },
   { group: 'Facilities', id: 'food24', label: '24/7 food', note: 'Within 10 km of the coast' },
   { group: 'Facilities', id: 'parking', label: 'Car parks near the coast', note: '' }
 ];
@@ -731,14 +731,15 @@ export function refreshMap() {
   if (sheetRefresher && sheetState()) sheetRefresher();   // the open card follows the time slider / play
 }
 
-// Toilets, servos and 24/7 food only within 10 km of the sea (otherwise far too many inland pins).
-// Bait & tackle shops are kept wherever they are; car parks are already limited to ~2.5 km of the shore.
+// Servos and 24/7 food only within 10 km of the sea, toilets within 30 km (Dec 7: Chloe wanted toilets further inland);
+// otherwise far too many inland pins. Bait & tackle shops are kept wherever they are; car parks are already ~2.5 km of the shore.
+const COAST_KM = { toilets: 30 };
 let coastalCache = null;
 async function coastalAmenities() {
   if (coastalCache) return coastalCache;
   const [data] = await Promise.all([loadAmenities(), loadShore()]);
   if (!data) return null;
-  const near = f => { const [lng, lat] = f.geometry.coordinates; const n = nearestShore(lat, lng, 10); return !!n && (n.km <= 10); };
+  const near = f => { const lim = COAST_KM[f.properties.kind] ?? 10; const [lng, lat] = f.geometry.coordinates; const n = nearestShore(lat, lng, lim); return !!n && (n.km <= lim); };
   coastalCache = { ...data, features: data.features.filter(f => f.properties.kind === 'tackle' || near(f)) };
   return coastalCache;
 }
@@ -830,7 +831,15 @@ function buildSearch() {
   const input = document.getElementById('search');
   const list = document.getElementById('search-results');
   let timer = null, seq = 0, lastPlaces = [];
-  const close = () => { list.hidden = true; list.innerHTML = ''; };
+  // while searching, the search box sits above every other map control (on phones it moves to the top of the screen,
+  // clear of the keyboard, and results open downwards)
+  const top = input.closest('.map-top');
+  const setSearching = on => top?.classList.toggle('searching', on);
+  const close = () => { list.hidden = true; list.innerHTML = ''; if (document.activeElement !== input) setSearching(false); };
+  input.addEventListener('focus', () => setSearching(true));
+  input.addEventListener('blur', () => setTimeout(() => { if (list.hidden && document.activeElement !== input) setSearching(false); }, 150));
+  document.getElementById('search-cancel')?.addEventListener('click', e => { e.stopPropagation(); input.value = ''; input.blur(); close(); setSearching(false); });
+  top?.querySelector('.search-backdrop')?.addEventListener('click', () => { input.blur(); close(); setSearching(false); });
   const row = i => `<li><button data-kind="${i.kind}" data-id="${esc(i.id ?? '')}" data-lat="${i.lat ?? ''}" data-lng="${i.lng ?? ''}" data-name="${esc(i.name)}">${i.kind === 'place' ? '📍 ' : i.kind === 'region' ? '🗺 ' : '🎣 '}${esc(i.name)}<small>${esc(i.sub ?? '')}</small></button></li>`;
   const draw = (q, places, loading) => {
     q = q.toLowerCase();   // (the place search passes the typed text as-is)
@@ -894,7 +903,7 @@ function buildSearch() {
     }
     input.value = ''; close(); input.blur();
   });
-  document.addEventListener('click', e => { if (!e.target.closest('.search')) close(); });
+  document.addEventListener('click', e => { if (!e.target.closest('.search')) { close(); if (document.activeElement !== input) setSearching(false); } });
 }
 
 // a point inside a zone polygon for its name label: area centroid, or the middle of the widest inside stretch
@@ -945,7 +954,7 @@ export function openGuide() {
     <ol class="guide">
       <li><b>1 · Where?</b> Type your town, campsite or beach in the search box — or just move the map and tap the water or a numbered pin.
         <span>Pick <b>Fishing</b> (rod and line from shore) or <b>Spear</b> (spearfishing) at the top first.</span></li>
-      <li><b>2 · When?</b> Drag the time bar at the bottom (or press ▶) — every pin and the open card change to that hour.
+      <li><b>2 · When?</b> Drag the time bar at the bottom, tap a day under it, or press ▶ — every pin and the open card change to that hour.
         <span>In a spot card, the coloured bar shows the next 48 hours: green good · orange fair · striped take care · grey not safe · dark = night. Tap an hour to jump there.</span></li>
       <li><b>3 · Go or not?</b> The top of every card gives one answer:
         <span>✅ <b>Good time to go</b> · 👌 OK · ⚠ <b>Take care</b> (allowed, but close to a safety limit — experienced people only) · 🚫 <b>Not safe</b> (with the next safer time) · ⛔ <b>Not allowed</b> (no-fishing area or banned activity).</span>

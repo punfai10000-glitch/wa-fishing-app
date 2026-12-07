@@ -206,7 +206,7 @@ function dailyTable(shore, spear) {
   const c = (d, ev) => ev.applicable === false ? '<td class="muted">–</td>' : !d ? '<td>?</td>' : d.best == null ? `<td><span class="pill ${d.blockedHours ? 'blocked' : 'unknown'}">${d.blockedHours ? '✕' : '?'}</span></td>` : `<td><span class="pill ${band(d.best)}">${d.best}</span> <span class="muted small">${fmtHour(d.bestHour)}</span></td>`;
   return `<table><thead><tr><th>Day</th><th>Shore best</th><th>Spear best</th></tr></thead><tbody>
     ${days.map(d => `<tr><td>${fmtDay(d.t)}</td>${c(shDays.get(d.day), shore)}${c(spDays.get(d.day), spear)}</tr>`).join('')}
-  </tbody></table><p class="muted small">Coast spots show 3 days (the hourly coast file); the hand-picked spots show 7. Forecast accuracy drops after 2–3 days.</p>`;
+  </tbody></table><p class="muted small">Every spot shows 7 days. Forecast accuracy drops after 2–3 days, so treat days 4–7 as a rough guide.</p>`;
 }
 
 function factorTable(ev) {

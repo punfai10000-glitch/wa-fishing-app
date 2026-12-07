@@ -251,7 +251,7 @@ function updateAt(view, rep, checks) {
   const corrected = isNow && rows.some(r => r.st.corrected);
 
   view.querySelector('#pp-when').innerHTML = isNow
-    ? `Showing <b>now</b>${corrected ? ' — live wave-buoy readings are raising the next few hours where seas are bigger than forecast' : ''}. Drag the time bar to see any hour in the next 48 h.`
+    ? `Showing <b>now</b>${corrected ? ' — live wave-buoy readings are raising the next few hours where seas are bigger than forecast' : ''}. Drag the time bar (or tap a day) to see any hour in the next 7 days.`
     : `Showing <b>${esc(fmtT(T))}</b> (${off} h ahead) — forecast only; live buoy and station readings apply only at Now.`;
   view.querySelector('#pp-best').innerHTML = `
       <h2>Best window — ${isNow ? 'now' : esc(fmtT(T))} and the 48 h after</h2>

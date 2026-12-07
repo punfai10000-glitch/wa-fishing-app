@@ -55,7 +55,7 @@ function nearestRegion(near) {
 const url = (base, vars, pts, useSea) => {
   const lat = pts.map(p => (useSea ? p.sea[0] : p.geometry.coordinates[1]).toFixed(3)).join(',');
   const lng = pts.map(p => (useSea ? p.sea[1] : p.geometry.coordinates[0]).toFixed(3)).join(',');
-  return `${base}?latitude=${lat}&longitude=${lng}&hourly=${vars.join(',')}&forecast_days=3&past_days=2&timeformat=unixtime&timezone=Australia%2FPerth&wind_speed_unit=kmh`;
+  return `${base}?latitude=${lat}&longitude=${lng}&hourly=${vars.join(',')}&forecast_days=7&past_days=2&timeformat=unixtime&timezone=Australia%2FPerth&wind_speed_unit=kmh`;
 };
 
 async function getJson(u) {

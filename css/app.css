@@ -720,3 +720,28 @@ details.guide summary { cursor:pointer; list-style:none; } details.guide summary
 .motion-note { flex: 1 1 100%; margin: 0; padding: 4px 6px 4px 12px; justify-content: space-between; border-radius: 10px; background: rgba(10,22,34,.85); color: #cfe3f5; pointer-events: auto; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
 .motion-note[hidden] { display: none; }
 .motion-note button { min-height: 32px; padding: 0 12px; border-radius: 16px; border: 0; background: #0a84ff; color: #fff; font: 600 13px system-ui, sans-serif; }
+
+/* Search on top of everything while it's in use (Dec 7: on phones the results opened upwards behind the Key button,
+   the notes chip and the Fishing/Spear/Weather switch, and the phone keyboard could hide the box itself). */
+.map-top.searching { z-index: 1150; }
+.map-top .search { z-index: 3; }
+#search-results { z-index: 4; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+.search-backdrop { display: none; }
+@media (max-width: 899px) {
+  .map-top.searching .search { position: fixed !important; top: calc(8px + var(--safe-t)); left: 8px; right: 8px; z-index: 1160; }
+  .map-top.searching #search-results { top: 100% !important; bottom: auto !important; margin: 6px 0 0 !important; max-height: min(60vh, calc(100dvh - 140px)); }
+  .map-top.searching .search-backdrop { display: block; position: fixed; inset: 0; z-index: 1155; background: rgba(5, 10, 20, .55); }
+  .map-top.searching .search-cancel { display: inline-flex; }
+}
+.search-cancel { display: none; position: absolute; right: 6px; top: 6px; height: 32px; align-items: center; padding: 0 12px; border: 0; border-radius: 16px; background: var(--surface-2); color: var(--text); font: inherit; font-size: .85rem; cursor: pointer; }
+.map-top.searching .search input { padding-right: 84px; }
+
+/* Day buttons under the time slider (7-day forecast, Dec 7) */
+.tb-days { flex-basis: 100%; order: 4; display: flex; gap: 3px; }
+.tb-days button { flex: 1 1 0; min-width: 0; height: 26px; padding: 0 2px; border: 1px solid var(--line); border-radius: 13px; background: transparent; color: var(--text); font: 600 .72rem/1 system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+.tb-days button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #04121f; }
+.tb-days button.tb-far:not([aria-pressed="true"]) { opacity: .7; border-style: dashed; }
+@media (max-width: 899px) {
+  .map-top { bottom: calc(var(--tabbar-h) + var(--safe-b) + 30px + var(--tb-h, 50px)) !important; }
+  .map-ctrl, .legend-box { bottom: calc(var(--tabbar-h) + var(--safe-b) + 38px + var(--tb-h, 50px) + var(--maptop-h, 96px)) !important; }
+}

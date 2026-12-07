@@ -18,7 +18,7 @@ export function renderKey(view) {
         <li><strong>Pick what you're doing</strong> at the top of the map: <em>Fishing</em> (from the beach, rocks or a jetty) or <em>Spear</em> (spearfishing).</li>
         <li><strong>Look for green numbers</strong> on the map. Each is a fishing spot; the number is how good the weather and sea are there, out of 100. Green = good, orange = OK, red = poor.</li>
         <li><strong>Tap a spot</strong> to see why, what fish might be around, whether fishing is allowed, and directions. Drag the card up for more.</li>
-        <li><strong>Drag the time slider</strong> at the bottom to see later today or the next few days. Press ▶ to play it.</li>
+        <li><strong>Drag the time slider</strong> at the bottom to see any hour in the next 7 days, or tap a day button under it (Today, Tue, Wed…). Press ▶ to play it. Days 4–7 (dashed buttons) are a rough guide — forecasts get less reliable after 2–3 days.</li>
         <li><strong>Search</strong> a beach, town or your campsite to jump there. Tap the water anywhere for its depth and conditions.</li>
         <li><strong>Always look at the water yourself.</strong> The app is a guide, not a guarantee.</li>
       </ol>
@@ -204,7 +204,7 @@ export function renderKey(view) {
     </div>
 
     <div class="card"><h2>Facilities</h2>
-      <p class="small muted">Nothing is shown until you choose: tap the layers button (stacked squares, bottom right) and tick what you want. Toilets, servos and 24/7 food are shown only within 10 km of the coast; zoom in to see them.</p>
+      <p class="small muted">Nothing is shown until you choose: tap the layers button (stacked squares, bottom right) and tick what you want. Servos and 24/7 food are shown only within 10 km of the coast, toilets within 30 km; zoom in to see them.</p>
       ${row('<div class="am am-tackle">B</div>', 'B', 'Tackle &amp; bait shop.')}
       ${row('<div class="am am-fuel">F</div>', 'F', 'Servo. Many sell bait, but the map data doesn\'t say which, so call ahead.')}
       ${row('<div class="am am-toilets">WC</div>', 'WC', 'Public toilet.')}

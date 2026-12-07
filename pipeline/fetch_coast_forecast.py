@@ -7,7 +7,7 @@ Now the map reads this one file from the live-data branch and only asks Open-Met
 Output: out/coast_forecast.json
   { generated_at, time: [unix seconds...], f_vars, m_vars,
     points: { id: { sea: [lat, lng], f: [[values per f_var]], m: [[values per m_var]] } } }
-Same variables and window (2 days back, 3 ahead) as js/coast.js, so the app's normalise() reads it unchanged.
+Same variables and window (2 days back, 7 ahead — was 3 until Dec 7 2026) as js/coast.js, so the app's normalise() reads it unchanged.
 """
 import json, os, sys, time, urllib.request
 
@@ -23,7 +23,7 @@ PAUSE = 16          # seconds between chunks: stays well under 600 weighted call
 def url(base, vars_, pts, sea):
     lat = ",".join(f"{(p['sea'][0] if sea else p['lat']):.3f}" for p in pts)
     lng = ",".join(f"{(p['sea'][1] if sea else p['lng']):.3f}" for p in pts)
-    return (f"{base}?latitude={lat}&longitude={lng}&hourly={','.join(vars_)}&forecast_days=3&past_days=2"
+    return (f"{base}?latitude={lat}&longitude={lng}&hourly={','.join(vars_)}&forecast_days=7&past_days=2"
             "&timeformat=unixtime&timezone=Australia%2FPerth&wind_speed_unit=kmh")
 
 

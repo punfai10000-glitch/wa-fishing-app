@@ -29,13 +29,14 @@ let offset = 0;
 let userMovedTime = false;          // hours from now shown on the coast
 let playing = null;
 const HOUR = 3600e3;
+export const MAX_H = 168;   // the time bar reaches 7 days ahead (Dec 7; was 48 h)
 const COLORS = { good: '#009e73', fair: '#e69f00', poor: '#d55e00', blocked: '#6b7280', 'blk-legal': '#a855f7', 'blk-safety': '#6b7280', 'blk-dark': '#334155', unknown: '#8a94a6' };
 const DASH = { 'blk-safety': '4 8', 'blk-dark': '2 6', blocked: '4 8' };
 
 // jump the time slider to an exact hour (e.g. tapping the hour strip in a card)
 export function setSelectedTime(t) {
   const now = Math.floor(Date.now() / HOUR) * HOUR;
-  offset = Math.max(0, Math.min(48, Math.round((t - now) / HOUR)));
+  offset = Math.max(0, Math.min(MAX_H, Math.round((t - now) / HOUR)));
   userMovedTime = true;
   const r = document.getElementById('tb-range'); if (r) r.value = offset;
   timeMoved();
@@ -112,7 +113,7 @@ function autoDaylightForSpear() {
   const isDay = now + HOUR > today.sunrise.getTime() + HOUR && now < today.sunset.getTime() - HOUR;
   if (isDay) return;
   const nextRise = (now < today.sunrise.getTime() ? today.sunrise : tomorrow.sunrise).getTime();
-  offset = Math.min(48, Math.max(1, Math.ceil((nextRise - now) / HOUR) + 1));
+  offset = Math.min(MAX_H, Math.max(1, Math.ceil((nextRise - now) / HOUR) + 1));
   if (range) range.value = offset;
   autoJumped = true;
 }
@@ -652,16 +653,28 @@ export function moonName(phase) {
 // ---- Time bar with play -----------------------------------------------------
 function buildTimeBar() {
   const bar = document.getElementById('timebar');
+  const wrap = bar.closest('.timebar-wrap');
+  if (wrap && window.ResizeObserver) new ResizeObserver(() => { if (!wrap.classList.contains('tb-docked')) document.documentElement.style.setProperty('--tb-h', `${Math.ceil(wrap.getBoundingClientRect().height)}px`); }).observe(wrap);
   bar.innerHTML = `<button id="tb-play" class="tb-btn" aria-label="Play forecast">▶</button>
-    <input id="tb-range" type="range" min="0" max="48" step="1" value="0" aria-label="Forecast time">
-    <span id="tb-label" class="small"></span>`;
+    <input id="tb-range" type="range" min="0" max="${MAX_H}" step="1" value="0" aria-label="Forecast time">
+    <span id="tb-label" class="small"></span>
+    <div id="tb-days" class="tb-days" role="group" aria-label="Jump to a day"></div>`;
+  // day buttons: a 7-day slider is fiddly on a phone, so jump straight to a day (same hour of the day; 6 am when coming from Now)
+  bar.querySelector('#tb-days').addEventListener('click', e => {
+    const b = e.target.closest('[data-day]'); if (!b) return;
+    const now = Math.floor(Date.now() / HOUR) * HOUR, start = +b.dataset.day;
+    const hod = offset === 0 ? (start <= now ? 0 : 6) : perthHour(selectedTimeRaw());
+    const t = start + hod * HOUR;
+    offset = Math.max(0, Math.min(MAX_H, Math.round((t - now) / HOUR)));
+    range.value = offset; userMovedTime = true; timeMoved();
+  });
   const range = bar.querySelector('#tb-range');
   range.addEventListener('input', () => { offset = +range.value; userMovedTime = true; timeMoved(); });
   bar.querySelector('#tb-play').addEventListener('click', e => {
     if (playing) { clearInterval(playing); playing = null; e.currentTarget.textContent = '▶'; return; }
     e.currentTarget.textContent = '❚❚';
     playing = setInterval(() => {
-      offset = (offset + 1) % 49; range.value = offset; userMovedTime = true; timeMoved();
+      offset = (offset + 1) % (MAX_H + 1); range.value = offset; userMovedTime = true; timeMoved();
     }, 800);
   });
 }
@@ -672,6 +685,23 @@ function updateTimeLabel() {
   const dark = autoJumped && offset;
   el.textContent = (dark ? '🌙 Dark now — showing spearfishing from ' : '') + (offset === 0 ? 'Now' : fmtDateTime(selectedTime())) + (state.coast.fetchedAt ? '' : ' · loading coast…');
   el.classList.toggle('long', el.textContent.length > 16);   // long text gets its own line so the slider keeps its width
+  drawDays();
+}
+
+// Perth is UTC+8 all year (no daylight saving)
+const PERTH = 8 * HOUR;
+const perthDayStart = t => Math.floor((t + PERTH) / (24 * HOUR)) * 24 * HOUR - PERTH;
+const perthHour = t => Math.floor(((t + PERTH) % (24 * HOUR)) / HOUR);
+const wd = new Intl.DateTimeFormat('en-AU', { weekday: 'short', timeZone: 'Australia/Perth' });
+function drawDays() {
+  const box = document.getElementById('tb-days'); if (!box) return;
+  const now = Math.floor(Date.now() / HOUR) * HOUR, sel = selectedTimeRaw(), selDay = perthDayStart(sel);
+  const days = [];
+  for (let i = 0; i < 7; i++) days.push(perthDayStart(now) + i * 24 * HOUR);
+  const key = days[0] + '|' + selDay;
+  if (box.dataset.key === key) return;
+  box.dataset.key = key;
+  box.innerHTML = days.map((d, i) => `<button type="button" data-day="${d}" aria-pressed="${d === selDay}"${i >= 3 ? ' class="tb-far" title="3+ days ahead: a rough guide, check again closer to the day"' : ''}>${i === 0 ? 'Today' : wd.format(new Date(d + 12 * HOUR))}</button>`).join('');
 }
 
 // ---- Windy animated view (official embed, free with logo visible) -----------
