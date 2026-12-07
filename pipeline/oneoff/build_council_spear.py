@@ -84,7 +84,7 @@ CHECKED_SIGNS = {
                          "ⓘ Moore River at Guilderton is a river mouth — WA closes rivers to spearfishing"]},
 }
 EXTRA = {   # other council rules that aren't drawn, shown on the council's card
-  "Wanneroo": "Yanchep Lagoon: Tourism WA's page also says spearfishing is prohibited at all times there and there's no fishing between the red and yellow flags. The City's proposed Public Places and Local Government Property Local Law 2026 (advertised May 2026, not yet in force) keeps the same speargun clause.",
+  "Wanneroo": "Yanchep Lagoon: Tourism WA's page also says spearfishing is prohibited at all times there and there's no fishing between the red and yellow flags. The City's new Public Places and Local Government Property Local Law 2026 (advertised May 2026; not in the Government Gazette as of Dec 2026) keeps the same speargun clause, so the rule carries on.",
   "Cambridge": "Town of Cambridge: no fishing between the City Beach and Floreat groynes (designated swimming area); no fishing on or within 50 m of the groynes 5-7 am to 7 pm; the Town can sign areas as no fishing or no spearfishing (Local Government and Public Property Local Law 2017 cl 5.7).",
 }
 feats = []
@@ -97,7 +97,8 @@ for name, segs in sorted(pieces.items()):
              "zone_type": "restricted", "prohibits": ["spear"], "ok_for": ["shore"], "approx": False,
              "note": f"Council local law: you must not use, or take onto, council land a speargun, hand spear or gidgee{' unless the council has allowed it (a determination, permit or licence)' if permit else ''}. The beach accesses, dunes and foreshore reserves are council land, so no spearfishing from the shore. Line fishing is fine.",
              "details": ["✗ Spearguns, hand spears and gidgees on council beaches and reserves (" + law + ")",
-                         "✓ Line fishing (normal rules)", "⚠ Spearfishing from a boat isn't covered by this rule (the sea isn't council land), but boat and kayak spearfishing for demersal fish is closed on the West Coast until spring 2027",
+                         "✓ Line fishing (normal rules)", "⚠ Not covered by this rule: entering over land the council doesn't manage (e.g. a State/Crown access track) or diving from a boat beyond the council foreshore — those depend on that land's manager and DPIRD state rules",
+                         "✗ DPIRD state rules still apply: boat and kayak spearfishing for demersal fish is closed on the West Coast until spring 2027, and WA dhufish can't be speared from the shore",
                          *(["⚠ " + EXTRA[name]] if name in EXTRA else []),
                          "⚑ Drawn 200 m either side of the shoreline inside the council boundary — the rule is about the beach you'd enter from",
                          "ⓘ The rule covers land the council owns or manages. The app treats every beach access in the council area as council land; it hasn't been checked parcel by parcel, so signs at the access are the final word",
@@ -138,11 +139,31 @@ feats.append({"type": "Feature", "geometry": mapping(cg), "properties": {
 # Transport boat harbour, council or marina operator) often ban swimming, diving or spearfishing, and the app hasn't read them,
 # so spearfishing there is a quiet "not checked" caution, never a plain OK. Line fishing isn't affected.
 GENERIC = {'Marina / boat harbour', 'Inner Harbour', 'Fishing Boat Harbour'}
+# Harbours whose own rules have been read: osm id -> rule
+READ_RULES = {
+  "way/758262613": {   # Two Rocks Marina
+    "name": "Two Rocks Marina — no swimming or diving in the harbour and entrance",
+    "note": "Department of Transport's Two Rocks and Moore River boating guide (July 2025): unless Two Rocks Marina management gives special permission, swimming or diving within the harbour and harbour entrance is prohibited — so no spearfishing or snorkelling inside. Outside the breakwaters the normal beach rules apply (City of Wanneroo beaches: no spearguns on council land).",
+    "details": ["✗ Swimming, diving, snorkelling and spearfishing in the harbour and harbour entrance (unless marina management gives special permission)",
+                "⚠ The same list also prohibits placing fishing nets, pots, lines or floats in the harbour or entrance channel, cleaning fish or dumping offal, and anchoring — check the signs before line fishing inside",
+                "ⓘ Outside the breakwaters: City of Wanneroo beach rules (no spearguns on council land) and DPIRD state rules",
+                "⚠ Boat traffic in the channel and around the ramps; 5 knot limit",
+                "ⓘ Drawn from OpenStreetMap's harbour outline — the entrance channel just outside it is covered by the same rule"],
+    "link": "https://www.transport.wa.gov.au/getmedia/dc78e63e-b065-4604-aba4-f4b4a78e909a/MAC_G_Boating_TwoRocks_MooreRiver.pdf",
+    "source": "Department of Transport, Boating Guide Two Rocks and Moore River (July 2025), 'Two Rocks Marina' section (read Dec 2026). Outline: OpenStreetMap way/758262613."},
+}
 for f in json.load(open('pipeline/oneoff/src/marinas.geojson'))['features']:
     g, pr = shape(f['geometry']), f['properties']
     c = g.centroid
     near = min(lga, key=lambda x: x[1].distance(c))[0]
     name = pr['name'] if pr['name'] not in GENERIC else f"{pr['name']} ({near})"
+    rr = next((READ_RULES[o] for o in pr['osm'] if o in READ_RULES), None)
+    if rr:
+        feats.append({"type": "Feature", "geometry": mapping(g), "properties": {
+          "local_law_id": "marina-" + pr['osm'][0].replace('/', '-'), "name": rr["name"], "zone_type": "restricted", "marina": True,
+          "prohibits": ["spear"], "ok_for": ["shore"], "approx": bool(pr['approx']), "note": rr["note"], "details": rr["details"],
+          "link": rr["link"], "source": rr["source"]}})
+        continue
     feats.append({"type": "Feature", "geometry": mapping(g), "properties": {
       "local_law_id": "marina-" + pr['osm'][0].replace('/', '-'), "name": f"{name} — marina rules not checked",
       "zone_type": "council_unchecked", "marina": True, "prohibits": [], "caution_for": ["spear"], "quiet": True, "approx": bool(pr['approx']),

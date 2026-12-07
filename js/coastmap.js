@@ -15,6 +15,7 @@ import { loadPointConditions } from './data.js';
 import { legalStatus, legalHTML, bannedAt } from './zones.js';
 import { boxes } from './declutter.js';
 import { initFlow, setFlowData, flowPausedByDevice, motionState, setPlayMotion } from './flow.js';
+import { inlandWaterAt, lakeForecast, lakeHTML } from './lakes.js';
 import { loadShore, shoreData, offshorePoint, nearestShore, riverWaterAt, estuaryNotes, placeIncident } from './shore.js';
 import { band, BAND_LABEL, visibilityEstimate } from './scoring/score.js';
 import { degToCompass, exposureOf } from './scoring/geo.js';
@@ -36,7 +37,7 @@ const DASH = { 'blk-safety': '4 8', 'blk-dark': '2 6', blocked: '4 8' };
 // jump the time slider to an exact hour (e.g. tapping the hour strip in a card)
 export function setSelectedTime(t) {
   const now = Math.floor(Date.now() / HOUR) * HOUR;
-  offset = Math.max(0, Math.min(MAX_H, Math.round((t - now) / HOUR)));
+  offset = Math.max(0, Math.min(+(document.getElementById('tb-range')?.max ?? MAX_H), Math.round((t - now) / HOUR)));
   userMovedTime = true;
   const r = document.getElementById('tb-range'); if (r) r.value = offset;
   timeMoved();
@@ -428,7 +429,11 @@ async function onMapClick(latlng, title = 'Exact point') {
   const sh = nearestShore(lat, lng, 25);
   const river = riverWaterAt(lat, lng, 0.05);
   // Dry land (more than ~300 m from the sea and not on a river/estuary): no fishing score — just where the nearest coast is
-  if (!river && (!sh || (sh.onLand && sh.km > 0.3))) { landReport(lat, lng, title === 'Exact point' ? 'Dropped pin' : title.replace(/^📍\s*/, ''), sh); return; }
+  if (!river && (!sh || (sh.onLand && sh.km > 0.3))) {
+    const lake = await inlandWaterAt(lat, lng);   // inland lake / dam: its own weather + freshwater-rules card
+    if (lake) { lakeReport(lat, lng, lake, title); return; }
+    landReport(lat, lng, title === 'Exact point' ? 'Dropped pin' : title.replace(/^📍\s*/, ''), sh); return;
+  }
   if (!sample && !sh) return;
   const precise = !!shoreData()?.precise;
   const p = sample?.p ?? null;
@@ -517,6 +522,28 @@ export function placeReport(lat, lng, name) {
   onMapClick({ lat, lng }, `📍 ${name}`).then(() => {});
 }
 
+async function lakeReport(lat, lng, lake, title) {
+  const L = window.L;
+  if (tapMarker) tapMarker.remove();
+  tapMarker = L.marker([lat, lng], { interactive: false, keyboard: false, zIndexOffset: 2000,
+    icon: L.divIcon({ className: 'tap-pin', html: '<div class="tap-dot"></div>', iconSize: [22, 22], iconAnchor: [11, 11] }) }).addTo(map);
+  const name = lake.name || (/reservoir|dam/i.test(lake.kind) ? 'Dam / reservoir' : 'Lake');
+  const loc = { id: `lake_${lat.toFixed(5)}_${lng.toFixed(5)}`, name, inland: true, geometry: { type: 'Point', coordinates: [lng, lat] }, type: 'lake', activities: ['shore'] };
+  const legal = legalStatus(state.data.zones, loc, 'shore', { t: selectedTime() });
+  const moon = window.SunCalc ? moonName(window.SunCalc.getMoonIllumination(new Date(selectedTime())).phase) : '';
+  let hours = null, open = true;
+  const html = () => plainify(lakeHTML({ lake, lat, lng, hours, t: selectedTime(), legal, moon }))
+    + '<div class="small" id="pop-nearby" style="margin-top:6px">Nearby: loading…</div>';
+  const body = openSheet(html() + (hours ? '' : '<p class="small muted">Loading the forecast for this point…</p>'),
+    { title: title === 'Exact point' ? `💧 ${name}` : title, state: 'half', onClose: () => { open = false; setSheetRefresher(null); if (tapMarker) { tapMarker.remove(); tapMarker = null; } } });
+  const redraw = () => { if (!open) return; const y = body.scrollTop; body.innerHTML = html(); fillNearby(body, [lng, lat]); body.scrollTop = y; };
+  fillNearby(body, [lng, lat]);
+  wireSpotLinks(body);
+  setSheetRefresher(redraw);
+  hours = await lakeForecast(lat, lng);
+  redraw();
+}
+
 function landReport(lat, lng, name, sh0) {
   setSheetRefresher(null);
   const L = window.L;
@@ -527,7 +554,7 @@ function landReport(lat, lng, name, sh0) {
   const coast = nearestCoastPoint(lat, lng, 300);
   const list = spotsNear(lat, lng);
   const body = openSheet(`
-    <div class="verdict v-na"><strong>🏜 On dry land — no fishing score here</strong><br><span class="small">${sh ? `The sea is about <strong>${fmtDist(sh.km)}</strong> away${coast?.p?.near ? ` (nearest coast near ${esc(coast.p.near)})` : ''}.` : 'This is a long way from the coast.'} Scores are only given on the shore, in the sea and in estuaries. Inland rivers, lakes and dams aren't covered by this app — freshwater rules and licences apply there.</span></div>
+    <div class="verdict v-na"><strong>🏜 On dry land — no fishing score here</strong><br><span class="small">${sh ? `The sea is about <strong>${fmtDist(sh.km)}</strong> away${coast?.p?.near ? ` (nearest coast near ${esc(coast.p.near)})` : ''}.` : 'This is a long way from the coast.'} Scores are only given on the shore, in the sea and in estuaries. Tap a lake or dam itself for its weather and freshwater rules.</span></div>
     <h3 class="sheet-h3">Fishing spots near here</h3>
     ${spotsListHTML(list)}
     ${sh ? `<button class="btn" data-act="coast" style="margin:6px 0">Show the report for the nearest beach</button>` : ''}
@@ -665,7 +692,7 @@ function buildTimeBar() {
     const now = Math.floor(Date.now() / HOUR) * HOUR, start = +b.dataset.day;
     const hod = offset === 0 ? (start <= now ? 0 : 6) : perthHour(selectedTimeRaw());
     const t = start + hod * HOUR;
-    offset = Math.max(0, Math.min(MAX_H, Math.round((t - now) / HOUR)));
+    offset = Math.max(0, Math.min(+(document.getElementById('tb-range')?.max ?? MAX_H), Math.round((t - now) / HOUR)));
     range.value = offset; userMovedTime = true; timeMoved();
   });
   const range = bar.querySelector('#tb-range');
@@ -674,7 +701,7 @@ function buildTimeBar() {
     if (playing) { clearInterval(playing); playing = null; e.currentTarget.textContent = '▶'; return; }
     e.currentTarget.textContent = '❚❚';
     playing = setInterval(() => {
-      offset = (offset + 1) % (MAX_H + 1); range.value = offset; userMovedTime = true; timeMoved();
+      offset = (offset + 1) % (+range.max + 1); range.value = offset; userMovedTime = true; timeMoved();
     }, 800);
   });
 }
@@ -685,6 +712,12 @@ function updateTimeLabel() {
   const dark = autoJumped && offset;
   el.textContent = (dark ? '🌙 Dark now — showing spearfishing from ' : '') + (offset === 0 ? 'Now' : fmtDateTime(selectedTime())) + (state.coast.fetchedAt ? '' : ' · loading coast…');
   el.classList.toggle('long', el.textContent.length > 16);   // long text gets its own line so the slider keeps its width
+  // the slider ends at the last hour the coast forecast covers (7 days ahead minus the hours since local midnight)
+  const range = document.getElementById('tb-range'), s = state.coast?.byId && Object.values(state.coast.byId).find(a => a?.length);
+  if (range && s) {
+    const last = Math.max(24, Math.min(MAX_H, Math.floor((s[s.length - 1].t - Math.floor(Date.now() / HOUR) * HOUR) / HOUR)));
+    if (+range.max !== last) { range.max = last; if (offset > last) { offset = last; range.value = last; } }
+  }
   drawDays();
 }
 
