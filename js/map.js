@@ -16,7 +16,7 @@ import { plainify } from './plain.js';
 import { setDraft } from './diary.js';
 import { currentColor } from './flow.js';
 import { CURRENT_BANDS } from './units.js';
-import { loadShore, nearestShore } from './shore.js';
+import { loadShore, nearestShore, shoreData } from './shore.js';
 import { fourChecks } from './checks.js';
 import { openSheet, closeSheet, setState as setSheetState, sheetState } from './sheet.js';
 import { renderLocation } from './views/location.js';
@@ -182,11 +182,30 @@ export function initMap() {
     const blobs = new Map();   // url -> Promise<Blob|null>, shared by neighbouring tiles that fall back to the same parent
     const getBlob = url => { if (!blobs.has(url)) { blobs.set(url, fetch(url).then(r => r.ok ? r.blob() : null).catch(() => null)); if (blobs.size > 400) blobs.delete(blobs.keys().next().value); } return blobs.get(url); };
     const EMPTY = 1600;   // bytes: Esri's no-data sea tiles are 0.1-1.1 KB; real photos, even of calm water, are 2 KB+
+    // Open water: past zoom 13 the sharp sources are a patchwork offshore (Esri photos from different dates, Landgate
+    // flight strips with sun glare, blank tiles), so neighbouring squares never matched. A square that is all water and
+    // at least OPEN_KM from the shore is drawn from ONE source instead: the 2024 Sentinel-2 cloud-free mosaic (same as
+    // the Satellite base, native to zoom 14). Squares near the coast keep the sharp photos for reefs and beaches.
+    const OPEN_KM = 1.5;
+    const S2 = (z, x, y) => `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/${z}/${y}/${x}.jpg`;
+    const openWater = c => {   // 9 points across the square: all at sea and all at least OPEN_KM from the shore
+      if (c.z < 14 || !shoreData()) return false;
+      for (const fy of [0, 0.5, 1]) for (const fx of [0, 0.5, 1]) {
+        const ll = map.unproject([(c.x + fx) * 256, (c.y + fy) * 256], c.z);
+        const n = nearestShore(ll.lat, ll.lng, 25);
+        if (!n || n.onLand || n.km < OPEN_KM) return false;
+      }
+      return true;
+    };
     const EsriHD = L.TileLayer.extend({
       createTile(c, done) {
         const tile = document.createElement('canvas'); tile.width = tile.height = 256;
         const draw = async (b, sx = 0, sy = 0, w = 256) => { const bmp = await createImageBitmap(b); tile.getContext('2d').drawImage(bmp, sx, sy, w, w, 0, 0, 256, 256); done(null, tile); };
         (async () => {
+          if (openWater(c)) {
+            const d = c.z - 14, x = c.x >> d, y = c.y >> d, b = await getBlob(S2(14, x, y));
+            if (b) { const w = 256 / (1 << d); tile.dataset.src = 's2-open-water'; return draw(b, (c.x - (x << d)) * w, (c.y - (y << d)) * w, w); }
+          }
           const own = await getBlob(ESRI(c.z, c.x, c.y));
           if (own && (own.size >= EMPTY || c.z <= 12)) return draw(own);
           if (c.z >= 13 && inWA(c)) { const lg = await getBlob(LANDGATE(c)); if (lg && lg.size >= EMPTY) { tile.dataset.src = 'landgate'; return draw(lg); } }
