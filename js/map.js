@@ -26,6 +26,7 @@ import { openWindy, placeReport } from './coastmap.js';
 import { makeDepthLayer, loadDepthIndex, depthAt, depthText, DEPTH_BANDS } from './depth.js';
 import { offshorePoint } from './shore.js';
 
+let openWater = () => false, S2, OPEN_KM;
 let map, markerLayer, zoneLayer, zoneHalo, zoneStyledFor = null, zoneLabels, amenityLayer, zonesDrawn = null, sheetRefresher = null, clarityLayer = null;
 export const FISH_SVG = '<svg viewBox="0 0 32 20" width="26" height="16"><path d="M2 10c5-7 14-8 20-3l7-5v16l-7-5c-6 5-15 4-20-3z" fill="#56b4e9" stroke="#fff" stroke-width="1.5"/><circle cx="8" cy="9" r="1.6" fill="#04121f"/></svg>';
 export const SPEAR_SVG = '<svg viewBox="0 0 32 20" width="26" height="16"><path d="M1 10h24" stroke="#fff" stroke-width="2.2"/><path d="M25 5l6 5-6 5z" fill="#ffd166"/><path d="M3 6l4 4-4 4" stroke="#ffd166" stroke-width="1.6" fill="none"/></svg>';
@@ -169,6 +170,18 @@ export function initMap() {
     maxNativeZoom: 14, maxZoom: 18,
     attribution: '<a href="https://cloudless.eox.at">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024)'
   });
+  // Open water (see EsriHD below and the Landgate aerial layer): one consistent picture, not a patchwork
+  OPEN_KM = 1.5;
+  S2 = (z, x, y) => `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/${z}/${y}/${x}.jpg`;
+  openWater = (c, size = 256, minZ = 14) => {   // 9 points across the square: all at sea and all at least OPEN_KM from the shore
+      if (c.z < minZ || !shoreData()) return false;
+      for (const fy of [0, 0.5, 1]) for (const fx of [0, 0.5, 1]) {
+        const ll = map.unproject([(c.x + fx) * size, (c.y + fy) * size], c.z);
+        const n = nearestShore(ll.lat, ll.lng, 25);
+        if (!n || n.onLand || n.km < OPEN_KM) return false;
+      }
+      return true;
+    };
   if (CONFIG.ESRI_API_KEY) {
     // Over open water Esri has no detailed photo past about zoom 14-16 and sends a blank dark tile (~1 KB), so the sea
     // went black when zoomed in. For those tiles use the WA Government (Landgate) aerial photo of the same square, which
@@ -186,17 +199,6 @@ export function initMap() {
     // flight strips with sun glare, blank tiles), so neighbouring squares never matched. A square that is all water and
     // at least OPEN_KM from the shore is drawn from ONE source instead: the 2024 Sentinel-2 cloud-free mosaic (same as
     // the Satellite base, native to zoom 14). Squares near the coast keep the sharp photos for reefs and beaches.
-    const OPEN_KM = 1.5;
-    const S2 = (z, x, y) => `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/${z}/${y}/${x}.jpg`;
-    const openWater = c => {   // 9 points across the square: all at sea and all at least OPEN_KM from the shore
-      if (c.z < 14 || !shoreData()) return false;
-      for (const fy of [0, 0.5, 1]) for (const fx of [0, 0.5, 1]) {
-        const ll = map.unproject([(c.x + fx) * 256, (c.y + fy) * 256], c.z);
-        const n = nearestShore(ll.lat, ll.lng, 25);
-        if (!n || n.onLand || n.km < OPEN_KM) return false;
-      }
-      return true;
-    };
     const EsriHD = L.TileLayer.extend({
       createTile(c, done) {
         const tile = document.createElement('canvas'); tile.width = tile.height = 256;
@@ -228,6 +230,10 @@ export function initMap() {
   // Sharp aerial photos from zoom 15: Landgate's free whole-of-WA imagery (SLIP 'Locate'), drawn as 512 px
   // tiles on top of Sentinel-2 so the 10 m picture shows instantly while the sharp one loads.
   const Aerial = L.TileLayer.extend({
+    createTile(c, done) {
+      if (openWater(c, 512, 12)) { const t = document.createElement('div'); setTimeout(() => done(null, t), 0); return t; }   // open sea: Landgate's flight strips don't match each other
+      return L.TileLayer.prototype.createTile.call(this, c, done);
+    },
     getTileUrl(c) {
       const nw = this._map.unproject([c.x * 512, c.y * 512], c.z), se = this._map.unproject([(c.x + 1) * 512, (c.y + 1) * 512], c.z);
       const a = L.CRS.EPSG3857.project(nw), b = L.CRS.EPSG3857.project(se);
