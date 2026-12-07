@@ -40,7 +40,8 @@ def main(out="data/inland-water.json"):
             r = simplify(r, TOL)
             if len(r) < 4: continue
             kind = t.get("water") or ("reservoir" if t.get("landuse") == "reservoir" else "lake")
-            res.append({"name": t.get("name") or "", "kind": kind, "salt": t.get("salt") == "yes" or "salt" in (t.get("name") or "").lower(),
+            alt = next((t[k] for k in ("alt_name", "old_name", "name:en", "official_name") if t.get(k) and t.get(k) != t.get("name")), "")
+            res.append({"name": t.get("name") or "", "alt": alt.split(";")[0], "kind": kind, "salt": t.get("salt") == "yes" or "salt" in (t.get("name") or "").lower(),
                         "ha": round(a * 100, 1), "bbox": [min(xs), min(ys), max(xs), max(ys)], "rings": [[list(p) for p in r]]})
     res.sort(key=lambda w: -w["ha"])
     json.dump({"source": "© OpenStreetMap contributors, ODbL (natural=water, landuse=reservoir; not tidal)",

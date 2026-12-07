@@ -527,7 +527,7 @@ async function lakeReport(lat, lng, lake, title) {
   if (tapMarker) tapMarker.remove();
   tapMarker = L.marker([lat, lng], { interactive: false, keyboard: false, zIndexOffset: 2000,
     icon: L.divIcon({ className: 'tap-pin', html: '<div class="tap-dot"></div>', iconSize: [22, 22], iconAnchor: [11, 11] }) }).addTo(map);
-  const name = lake.name || (/reservoir|dam/i.test(lake.kind) ? 'Dam / reservoir' : 'Lake');
+  const name = (lake.name || (/reservoir|dam/i.test(lake.kind) ? 'Dam / reservoir' : 'Lake')) + (lake.alt ? ` (${lake.alt})` : '');
   const loc = { id: `lake_${lat.toFixed(5)}_${lng.toFixed(5)}`, name, inland: true, geometry: { type: 'Point', coordinates: [lng, lat] }, type: 'lake', activities: ['shore'] };
   const legal = legalStatus(state.data.zones, loc, 'shore', { t: selectedTime() });
   const moon = window.SunCalc ? moonName(window.SunCalc.getMoonIllumination(new Date(selectedTime())).phase) : '';
