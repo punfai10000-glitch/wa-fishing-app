@@ -10,13 +10,13 @@ import { fmtWind, fmtHeight, fmtTemp } from './units.js';
 import { degToCompass } from './scoring/geo.js';
 import { AMENITY_TYPES, loadAmenities } from './amenities.js';
 import { initCoastMap, refreshCoastMap, selectedTime, setSelectedTime, waveColor, sstColor, measuredTide } from './coastmap.js';
-import { tideCheckText, clarityImage, CLARITY_BANDS } from './ocean.js';
+import { tideCheckText, clarityImage, CLARITY_BANDS, clarityBand } from './ocean.js';
 import { verdict, verdictHTML, hourStrip } from './verdict.js';
 import { plainify } from './plain.js';
 import { setDraft } from './diary.js';
 import { currentColor } from './flow.js';
 import { CURRENT_BANDS } from './units.js';
-import { loadShore, nearestShore, shoreData } from './shore.js';
+import { loadShore, nearestShore, shoreData, riverWaterAt } from './shore.js';
 import { nearestCoastPoint } from './coast.js';
 import { search as searchNames, loadPlaceIndex, placeIndex, nearestTown } from './search.js';
 import { fourChecks } from './checks.js';
@@ -298,6 +298,7 @@ export function initMap() {
   // Zones that only ban the other activity are a thin dashed outline.
   zoneHalo = L.geoJSON(null, { interactive: false, style: zoneHaloStyle }).addTo(map);
   zoneLayer = L.geoJSON(null, { interactive: false, style: zoneStyle }).addTo(map);
+  map.on('zoomend', () => syncClarity(viewOn()));   // swap the clarity picture for the shoreline-cut version at zoom 11
   map.on('zoomend', () => { if (zonesDrawn) { zoneHalo.setStyle(zoneHaloStyle); if (spearClean()) zoneLayer.setStyle(zoneStyle); } });
   zoneLabels = L.layerGroup().addTo(map);
   amenityLayer = L.layerGroup().addTo(map);
@@ -999,8 +1000,82 @@ export function openGuide() {
   try { localStorage.setItem('wafi.guide', '1'); } catch {}
 }
 
+// Zoomed in (z11+): draw the ~1 km clarity squares at screen resolution, cut exactly at the shoreline, and carry the
+// nearest water square's value into squares the satellite called "land" (mixed beach/sea squares) — so the colour
+// reaches the beach instead of stopping up to ~1 km short of it.
+let clarityShore = null;
+function makeClarityShore(c) {
+  const L = window.L, f = c.fine;
+  if (!f?.idx?.length) return null;
+  const m = new Map(); f.idx.forEach((k, n) => m.set(k, n));
+  const fade = [1, 0.8, 0.5];
+  // is this ~1 km square all sea? (centre more than the square's half-diagonal from the shoreline, on the sea side) — then
+  // every pixel in it is drawn without asking the shoreline again. Only squares across the beach are checked per pixel.
+  const allSea = new Map(), half = f.d * 111 * 0.75;
+  const cellAllSea = (i, j) => {
+    const k = i * f.nx + j;
+    if (!allSea.has(k)) {
+      const la = f.lat0 + (i + 0.5) * f.d, lo = f.lon0 + (j + 0.5) * f.d;
+      const sh = nearestShore(la, lo, 2), river = !!riverWaterAt(la, lo, half);
+      allSea.set(k, { all: !river && (!sh || (!sh.onLand && sh.km > half)), river });
+    }
+    return allSea.get(k);
+  };
+  const cellAt = (lat, lng) => {
+    const i = Math.floor((lat - f.lat0) / f.d), j = Math.floor((lng - f.lon0) / f.d);
+    const n = m.get(i * f.nx + j);
+    if (n != null) { const c = cellAllSea(i, j); return { n, ext: false, sea: c.all, river: c.river }; }
+    let best = null;   // a mixed beach square: borrow from the nearest water square next to it (freshest first)
+    for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
+      const k = m.get((i + di) * f.nx + (j + dj));
+      if (k != null && (best == null || (f.q?.[k] ?? 0) < (f.q?.[best] ?? 0))) best = k;
+    }
+    return best == null ? null : { n: best, ext: true, river: cellAllSea(i, j).river };
+  };
+  const Layer = L.GridLayer.extend({
+    createTile(t) {
+      const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+      const ctx = cv.getContext('2d'), S = t.z >= 16 ? 4 : 8;   // 8 px blocks: the shoreline edge is ~150 m at zoom 13, ~40 m at 15
+      // block centres: longitude is linear across the tile; latitude per row (Web Mercator) — worked out once, not per block
+      const lngs = [], lats = [];
+      for (let p = 0; p < 256; p += S) {
+        lngs.push(map.unproject([t.x * 256 + p + S / 2, 0], t.z).lng);
+        lats.push(map.unproject([0, t.y * 256 + p + S / 2], t.z).lat);
+      }
+      let lastK = -1, lastHit = null;
+      for (let r = 0, py = 0; py < 256; py += S, r++) for (let q = 0, px = 0; px < 256; px += S, q++) {
+        const ll = { lat: lats[r], lng: lngs[q] };
+        const k = Math.floor((ll.lat - f.lat0) / f.d) * f.nx + Math.floor((ll.lng - f.lon0) / f.d);
+        const hit = k === lastK ? lastHit : (lastHit = cellAt(ll.lat, ll.lng), lastK = k, lastHit);
+        if (!hit) continue;
+        if (!hit.sea) {
+          // sea side of the coastline, or inside a mapped river/estuary; > 2 km from the coastline and no river nearby = open water
+          const sh = nearestShore(ll.lat, ll.lng, 2);
+          const water = (sh && !sh.onLand) || (hit.river && riverWaterAt(ll.lat, ll.lng)) || (!sh && !hit.river && !hit.ext);
+          if (!water) continue;
+        }
+        const b = clarityBand(f.kd[hit.n]);
+        ctx.globalAlpha = b.alpha * (fade[f.q?.[hit.n] ?? 0] ?? 1) * (hit.ext ? 0.9 : 1);
+        ctx.fillStyle = b.color; ctx.fillRect(px, py, S, S);
+      }
+      return cv;
+    }
+  });
+  return new Layer({ pane: 'clarity', minZoom: 11, maxZoom: 20, opacity: 1, interactive: false, updateWhenZooming: false, keepBuffer: 1 });
+}
+
 function syncClarity(on) {
-  // satellite clarity picture (rebuilt when a new satellite day arrives)
+  // satellite clarity picture (rebuilt when a new satellite day arrives); from zoom 11 the shoreline-cut version
+  const zoomedIn = map.getZoom() >= 11 && state.clarity?.fine?.idx?.length && shoreData();
+  if (on.clarity && state.clarity && !lite() && zoomedIn) {
+    const ck = `${state.clarity.fine.newest}|${state.clarity.fine.idx.length}`;
+    if (clarityShore?._key !== ck) { clarityShore?.remove(); clarityShore = makeClarityShore(state.clarity); if (clarityShore) clarityShore._key = ck; }
+    if (clarityLayer && map.hasLayer(clarityLayer)) map.removeLayer(clarityLayer);
+    if (clarityShore && !map.hasLayer(clarityShore)) clarityShore.addTo(map);
+    clarityLegend(true);
+    return;
+  }
+  if (clarityShore && map.hasLayer(clarityShore)) map.removeLayer(clarityShore);
   if (on.clarity && state.clarity && !lite()) {
     const ck = `${state.clarity.date}|${state.clarity.fine?.newest || ''}|${state.coast?.points?.length || 0}`;
     if (clarityLayer?._key !== ck) {
