@@ -2,7 +2,7 @@
 // tap-anywhere spot reports, measured buoy markers and the Windy animated view.
 import { warningHTML, warningsAt } from './bomwarn.js';
 import { openSheet } from './sheet.js';
-import { depthAt, depthText } from './depth.js';
+import { depthAt, depthText, depthShort } from './depth.js';
 import { state, evalFor } from './app.js';
 import { viewOn as layerOn, refreshMap, openSpotSheet, setSheetRefresher } from './map.js';
 import { verdict, verdictHTML, hourStrip } from './verdict.js';
@@ -461,19 +461,28 @@ async function onMapClick(latlng, title = 'Exact point') {
   if (tapMarker) tapMarker.remove();
   tapMarker = L.marker([lat, lng], { interactive: false, keyboard: false, zIndexOffset: 2000,
     icon: L.divIcon({ className: 'tap-pin', html: '<div class="tap-dot"></div>', iconSize: [22, 22], iconAnchor: [11, 11] }) }).addTo(map);
+  const myPin = tapMarker;   // closing this card removes only its own pin (not the next tap's)
 
   // report goes into the bottom sheet (no pop-up, so the map never jumps)
   let open = true;
   let exact = false;
   const body = openSheet(plainify(tapHTML(loc, where, sh, false)), { title, state: title === 'Exact point' ? 'peek' : 'half',
-    onClose: () => { open = false; setSheetRefresher(null); if (tapMarker) { tapMarker.remove(); tapMarker = null; } } });
+    onClose: () => { open = false; setSheetRefresher(null); if (tapMarker && tapMarker === myPin) { tapMarker.remove(); tapMarker = null; } } });
   fillNearby(body, [lng, lat]);
   wireSpotLinks(body);
   const depthP = depthAt(lat, lng);
   const fillDepth = () => depthP.then(d => {
+    const tc = measuredTide(lat, lng), sl0 = hourAt(evalFor(loc, 'shore'), selectedTime())?.hour?.sea_level;
+    const sl = sl0 != null && tc && tc.ageH < 6 && Math.abs(tc.offset) >= 0.05 ? sl0 + tc.offset : sl0;
+    const short = depthShort(d, sl);
+    const g = body.querySelector('.glance-depth'); if (g) g.innerHTML = short.line;
+    // depth label on the tapped pin itself
+    const pin = tapMarker?.getElement?.(); if (pin && short.label) {
+      let lab = pin.querySelector('.tap-depth'); if (!lab) { lab = document.createElement('div'); lab.className = 'tap-depth'; pin.appendChild(lab); }
+      lab.textContent = short.label;
+    }
     const el = body.querySelector('#pop-depth'); if (!el) return;
-    const tc = measuredTide(lat, lng), sl = hourAt(evalFor(loc, 'shore'), selectedTime())?.hour?.sea_level;
-    el.innerHTML = depthText(d, sl != null && tc && tc.ageH < 6 && Math.abs(tc.offset) >= 0.05 ? sl + tc.offset : sl) + (tc ? `<div class="muted">${esc(tideCheckText(tc))}</div>` : '');
+    el.innerHTML = depthText(d, sl) + (tc ? `<div class="muted">${esc(tideCheckText(tc))}</div>` : '');
   });
   fillDepth();
   // follow the time slider / play button
@@ -527,6 +536,7 @@ async function lakeReport(lat, lng, lake, title) {
   if (tapMarker) tapMarker.remove();
   tapMarker = L.marker([lat, lng], { interactive: false, keyboard: false, zIndexOffset: 2000,
     icon: L.divIcon({ className: 'tap-pin', html: '<div class="tap-dot"></div>', iconSize: [22, 22], iconAnchor: [11, 11] }) }).addTo(map);
+  const myPin = tapMarker;   // closing this card removes only its own pin (not the next tap's)
   const name = (lake.name || (/reservoir|dam/i.test(lake.kind) ? 'Dam / reservoir' : 'Lake')) + (lake.alt ? ` (${lake.alt})` : '');
   const loc = { id: `lake_${lat.toFixed(5)}_${lng.toFixed(5)}`, name, inland: true, geometry: { type: 'Point', coordinates: [lng, lat] }, type: 'lake', activities: ['shore'] };
   const legal = legalStatus(state.data.zones, loc, 'shore', { t: selectedTime() });
@@ -535,7 +545,7 @@ async function lakeReport(lat, lng, lake, title) {
   const html = () => plainify(lakeHTML({ lake, lat, lng, hours, t: selectedTime(), legal, moon }))
     + '<div class="small" id="pop-nearby" style="margin-top:6px">Nearby: loading…</div>';
   const body = openSheet(html() + (hours ? '' : '<p class="small muted">Loading the forecast for this point…</p>'),
-    { title: title === 'Exact point' ? `💧 ${name}` : title, state: 'half', onClose: () => { open = false; setSheetRefresher(null); if (tapMarker) { tapMarker.remove(); tapMarker = null; } } });
+    { title: title === 'Exact point' ? `💧 ${name}` : title, state: 'half', onClose: () => { open = false; setSheetRefresher(null); if (tapMarker && tapMarker === myPin) { tapMarker.remove(); tapMarker = null; } } });
   const redraw = () => { if (!open) return; const y = body.scrollTop; body.innerHTML = html(); fillNearby(body, [lng, lat]); body.scrollTop = y; };
   fillNearby(body, [lng, lat]);
   wireSpotLinks(body);
@@ -655,6 +665,7 @@ function glanceHTML(loc, h, vis, legal, ev, t, rs, rp, pillFor) {
   }
   const tides = tideTurns(ev, t);
   if (tides.length) rows.push(['🌗', 'Tide', `${h?.tide_rate == null ? '' : h.tide_rate > 0.005 ? 'Rising · ' : h.tide_rate < -0.005 ? 'Falling · ' : 'Slack · '}${tides.slice(0, 2).map(x => `${x.high ? 'high' : 'low'} ${dayWordShort(x.t, t)}${fmtClock(x.t)}`).join(', ')}<br><span class="small muted">From the tide model, timed against the official AHO tables — about ±30 min</span>`]);
+  rows.push(['📏', 'Depth', '<span class="glance-depth">checking…</span>']);
   rows.push(['👁', 'Water', vis ? `${vis.score >= 70 ? 'Clear' : vis.score >= 45 ? 'Average' : 'Murky'}${vis.sat ? ` — satellite: ${vis.sat.band.vis} visibility` : ' (estimate)'}` : 'Unknown']);
   rows.push(['🕐', 'Best time', bestTimeText(ev, t).replace('Best time in the next 24 h: ', '') || '—']);
   const extra = legal.zones?.filter(z => z.active && /✗/.test((z.details || []).join(' ')) || z.type === 'species' && z.active).length || 0;

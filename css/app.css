@@ -751,3 +751,8 @@ details.guide summary { cursor:pointer; list-style:none; } details.guide summary
 @media (min-width: 900px) {
   .legend-box { bottom: calc(var(--tabbar-h) + var(--safe-b) + 20px + var(--tb-h, 100px) + 8px) !important; }
 }
+
+/* depth label on the tapped pin (8 Dec 2026) */
+.tap-pin { overflow: visible; }
+.tap-depth { position: absolute; left: 26px; top: 1px; white-space: nowrap; font: 700 .78rem/1 system-ui, sans-serif; color: #fff;
+  background: rgba(18,27,46,.92); border: 1px solid var(--line); border-radius: 10px; padding: 4px 7px; pointer-events: none; }

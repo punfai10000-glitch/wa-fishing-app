@@ -143,3 +143,17 @@ function paint(d, o, v) {
   const [r, g, b] = bandColour(-v);
   d[o] = r; d[o + 1] = g; d[o + 2] = b; d[o + 3] = 255;
 }
+
+/** short form for the summary line and the label on the tapped pin: { line, label } */
+export function depthShort(d, seaLevel = null) {
+  if (!d) return { line: 'Not available here', label: null };
+  const v = d.value;
+  if (d.coarse && v > -0.5) return { line: 'No detailed survey here — likely shallow', label: 'shallow?' };
+  if (v > 0.05) return { line: `Dry or just awash (sand about ${fmtLen(v)} above mean sea level)`, label: 'dry' };
+  const now = Number.isFinite(seaLevel) ? seaLevel - v : null;
+  const deep = `${d.coarse ? '≈ ' : ''}${fmtLen(v)}`;
+  return {
+    line: `About <strong>${deep}</strong> deep${now != null && now > 0.05 ? ` · <strong>${fmtLen(now)}</strong> at this tide` : ''}<br><span class="small muted">${d.coarse ? 'National 250 m depth grid — rough this close in' : 'Transport WA survey'} · not for navigation</span>`,
+    label: `${deep} deep`
+  };
+}
