@@ -30,7 +30,7 @@ export function nextSafe(ev, t) {
 /** { cls, icon, title, text } — the one-line answer */
 export function verdict(ev, hr, ls, activity, t, warns = []) {
   const act = activity === 'spear' ? 'spearfishing' : 'fishing';
-  if (!ev || ev.applicable === false) return { cls: 'na', icon: '–', title: `Not a ${act} spot`, text: 'Switch between Fishing and Spear at the top.' };
+  if (!ev || ev.applicable === false) return { cls: 'na', icon: '–', title: `Not a ${act} spot`, text: 'Switch between Fishing and Spearfishing under the search box.' };
   if (ls?.state === 'blocked' || hr?.blockKind === 'legal') {
     const why = ls?.state === 'blocked' ? ls.text : hr.blocks.find(b => b.kind === 'legal')?.reason;
     return { cls: 'legal', icon: '⛔', title: `No ${act} allowed here`, text: why || '' };

@@ -23,7 +23,7 @@ export function renderMeasure(view) {
       <ol class="steps small">
         <li><strong>Lay the fish flat</strong> with a bank card (or A4 sheet) right next to it, on the same surface.</li>
         <li><strong>Hold the phone straight above</strong> (not at an angle) and take the photo.</li>
-        <li>Drag the <span style="color:#4cc3ff">blue</span> dots to the two ends of the card, and the <span style="color:#ffa53c">orange</span> dots to the tip of the nose and the end of the tail.</li>
+        <li>Drag the <span class="mz-blue">blue</span> dots to the two ends of the card, and the <span class="mz-orange">orange</span> dots to the tip of the nose and the end of the tail.</li>
       </ol>
       <label class="btn" style="display:inline-block">📷 Take or choose a photo<input id="m-file" type="file" accept="image/*" capture="environment" hidden></label>
       <div class="filters" style="margin-top:8px">

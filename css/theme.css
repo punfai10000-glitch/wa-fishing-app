@@ -24,7 +24,7 @@
   --danger-ink: #a3301b;
   --ok-ink: #1d6b45;
   /* floating map controls */
-  --glass: rgba(255, 253, 248, .95);
+  --glass: #fffdf8;
   --glass-line: rgba(31, 36, 33, .12);
   --glass-text: #1f2421;
   --shadow-1: 0 1px 2px rgba(31, 36, 33, .10), 0 2px 8px rgba(31, 36, 33, .08);
@@ -58,7 +58,7 @@
     --warn-ink: #f3c26b;
     --danger-ink: #ff9c8a;
     --ok-ink: #7fd8a6;
-    --glass: rgba(23, 30, 27, .94);
+    --glass: #1b2320;
     --glass-line: rgba(255, 255, 255, .10);
     --glass-text: #e8ebe5;
     --shadow-1: 0 1px 2px rgba(0, 0, 0, .4), 0 2px 10px rgba(0, 0, 0, .3);
@@ -116,7 +116,7 @@ select, input[type=text], input[type=search], input[type=number], textarea { bac
 .notice.danger { background: var(--danger-bg); }
 .notice.info { background: var(--surface-2); border-left-color: var(--ocean); }
 dialog { background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-2); }
-dialog::backdrop { background: rgba(16, 21, 19, .55); backdrop-filter: blur(2px); }
+dialog::backdrop { background: rgba(16, 21, 19, .6); }
 table th, table td { border-bottom-color: var(--line); }
 
 /* light theme: text colours that were tuned for a dark background */
@@ -176,7 +176,7 @@ table th, table td { border-bottom-color: var(--line); }
 
 /* ---- Toast -------------------------------------------------------------------------------------------------------- */
 .toast { background: var(--glass) !important; color: var(--glass-text); border: 1px solid var(--glass-line) !important; box-shadow: var(--shadow-2) !important; border-radius: var(--r) !important;
-  animation: view-in var(--dur-2) var(--ease-out); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  animation: view-in var(--dur-2) var(--ease-out); }
 
 /* =====================================================================================================================
    MAP SCREEN
@@ -191,16 +191,17 @@ table th, table td { border-bottom-color: var(--line); }
 /* floating surfaces share one look */
 .mx-glass, .map-top .search input, .layers-btn, .ctl, .act-switch, .timebar, .mx-chip, .legend-box > summary {
   background: var(--glass) !important; color: var(--glass-text) !important; border: 1px solid var(--glass-line) !important;
-  box-shadow: var(--shadow-1) !important; backdrop-filter: blur(12px) saturate(1.2); -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  box-shadow: var(--shadow-1) !important;
 }
 
 /* activity switch: Fishing | Spearfishing, with a sliding highlight */
-.mx-top { position: absolute; z-index: 905; top: var(--top-gap); left: 50%; transform: translateX(-50%); width: min(calc(100% - 20px), 380px);
+.mx-top { position: absolute; z-index: 905; top: var(--top-gap); left: 10px; right: 10px;
   display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
 .mx-top > * { pointer-events: auto; }
+.map-top .act-switch { margin-top: 8px; }
 .act-switch { position: relative; display: grid; grid-template-columns: 1fr 1fr; width: 100%; padding: 4px; border-radius: var(--r-pill) !important; }
-.act-switch button { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; border: 0; background: none;
-  color: var(--muted); font: 700 .95rem/1 var(--font); letter-spacing: -.005em; border-radius: var(--r-pill); cursor: pointer; }
+.act-switch button { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; border: 0; background: none;
+  color: var(--muted); font: 700 .95rem/1 var(--font); touch-action: manipulation; letter-spacing: -.005em; border-radius: var(--r-pill); cursor: pointer; }
 .act-switch button svg { width: 19px; height: 19px; flex: none; }
 .act-switch button[aria-pressed="true"] { color: var(--accent-ink); }
 .act-ind { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: var(--r-pill); background: var(--accent);
@@ -251,12 +252,13 @@ table th, table td { border-bottom-color: var(--line); }
 
 /* the Key now lives in the Layers panel; on-map legends sit under the activity switch */
 .legend-box { display: none !important; }
-.habitat-legend, .habitat-legend.clarity-legend { top: calc(var(--top-gap) + 62px) !important; background: var(--glass) !important; color: var(--glass-text); border: 1px solid var(--glass-line) !important;
+.habitat-legend, .habitat-legend.clarity-legend { top: calc(var(--top-gap) + var(--mxtop-h, 0px)) !important; background: var(--glass) !important; color: var(--glass-text); border: 1px solid var(--glass-line) !important;
   border-radius: var(--r) !important; box-shadow: var(--shadow-1); }
 .habitat-legend.clarity-legend { left: 10px !important; }
-.toast { top: calc(var(--top-gap) + 62px) !important; }
-.back-view { top: calc(var(--top-gap) + 62px) !important; }
-.leaflet-top.leaflet-left { top: calc(var(--top-gap) + 62px) !important; }
+.toast, .back-view, .amenity-note { left: 10px !important; right: 10px !important; margin: 0 auto; width: fit-content; max-width: min(calc(100% - 20px), 420px); transform: none !important; }
+.toast { top: calc(var(--top-gap) + var(--mxtop-h, 0px)) !important; }
+.back-view { top: calc(var(--top-gap) + var(--mxtop-h, 0px)) !important; }
+.leaflet-top.leaflet-left { top: var(--top-gap) !important; }
 #notes-slot, #spear-pills, .help-chip { display: none !important; }
 
 /* first-use hint pointing at LAYERS (shown once) */
@@ -272,7 +274,7 @@ table th, table td { border-bottom-color: var(--line); }
 /* desktop / tablet landscape */
 @media (min-width: 900px) {
   .map-top { left: 10px !important; right: auto !important; width: 420px; top: calc(10px + var(--safe-t)) !important; bottom: auto !important; }
-  .mx-top { left: 10px; transform: none; width: 420px; top: calc(66px + var(--safe-t)); align-items: stretch; }
+  .mx-top { left: 440px; right: 80px; top: calc(10px + var(--safe-t)); align-items: flex-start; }
   .mx-chip { align-self: flex-start; }
   .map-ctrl { bottom: calc(var(--tabbar-h) + var(--safe-b) + 20px + var(--tb-h, 58px)) !important; }
   .timebar-wrap { left: 440px !important; right: 70px !important; }
@@ -280,8 +282,9 @@ table th, table td { border-bottom-color: var(--line); }
   .sheet { top: calc(124px + var(--safe-t)) !important; left: 10px !important; width: 420px !important; border-radius: var(--r-lg) !important; border: 1px solid var(--line) !important; }
   .habitat-legend, .habitat-legend.clarity-legend { top: calc(124px + var(--safe-t)) !important; left: 440px !important; right: auto !important; }
   .toast, .back-view { top: calc(14px + var(--safe-t)) !important; }
-  .ly-hint { right: auto; left: 250px; bottom: auto; top: calc(66px + var(--safe-t)); }
-  .ly-hint::after { right: auto; left: 120px; bottom: auto; top: -7px; }
+  .ly-hint { right: auto; left: 442px; bottom: auto; top: calc(10px + var(--safe-t)); }
+  .sheet { top: calc(var(--maptop-h, 104px) + 20px + var(--safe-t)) !important; }
+  .ly-hint::after { right: auto; left: -6px; bottom: auto; top: 18px; }
 }
 /* searching on phones: the box jumps to the top (existing behaviour) — keep LAYERS out of the way meanwhile */
 @media (max-width: 899px) { .map-top.searching .layers-btn { visibility: hidden; } }
@@ -479,3 +482,29 @@ details[open] > .body, details[open] > div:not(.fish-head) { animation: fade-in 
   button:active, .btn:active, .chip:active, .ctl:active, .ly-tile:active, #tabbar a:active, .card.spot:active { transform: none !important; }
   .flow .glyph, .spot-ico, .best-now svg, .best-now .line { animation: none !important; }
 }
+
+/* ---- Sweep fixes (Dec 2026) -------------------------------------------------------------------------------------- */
+/* time bar: bigger tap targets for the days and the slider */
+.tb-days button { min-height: 34px !important; font-size: .82rem !important; }
+.timebar input[type=range] { height: 28px; }
+/* folding sections: keep text flowing normally, chevron pinned right (flex broke mixed-content summaries) */
+#view details > summary { display: block; position: relative; padding-right: 44px; }
+#view details > summary::after { position: absolute; right: 18px; top: 50%; margin: -6px 0 0; }
+#view details[open] > summary::after { margin-top: -2px; }
+#view details.fish > summary { display: flex; padding-right: 12px; }
+#view details.fish > summary::after { position: static; margin: 0 6px 0 auto; }
+/* Learn: example map symbols are drawn for the sea — show them on a small sea tile in both themes */
+.key-sym { background: #3b5866; border-radius: 12px; padding: 8px; justify-content: center; color: #fff; }
+.key-sym:empty { display: none; }
+.key-sym .muted, .key-sym .small { color: #e8eef2; }
+/* Measure: colour words readable on light */
+.mz-blue { color: #0b72b9; font-weight: 700; } .mz-orange { color: #b5560a; font-weight: 700; }
+@media (prefers-color-scheme: dark) { .mz-blue { color: #5cc6ff; } .mz-orange { color: #ffae5c; } }
+#view input[type=checkbox], #view input[type=radio] { width: 20px; height: 20px; accent-color: var(--accent); }
+/* clarity + seabed legends on together (phones): side by side, never on top of each other */
+@media (max-width: 899px) {
+  .habitat-legend, .habitat-legend.clarity-legend { max-width: calc(50% - 15px) !important; max-height: 38vh; overflow: auto; overscroll-behavior: contain; }
+  .habitat-legend:not(.clarity-legend) { right: 10px !important; left: auto !important; }
+}
+.key-sym .tag { background: var(--surface); }
+.key-sym:has(> .tag:only-child), .key-sym:not(:has(.mk, .mk-wrap, svg, .best-now, .best-pin, .dot, i, img, .swell-lbl, .mk-sub)) { background: none; padding: 0; color: inherit; }

@@ -98,6 +98,9 @@ function trackMapTopHeight() {
   if (!el || !window.ResizeObserver) return;
   const set = () => document.documentElement.style.setProperty('--maptop-h', `${Math.ceil(el.getBoundingClientRect().height)}px`);
   new ResizeObserver(set).observe(el); set();
+  // chips at the top (Weather view, species filter, motion note): legends and messages go under them
+  const top = document.querySelector('.mx-top');
+  if (top) { const st = () => { const h = top.getBoundingClientRect().height; document.documentElement.style.setProperty('--mxtop-h', h > 4 ? `${Math.ceil(h) + 8}px` : '0px'); }; new ResizeObserver(st).observe(top); st(); }
 }
 
 // ---- zone styling ------------------------------------------------------------------------------------------
@@ -451,7 +454,7 @@ function openLayersSheet() {
       </section>
       <section class="ly-sec"><h3 class="eyebrow">Conditions</h3>
         <div class="ly-grid">${TILES.conditions.map(t => tile(t, wx)).join('')}</div>
-        ${wx ? '<p class="ly-note" style="margin-top:8px">Weather only: wind, swell, buoys and sea temperature. Tap <b>Weather only</b> again, or Fishing / Spearfishing at the top, to get spots back.</p>' : ''}
+        ${wx ? '<p class="ly-note" style="margin-top:8px">Weather only: wind, swell, buoys and sea temperature. Tap <b>Weather only</b> again, or Fishing / Spearfishing under the search box, to get spots back.</p>' : ''}
       </section>
       <section class="ly-sec"><h3 class="eyebrow">${state.activity === 'spear' ? 'Spearfishing' : 'Fishing'}</h3>
         <div class="ly-grid">${TILES.fishing.map(t => tile(t, wx)).join('')}</div>
@@ -1112,7 +1115,7 @@ export function openGuide() {
   const b = openSheet(`
     <ol class="guide">
       <li><b>1 · Where?</b> Type your town, campsite or beach in the search box — or just move the map and tap the water or a numbered pin.
-        <span>Pick <b>Fishing</b> (rod and line from shore) or <b>Spear</b> (spearfishing) at the top first.</span></li>
+        <span>Pick <b>Fishing</b> (rod and line from shore) or <b>Spearfishing</b> under the search box first. <b>LAYERS</b> (next to search) chooses what the map shows.</span></li>
       <li><b>2 · When?</b> Drag the time bar at the bottom, tap a day under it, or press ▶ — every pin and the open card change to that hour.
         <span>In a spot card, the coloured bar shows the next 48 hours: green good · orange fair · striped take care · grey not safe · dark = night. Tap an hour to jump there.</span></li>
       <li><b>3 · Go or not?</b> The top of every card gives one answer:

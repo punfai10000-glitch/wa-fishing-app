@@ -15,7 +15,7 @@ export function renderKey(view) {
 
     <div class="card"><h2>New here? Start like this</h2>
       <ol class="small steps">
-        <li><strong>Pick what you're doing</strong> at the top of the map: <em>Fishing</em> (from the beach, rocks or a jetty) or <em>Spear</em> (spearfishing).</li>
+        <li><strong>Pick what you're doing</strong> under the search box: <em>Fishing</em> (from the beach, rocks or a jetty) or <em>Spearfishing</em>.</li>
         <li><strong>Look for green numbers</strong> on the map. Each is a fishing spot; the number is how good the weather and sea are there, out of 100. Green = good, orange = OK, red = poor.</li>
         <li><strong>Tap a spot</strong> to see why, what fish might be around, whether fishing is allowed, and directions. Drag the card up for more.</li>
         <li><strong>Drag the time slider</strong> at the bottom to see any hour in the next 7 days, or tap a day button under it (Today, Tue, Wed…). Press ▶ to play it. Days 4–7 (dashed buttons) are a rough guide — forecasts get less reliable after 2–3 days.</li>
@@ -34,8 +34,8 @@ export function renderKey(view) {
     <p class="small muted">Turn things on and off on the map with the <strong>layers</strong> button (stacked squares, bottom right).</p>
 
     <div class="card"><h2>Map views &amp; filter</h2>
-      <p class="small"><strong>Fishing</strong> and <strong>Spear</strong> show spots and conditions for that activity. <strong>Weather</strong> shows only wind, swell and buoys.</p>
-      <p class="small">The <strong>layers button</strong> (bottom right) chooses the background (satellite or street) and what is on the map: spots, coast colour, rules, buoys, wind and swell, seabed, shark history and facilities. The <strong>+ and −</strong> buttons zoom, <strong>⌖</strong> goes to your location, <strong>[ ]</strong> shows the whole coast, and <strong>🎯</strong> at the top picks a target species. Tap a spot to open its card; drag the card up for more, or press Back to close it.</p>
+      <p class="small"><strong>Fishing</strong> and <strong>Spearfishing</strong> (under the search box) show spots and conditions for that activity. <strong>Weather only</strong> (in LAYERS) hides spots and shows wind, swell, buoys and sea temperature.</p>
+      <p class="small">The <strong>LAYERS button</strong> (next to the search box) chooses the background (satellite or street) and what is on the map: spots, coast colour, rules, buoys, wind and swell, seabed, shark history and facilities. <strong>Target species</strong> is in LAYERS too; while one is picked, a 🎯 chip at the top shows it. <strong>⌖</strong> goes to your location (on a computer, <strong>+ / −</strong> zoom and <strong>[ ]</strong> shows the whole coast). Tap a spot to open its card; drag the card up for more, or press Back to close it.</p>
     </div>
     <div class="card"><h2>Four checks (in each spot)</h2>
       <p class="small"><strong>Conditions</strong> rates wind, waves, tide and light only. <strong>Fish</strong> lists species likely for this kind of spot at this time of year and day (a seasonal guide, not catch reports). <strong>Safety</strong> says Not safe when wind or waves pass the safety limits (listed under More); otherwise Not verified, because only you can judge it on site. <strong>Rules</strong> checks marine park zones. <strong>Data</strong> is how complete and fresh the information is.</p>
