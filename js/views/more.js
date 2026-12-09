@@ -29,6 +29,7 @@ export function renderMore(view) {
       <h2>App settings</h2>
       <label class="tog"><input type="checkbox" id="lite" ${store.get('lite') ? 'checked' : ''}><span><span class="tog-l">Battery & data saver</span><small>No wind/swell animation and fewer pins — for older phones or slow connections.</small></span></label>
       <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">
+        <label style="flex:1 1 100%">How you usually get to spots (for Directions)<br><select id="vehicle">${[['2wd', '2WD car'], ['4wd', '4WD'], ['foot', 'On foot']].map(([k, l]) => `<option value="${k}" ${store.get('vehicle', '2wd') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
         <button class="btn ghost" id="reset-view">Reset map view</button>
         <button class="btn ghost" id="reset-all">Reset all settings</button>
       </div>
@@ -85,6 +86,7 @@ export function renderMore(view) {
   view.querySelector('#refresh').addEventListener('click', () => actions.refresh());
   view.querySelector('#clear-fav').addEventListener('click', () => { store.set('favourites', []); rerender(); });
   view.querySelector('#lite').addEventListener('change', e => { store.set('lite', e.target.checked); rerender(); });
+  view.querySelector('#vehicle').addEventListener('change', e => store.set('vehicle', e.target.value));
   view.querySelector('#reset-view').addEventListener('click', () => { store.remove('mapView'); location.hash = '#/map'; location.reload(); });
   view.querySelector('#reset-all').addEventListener('click', () => {
     if (!confirm('Reset all settings on this phone (map, layers, species, units, saved spots)?')) return;

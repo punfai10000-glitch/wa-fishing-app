@@ -11,6 +11,9 @@ export async function loadTargets() {
 }
 export const targetsData = () => data;
 
+// a spot on a river or estuary is estuary habitat whatever it is (jetty, beach, groyne)
+const habitatsOf = loc => [loc.type, ...(loc.terrain || []), ...(loc.estuary ? ['estuary'] : [])];
+
 function areaOf(region) {
   if (!data) return null;
   for (const [a, list] of Object.entries(data.regions)) if (list.includes(region)) return a;
@@ -38,7 +41,7 @@ export function likelyTargets(loc, hour, activity, { max = 4, zones = null } = {
   if (!area) return [];
   const t = hour?.t ?? Date.now();
   const month = new Date(t).getMonth() + 1;
-  const habitats = [loc.type, ...(loc.terrain || [])];
+  const habitats = habitatsOf(loc);
   const wave = loc.estuary ? 0 : (hour ? effectiveWave(hour, loc)?.height ?? null : null);
   const vis = hour && hour.vis_ctx ? visibilityEstimate(hour, loc) : null;
   const out = [];
@@ -79,7 +82,7 @@ export function seasonGuide(loc, month, speciesId, activity = null) {
   const area = areaOf(loc.region);
   const sp = data.targets.find(x => x.id === speciesId && (!activity || x.activity === activity)) || data.targets.find(x => x.id === speciesId);
   if (!area || !sp || !sp.areas.includes(area)) return null;
-  const hab = Math.max(0, ...[loc.type, ...(loc.terrain || [])].map(h => sp.habitat[h] ?? 0));
+  const hab = Math.max(0, ...habitatsOf(loc).map(h => sp.habitat[h] ?? 0));
   if (sp.closed && sp.closed.months.includes(month) && sp.closed.regions.includes(loc.region)) return { score: 0, detail: `${sp.name}: closed season here` };
   if (hab < 0.5) return { score: 20, detail: `${sp.name}: not its usual habitat (seasonal guide)` };
   const present = sp.present_by_area?.[area] ?? sp.present ?? [], peak = sp.peak_by_area?.[area] ?? sp.peak ?? [];
@@ -94,7 +97,7 @@ export function guideCovers(loc, speciesId, activity) {
   const area = areaOf(loc.region);
   const sp = data.targets.find(x => x.id === speciesId && x.activity === activity);
   if (!sp || !area || !sp.areas.includes(area)) return false;
-  return Math.max(0, ...[loc.type, ...(loc.terrain || [])].map(h => sp.habitat[h] ?? 0)) >= 0.5;
+  return Math.max(0, ...habitatsOf(loc).map(h => sp.habitat[h] ?? 0)) >= 0.5;
 }
 
 export function guideSpecies(activity) { return data ? data.targets.filter(x => x.activity === activity) : []; }

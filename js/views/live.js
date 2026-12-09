@@ -115,8 +115,7 @@ export function accessCard(loc) {
   const [lng, lat] = loc.geometry.coordinates;
   return `<div class="card access" data-access="${esc(loc.id)}"><h2>Getting there</h2>
     <div class="row wrap" style="gap:8px">
-      <a class="btn primary" href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving" target="_blank" rel="noopener">Drive here</a>
-      <a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=walking" target="_blank" rel="noopener">Walk here</a>
+      <button class="btn primary" data-route-ll="${lat},${lng}" data-route-name="${esc(loc.name)}">Directions (2WD / 4WD / walk)</button>
     </div>
     <p class="small" data-parking>Nearest public car park: looking…</p>
     ${loc.access ? `<p class="small">Access: ${esc(loc.access.vehicle?.toUpperCase() ?? '?')}${loc.access.walk_minutes != null ? `, about ${loc.access.walk_minutes} min walk` : ''}${loc.access.parking === false ? ', no parking' : ''}.</p>` : ''}

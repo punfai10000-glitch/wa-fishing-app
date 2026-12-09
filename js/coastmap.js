@@ -299,8 +299,10 @@ export function refreshCoastMap() {
     });
   }
 
-  // Best stretches right now: animated fish (shore) or spear (spear) on the top 3 coast points
-  if (on.coast && hasData && pts.length) {
+  // Best stretches right now — only when zoomed OUT (below 11): a numbered star on the top 3 stretches of coast.
+  // Zoomed in, the 3 best SPOTS get the numbers instead (map.js), so there is only ever one "best" answer on screen.
+  bestStretchList = [];
+  if (on.coast && hasData && pts.length && map.getZoom() < 11) {
     const act = state.activity;
     const ranked = pts.map(p => ({ p, r: hourAt(evalFor(p), t) }))
       .filter(x => x.r && !x.r.blocked && x.r.score != null && x.r.score >= 70)
@@ -309,27 +311,27 @@ export function refreshCoastMap() {
         && (ls => ls.state === 'ok' || (ls.state === 'caution' && !ls.unverified))(legalStatus(state.data.zones, x.p, act, { t })))
       // never advertise a stretch with a warning on it (BOM warning, rules unconfirmed, near a limit)
       .filter(x => !x.r.cautions?.length)
+      .filter(x => map.getBounds().contains([x.p.geometry.coordinates[1], x.p.geometry.coordinates[0]]))   // only what you can see
       .sort((a, b) => b.r.score - a.r.score);
     const picked = [];
     const px = x => map.latLngToContainerPoint([x.p.geometry.coordinates[1], x.p.geometry.coordinates[0]]);
     for (const x of ranked) { // spread them out: >= 40 km apart AND far enough apart on screen not to overlap
       const q = px(x);
       if (picked.every(y => Math.hypot(y.p.geometry.coordinates[0] - x.p.geometry.coordinates[0], y.p.geometry.coordinates[1] - x.p.geometry.coordinates[1]) * 100 > 40)) {
-        const o = room.place(q.x, q.y - 20, 156, 26, [[0, 0], [0, -30], [90, -6], [-90, -6], [0, 40]]);
+        const o = room.place(q.x, q.y - 20, 36, 36, [[0, 0], [0, -30], [30, -6], [-30, -6]]);
         if (o) picked.push({ ...x, q, o });
       }
       if (picked.length === 3) break;
     }
-    for (const { p, r, o } of picked) {
+    bestStretchList = picked.map(({ p, r }) => ({ p, r }));
+    picked.forEach(({ p, r, o }, i) => {
       // tapping the label opens the SAME stretch and score it shows (it used to fall through to the map
       // and report a different point)
       const lbl = act === 'spear' ? 'Best for spearfishing' : 'Best for fishing';
-      const compact = act === 'spear' && state.mapView !== 'weather';   // Spear: a small star, the words and score are in the card
-      L.marker([p.geometry.coordinates[1], p.geometry.coordinates[0]], { keyboard: true, zIndexOffset: 1500, title: `${lbl} at the chosen time (${r.score})`,
-        icon: compact ? L.divIcon({ className: 'best-pin best-star', html: '<span>★</span>', iconSize: [26, 26], iconAnchor: [13, 30] })
-          : L.divIcon({ className: 'best-pin', html: `<span>★ ${lbl} ${r.score}</span>`, iconSize: [150, 28], iconAnchor: [75 - o[0], 34 - o[1]] }) })
+      L.marker([p.geometry.coordinates[1], p.geometry.coordinates[0]], { keyboard: true, zIndexOffset: 1500 - i, title: `No. ${i + 1} ${lbl.toLowerCase()} at the chosen time (${r.score})`,
+        icon: L.divIcon({ className: 'best-pin best-star', html: `<span><i>★</i><b>${i + 1}</b></span>`, iconSize: [34, 34], iconAnchor: [17, 38] }) })
         .on('click', () => openBestSheet(p, r)).addTo(bestLayer);
-    }
+    });
   }
 
   if (on.incidents && incidents?.incidents) {
@@ -362,8 +364,10 @@ export function refreshCoastMap() {
 // park. Move land-side ones just offshore of the nearest real shoreline (rivers/estuaries are left alone),
 // and fan out repeats at the same place so they don't stack.
 let placedCache = null;
+let bestStretchList = [];
+export const bestStretches = () => bestStretchList;
 // Card for a "★ Best stretch" label: same score as the label, plus the actual spots along that stretch
-function openBestSheet(p, r) {
+export function openBestSheet(p, r) {
   setSheetRefresher(null);
   const t = selectedTime(), act = state.activity;
   const [plng, plat] = p.geometry.coordinates;
@@ -612,7 +616,7 @@ function tapHTML(loc, where, sh, exact) {
     ${verdictHTML(verdict(ev, state.activity === 'spear' ? rp : rs, legal, state.activity, t, warningsAt(state.bomWarn, lat, lng, t)))}
     ${glanceHTML(loc, h, vis, legal, ev, t, rs, rp, pillFor)}
     ${hourStrip(ev, t)}
-    <p class="glance-links"><a href="${gmaps}" target="_blank" rel="noopener">Directions ↗</a> · <a href="#/live/${encodeURIComponent(loc.id)}">Live summary →</a>${bomInVerdict ? ` · <a href="${esc(state.bomWarn?.link || 'https://www.bom.gov.au/wa/warnings/')}" target="_blank" rel="noopener">BOM warning ↗</a>` : ''}</p>
+    <p class="glance-links"><button class="linkish" data-route-ll="${lat.toFixed(6)},${lng.toFixed(6)}" data-route-name="${esc(loc.name || where || 'this spot')}">Directions</button> · <a href="#/live/${encodeURIComponent(loc.id)}">Live summary →</a>${bomInVerdict ? ` · <a href="${esc(state.bomWarn?.link || 'https://www.bom.gov.au/wa/warnings/')}" target="_blank" rel="noopener">BOM warning ↗</a>` : ''}</p>
     <details class="more-detail">
       <summary>More detail — depth, tide, current, measured buoy, rules, nearby</summary>
       <span class="small muted">${lat.toFixed(5)}, ${lng.toFixed(5)} · ${t === Math.floor(Date.now() / HOUR) * HOUR ? 'Now' : fmtDateTime(t)}${loc.estuary ? '' : ` · water faces ${degToCompass(loc.facing)}`}</span>

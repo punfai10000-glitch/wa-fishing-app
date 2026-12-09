@@ -304,7 +304,7 @@ function cardHTML({ b, check, tier, st }, rep, T, isNow) {
     </details>
     <div class="row" style="gap:8px;margin-top:6px">
       <button class="btn ghost small" data-log="${esc(b.id)}">📓 Log a pipi check</button>
-      <a class="btn ghost small" href="https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lng}" target="_blank" rel="noopener">Directions</a>
+      <button class="btn ghost small" data-route-ll="${b.lat},${b.lng}" data-route-name="${esc(b.name || 'this beach')}">Directions</button>
     </div>
   </div>`;
 }

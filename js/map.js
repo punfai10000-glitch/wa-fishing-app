@@ -3,13 +3,13 @@ import { warningHTML, warningsAt } from './bomwarn.js';
 import { CONFIG, REGIONS, TYPE_LABELS } from './config.js';
 import { state, evalFor, visibleLocations, syncToggles, rerender } from './app.js';
 import * as store from './storage.js';
-import { esc, pill, windowText, confText, chanceIcon, blockPill, bestTimeText } from './ui.js';
+import { esc, pill, windowText, confText, chanceIcon, blockPill, bestTimeText, scoreBadge } from './ui.js';
 import { band, BAND_LABEL } from './scoring/score.js';
 import { fmtDateTime } from './units.js';
 import { fmtWind, fmtHeight, fmtTemp } from './units.js';
 import { degToCompass } from './scoring/geo.js';
 import { AMENITY_TYPES, loadAmenities } from './amenities.js';
-import { initCoastMap, refreshCoastMap, selectedTime, setSelectedTime, waveColor, sstColor, measuredTide, onTimeChange } from './coastmap.js';
+import { initCoastMap, refreshCoastMap, selectedTime, setSelectedTime, waveColor, sstColor, measuredTide, onTimeChange, bestStretches } from './coastmap.js';
 import { tideCheckText, clarityImage, CLARITY_BANDS, clarityBand } from './ocean.js';
 import { verdict, verdictHTML, hourStrip } from './verdict.js';
 import { plainify } from './plain.js';
@@ -23,7 +23,7 @@ import { search as searchNames, loadPlaceIndex, placeIndex, nearestTown } from '
 import { fourChecks } from './checks.js';
 import { openSheet, closeSheet, setState as setSheetState, sheetState } from './sheet.js';
 import { renderLocation } from './views/location.js';
-import { likelyTargets, targetsData } from './targets.js';
+import { likelyTargets, targetsData, LEVEL_LABEL } from './targets.js';
 import { legalStatus, legalHTML } from './zones.js';
 import { openWindy, placeReport } from './coastmap.js';
 import { makeDepthLayer, loadDepthIndex, depthAt, depthText, DEPTH_BANDS } from './depth.js';
@@ -66,7 +66,7 @@ const LAYERS = [
   { group: 'Facilities', id: 'food24', label: '24/7 food', note: 'Within 10 km of the coast' },
   { group: 'Facilities', id: 'parking', label: 'Car parks near the coast', note: '' }
 ];
-const DEFAULTS = { base: 'esri', aerial: true, currentFlow: null, spots: true, coast: true, buoys: true, food24: false, parking: false, incidents: false, windFlow: false, swellFlow: false, wind: false, waves: false, sst: false, clarity: false, habitat: false, depth: false, zones: true, tackle: false, fuel: false, toilets: false };
+const DEFAULTS = { base: 'esri', aerial: true, currentFlow: null, spots: true, coast: true, buoys: false, food24: false, parking: false, incidents: false, windFlow: false, swellFlow: false, wind: false, waves: false, sst: false, clarity: false, habitat: false, depth: false, zones: true, tackle: false, fuel: false, toilets: false };
 export const layerOn = () => {
   const saved = store.get('layers', {});
   // v2: facilities (bait/tackle, servos, toilets) on by default — switch them on once for people with saved settings
@@ -77,6 +77,8 @@ export const layerOn = () => {
   if (!store.get('layersV5')) { store.set('layersV5', 1); if (!saved.base || saved.base === 'satellite') { saved.base = 'esri'; store.set('layers', saved); } }
   // v6: "Satellite HD" (without an Esri key) merged into Satellite + the sharp aerial photos switch
   if (!store.get('layersV6')) { store.set('layersV6', 1); if (saved.base === 'esri' && !CONFIG.ESRI_API_KEY) { saved.base = 'satellite'; saved.aerial = true; } store.set('layers', saved); }
+  // v7 (Dec 2026): calmer default map — wave buoy boxes off (still one tap away in LAYERS → Wave buoys)
+  if (!store.get('layersV7')) { store.set('layersV7', 1); saved.buoys = false; store.set('layers', saved); }
   return { ...DEFAULTS, ...saved };
 };
 // What is actually drawn: the Weather view swaps spots for wind, swell and buoys.
@@ -140,6 +142,7 @@ function zoneStyle(f) {
   if (p.quiet) return { stroke: false, fill: false };   // rules-not-checked placeholders: in the tap card only, not on the map
   if (p.danger && !bannedFor(p, act)) return { stroke: true, color: '#ffd60a', weight: 3, opacity: 0.95, fillColor: hatch('rgba(255,214,10,.8)', 'rgba(255,214,10,.15)'), fillOpacity: 1, dashArray: '6 4' };   // drowning risk (Penguin Island sandbar)
   if (bannedFor(p, act)) return { stroke: true, color: '#ff3b30', weight: 3, opacity: 0.95, fillColor: hatch('rgba(255,59,48,.85)'), fillOpacity: 1, dashArray: p.approx ? '8 5' : null };
+  if (map && map.getZoom() < 12) return { stroke: false, fill: false };   // zoomed out: only the not-allowed and danger zones (calmer map)
   if ((p.prohibits || []).length) return { color: '#f5a524', weight: 1.5, opacity: 0.8, fillOpacity: 0, dashArray: '5 5' };   // bans only the other activity
   if (p.zone_type === 'permit') return { color: '#30d158', weight: 2, fillOpacity: 0.06, dashArray: '8 5' };
   if (p.zone_type === 'special_purpose') return { color: '#a970ff', weight: 1.5, fillOpacity: 0.08, dashArray: '5 4' };
@@ -304,7 +307,8 @@ export function initMap() {
   zoneLayer = L.geoJSON(null, { interactive: false, style: zoneStyle }).addTo(map);
   map.on('zoomend', () => syncClarity(viewOn()));
   onTimeChange(() => { if (viewOn().clarity) syncClarity(viewOn()); });   // clarity estimate follows the time bar   // swap the clarity picture for the shoreline-cut version at zoom 11
-  map.on('zoomend', () => { if (zonesDrawn) { zoneHalo.setStyle(zoneHaloStyle); if (spearClean()) zoneLayer.setStyle(zoneStyle); } });
+  let zoneZ = null;
+  map.on('zoomend', () => { if (zonesDrawn) { zoneHalo.setStyle(zoneHaloStyle); const z = map.getZoom(), band = spearClean() ? z : z >= 12; if (band !== zoneZ) { zoneZ = band; zoneLayer.setStyle(zoneStyle); } } });
   zoneLabels = L.layerGroup().addTo(map);
   amenityLayer = L.layerGroup().addTo(map);
   initCoastMap(map);
@@ -370,6 +374,15 @@ function buildControls() {
     { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
   });
   document.getElementById('layers-btn').addEventListener('click', openLayersSheet);
+  document.getElementById('top-chip')?.addEventListener('click', openTopSheet);
+  // any "Directions" button elsewhere (tap report, Pipis, Live): data-route-ll="lat,lng" data-route-name="…"
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-route-ll]'); if (!b) return;
+    e.preventDefault();
+    const [lat, lng] = b.dataset.routeLl.split(',').map(Number);
+    if (!(location.hash || '#/map').startsWith('#/map')) location.hash = '#/map';
+    setTimeout(() => import('./directions.js').then(m => m.openDirections({ lat, lng, name: b.dataset.routeName || 'here' })), 150);
+  });
   // Spear quick switches: Spots · Zones · Wind & current (the animation; 'Weather' is the separate map view)
   document.getElementById('spear-pills')?.addEventListener('click', e => {
     const b = e.target.closest('[data-pill]'); if (!b) return;
@@ -512,6 +525,51 @@ function openLayersSheet() {
   };
 }
 
+// ---- "★ Best now" chip (top of the map) and its list -------------------------------------------------------
+const whenWord = () => { const t = selectedTime(), now = Math.floor(Date.now() / 3600e3) * 3600e3; return Math.abs(t - now) < 3600e3 ? 'now' : fmtDateTime(t); };
+function topWhat() {
+  const sp = state.targetSpecies && speciesList().find(s => s.id === state.targetSpecies);
+  return sp ? sp.name : state.activity === 'spear' ? 'spearfishing' : 'fishing';
+}
+function renderTopChip() {
+  const el = document.getElementById('top-chip'); if (!el) return;
+  const ts = state.topSpots || {}, on = viewOn();
+  if (isWeatherView() || !on.spots) { el.hidden = true; return; }
+  let txt;
+  if (ts.zoomedOut) { const b = bestStretches(); txt = b.length ? `<b>★ Best ${esc(topWhat())} ${esc(whenWord())}</b> near ${esc(b[0].p.near || 'here')} · ${b[0].r.score}` : null; }
+  else { const t = ts.list?.[0]; txt = t ? `<b>★ Best ${esc(topWhat())} ${esc(whenWord())}</b> ${esc(t.loc.name)} · ${t.hr.score}` : !ts.inView ? null : `No good ${esc(topWhat())} spots here ${esc(whenWord())} — try another time`; }
+  el.hidden = !txt; if (!txt) return;
+  el.innerHTML = `<span class="tc-txt">${txt}</span><span class="x" aria-hidden="true">›</span>`;
+}
+function openTopSheet() {
+  const ts = state.topSpots || {};
+  if (ts.zoomedOut) {
+    const b = bestStretches();
+    const body = openSheet(`<p class="lede small" style="margin:0 0 10px">The best stretches of coast for ${esc(topWhat())} ${esc(whenWord())}. Zoom in on one to see its best spots, numbered 1–3 on the map.</p>
+      <ol class="top-list">${b.map(({ p, r }, i) => `<li><button class="top-row" data-i="${i}"><span class="top-n">${i + 1}</span><span class="grow"><b>Near ${esc(p.near || 'coast')}</b><small>about 8 km of coast</small></span>${scoreBadge({ band: band(r.score), score: r.score })}</button></li>`).join('')}</ol>`,
+      { title: `Best ${topWhat()} ${whenWord()}`, state: 'half' });
+    body.onclick = e => { const x = e.target.closest('[data-i]'); if (!x) return; const { p, r } = b[+x.dataset.i]; map.flyTo([p.geometry.coordinates[1], p.geometry.coordinates[0]], 12, { duration: 0.8 }); closeSheet(); };
+    return;
+  }
+  const list = ts.list || [];
+  const body = openSheet(`<p class="lede small" style="margin:0 0 10px">${list.length ? `Best ${esc(topWhat())} spots in view ${esc(whenWord())}, best first — they're numbered on the map.` : `No spots in view are good for ${esc(topWhat())} ${esc(whenWord())}.`} Score = conditions (wind, waves, tide, light)${state.targetSpecies ? ' — only spots where the seasonal guide says it\'s likely' : ''}.</p>
+    <ol class="top-list">${list.map(({ loc, hr, sp, ev }, i) => `<li class="top-item">
+      <button class="top-row" data-open="${esc(loc.id)}"><span class="top-n${i < 3 ? '' : ' dim'}">${i + 1}</span>
+        <span class="grow"><b>${esc(loc.name)}</b><small>${esc(TYPE_LABELS[loc.type] ?? loc.type ?? '')}${loc.osm ? ' · not checked on site' : ''}${sp ? ` · ${esc(LEVEL_LABEL[sp.level] || '')}` : ''}</small></span>
+        ${scoreBadge({ band: band(hr.score), score: hr.score })}</button>
+      <div class="top-acts"><button class="btn primary" data-open="${esc(loc.id)}">Open</button><button class="btn" data-route="${esc(loc.id)}">Directions</button></div></li>`).join('')}</ol>
+    <p class="small muted">Not checked on site = position and access from OpenStreetMap — look before you go in.</p>`,
+    { title: `Best ${topWhat()} ${whenWord()}`, state: 'half' });
+  body.onclick = e => {
+    const o = e.target.closest('[data-open]'), r = e.target.closest('[data-route]');
+    const id = o?.dataset.open || r?.dataset.route; if (!id) return;
+    const loc = list.find(x => x.loc.id === id)?.loc; if (!loc) return;
+    if (r) { import('./directions.js').then(m => m.openDirections(loc)); return; }
+    map.flyTo([loc.geometry.coordinates[1], loc.geometry.coordinates[0]], Math.max(map.getZoom(), 14), { duration: 0.6 });
+    map.once('moveend', () => openSpotSheet(loc));
+  };
+}
+
 // First visit: point at LAYERS once. Gone for good after it's opened or dismissed.
 function dismissLayersHint() {
   document.getElementById('ly-hint')?.remove();
@@ -548,6 +606,7 @@ function syncSpeciesChip() {
 }
 export function setTargetSpecies(id) {
   state.targetSpecies = id || null;
+  state.species = id || '';   // the Forecast list follows the same species
   store.set('targetSpecies', state.targetSpecies);
   if (id) store.set('recentSpecies', [id, ...store.get('recentSpecies', []).filter(x => x !== id)].slice(0, 4));
   syncSpeciesChip();
@@ -555,6 +614,7 @@ export function setTargetSpecies(id) {
 }
 function buildSpeciesPicker() {
   state.targetSpecies = store.get('targetSpecies', null);
+  state.species = state.targetSpecies || '';
   syncSpeciesChip();
   document.getElementById('species-btn').addEventListener('click', () => {
     let cat = 'all', q = '';
@@ -585,8 +645,10 @@ function buildSpeciesPicker() {
       if (b.hasAttribute('data-clear')) { setTargetSpecies(null); closeSheet(); toast('Showing all species.'); return; }
       if (b.dataset.id) {
         setTargetSpecies(b.dataset.id); closeSheet();
-        const n = document.querySelectorAll('.leaflet-marker-pane .mk').length;
-        toast(`${speciesList().find(s => s.id === b.dataset.id)?.name}: showing ${n} spot${n === 1 ? '' : 's'} where it's likely now. Zoom in for more.`);
+        const n = document.querySelectorAll('.leaflet-marker-pane .mk, .leaflet-marker-pane .sp-dot').length, nm = speciesList().find(s => s.id === b.dataset.id)?.name;
+        const c = map.getCenter(), north = c.lat > -31.6;
+        toast(n ? `${nm}: ${n} spot${n === 1 ? '' : 's'} where it's likely at this time${state.topSpots?.list?.length ? ' — the numbered ones are the best' : ''}. Zoom in for more.`
+          : north ? `${nm}: the seasonal guide only covers Two Rocks to Esperance so far.` : `${nm}: not likely anywhere in view at this time — try dawn or dusk, or zoom out.`);
       }
     };
   });
@@ -636,7 +698,7 @@ export function openSpotSheet(loc) {
     <div class="spot-sum"><div data-top>${p0.top}</div>
       <div class="row sheet-actions">
         <button class="btn" data-act="more">Why? More details</button>
-        <a class="btn ghost" href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}" target="_blank" rel="noopener">Directions</a>
+        <button class="btn primary" data-act="route">Directions</button>
         <button class="btn ghost" data-act="fav" aria-pressed="${fav}">${fav ? '★ Saved' : '☆ Save'}</button>
         <a class="btn ghost" href="#/diary" data-act="log">📓 Log a trip</a>
         <a class="btn ghost" href="#/measure">📏 Measure</a>
@@ -664,6 +726,7 @@ export function openSpotSheet(loc) {
     if (e.target.closest('[data-act="log"]')) { setDraft({ loc: loc.id, act: state.activity, t: selectedTime() }); return; }
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.act === 'more') setSheetState('full');
+    if (b.dataset.act === 'route') { import('./directions.js').then(m => m.openDirections(loc)); return; }
     if (b.dataset.act === 'fav') { const on = store.toggleFavourite(loc.id); b.textContent = on ? '★ Saved' : '☆ Save'; b.setAttribute('aria-pressed', String(on)); }
   };
   // depth ~60 m out from the spot (the pin itself sits on the shoreline)
@@ -686,11 +749,11 @@ function markSelected() {
 }
 
 const spearStatusCache = new Map();   // OSM spot id|Perth day -> ok/care/ban (zones don't change within a day)
-function spearDot({ loc, ev, st, dim }) {
+function spearDot({ loc, ev, st, dim, rank }) {
   const L = window.L, [lng, lat] = loc.geometry.coordinates;
   const label = { ok: 'spearfishing allowed', care: 'check the rules first', ban: 'no spearfishing' }[st];
   const m = L.marker([lat, lng], { locId: loc.id, keyboard: true, zIndexOffset: 1000, title: `${loc.name}: ${label}${dim ? ' — not safe / dark at this time' : ''}`, alt: loc.name,
-    icon: L.divIcon({ className: loc.osm ? 'mk-wrap osm' : 'mk-wrap', html: `<div class="sp-dot st-${st}${dim ? ' dim' : ''}" aria-hidden="true"></div>`, iconSize: [22, 22], iconAnchor: [11, 11] }) });
+    icon: L.divIcon({ className: `${loc.osm ? 'mk-wrap osm' : 'mk-wrap'}${rank ? ` top top-${rank}` : ''}`, html: `<div class="sp-dot st-${st}${dim ? ' dim' : ''}" aria-hidden="true"></div>${rank ? `<span class="mk-rank" aria-hidden="true">${rank}</span>` : ''}`, iconSize: [22, 22], iconAnchor: [11, 11] }) });
   m.on('click', () => openSpotSheet(loc));
   m.on('add', () => { const el = m.getElement(); if (el) { el.dataset.loc = loc.id; el.classList.toggle('selected', loc.id === state.selectedId); } });
   return m;
@@ -771,6 +834,29 @@ export function refreshMap() {
     .map(loc => { const ev = evalFor(loc); scored.add(loc.id); return { loc, ev, hr: hourRow(ev) }; })
     .sort((a, b) => (a.loc.osm ? 1 : 0) - (b.loc.osm ? 1 : 0) || (b.hr?.score ?? -1) - (a.hr?.score ?? -1));
   const spear = spearClean(), clusters = [];
+  // ---- the 3 best spots in view right now (or for the picked species) — the one clear answer on the map ----
+  const speciesOf = (loc, hr) => state.targetSpecies ? likelyTargets(loc, hr?.hour, state.activity, { max: 20, zones: state.data.zones }).find(x => x.id === state.targetSpecies) : null;
+  const vbTop = map.getBounds(), topIds = new Map();
+  let top = [];
+  if (!isWeatherView() && on.spots && zoom >= 11) {
+    top = cand.filter(x => x.ev.applicable !== false && x.hr && !x.hr.blocked && x.hr.score != null && x.hr.score >= 55 && !x.hr.cautions?.length
+        && vbTop.contains([x.loc.geometry.coordinates[1], x.loc.geometry.coordinates[0]])
+        && (!spear || legalStatus(state.data.zones, x.loc, 'spear', { t: selectedTime() }).state === 'ok'))
+      .map(x => ({ ...x, sp: speciesOf(x.loc, x.hr) }))
+      .filter(x => !state.targetSpecies || (x.sp && (x.sp.level === 'good' || x.sp.level === 'possible')))
+      .sort((a, b) => ((b.sp?.level === 'good') - (a.sp?.level === 'good')) || (b.hr.score - a.hr.score));
+    const picked = [];   // spread out: no two within ~600 m (same beach)
+    for (const x of top) {
+      const [ln, la] = x.loc.geometry.coordinates;
+      if (picked.every(y => Math.hypot((y.loc.geometry.coordinates[0] - ln) * 0.85, y.loc.geometry.coordinates[1] - la) * 111 > 0.6)) picked.push(x);
+      if (picked.length === 5) break;
+    }
+    top = picked;
+    top.slice(0, 3).forEach((x, i) => topIds.set(x.loc.id, i + 1));
+    cand.sort((a, b) => (topIds.get(a.loc.id) || 99) - (topIds.get(b.loc.id) || 99));   // the top 3 are drawn first, never hidden behind others
+  }
+  const inView = cand.filter(x => x.ev.applicable !== false && vbTop.contains([x.loc.geometry.coordinates[1], x.loc.geometry.coordinates[0]])).length;
+  state.topSpots = { list: top, zoomedOut: zoom < 11, inView, species: state.targetSpecies, activity: state.activity };
   for (const { loc, ev, hr } of cand) {
     if (isWeatherView() || !on.spots) break;   // Weather view or spots switched off: no spot pins
     if (ev.applicable === false) continue;   // e.g. beach spots in Spear mode: don't clutter the map
@@ -789,13 +875,15 @@ export function refreshMap() {
         if (c) { c.items.push(item); continue; }
         clusters.push({ pt, items: [item] }); continue;
       }
-      if (placed.some(q => Math.abs(q.x - pt.x) < 22 && Math.abs(q.y - pt.y) < 22) && zoom < 16) continue;
+      item.rank = topIds.get(loc.id);
+      if (!item.rank && placed.some(q => Math.abs(q.x - pt.x) < 22 && Math.abs(q.y - pt.y) < 22) && zoom < 16) continue;
       placed.push(pt);
       pinsLL.push([loc.geometry.coordinates[1], loc.geometry.coordinates[0], 22, false]);
       markerLayer.addLayer(spearDot(item));
       continue;
     }
-    if ((loc.osm ? zoom < 16 : zoom < 12) && placed.some(q => Math.abs(q.x - pt.x) < 40 && Math.abs(q.y - pt.y) < 40 + (on.sst ? 16 : 0))) continue;
+    const rank = topIds.get(loc.id);
+    if (!rank && (loc.osm ? zoom < 16 : zoom < 12) && placed.some(q => Math.abs(q.x - pt.x) < 40 && Math.abs(q.y - pt.y) < 40 + (on.sst ? 16 : 0))) continue;
     placed.push(pt);
     pinsLL.push([loc.geometry.coordinates[1], loc.geometry.coordinates[0], loc.osm ? 30 : 38, !!(on.sst && ev?.current?.hour)]);
     const [lng, lat] = loc.geometry.coordinates;
@@ -803,11 +891,11 @@ export function refreshMap() {
     const cls = ev.applicable === false ? 'na' : !hr ? 'unknown' : hr.blocked ? `blocked blk-${hr.blockKind || 'safety'}` : hr.score != null ? band(hr.score) : 'unknown';
     const text = ev.applicable === false ? '–' : !hr ? '?' : hr.blocked ? ({ legal: '⛔', safety: '⚠', dark: '🌙' }[hr.blockKind] || '✕') : hr.score ?? '?';
     const icon = L.divIcon({
-      className: loc.osm ? 'mk-wrap osm' : 'mk-wrap',
-      html: `<div class="mk ${cls}${hr && !hr.blocked && hr.cautions?.length ? ' care' : ''} conf-${ev.confidence?.level ?? 'low'}" aria-hidden="true">${text}</div>${subLabel(loc, ev, on)}`,
+      className: `${loc.osm ? 'mk-wrap osm' : 'mk-wrap'}${rank ? ` top top-${rank}` : ''}`,
+      html: `<div class="mk ${cls}${hr && !hr.blocked && hr.cautions?.length ? ' care' : ''} conf-${ev.confidence?.level ?? 'low'}" aria-hidden="true">${text}</div>${rank ? `<span class="mk-rank" aria-hidden="true">${rank}</span>` : ''}${subLabel(loc, ev, on)}`,
       iconSize: [38, 38], iconAnchor: [19, 19]
     });
-    const m = L.marker([lat, lng], { locId: loc.id, icon, title: `${loc.name}: ${ev.applicable === false ? 'not rated for this activity' : ev.band}`, alt: loc.name, keyboard: true, zIndexOffset: 1000 });
+    const m = L.marker([lat, lng], { locId: loc.id, icon, title: `${rank ? `No. ${rank} best now — ` : ''}${loc.name}: ${ev.applicable === false ? 'not rated for this activity' : ev.band}`, alt: loc.name, keyboard: true, zIndexOffset: rank ? 2000 - rank : 1000 });
     m.on('click', () => openSpotSheet(loc));
     m.on('add', () => { const el = m.getElement(); if (el) { el.dataset.loc = loc.id; el.classList.toggle('selected', loc.id === state.selectedId); } });
     markerLayer.addLayer(m);
@@ -878,6 +966,7 @@ export function refreshMap() {
     }
   }
   refreshCoastMap();
+  renderTopChip();
   if (sheetRefresher && sheetState()) sheetRefresher();   // the open card follows the time slider / play
   clearTimeout(moreTimer);
   if (deferred) moreTimer = setTimeout(refreshMap, 30);   // more pins still to score: next batch

@@ -6,8 +6,9 @@ import { nextSafe, whenText } from '../verdict.js';
 import { findPlaces, kmBetween } from '../places.js';
 import { search as searchNames, loadPlaceIndex, placeIndex } from '../search.js';
 import { plainify } from '../plain.js';
-import { showSpotOnMap, showPlaceOnMap } from '../map.js';
-import { guideSpecies } from '../targets.js';
+import { showSpotOnMap, showPlaceOnMap, setTargetSpecies } from '../map.js';
+import { guideSpecies, likelyTargets, LEVEL_LABEL } from '../targets.js';
+import { fmtDateTime } from '../units.js';
 import * as store from '../storage.js';
 
 const ORDER = { good: 0, fair: 1, poor: 2, unknown: 3, blocked: 4 };
@@ -36,15 +37,30 @@ export function renderSpots(view) {
     .map(l => ({ l, ev: evalFor(l), d: near ? kmBetween(near.lat, near.lng, l.geometry.coordinates[1], l.geometry.coordinates[0]) : null }))
     .filter(x => x.ev.applicable !== false);
   if (near) rows = rows.filter(x => x.d <= 40);
+  // species picked: keep only spots where the seasonal guide gives it a good or possible chance in the next 24 h,
+  // and say when (the habitat-only check kept almost every spot, so picking a species seemed to do nothing)
+  if (state.species) {
+    const now = Math.floor(Date.now() / HOUR) * HOUR;
+    rows = rows.map(x => {
+      let best = null;
+      for (const h of x.ev.hourly || []) {
+        if (h.t < now || h.t > now + 24 * HOUR || h.blocked) continue;
+        const t = likelyTargets(x.l, h, state.activity, { max: 20, zones: state.data.zones }).find(s => s.id === state.species);
+        if (t && (t.level === 'good' || t.level === 'possible') && (!best || t.score > best.t.score)) best = { t, at: h.t };
+      }
+      return { ...x, sp: best };
+    }).filter(x => x.sp);
+  }
   // Only CHECKED spots are ranked by conditions. Unchecked ones (starter 'demo' spots, OpenStreetMap) are listed by
   // place, not as recommendations — their position, exposure and access haven't been verified.
   const checked = rows.filter(x => isChecked(x.l)), unchecked = rows.filter(x => !isChecked(x.l));
-  checked.sort(near ? (a, b) => (ORDER[a.ev.band] - ORDER[b.ev.band]) || (a.d - b.d) : (a, b) => (ORDER[a.ev.band] - ORDER[b.ev.band]) || ((b.ev.score ?? -1) - (a.ev.score ?? -1)));
+  const spFirst = (a, b) => state.species ? ((b.sp?.t.level === 'good') - (a.sp?.t.level === 'good')) : 0;
+  checked.sort(near ? (a, b) => spFirst(a, b) || (ORDER[a.ev.band] - ORDER[b.ev.band]) || (a.d - b.d) : (a, b) => spFirst(a, b) || (ORDER[a.ev.band] - ORDER[b.ev.band]) || ((b.ev.score ?? -1) - (a.ev.score ?? -1)));
   const regionIdx = Object.keys(REGIONS);
   unchecked.sort(near ? (a, b) => a.d - b.d : (a, b) => (regionIdx.indexOf(a.l.region) - regionIdx.indexOf(b.l.region)) || a.l.name.localeCompare(b.l.name));
   const act = state.activity === 'spear' ? 'spearfishing' : 'shore fishing';
   const speciesOpts = guideSpecies(state.activity);
-  const cardHTML = ({ l, ev, d }) => `
+  const cardHTML = ({ l, ev, d, sp }) => `
           <div class="card spot" data-id="${esc(l.id)}" role="button" tabindex="0">
             <div class="row">
               <div>
@@ -53,6 +69,7 @@ export function renderSpots(view) {
               </div>
               <span class="spacer"></span><div class="spot-score">${scoreBadge(ev)}${ev.blocked ? '' : '<div class="spot-score-l">best in 24 h</div>'}</div>
             </div>
+            ${sp ? `<div class="small sp-line">🎯 <strong>${esc(sp.t.name)}: ${esc(LEVEL_LABEL[sp.t.level])}</strong> — best ${Math.abs(sp.at - Date.now()) < HOUR ? 'now' : esc(fmtDateTime(sp.at))}${sp.t.reasons?.length ? ` <span class="muted">(${esc(sp.t.reasons.slice(0, 2).join(', '))})</span>` : ''}</div>` : ''}
             ${nowLine(ev)}
             ${ev.explanation && !ev.blocked ? `<p class="why">${plainify(esc(ev.explanation))}</p>` : ''}
             <div class="row" style="gap:8px;margin-top:6px"><button class="btn primary" data-map="${esc(l.id)}">Show on map</button><a class="btn ghost" href="#/loc/${encodeURIComponent(l.id)}">Details &amp; forecast</a></div>
@@ -92,7 +109,7 @@ export function renderSpots(view) {
     </div>`;
 
   view.querySelector('#f-region')?.addEventListener('change', e => { state.region = e.target.value; rerender(); });
-  view.querySelector('#f-species').addEventListener('change', e => { state.species = e.target.value; rerender(); });
+  view.querySelector('#f-species').addEventListener('change', e => { setTargetSpecies(e.target.value || null); rerender(); });
   view.querySelector('#f-fav').addEventListener('change', e => { state.favOnly = e.target.checked; rerender(); });
   view.querySelector('#f-osm').addEventListener('change', e => { state.showOsm = e.target.checked; store.set('showOsm', e.target.checked); rerender(); });
   view.querySelector('#fc-clear')?.addEventListener('click', () => { state.near = null; rerender(); });
