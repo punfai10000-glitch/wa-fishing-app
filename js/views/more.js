@@ -19,6 +19,12 @@ export function renderMore(view) {
       <p class="small muted">Fishing journal (catches and trips with no fish) is coming in a later update — saved on this phone only.</p>
     </div>
 
+    ${(state.infoNotes || []).length ? `<div class="card notice info" id="early-notes">
+      <h2>ℹ Early version</h2>
+      ${state.infoNotes.map(([, msg]) => `<p class="small">${esc(msg)}</p>`).join('')}
+      <button class="btn" data-dismiss-notes="${state.infoNotes.map(i => i[2]).join(',')}">Got it, hide</button>
+    </div>` : ''}
+
     <div class="card">
       <h2>App settings</h2>
       <label class="tog"><input type="checkbox" id="lite" ${store.get('lite') ? 'checked' : ''}><span><span class="tog-l">Battery & data saver</span><small>No wind/swell animation and fewer pins — for older phones or slow connections.</small></span></label>
@@ -82,8 +88,12 @@ export function renderMore(view) {
   view.querySelector('#reset-view').addEventListener('click', () => { store.remove('mapView'); location.hash = '#/map'; location.reload(); });
   view.querySelector('#reset-all').addEventListener('click', () => {
     if (!confirm('Reset all settings on this phone (map, layers, species, units, saved spots)?')) return;
-    ['mapView', 'layers', 'layersV3', 'layersV4', 'targetSpecies', 'recentSpecies', 'favSpecies', 'favourites', 'units', 'lite', 'dismissed', 'activity'].forEach(k => store.remove(k));
+    ['mapView', 'layers', 'layersV3', 'layersV4', 'targetSpecies', 'recentSpecies', 'favSpecies', 'favourites', 'units', 'lite', 'dismissed', 'activity', 'layersHintSeen'].forEach(k => store.remove(k));
     location.hash = '#/map'; location.reload();
+  });
+  view.querySelector('[data-dismiss-notes]')?.addEventListener('click', e => {
+    store.set('dismissed', [...new Set([...store.get('dismissed', []), ...e.target.dataset.dismissNotes.split(',')])]);
+    rerender();
   });
   view.querySelector('#show-ack').addEventListener('click', () => document.getElementById('ack').showModal?.());
 }

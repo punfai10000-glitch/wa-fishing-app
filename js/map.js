@@ -1,7 +1,7 @@
 import { boxes } from './declutter.js';
 import { warningHTML, warningsAt } from './bomwarn.js';
 import { CONFIG, REGIONS, TYPE_LABELS } from './config.js';
-import { state, evalFor, visibleLocations } from './app.js';
+import { state, evalFor, visibleLocations, syncToggles, rerender } from './app.js';
 import * as store from './storage.js';
 import { esc, pill, windowText, confText, chanceIcon, blockPill, bestTimeText } from './ui.js';
 import { band, BAND_LABEL } from './scoring/score.js';
@@ -385,36 +385,144 @@ function syncPills(on) {
   }
 }
 
-// ---- Layers & "what to show" — one bottom sheet -------------------------------------
+// ---- LAYERS panel: big labelled tiles for the common choices, the full list (every layer) under "All layers" ----------
+const IC = {
+  wind: '<path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  waves: '<path d="M2 9c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  current: '<path d="M3 7h13l-3-3M3 7h13l-3 3M21 17H8l3-3M21 17H8l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  temp: '<path d="M10 4a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0V4Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="17" r="1.6" fill="currentColor"/>',
+  buoy: '<path d="M12 3v4M8 21l1.5-10h5L16 21M7 21h10M9 11h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="8" r="1.5" fill="currentColor"/>',
+  weather: '<path d="M7 17a4 4 0 1 1 1-7.9A5 5 0 0 1 18 10a3.5 3.5 0 0 1-.5 7H7Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  spots: '<path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="11" r="2" fill="currentColor"/>',
+  coast: '<path d="M4 20c1-4 4-5 6-9s1-6 4-7M14 20c1-2 3-3 6-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  zones: '<path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6l-8-3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  clarity: '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/>',
+  depth: '<path d="M12 3v14M7 12l5 5 5-5M4 21h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  seabed: '<path d="M3 20h18M6 20c0-4 1-7 0-11M10 20c0-3 2-5 1-9M15 20c0-5 2-7 1-12M19 20c0-3-1-5 0-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  shark: '<path d="M2 16c4 0 6-2 9-9 1 4 3 7 11 9-6 1-13 1-20 0Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'
+};
+const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+// tiles: one tap switches a whole feature (e.g. "Wind" = streaks + km/h labels); every single layer stays in "All layers"
+const TILES = {
+  conditions: [
+    { k: 'wind', name: 'Wind', sub: 'Streaks + km/h', ids: ['windFlow', 'wind'] },
+    { k: 'waves', name: 'Waves', sub: 'Swell + height', ids: ['swellFlow', 'waves'] },
+    { k: 'current', name: 'Currents', sub: 'Water flow', ids: ['currentFlow'] },
+    { k: 'temp', name: 'Sea temp', sub: '°C by the coast', ids: ['sst'] },
+    { k: 'buoy', name: 'Wave buoys', sub: 'Measured now', ids: ['buoys'] },
+    { k: 'weather', name: 'Weather only', sub: 'Hides spots', view: 'weather' }
+  ],
+  fishing: [
+    { k: 'spots', name: 'Spots & scores', sub: 'Tap a pin', ids: ['spots'] },
+    { k: 'coast', name: 'Coast colour', sub: 'Conditions', ids: ['coast'] },
+    { k: 'zones', name: 'Rules & zones', sub: 'Parks, closures', ids: ['zones'] }
+  ],
+  water: [
+    { k: 'clarity', name: 'Water clarity', sub: 'Satellite', ids: ['clarity'] },
+    { k: 'depth', name: 'Depth', sub: 'Colour bands', ids: ['depth'] },
+    { k: 'seabed', name: 'Seabed', sub: 'Reef, weed, sand', ids: ['habitat'] },
+    { k: 'shark', name: 'Shark history', sub: 'Past incidents', ids: ['incidents'] }
+  ]
+};
+const BASE_NAMES = { satellite: ['Satellite', 'sw-satellite'], esri: ['Satellite HD', 'sw-esri'], street: ['Street', 'sw-street'] };
+
 function openLayersSheet() {
+  const btn = document.getElementById('layers-btn');
+  dismissLayersHint();
+  const tileOn = t => t.view ? isWeatherView() : t.ids.some(id => viewOn()[id]);
+  const tile = (t, wx) => {
+    const off = wx && !t.view;   // the Weather-only view picks its own layers
+    return `<button class="ly-tile" data-tile="${t.k}" aria-pressed="${tileOn(t)}" ${off ? 'disabled' : ''}>
+      <span class="ly-ic">${svg(t.k)}</span><span class="ly-check" aria-hidden="true">✓</span>
+      <span class="ly-name">${t.name}</span><span class="ly-sub">${t.sub}</span></button>`;
+  };
   const draw = () => {
     const on = layerOn(), wx = isWeatherView();
+    const sp = state.targetSpecies && speciesList().find(x => x.id === state.targetSpecies);
+    const aerialRow = on.base === 'satellite' && LAYERS.some(l => l.id === 'aerial')
+      ? `<div class="ly-row"><div class="grow"><b>Sharp aerial photos</b><small>WA Government photos once you zoom in</small></div>
+          <button class="switch" role="switch" data-layer-switch="aerial" aria-checked="${!!on.aerial}" aria-label="Sharp aerial photos when zoomed in"></button></div>` : '';
     const groups = [...new Set(LAYERS.map(l => l.group))];
-    return `<div class="seg seg-compact" role="radiogroup" aria-label="Base map" style="margin-bottom:10px">
-        ${BASES.map(b => `<button role="radio" data-base="${b.id}" aria-checked="${on.base === b.id}" aria-pressed="${on.base === b.id}" >${{ satellite: 'Satellite', esri: 'Satellite HD', street: 'Street' }[b.id]}</button>`).join('')}
-      </div>
-      ${wx ? '<p class="small notice">Weather view shows wind, swell and buoys. Tap Fishing or Spear at the top to choose your own layers.</p>' : ''}
-      ${groups.map(g => `<h3 class="sheet-h3">${g}</h3>${LAYERS.filter(l => l.group === g).map(l => `
-        <label class="tog"><input type="checkbox" data-layer="${l.id}" ${(l.id === 'currentFlow' ? viewOn()[l.id] : on[l.id]) ? 'checked' : ''} ${wx ? 'disabled' : ''}>
-          ${AMENITY_TYPES[l.id] ? `<span class="am am-${l.id}" aria-hidden="true">${AMENITY_TYPES[l.id].short}</span>` : ''}
-          <span><span class="tog-l">${l.label}</span>${l.note ? `<small>${l.note}</small>` : ''}</span></label>`).join('')}`).join('')}
-      <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap">
-        <button class="btn" data-act="windy">Open animated wind &amp; waves (Windy)</button>
+    return `<div class="ly">
+      <section class="ly-sec"><h3 class="eyebrow">Map style</h3>
+        <div class="ly-grid" role="radiogroup" aria-label="Map style">${BASES.map(b => `<button class="ly-tile ly-base" role="radio" data-base="${b.id}" aria-checked="${on.base === b.id}">
+          <span class="ly-swatch ${BASE_NAMES[b.id][1]}" aria-hidden="true"></span><span class="ly-check" aria-hidden="true">✓</span><span class="ly-name">${BASE_NAMES[b.id][0]}</span></button>`).join('')}</div>
+        ${aerialRow}
+      </section>
+      <section class="ly-sec"><h3 class="eyebrow">Conditions</h3>
+        <div class="ly-grid">${TILES.conditions.map(t => tile(t, wx)).join('')}</div>
+        ${wx ? '<p class="ly-note" style="margin-top:8px">Weather only: wind, swell, buoys and sea temperature. Tap <b>Weather only</b> again, or Fishing / Spearfishing at the top, to get spots back.</p>' : ''}
+      </section>
+      <section class="ly-sec"><h3 class="eyebrow">${state.activity === 'spear' ? 'Spearfishing' : 'Fishing'}</h3>
+        <div class="ly-grid">${TILES.fishing.map(t => tile(t, wx)).join('')}</div>
+        <button class="ly-species ${sp ? 'on' : ''}" data-act="species" style="margin-top:8px" ${wx ? 'disabled' : ''}><span aria-hidden="true" style="font-size:1.3rem">🎯</span>
+          <span class="grow"><b>${sp ? esc(sp.name) : 'Target species'}</b><small>${sp ? 'Only spots where it’s likely now · tap to change' : 'All species — tap to pick one'}</small></span><span class="go" aria-hidden="true">›</span></button>
+      </section>
+      <section class="ly-sec"><h3 class="eyebrow">Under the water & safety</h3>
+        <div class="ly-grid two">${TILES.water.map(t => tile(t, wx)).join('')}</div>
+      </section>
+      <details class="ly-more"><summary>Facilities — bait, servos, toilets, food, parking</summary><div class="body">
+        ${LAYERS.filter(l => l.group === 'Facilities').map(l => `<div class="ly-row"><span class="am am-${l.id}" aria-hidden="true">${AMENITY_TYPES[l.id]?.short || ''}</span>
+          <div class="grow"><b>${l.label}</b>${l.note ? `<small>${l.note}</small>` : ''}</div>
+          <button class="switch" role="switch" data-layer-switch="${l.id}" aria-checked="${!!on[l.id]}" aria-label="${l.label}" ${wx ? 'disabled' : ''}></button></div>`).join('')}
+      </div></details>
+      <details class="ly-more"><summary>Map key — what the colours mean</summary><div class="body"><div class="legend">${document.getElementById('legend')?.innerHTML || ''}</div></div></details>
+      <details class="ly-more"><summary>All layers, one by one</summary><div class="body">
+        ${groups.map(g => `<h3 class="eyebrow" style="margin:10px 0 2px">${g}</h3>${LAYERS.filter(l => l.group === g).map(l => `
+          <label class="tog"><input type="checkbox" data-layer="${l.id}" ${(l.id === 'currentFlow' ? viewOn()[l.id] : on[l.id]) ? 'checked' : ''} ${wx ? 'disabled' : ''}>
+            <span><span class="tog-l">${l.label}</span>${l.note ? `<small>${l.note}</small>` : ''}</span></label>`).join('')}`).join('')}
+      </div></details>
+      <div class="ly-foot">
+        <button class="btn" data-act="windy">Animated wind & waves (Windy)</button>
+        <button class="btn ghost" data-act="guide">How to use</button>
         <button class="btn ghost" data-act="reset">Reset layers</button>
-      </div>`;
+      </div></div>`;
   };
-  const body = openSheet(draw(), { title: 'Map layers', state: 'half' });
+  const body = openSheet(draw(), { title: 'Layers', state: 'half', onClose: () => btn?.setAttribute('aria-expanded', 'false') });
+  btn?.setAttribute('aria-expanded', 'true');
+  const redraw = () => {   // keep open sections and the scroll position
+    const open = [...body.querySelectorAll('details')].map(d => d.open), top = body.scrollTop;
+    body.innerHTML = draw();
+    body.querySelectorAll('details').forEach((d, i) => { d.open = !!open[i]; });
+    body.scrollTop = top;
+  };
+  const apply = () => { applyLayers(); refreshMap(); redraw(); };
   body.onchange = e => {
     if (!e.target.dataset.layer) return;
-    store.set('layers', { ...layerOn(), [e.target.dataset.layer]: e.target.checked });
-    applyLayers(); refreshMap();
+    setLayer(e.target.dataset.layer, e.target.checked); apply();
   };
   body.onclick = e => {
-    const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.base) { store.set('layers', { ...layerOn(), base: b.dataset.base }); applyLayers(); body.innerHTML = draw(); }
-    if (b.dataset.act === 'reset') { store.set('layers', {}); applyLayers(); refreshMap(); body.innerHTML = draw(); toast('Layers reset to the defaults.'); }
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    if (b.dataset.base) { setLayer('base', b.dataset.base); applyLayers(); redraw(); return; }
+    if (b.dataset.layerSwitch) { setLayer(b.dataset.layerSwitch, b.getAttribute('aria-checked') !== 'true'); apply(); return; }
+    if (b.dataset.tile) {
+      const t = Object.values(TILES).flat().find(x => x.k === b.dataset.tile);
+      if (t.view) { state.mapView = isWeatherView() ? 'spots' : 'weather'; syncToggles(); rerender(); redraw(); return; }
+      const v = !tileOn(t);
+      store.set('layers', { ...layerOn(), ...Object.fromEntries(t.ids.map(id => [id, v])) });
+      apply(); return;
+    }
+    if (b.dataset.act === 'species') { document.getElementById('species-btn').click(); return; }
+    if (b.dataset.act === 'guide') { openGuide(); return; }
+    if (b.dataset.act === 'reset') { store.set('layers', {}); apply(); toast('Layers reset to the defaults.'); return; }
     if (b.dataset.act === 'windy') { closeSheet(); openWindy(); }
   };
+}
+
+// First visit: point at LAYERS once. Gone for good after it's opened or dismissed.
+function dismissLayersHint() {
+  document.getElementById('ly-hint')?.remove();
+  store.set('layersHintSeen', 1);
+}
+function showLayersHint(tries = 0) {
+  if (store.get('layersHintSeen') || document.getElementById('ly-hint')) return;
+  const onMap = (location.hash || '#/map').startsWith('#/map');
+  if (!onMap || sheetState() || document.getElementById('ack')?.open) { if (tries < 40) setTimeout(() => showLayersHint(tries + 1), 3000); return; }
+  const el = document.createElement('div');
+  el.id = 'ly-hint'; el.className = 'ly-hint'; el.setAttribute('role', 'status');
+  el.innerHTML = '<b>Tip:</b> tap <b>LAYERS</b> to show wind, waves, water clarity, depth, rules and more. <button aria-label="Close tip">✕</button>';
+  el.querySelector('button').addEventListener('click', dismissLayersHint);
+  document.getElementById('map-wrap').appendChild(el);
 }
 
 // ---- Species picker (top bar) — filters the map without moving it ------------------
@@ -433,6 +541,7 @@ function syncSpeciesChip() {
   const sp = id && speciesList().find(s => s.id === id);
   document.getElementById('species-label').textContent = sp ? sp.name : 'All species';
   document.getElementById('species-btn').classList.toggle('on', !!sp);
+  document.getElementById('species-btn').hidden = !sp;   // the picker lives in LAYERS; the chip only shows an active filter
 }
 export function setTargetSpecies(id) {
   state.targetSpecies = id || null;
@@ -740,7 +849,7 @@ export function refreshMap() {
       const zroom = boxes(2), seenLbl = new Set();
       // the search bar, buttons, time slider and key float over the map — keep zone names out from under them
       const mr = map.getContainer().getBoundingClientRect();
-      for (const el of document.querySelectorAll('#map-wrap .topbar, #map-wrap .seg, #notes-slot > *, #map-wrap .map-ctrl, #map-wrap .timebar-wrap, #legend-box, #back-view, .leaflet-control-attribution')) {
+      for (const el of document.querySelectorAll('#map-wrap .topbar, #map-wrap .act-switch, #map-wrap .mx-chip:not([hidden]), #map-wrap .map-ctrl, #map-wrap .timebar-wrap, #back-view, #ly-hint, .habitat-legend:not([hidden]), .leaflet-control-attribution')) {
         const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
         zroom.add(r.left - mr.left + r.width / 2, r.top - mr.top + r.height / 2, r.width, r.height);
       }
@@ -869,6 +978,7 @@ function buildHelp() {
   document.getElementById('help-btn')?.addEventListener('click', openGuide);
   let seen = null; try { seen = localStorage.getItem('wafi.guide'); } catch {}
   if (!seen) setTimeout(() => { if (!sheetState() && (location.hash || '#/map').startsWith('#/map')) openGuide(); }, 2500);
+  setTimeout(() => showLayersHint(), seen ? 1500 : 4000);
 }
 
 function buildSearch() {

@@ -107,7 +107,11 @@ export function setActivity(a) {
 export function syncToggles() {
   document.querySelectorAll('[data-activity-toggle] button').forEach(b => b.setAttribute('aria-pressed',
     String(b.dataset.view ? state.mapView === b.dataset.view : state.mapView !== 'weather' && b.dataset.activity === state.activity)));
+  // the sliding highlight follows the activity; it hides in the Weather view (a Layers choice)
+  document.querySelectorAll('[data-activity-toggle]').forEach(g => { g.dataset.active = state.mapView === 'weather' ? 'weather' : state.activity; });
+  const wc = document.getElementById('weather-chip'); if (wc) wc.hidden = state.mapView !== 'weather';
 }
+document.getElementById('weather-chip')?.addEventListener('click', () => { state.mapView = 'spots'; syncToggles(); rerender(); });
 
 document.addEventListener('click', e => {
   const btn = e.target.closest('[data-activity-toggle] button');
@@ -143,6 +147,7 @@ function banners() {
   document.getElementById('banners').innerHTML =
     urgent.map(([cls, msg, key, act]) => `<div class="banner ${cls}"><span>${esc(msg)}</span>${act === 'retry' ? '<button data-retry class="btn ghost">Retry</button>' : ''}${key ? `<button data-dismiss="${key}" aria-label="Dismiss">✕</button>` : ''}</div>`).join('');
   // "Early version" notes: a chip under the Fishing/Spear/Weather switch — the very top edge of an iPhone screen is hard to tap
+  state.infoNotes = info;   // shown on My Fishing (the map stays clear)
   const slot = document.getElementById('notes-slot');
   if (slot) slot.innerHTML = info.length ? `<details class="notes-chip"><summary>ℹ Early version · ${info.length} note${info.length > 1 ? 's' : ''}</summary>
       <div class="notes-panel">${info.map(([, msg]) => `<p>${esc(msg)}</p>`).join('')}
@@ -198,6 +203,7 @@ function route() {
   if (!state.data) { view.innerHTML = '<p class="muted">Loading…</p>'; return; }
   view.innerHTML = '';
   view.scrollTop = 0;
+  view.classList.add('view-enter'); clearTimeout(route._t); route._t = setTimeout(() => view.classList.remove('view-enter'), 400);
   Promise.resolve(ROUTES[name](view, arg)).catch(e => { view.innerHTML = `<div class="card">This page couldn't load (${esc(e.message)}). Check your connection and try again.</div>`; });
 }
 
