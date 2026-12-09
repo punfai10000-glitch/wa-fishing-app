@@ -5,13 +5,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          enc() { python3 -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))" "$1"; }
-          V=https://valhalla1.openstreetmap.de/route
-          Q='{"locations":[{"lat":-31.70,"lon":115.75},{"lat":-31.5445,"lon":115.6290}],"costing":"auto","costing_options":{"auto":{"exclude_unpaved":true,"use_tracks":0}},"directions_options":{"units":"kilometers","language":"en-GB"}}'
-          echo "==AUTO"; curl -s -m 30 "$V?json=$(enc "$Q")"; echo
-          Q='{"locations":[{"lat":-31.5440,"lon":115.6305},{"lat":-31.5445,"lon":115.6290}],"costing":"pedestrian","directions_options":{"units":"kilometers","language":"en-GB"}}'
-          echo "==PED"; curl -s -m 30 "$V?json=$(enc "$Q")"; echo
-          for c in '"exclude_unpaved":true,"use_tracks":0' '"use_tracks":1'; do
-            Q='{"locations":[{"lat":-31.0225,"lon":115.3325},{"lat":-30.8255,"lon":115.1922}],"costing":"auto","costing_options":{"auto":{'$c'}},"directions_options":{"units":"kilometers"}}'
-            echo "==WEDGE $c"; curl -s -m 30 "$V?json=$(enc "$Q")" | python3 -c "import json,sys;d=json.load(sys.stdin);t=d.get('trip') or d;print(t.get('summary'), t.get('locations'));[print(m.get('instruction'),m.get('rough'),m.get('length')) for l in t.get('legs',[]) for m in l['maneuvers']]"
-          done
+          V=https://valhalla1.openstreetmap.de
+          cat > q.json <<'J'
+          {"locations":[{"lat":-31.0225,"lon":115.3325},{"lat":-30.8255,"lon":115.1922}],"costing":"auto","costing_options":{"auto":{"use_tracks":1}},"directions_options":{"units":"kilometers","language":"en-GB"}}
+          J
+          curl -s -m 30 -X POST -H 'Content-Type: application/json' --data @q.json $V/route > r.json
+          echo "==WEDGEROUTE"; cat r.json; echo
+          python3 - <<'P'
+          import json
+          r=json.load(open('r.json')); shape=r['trip']['legs'][0]['shape']
+          q={"encoded_polyline":shape,"costing":"auto","shape_match":"edge_walk","filters":{"attributes":["edge.use","edge.surface","edge.road_class","edge.names","edge.length","edge.begin_shape_index","edge.end_shape_index","edge.unpaved","shape"],"action":"include"}}
+          json.dump(q,open('t.json','w'))
+          P
+          echo "==TRACE"; curl -s -m 30 -X POST -H 'Content-Type: application/json' --data @t.json $V/trace_attributes | python3 -c "import json,sys;d=json.load(sys.stdin);print({k:v for k,v in d.items() if k not in('edges','shape')}); [print(e) for e in d.get('edges',[])][:3]" | cut -c1-400
+          echo "==TRACE edges"; curl -s -m 30 -X POST -H 'Content-Type: application/json' --data @t.json $V/trace_attributes | python3 -c "import json,sys;d=json.load(sys.stdin);[print(e.get('names'),e.get('use'),e.get('surface'),e.get('road_class'),e.get('unpaved'),round(e.get('length',0),3),e.get('begin_shape_index'),e.get('end_shape_index')) for e in d.get('edges',[])]" | tail -25
