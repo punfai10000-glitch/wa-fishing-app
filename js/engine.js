@@ -18,25 +18,43 @@ function sunFor(loc, t, sunFn) {
 
 
 // Prior-hours context for the visibility estimate (swell over last 24 h, rain over 48 h, onshore wind 12 h).
+// One pass per hour with plain loops (no slicing), and cached per forecast + exposure: spots that share a coast
+// point and face the same way reuse it. (Was the biggest cost when a map area was scored for the first time.)
+const visCache = new WeakMap();
 export function addVisibilityContext(hours, loc) {
-  if (hours.__visFor === loc.id) return;
-  hours.forEach((h, i) => {
-    const prior = (n) => hours.slice(Math.max(0, i - n), i + 1);
-    const w24 = prior(24).map(x => x.wave_height ?? x.swell_height).filter(v => v != null);
-    // big swell 24–48 h ago still stirs up sand and weed (counted at 75 %)
-    const w48 = hours.slice(Math.max(0, i - 48), Math.max(0, i - 24)).map(x => x.wave_height ?? x.swell_height).filter(v => v != null);
-    const dirs = prior(24).map(x => x.wave_direction ?? x.swell_direction).filter(v => v != null);
-    const onshore = dirs.filter(d => exposureOf(d, loc.exposure) === 'onshore').length;
-    const rain = prior(48).map(x => x.precipitation).filter(v => v != null);
-    const wind12 = prior(12).filter(x => x.wind_speed != null && exposureOf(x.wind_direction, loc.exposure) === 'onshore').map(x => x.wind_speed);
-    h.vis_ctx = {
-      maxWave24: w24.length >= 6 ? Math.max(...w24, ...(w48.length ? [0.75 * Math.max(...w48)] : [])) : null,
-      onshoreShare: dirs.length ? onshore / dirs.length : 0,
-      rain48: rain.length >= 12 ? rain.reduce((a, b) => a + b, 0) : null,
-      onshoreWind12: wind12.length ? wind12.reduce((a, b) => a + b, 0) / wind12.length : 0
-    };
-  });
-  hours.__visFor = loc.id;
+  const ex = loc.exposure || {};
+  const ek = JSON.stringify([ex.onshore_dirs, ex.sheltered_dirs]);
+  let byExp = visCache.get(hours);
+  if (!byExp) visCache.set(hours, byExp = new Map());
+  let ctx = byExp.get(ek);
+  if (!ctx) {
+    const n = hours.length;
+    const wave = new Float64Array(n), hasWave = new Uint8Array(n), hasDir = new Uint8Array(n), onDir = new Uint8Array(n);
+    const rain = new Float64Array(n), hasRain = new Uint8Array(n), onWind = new Float64Array(n), hasOnWind = new Uint8Array(n);
+    for (let i = 0; i < n; i++) {
+      const x = hours[i], w = x.wave_height ?? x.swell_height, d = x.wave_direction ?? x.swell_direction;
+      if (w != null) { wave[i] = w; hasWave[i] = 1; }
+      if (d != null) { hasDir[i] = 1; onDir[i] = exposureOf(d, loc.exposure) === 'onshore' ? 1 : 0; }
+      if (x.precipitation != null) { rain[i] = x.precipitation; hasRain[i] = 1; }
+      if (x.wind_speed != null && exposureOf(x.wind_direction, loc.exposure) === 'onshore') { onWind[i] = x.wind_speed; hasOnWind[i] = 1; }
+    }
+    ctx = new Array(n);
+    for (let i = 0; i < n; i++) {
+      let wN = 0, wMax = -Infinity, dN = 0, dOn = 0, rN = 0, rSum = 0, oN = 0, oSum = 0, w48 = -Infinity;
+      for (let j = Math.max(0, i - 24); j <= i; j++) { if (hasWave[j]) { wN++; if (wave[j] > wMax) wMax = wave[j]; } if (hasDir[j]) { dN++; dOn += onDir[j]; } }
+      for (let j = Math.max(0, i - 48); j < Math.max(0, i - 24); j++) if (hasWave[j] && wave[j] > w48) w48 = wave[j];   // swell 24–48 h ago still stirs things up (75 %)
+      for (let j = Math.max(0, i - 48); j <= i; j++) if (hasRain[j]) { rN++; rSum += rain[j]; }
+      for (let j = Math.max(0, i - 12); j <= i; j++) if (hasOnWind[j]) { oN++; oSum += onWind[j]; }
+      ctx[i] = {
+        maxWave24: wN >= 6 ? Math.max(wMax, w48 > -Infinity ? 0.75 * w48 : -Infinity) : null,
+        onshoreShare: dN ? dOn / dN : 0,
+        rain48: rN >= 12 ? rSum : null,
+        onshoreWind12: oN ? oSum / oN : 0
+      };
+    }
+    byExp.set(ek, ctx);
+  }
+  for (let i = 0; i < hours.length; i++) hours[i].vis_ctx = ctx[i];
 }
 
 /**

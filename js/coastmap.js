@@ -176,7 +176,13 @@ export function refreshCoastMap() {
         shoreLegal.key = lkey;
       }
       const legalOK = shoreLegal && shoreLegal.key === lkey;
+      // only the coastline on screen (plus half a screen around it) — it's redrawn after every pan, and drawing the whole
+      // WA coast on every time-bar step was most of the lag
+      const vb = map.getBounds().pad(0.5), W = vb.getWest(), E = vb.getEast(), S = vb.getSouth(), N = vb.getNorth();
+      if (!sh._lbb) sh._lbb = sh.lines.map(L => { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; for (const [x, y] of L) { if (x < a) a = x; if (x > c) c = x; if (y < b) b = y; if (y > d) d = y; } return [a, b, c, d]; });
       sh.lines.forEach((L, li) => {
+        const [a1, b1, c1, d1] = sh._lbb[li];
+        if (c1 < W || a1 > E || d1 < S || b1 > N) return;
         let run = [], runBand = null;
         const flush = () => {
           if (run.length > 1 && runBand) L_poly(run, runBand);
@@ -184,6 +190,7 @@ export function refreshCoastMap() {
         };
         const L_poly = (latlngs, b) => window.L.polyline(latlngs, { pane: 'coast', color: COLORS[b], weight, opacity: 0.9, lineCap: 'round', lineJoin: 'round', dashArray: DASH[b] || null, interactive: false }).addTo(coastLayer);
         L.forEach(([x, y], vi) => {
+          if (x < W || x > E || y < S || y > N) { if (runBand !== null) { flush(); runBand = null; } return; }
           const idx = shoreIdx[li][vi];
           let b = typeof idx === 'object' ? (hasData ? bandOf(hourAt(evalFor(idx), t)) : null) : idx < 0 ? null : bandOf(rows[idx]);
           if (b && legalOK && shoreLegal[li][vi]) b = 'blk-legal';

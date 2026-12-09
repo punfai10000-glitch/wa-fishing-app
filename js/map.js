@@ -630,6 +630,7 @@ function subLabel(loc, ev, on) {
 }
 
 let lastView = 'spots';
+const scored = new Set(); let scoredGen = '', moreTimer = null;
 export function refreshMap() {
   if (!map) return;
   const L = window.L;
@@ -646,9 +647,16 @@ export function refreshMap() {
   const placed = [];
   const pinsLL = [];   // where pins ended up — the coast labels (arrows, sea temp, best stretch, buoys) keep clear of them
   state.pinsPlaced = pinsLL;
+  // Score the OSM spots in view a batch at a time (~40 ms), then let the map breathe and carry on: the first look at a
+  // busy area used to freeze the phone for a few seconds while every pin was scored at once.
+  const gen = `${state.activity}|${state.species}|${state.coast?.fetchedAt}|${state.cond?.fetchedAt}|${state.bomWarn?.fetched_at || ''}|${state.buoys?.generated_at || ''}`;
+  if (gen !== scoredGen) { scoredGen = gen; scored.clear(); }
+  const t0 = performance.now();
+  let deferred = 0;
   const cand = visibleLocations()
     .filter(loc => !loc.osm || (zoom >= (lite() ? 13 : 12) && bounds.contains([loc.geometry.coordinates[1], loc.geometry.coordinates[0]])))
-    .map(loc => { const ev = evalFor(loc); return { loc, ev, hr: hourRow(ev) }; })
+    .filter(loc => { if (!loc.osm || scored.has(loc.id) || performance.now() - t0 < 40) return true; deferred++; return false; })
+    .map(loc => { const ev = evalFor(loc); scored.add(loc.id); return { loc, ev, hr: hourRow(ev) }; })
     .sort((a, b) => (a.loc.osm ? 1 : 0) - (b.loc.osm ? 1 : 0) || (b.hr?.score ?? -1) - (a.hr?.score ?? -1));
   const spear = spearClean(), clusters = [];
   for (const { loc, ev, hr } of cand) {
@@ -759,6 +767,8 @@ export function refreshMap() {
   }
   refreshCoastMap();
   if (sheetRefresher && sheetState()) sheetRefresher();   // the open card follows the time slider / play
+  clearTimeout(moreTimer);
+  if (deferred) moreTimer = setTimeout(refreshMap, 30);   // more pins still to score: next batch
 }
 
 // Servos and 24/7 food only within 10 km of the sea, toilets within 30 km (Dec 7: Chloe wanted toilets further inland);
@@ -1049,35 +1059,61 @@ function makeClarityShore(c) {
     }
     return best == null ? null : { n: best, ext: true, river: cellAllSea(i, j).river };
   };
+  // which satellite square each pixel block shows, after the land/sea test — worked out once per map tile and kept,
+  // so moving the time bar only repaints colours (the shoreline doesn't change hour to hour)
+  const masks = new Map();
+  const maskFor = t => {
+    const key = `${t.z}/${t.x}/${t.y}`;
+    let m = masks.get(key);
+    if (m) return m;
+    const S = t.z >= 16 ? 4 : 8, B = 256 / S;   // 8 px blocks: the shoreline edge is ~150 m at zoom 13, ~40 m at 15
+    const lngs = [], lats = [];
+    for (let p = 0; p < 256; p += S) {
+      lngs.push(map.unproject([t.x * 256 + p + S / 2, 0], t.z).lng);
+      lats.push(map.unproject([0, t.y * 256 + p + S / 2], t.z).lat);
+    }
+    const cellOf = new Int32Array(B * B).fill(-1), ext = new Uint8Array(B * B);
+    let lastK = -1, lastHit = null;
+    for (let r = 0; r < B; r++) for (let q = 0; q < B; q++) {
+      const lat = lats[r], lng = lngs[q];
+      const k = Math.floor((lat - f.lat0) / f.d) * f.nx + Math.floor((lng - f.lon0) / f.d);
+      const hit = k === lastK ? lastHit : (lastHit = cellAt(lat, lng), lastK = k, lastHit);
+      if (!hit) continue;
+      if (!hit.sea) {
+        // sea side of the coastline, or inside a mapped river/estuary; > 2 km from the coastline and no river nearby = open water
+        const sh = nearestShore(lat, lng, 2);
+        const water = (sh && !sh.onLand) || (hit.river && riverWaterAt(lat, lng)) || (!sh && !hit.river && !hit.ext);
+        if (!water) continue;
+      }
+      cellOf[r * B + q] = hit.n; ext[r * B + q] = hit.ext ? 1 : 0;
+    }
+    m = { S, B, cellOf, ext };
+    masks.set(key, m);
+    if (masks.size > 600) masks.delete(masks.keys().next().value);
+    return m;
+  };
   const Layer = L.GridLayer.extend({
-    createTile(t) {
+    createTile(t, done) {
       const cv = document.createElement('canvas'); cv.width = cv.height = 256;
-      const ctx = cv.getContext('2d'), S = t.z >= 16 ? 4 : 8;   // 8 px blocks: the shoreline edge is ~150 m at zoom 13, ~40 m at 15
-      // block centres: longitude is linear across the tile; latitude per row (Web Mercator) — worked out once, not per block
-      const lngs = [], lats = [];
-      for (let p = 0; p < 256; p += S) {
-        lngs.push(map.unproject([t.x * 256 + p + S / 2, 0], t.z).lng);
-        lats.push(map.unproject([0, t.y * 256 + p + S / 2], t.z).lat);
-      }
-      let lastK = -1, lastHit = null;
-      for (let r = 0, py = 0; py < 256; py += S, r++) for (let q = 0, px = 0; px < 256; px += S, q++) {
-        const ll = { lat: lats[r], lng: lngs[q] };
-        const k = Math.floor((ll.lat - f.lat0) / f.d) * f.nx + Math.floor((ll.lng - f.lon0) / f.d);
-        const hit = k === lastK ? lastHit : (lastHit = cellAt(ll.lat, ll.lng), lastK = k, lastHit);
-        if (!hit) continue;
-        if (!hit.sea) {
-          // sea side of the coastline, or inside a mapped river/estuary; > 2 km from the coastline and no river nearby = open water
-          const sh = nearestShore(ll.lat, ll.lng, 2);
-          const water = (sh && !sh.onLand) || (hit.river && riverWaterAt(ll.lat, ll.lng)) || (!sh && !hit.river && !hit.ext);
-          if (!water) continue;
-        }
-        const b = clarityBand(clarityKdFn ? clarityKdFn(hit.n) : f.kd[hit.n]);
-        ctx.globalAlpha = b.alpha * (fade[f.q?.[hit.n] ?? 0] ?? 1) * (hit.ext ? 0.9 : 1);
-        ctx.fillStyle = b.color; ctx.fillRect(px, py, S, S);
-      }
+      // each tile in its own small task, so a fresh area doesn't freeze the map while the land/sea masks are worked out
+      setTimeout(() => { paint(cv, t); done(null, cv); }, 0);
       return cv;
     }
   });
+  const paint = (cv, t) => {
+    {
+      const ctx = cv.getContext('2d'), { S, B, cellOf, ext } = maskFor(t);
+      const bandOf = new Map();
+      for (let r = 0; r < B; r++) for (let q = 0; q < B; q++) {
+        const n = cellOf[r * B + q];
+        if (n < 0) continue;
+        let b = bandOf.get(n);
+        if (!b) bandOf.set(n, b = clarityBand(clarityKdFn ? clarityKdFn(n) : f.kd[n]));
+        ctx.globalAlpha = b.alpha * (fade[f.q?.[n] ?? 0] ?? 1) * (ext[r * B + q] ? 0.9 : 1);
+        ctx.fillStyle = b.color; ctx.fillRect(q * S, r * S, S, S);
+      }
+    }
+  };
   return new Layer({ pane: 'clarity', minZoom: 11, maxZoom: 20, opacity: 1, interactive: false, updateWhenZooming: false, keepBuffer: 1 });
 }
 
@@ -1086,7 +1122,10 @@ function syncClarity(on) {
   // shifted to the time-bar hour by the forecast swell, wind and rain unless "satellite photo only" is picked
   const tHour = Math.floor(selectedTime() / 3600e3) * 3600e3;
   const kdFn = on.clarity && state.clarity ? clarityEstimateFor(tHour) : null;
-  const estKey = kdFn ? `est${tHour}` : 'photo';
+  // skip repainting when no square changes colour from the last hour shown (most time-bar steps)
+  let sig = 'photo';
+  if (kdFn) { const f = state.clarity.fine; let h = 0; for (let n = 0; n < f.idx.length; n++) h = (h * 31 + Math.round(kdFn(n) * 1000)) | 0; sig = 'e' + h; }
+  const estKey = sig;
   clarityT = kdFn ? tHour : null;
   const zoomedIn = map.getZoom() >= 11 && state.clarity?.fine?.idx?.length && shoreData();
   if (on.clarity && state.clarity && !lite() && zoomedIn) {
@@ -1103,7 +1142,7 @@ function syncClarity(on) {
   }
   if (clarityShore && map.hasLayer(clarityShore)) map.removeLayer(clarityShore);
   if (on.clarity && state.clarity && !lite()) {
-    const ck = `${state.clarity.date}|${state.clarity.fine?.newest || ''}|${state.coast?.points?.length || 0}|${estKey}`;
+    const ck = `${state.clarity.date}|${state.clarity.fine?.newest || ''}|${state.coast?.points?.length || 0}|${sig}`;
     if (clarityLayer?._key !== ck) {
       clarityLayer?.remove();
       const im = clarityImage(state.clarity, state.coast?.points || [], 12, kdFn);

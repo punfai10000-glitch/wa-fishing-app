@@ -45,7 +45,14 @@ export function fmtAge(t, now = Date.now()) {
 // Day key in Perth time, e.g. "2026-11-25"
 const keyFmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Perth' });
 // Perth has no daylight saving: UTC+8 all year, so plain arithmetic is exact (and much faster than Intl)
-export const dayKey = t => new Date(+t + 8 * 3600e3).toISOString().slice(0, 10);
+// Perth calendar day of time t. Called for every hour of every spot, so memoised per day (toISOString is slow-ish).
+const dayKeys = new Map();
+export const dayKey = t => {
+  const d = Math.floor((+t + 8 * 3600e3) / 864e5);
+  let k = dayKeys.get(d);
+  if (k === undefined) { k = new Date(d * 864e5).toISOString().slice(0, 10); if (dayKeys.size > 4000) dayKeys.clear(); dayKeys.set(d, k); }
+  return k;
+};
 
 // How fresh a MEASURED reading is (not a safety rule): fresh <1 h, aging 1–3 h, old >3 h.
 export function freshness(t, now = Date.now()) {

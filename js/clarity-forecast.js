@@ -45,20 +45,25 @@ export function buildClarityForecast(coast, clarity) {
   const near = new Map();
   const pointFor = (lat, lng, key) => {
     if (near.has(key)) return near.get(key);
-    const k = Math.cos(lat * Math.PI / 180); let best = null, bd = 30 / 111;
-    for (const q of pts) { const d = Math.hypot((q.x - lng) * k, q.y - lat); if (d < bd) { bd = d; best = q; } }
+    const k = Math.cos(lat * Math.PI / 180); let best = -1, bd = 30 / 111;
+    pts.forEach((q, qi) => { const d = Math.hypot((q.x - lng) * k, q.y - lat); if (d < bd) { bd = d; best = qi; } });
     near.set(key, best); return best;
+  };
+  // each point's change since the photo, worked out once per hour (not once per square)
+  let dT = null, dArr = null;
+  const deltas = t => {
+    if (t !== dT) { dT = t; dArr = pts.map(q => { const pen = q.at(t); return pen == null ? null : Math.max(-15, pen - q.pass); }); }
+    return dArr;
   };
   return {
     tPass,
     /** estimated Kd490 for square n of the fine grid at time t (or the photo's own value when there's no forecast) */
     kdAt(n, t) {
       const kd = f.kd[n], k = f.idx[n], i = Math.floor(k / f.nx), j = k % f.nx;
-      const q = pointFor(f.lat0 + (i + 0.5) * f.d, f.lon0 + (j + 0.5) * f.d, k);
-      const pen = q?.at(t);
-      if (q == null || pen == null) return kd;
-      const delta = Math.max(-15, pen - q.pass);   // calmer than at the photo clears the water only slowly
-      if (Math.abs(delta) < 1) return kd;
+      const qi = pointFor(f.lat0 + (i + 0.5) * f.d, f.lon0 + (j + 0.5) * f.d, k);
+      if (qi < 0) return kd;
+      const delta = deltas(t)[qi];   // calmer than at the photo clears the water only slowly (capped at -15)
+      if (delta == null || Math.abs(delta) < 1) return kd;
       const s = SAT_SCORE[clarityBand(kd).key] - delta;
       return KD_FOR.find(([min]) => s >= min)[1];
     }

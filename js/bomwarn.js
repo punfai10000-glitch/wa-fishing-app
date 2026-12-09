@@ -2,6 +2,7 @@
 // Source: BOM anonymous FTP product IDW20100 (or, when no warning is current, the Coastal Waters Forecasts), copied hourly to the live-data branch by pipeline/fetch_bom_warnings.py.
 import { CONFIG } from './config.js';
 import { esc } from './ui.js';
+import { dayKey as perthDate } from './units.js';   // Perth calendar day (WA has no daylight saving), memoised
 
 export async function loadBomWarnings() {
   if (!CONFIG.GITHUB_REPO) return null;
@@ -30,11 +31,11 @@ export function bomZones(lat, lng) {
   return ['Eucla Coast'];
 }
 
-const perthDate = t => new Date(t + 8 * 3600e3).toISOString().slice(0, 10);   // WA has no daylight saving
 
 // Warnings for this point on the day of time t (ms). [{type, zone}]
 export function warningsAt(data, lat, lng, t = Date.now()) {
   if (!data?.days) return [];
+  if (data._none ?? (data._none = !data.days.some(d => d.warnings?.length))) return [];   // no warnings anywhere (most days)
   const zones = bomZones(lat, lng), day = data.days.find(d => d.date === perthDate(t));
   if (!day) return [];
   const out = [];

@@ -1,8 +1,37 @@
 // Point-in-polygon legal check against WA marine park zones (data/zones/marine-parks.geojson).
+// Big outlines (Wudjari, Perth metro wire-trace area: 5,000–9,000 points) are indexed by latitude band once, so a
+// test only walks the edges that cross the point's latitude instead of the whole outline.
+const ringIdx = new WeakMap();
+function bandsFor(ring) {
+  let idx = ringIdx.get(ring);
+  if (idx) return idx;
+  let y0 = Infinity, y1 = -Infinity;
+  for (const p of ring) { if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; }
+  const nb = Math.max(1, Math.min(256, Math.ceil(ring.length / 32))), h = (y1 - y0) / nb || 1;
+  const bands = Array.from({ length: nb }, () => []);
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const a = Math.min(ring[i][1], ring[j][1]), b = Math.max(ring[i][1], ring[j][1]);
+    const s = Math.max(0, Math.floor((a - y0) / h)), e = Math.min(nb - 1, Math.floor((b - y0) / h));
+    for (let k = s; k <= e; k++) bands[k].push(i, j);
+  }
+  ringIdx.set(ring, idx = { y0, h, nb, bands });
+  return idx;
+}
 function inRing(pt, ring) {
   let c = false;
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const [xi, yi] = ring[i], [xj, yj] = ring[j];
+  if (ring.length < 64) {
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [xi, yi] = ring[i], [xj, yj] = ring[j];
+      if (((yi > pt[1]) !== (yj > pt[1])) && (pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi)) c = !c;
+    }
+    return c;
+  }
+  const { y0, h, nb, bands } = bandsFor(ring);
+  const k = Math.floor((pt[1] - y0) / h);
+  if (k < 0 || k >= nb) return false;
+  const e = bands[k];
+  for (let n = 0; n < e.length; n += 2) {
+    const [xi, yi] = ring[e[n]], [xj, yj] = ring[e[n + 1]];
     if (((yi > pt[1]) !== (yj > pt[1])) && (pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi)) c = !c;
   }
   return c;
@@ -22,7 +51,21 @@ function contains(geom, pt) {
   const [a, b, c, d] = geom._bb;
   if (pt[0] < a || pt[0] > c || pt[1] < b || pt[1] > d) return false;
   if (geom.type === 'Polygon') return inPolygon(pt, geom.coordinates);
-  if (geom.type === 'MultiPolygon') return geom.coordinates.some(p => inPolygon(pt, p));
+  if (geom.type === 'MultiPolygon') {
+    // long council strips are hundreds of pieces along the coast: skip each piece by its own box first
+    if (!geom._pbb) Object.defineProperty(geom, '_pbb', { value: geom.coordinates.map(p => {
+      let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity;
+      for (const [x, y] of p[0]) { if (x < a) a = x; if (x > c) c = x; if (y < b) b = y; if (y > d) d = y; }
+      return [a, b, c, d];
+    }) });
+    const bb = geom._pbb;
+    for (let i = 0; i < bb.length; i++) {
+      const [a1, b1, c1, d1] = bb[i];
+      if (pt[0] < a1 || pt[0] > c1 || pt[1] < b1 || pt[1] > d1) continue;
+      if (inPolygon(pt, geom.coordinates[i])) return true;
+    }
+    return false;
+  }
   return false;
 }
 
