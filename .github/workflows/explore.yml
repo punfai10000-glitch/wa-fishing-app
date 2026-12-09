@@ -5,12 +5,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          Q='{"locations":[{"lat":-31.9505,"lon":115.8605},{"lat":-31.5445,"lon":115.5850}],"costing":"auto","costing_options":{"auto":{"exclude_unpaved":true}},"directions_options":{"units":"kilometers","language":"en-GB"}}'
-          echo "== valhalla auto 2wd"; curl -s -m 30 -D - -H "Origin: https://punfai10000-glitch.github.io" "https://valhalla1.openstreetmap.de/route?json=$(python3 -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))" "$Q")" | head -c 2500; echo
-          Q2='{"locations":[{"lat":-31.5445,"lon":115.5850},{"lat":-31.5470,"lon":115.5800}],"costing":"pedestrian","directions_options":{"units":"kilometers"}}'
-          echo "== valhalla pedestrian"; curl -s -m 30 -H "Origin: https://punfai10000-glitch.github.io" "https://valhalla1.openstreetmap.de/route?json=$(python3 -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))" "$Q2")" | head -c 1500; echo
-          echo "== valhalla OPTIONS preflight"; curl -s -m 20 -X OPTIONS -D - -o /dev/null -H "Origin: https://punfai10000-glitch.github.io" -H "Access-Control-Request-Method: POST" -H "Access-Control-Request-Headers: content-type" https://valhalla1.openstreetmap.de/route
-          echo "== fossgis osrm foot"; curl -s -m 20 -D - -H "Origin: https://punfai10000-glitch.github.io" "https://routing.openstreetmap.de/routed-foot/route/v1/driving/115.5850,-31.5445;115.5800,-31.5470?steps=true&overview=false" | head -c 800; echo
-          echo "== 4wd track test (Lancelin dunes area) auto with tracks allowed"
-          Q3='{"locations":[{"lat":-31.0225,"lon":115.3325},{"lat":-30.9790,"lon":115.3290}],"costing":"auto","costing_options":{"auto":{"use_tracks":1}},"directions_options":{"units":"kilometers"}}'
-          curl -s -m 30 "https://valhalla1.openstreetmap.de/route?json=$(python3 -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))" "$Q3")" | python3 -c "import json,sys;d=json.load(sys.stdin);[print(m.get('instruction'),m.get('street_names'),m.get('length')) for l in d.get('trip',{}).get('legs',[]) for m in l['maneuvers']]" || true
+          enc() { python3 -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))" "$1"; }
+          V=https://valhalla1.openstreetmap.de/route
+          Q='{"locations":[{"lat":-31.70,"lon":115.75},{"lat":-31.5445,"lon":115.6290}],"costing":"auto","costing_options":{"auto":{"exclude_unpaved":true,"use_tracks":0}},"directions_options":{"units":"kilometers","language":"en-GB"}}'
+          echo "==AUTO"; curl -s -m 30 "$V?json=$(enc "$Q")"; echo
+          Q='{"locations":[{"lat":-31.5440,"lon":115.6305},{"lat":-31.5445,"lon":115.6290}],"costing":"pedestrian","directions_options":{"units":"kilometers","language":"en-GB"}}'
+          echo "==PED"; curl -s -m 30 "$V?json=$(enc "$Q")"; echo
+          for c in '"exclude_unpaved":true,"use_tracks":0' '"use_tracks":1'; do
+            Q='{"locations":[{"lat":-31.0225,"lon":115.3325},{"lat":-30.8255,"lon":115.1922}],"costing":"auto","costing_options":{"auto":{'$c'}},"directions_options":{"units":"kilometers"}}'
+            echo "==WEDGE $c"; curl -s -m 30 "$V?json=$(enc "$Q")" | python3 -c "import json,sys;d=json.load(sys.stdin);t=d.get('trip') or d;print(t.get('summary'), t.get('locations'));[print(m.get('instruction'),m.get('rough'),m.get('length')) for l in t.get('legs',[]) for m in l['maneuvers']]"
+          done
