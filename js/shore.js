@@ -42,7 +42,7 @@ export function nearestShore(lat, lng, maxKm = 25) {
   const k = Math.cos(lat * Math.PI / 180);
   const r = Math.ceil((maxKm / 111) / G) + 1;
   const gx = Math.floor(lng / G), gy = Math.floor(lat / G);
-  let best = null;
+  let best = null, ties = [];
   for (let ring = 0; ring <= r; ring++) {
     for (let dx = -ring; dx <= ring; dx++) for (let dy = -ring; dy <= ring; dy++) {
       if (Math.max(Math.abs(dx), Math.abs(dy)) !== ring) continue;
@@ -53,17 +53,25 @@ export function nearestShore(lat, lng, maxKm = 25) {
         const t = Math.max(0, Math.min(1, ((px - ax) * vx + (py - ay) * vy) / ((vx * vx + vy * vy) || 1e-18)));
         const cx = ax + t * vx, cy = ay + t * vy;
         const d = Math.hypot(px - cx, py - cy) * 111;
-        if (!best || d < best.km) best = { km: d, cx: cx / k, cy, cross: vx * (py - ay) - vy * (px - ax), vx, vy };
+        const cand = { km: d, cx: cx / k, cy, cross: vx * (py - ay) - vy * (px - ax), vx, vy, sx: cx, px, py };
+        // two pieces meeting at a corner are equally near: keep both (one alone draws a false "land" ray out to sea)
+        if (!best || d < best.km - 1e-9) { best = cand; ties = [cand]; } else if (Math.abs(d - best.km) <= 1e-9) ties.push(cand);
       }
     }
     // once we have a hit, one more ring is enough to be sure it's the closest
     if (best && ring * G * 111 * k > best.km + G * 111) break;
   }
   if (!best || best.km > maxKm) return null;
-  // sea is on the RIGHT of the segment direction: rotate (vx,vy) by -90deg
-  const sx = best.vy, sy = -best.vx;
+  // sea is on the RIGHT of the segment direction: rotate (vx,vy) by -90deg. At a corner, add up the sea directions of
+  // the pieces that meet there and test the point against that (pseudo-normal) — the right answer on both sides of the corner
+  let sx = 0, sy = 0;
+  for (const c of ties) { const L = Math.hypot(c.vx, c.vy) || 1; sx += c.vy / L; sy += -c.vx / L; }
+  let onLand = best.cross > 0;
+  if (ties.length > 1 && Math.hypot(sx, sy) > 0.05) onLand = (best.px - best.sx) * sx + (best.py - best.cy) * sy < 0;
+  else if (ties.length > 1) { onLand = false; sx = best.vy; sy = -best.vx; }   // a rock drawn as a there-and-back line has no area: it's sea
+  else { sx = best.vy; sy = -best.vx; }
   const seaBearing = (Math.atan2(sx, sy) * 180 / Math.PI + 360) % 360;
-  return { lat: best.cy, lng: best.cx, km: best.km, onLand: best.cross > 0, seaBearing };
+  return { lat: best.cy, lng: best.cx, km: best.km, onLand, seaBearing };
 }
 
 /** Point `km` out to sea from the nearest shore point. */
