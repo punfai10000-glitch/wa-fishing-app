@@ -19,6 +19,12 @@ export function pill(ev) {
   return `<span class="pill ${b}">${BAND_LABEL[b]}${num}</span>`;
 }
 
+// Forecast list: big score badge (number + word); blocked spots keep their plain-words pill
+export function scoreBadge(ev) {
+  if (!ev || ev.applicable === false || ev.band === 'blocked' || ev.score == null) return pill(ev);
+  return `<div class="score-badge ${ev.band}" aria-label="${BAND_LABEL[ev.band]}, score ${ev.score} out of 100"><b>${ev.score}</b><span>${BAND_LABEL[ev.band]}</span></div>`;
+}
+
 // Plain-English labels: measured = live reading; forecast = weather/ocean model forecast
 // (ECMWF, Météo-France etc. via Open-Meteo); estimate = our rule of thumb; astronomical = sun/moon tables.
 const TAG_LABEL = { measured: 'live measured', forecast: 'forecast', modelled: 'forecast', estimated: 'estimate', calculated: 'astronomical', curated: 'checked info', na: 'not applicable', unknown: 'unknown' };
@@ -40,8 +46,8 @@ export function windowText(ev) {
 
 export function activityToggle(activity) {
   return `<div class="seg" role="group" aria-label="Activity" data-activity-toggle>
-    <button data-activity="shore" aria-pressed="${activity === 'shore'}">Shore</button>
-    <button data-activity="spear" aria-pressed="${activity === 'spear'}">Spear</button>
+    <button data-activity="shore" aria-pressed="${activity === 'shore'}">Fishing</button>
+    <button data-activity="spear" aria-pressed="${activity === 'spear'}">Spearfishing</button>
   </div>`;
 }
 

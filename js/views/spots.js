@@ -1,6 +1,6 @@
 import { state, evalFor, visibleLocations, rerender } from '../app.js';
 import { REGIONS, TYPE_LABELS } from '../config.js';
-import { esc, pill, confText, activityToggle, bestTimeText } from '../ui.js';
+import { esc, pill, scoreBadge, confText, activityToggle, bestTimeText } from '../ui.js';
 import { band, BAND_LABEL } from '../scoring/score.js';
 import { nextSafe, whenText } from '../verdict.js';
 import { findPlaces, kmBetween } from '../places.js';
@@ -49,22 +49,23 @@ export function renderSpots(view) {
             <div class="row">
               <div>
                 <h3>${esc(l.name)} ${favs.has(l.id) ? '<span aria-label="favourite">★</span>' : ''}</h3>
-                <div class="muted small">${d != null ? `${d.toFixed(1)} km away · ` : ''}${esc(REGIONS[l.region]?.name ?? l.region)} · ${esc(TYPE_LABELS[l.type] ?? l.type)}${l.osm ? ' · <span class="tag">OpenStreetMap — not yet checked</span>' : l.status === 'demo' ? ' · <span class="tag demo">starter spot — not yet checked</span>' : ''}</div>
+                <div class="muted small">${[d != null ? `${d.toFixed(1)} km away` : '', esc(REGIONS[l.region]?.name ?? l.region ?? ''), esc(TYPE_LABELS[l.type] ?? l.type ?? '')].filter(Boolean).join(' · ')}${l.osm ? ' · <span class="tag">OpenStreetMap — not yet checked</span>' : l.status === 'demo' ? ' · <span class="tag demo">starter spot — not yet checked</span>' : ''}</div>
               </div>
-              <span class="spacer"></span><div style="text-align:right">${ev.blocked ? '' : '<div class="small muted" style="white-space:nowrap">best, next 24 h</div>'}${pill(ev)}</div>
+              <span class="spacer"></span><div class="spot-score">${scoreBadge(ev)}${ev.blocked ? '' : '<div class="spot-score-l">best in 24 h</div>'}</div>
             </div>
             ${nowLine(ev)}
             ${ev.explanation && !ev.blocked ? `<p class="why">${plainify(esc(ev.explanation))}</p>` : ''}
-            <div class="row" style="gap:8px;margin-top:6px"><button class="btn" data-map="${esc(l.id)}">🗺 Show on map</button><a class="btn ghost" href="#/loc/${encodeURIComponent(l.id)}">Details &amp; forecast</a></div>
+            <div class="row" style="gap:8px;margin-top:6px"><button class="btn primary" data-map="${esc(l.id)}">Show on map</button><a class="btn ghost" href="#/loc/${encodeURIComponent(l.id)}">Details &amp; forecast</a></div>
             <div class="small muted">${confText(ev.confidence)}</div>
           </div>`;   // only species with a seasonal guide; the others had no evidence and emptied the list
 
   view.innerHTML = `
     <div>
+      <p class="eyebrow">Next 24 hours · ${state.activity === 'spear' ? 'Spearfishing' : 'Fishing'}</p>
       <h1>Forecast</h1>
-      <p class="muted small">Where's good for ${act} in the next 24 hours. Type where you're staying or going to see the closest spots.</p>
-      <div class="fc-search">
-        <input id="fc-q" type="search" placeholder="🔍 Town, campsite, beach… e.g. Mason Bay" autocomplete="off" value="${esc(near?.name ?? '')}" aria-label="Search a place">
+      <p class="lede">Where's good for ${act} in the next 24 hours. Type where you're staying or going to see the closest spots.</p>
+      <div class="fc-search search-field">
+        <input id="fc-q" type="search" placeholder="Town, campsite or beach — e.g. Mason Bay" autocomplete="off" value="${esc(near?.name ?? '')}" aria-label="Search a place">
         <ul id="fc-res" class="search-results" hidden></ul>
       </div>
       ${near ? `<div class="near-bar"><span>📍 Spots within 40 km of <strong>${esc(near.name)}</strong> — best first, then closest</span> <button class="btn ghost" id="fc-clear">✕ Clear</button></div>
@@ -76,10 +77,10 @@ export function renderSpots(view) {
         <select id="f-region"><option value="">All areas</option>${Object.entries(REGIONS).map(([id, r]) => `<option value="${id}" ${state.region === id ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select>`}
         <label class="sr" for="f-species">Target species</label>
         <select id="f-species"><option value="">Any species</option>${speciesOpts.map(s => `<option value="${s.id}" ${state.species === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select>
-        <label class="check"><input type="checkbox" id="f-fav" ${state.favOnly ? 'checked' : ''}> Favourites only</label>
-        <label class="check"><input type="checkbox" id="f-osm" ${state.showOsm ? 'checked' : ''}> Include ${state.osmSpots.length} extra spots (OpenStreetMap)</label>
+        <label class="check"><input type="checkbox" id="f-fav" ${state.favOnly ? 'checked' : ''}> ★ Favourites only</label>
+        <label class="check" title="Spots from OpenStreetMap — not checked on site"><input type="checkbox" id="f-osm" ${state.showOsm ? 'checked' : ''}> + ${state.osmSpots.length} more spots</label>
       </div>
-      <p class="small muted">Tap a spot to see it on the map. Score = conditions (wind, waves, tide, light), 0–100 — not a fish count.</p>
+      <p class="small muted fc-hint">Tap a spot to see it on the map. Score = conditions (wind, waves, tide, light), 0–100 — not a fish count.</p>
       <div id="list">
         <h2 class="list-h">Checked spots — best conditions first</h2>
         ${checked.length ? checked.slice(0, 60).map(cardHTML).join('') : `<div class="card muted small">No checked spots ${near ? 'here' : 'in this area'} yet. A spot is listed here only after its position, exposure, access and safety notes have been verified on site (see the curating guide in the README). Until then, use the spots below as places to look at, not recommendations.</div>`}

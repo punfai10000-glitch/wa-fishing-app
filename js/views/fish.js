@@ -10,19 +10,19 @@ let query = '';
 let filter = 'all';
 
 function subnav(active) {
-  const items = [['', 'Library'], ['id', 'ID helper'], ['guides', 'How-to'], ['rules', 'Rules']];
-  return `<div class="seg" role="tablist" aria-label="Fish sections" style="margin-bottom:12px">
+  const items = [['', 'Library'], ['id', 'Identify'], ['guides', 'How-to'], ['rules', 'Rules']];
+  return `<div class="seg seg-tabs" role="tablist" aria-label="Fish sections">
     ${items.map(([k, l]) => `<a role="tab" class="seg-link" href="#/fish${k ? '/' + k : ''}" aria-selected="${active === k}">${l}</a>`).join('')}
   </div>`;
 }
 
 function statusBadge(s) {
-  if (s.status === 'danger') return '<span class="pill blocked">☠ Dangerous — don\'t touch</span>';
-  if (s.status === 'protected') return '<span class="pill poor">Protected — release</span>';
-  if (s.pest || s.category === 'pest') return '<span class="pill blocked">Pest — don\'t release</span>';
+  if (s.status === 'danger') return '<span class="badge danger">☠ Dangerous — don\'t touch</span>';
+  if (s.status === 'protected') return '<span class="badge danger">Protected — release</span>';
+  if (s.pest || s.category === 'pest') return '<span class="badge danger">Pest — don\'t release</span>';
   return s.limits_verified === false
-    ? '<span class="pill fair">Can keep — limit not confirmed</span>'
-    : '<span class="pill good">Keep within limits</span>';
+    ? '<span class="badge warn">Can keep — limit not confirmed</span>'
+    : '<span class="badge ok">Keep within limits</span>';
 }
 
 function limitsTable(s) {
@@ -40,8 +40,8 @@ function card(s, open) {
     <summary>
       <div class="fish-head">
         <div class="thumb" data-thumb aria-hidden="true"></div>
-        <div><strong>${esc(s.name)}</strong>${s.aka?.length ? `<span class="muted small"> · ${esc(s.aka.join(', '))}</span>` : ''}<br>
-          <span class="muted small"><i>${esc(s.scientific)}</i></span><br>${statusBadge(s)}${s.licence && /required/.test(s.licence) ? ' <span class="pill fair">🪪 Licence</span>' : ''}</div>
+        <div class="fish-txt"><strong>${esc(s.name)}</strong>${s.aka?.length ? `<span class="muted small fish-aka">${esc(s.aka.join(', '))}</span>` : ''}
+          <span class="muted small"><i>${esc(s.scientific)}</i></span><span class="fish-badges">${statusBadge(s)}${s.licence && /required/.test(s.licence) ? ' <span class="badge warn">🪪 Licence</span>' : ''}</span></div>
       </div>
     </summary>
     <div class="body">
@@ -104,10 +104,12 @@ export function renderFish(view, sub) {
       <span><b>Pipis (surf clams)</b> — where and when to look, Bunbury → Esperance<br><span class="small muted">Live low-tide &amp; swell windows · verified beaches · rules &amp; toxin warnings</span></span>
       <span class="pipi-pin-go" aria-hidden="true">›</span>
     </a>
+    <p class="eyebrow">Species</p>
     <h1>Fish library</h1>
-    <div class="notice small">${local.length} species you can meet from Geraldton to Esperance, plus ${all.length - local.length} mostly northern ones (pick "All of WA" or search). Extra names, groups and ID tips come from DPIRD's 2026 identification guides. Photos from iNaturalist and Wikimedia Commons (credit under each photo). Size and bag limits are from DPIRD's Recreational fishing guide 2026 (June 2026 edition), checked 27 Nov 2026 against the guide and DPIRD's 1 June 2026 statewide limits sheet. Kalbarri → Augusta is the West Coast bioregion (the Abrolhos Islands have their own, lower demersal limits); east of Augusta (Black Point) → Esperance is the South Coast. If DPIRD changes a rule, the official rule applies.</div>
-    <div class="filters">
-      <input type="search" id="fq" placeholder="Search fish" value="${esc(query)}" aria-label="Search fish">
+    <p class="lede">${local.length} species you can meet from Geraldton to Esperance, plus ${all.length - local.length} mostly northern ones (pick "All of WA" or search).</p>
+    <details class="ly-more"><summary>Where the names, limits and photos come from</summary><div class="body small">Extra names, groups and ID tips come from DPIRD's 2026 identification guides. Photos from iNaturalist and Wikimedia Commons (credit under each photo). Size and bag limits are from DPIRD's Recreational fishing guide 2026 (June 2026 edition), checked 27 Nov 2026 against the guide and DPIRD's 1 June 2026 statewide limits sheet. Kalbarri → Augusta is the West Coast bioregion (the Abrolhos Islands have their own, lower demersal limits); east of Augusta (Black Point) → Esperance is the South Coast. If DPIRD changes a rule, the official rule applies.</div></details>
+    <div class="filters fish-filters">
+      <div class="search-field"><input type="search" id="fq" placeholder="Search fish" value="${esc(query)}" aria-label="Search fish"></div>
       <select id="ff" aria-label="Show">
         <option value="all" ${filter === 'all' ? 'selected' : ''}>Geraldton → Esperance (${local.length})</option>
         <option value="north" ${filter === 'north' ? 'selected' : ''}>All of WA, incl. the north (${all.length})</option>
