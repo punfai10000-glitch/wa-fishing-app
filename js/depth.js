@@ -1,3 +1,4 @@
+import { nearestShore } from './shore.js';
 // Water depth: detailed nearshore tiles from Transport WA surveys (LiDAR / multibeam, 5 m source grids,
 // pre-cut into z13 tiles by pipeline/fetch_depth.py), with Geoscience Australia's 250 m national grid as a
 // coarse fallback. Values are metres relative to the survey datum: negative = below (water), positive = above.
@@ -61,23 +62,49 @@ export async function depthAt(lat, lng) {
     }
     if (Number.isFinite(v)) return { value: v, source: 'Transport WA survey (LiDAR / multibeam)', detail: `averaged over ~${Z >= 14 ? '8' : '16'} m squares, so right at the shore it smooths out the first few metres`, coarse: false };
   }
-  // coarse fallback: Geoscience Australia national grid (250 m) — fine offshore, often wrong right at the shore
-  try {
-    const d = 0.01;
-    const u = `https://services.ga.gov.au/gis/rest/services/DEM_SRTM_1Second_over_Bathymetry_Topography_2024/MapServer/identify?f=json&geometry=${lng},${lat}&geometryType=esriGeometryPoint&sr=4326&layers=all&tolerance=1&mapExtent=${lng - d},${lat - d},${lng + d},${lat + d}&imageDisplay=400,400,96&returnGeometry=false`;
-    const j = await fetch(u).then(r => r.json());
-    const pv = j?.results?.[0]?.attributes?.['Stretch.Pixel Value'] ?? j?.results?.[0]?.attributes?.['Pixel Value'];
-    const v = pv != null && pv !== 'NoData' ? Number(pv) : NaN;
-    if (Number.isFinite(v)) return { value: v, source: 'Geoscience Australia national grid', detail: '250 m grid — near the shore it can be several metres off', coarse: true };
-  } catch { /* offline or service down */ }
-  return null;
+  // coarse fallback: Geoscience Australia national grid (250 m) — fine offshore, often wrong right at the shore,
+  // because a 250 m square there is part land and part sea and its value is pulled towards 0
+  const ga = async (la, ln) => {
+    try {
+      const d = 0.01;
+      const u = `https://services.ga.gov.au/gis/rest/services/DEM_SRTM_1Second_over_Bathymetry_Topography_2024/MapServer/identify?f=json&geometry=${ln},${la}&geometryType=esriGeometryPoint&sr=4326&layers=all&tolerance=1&mapExtent=${ln - d},${la - d},${ln + d},${la + d}&imageDisplay=400,400,96&returnGeometry=false`;
+      const j = await fetch(u).then(r => r.json());
+      const pv = j?.results?.[0]?.attributes?.['Stretch.Pixel Value'] ?? j?.results?.[0]?.attributes?.['Pixel Value'];
+      const v = pv != null && pv !== 'NoData' ? Number(pv) : NaN;
+      return Number.isFinite(v) ? v : null;
+    } catch { return null; }   // offline or service down
+  };
+  const v = await ga(lat, lng);
+  if (v == null) return null;
+  const out = { value: v, source: 'Geoscience Australia national grid', detail: '250 m grid — near the shore it can be several metres off', coarse: true };
+  // within ~1 km of the shore: also read the grid 250 / 500 / 750 m further out to sea and give a range, since the
+  // true depth here is usually between this square's (land-blended) value and the next squares out
+  const sh = nearestShore(lat, lng, 3);
+  if (sh && !sh.onLand && sh.km < 1) {
+    const b = sh.seaBearing * Math.PI / 180, k = Math.cos(lat * Math.PI / 180);
+    const out3 = await Promise.all([0.25, 0.5, 0.75].map(km => ga(lat + Math.cos(b) * km / 111, lng + Math.sin(b) * km / (111 * k))));
+    const deeper = out3.filter(x => x != null && x < -0.5);
+    if (deeper.length) {
+      const deepest = Math.min(...deeper), here = Math.min(v, -0.5);
+      out.range = [Math.max(here, deepest), Math.min(here, deepest)];   // seabed heights (negative = under water): shallow end, deep end
+      out.likelyDeeper = deepest < v - 3;          // squares just offshore are clearly deeper than this one
+      out.detail = '250 m grid, which mixes land and sea this close to shore — the range runs from this square to the squares just offshore';
+    }
+  }
+  return out;
 }
 
 const fmtLen = m => { const a = Math.abs(m); return a < 1 ? `${Math.max(5, Math.round(a * 100 / 5) * 5)} cm` : a < 10 ? `${a.toFixed(1)} m` : `${Math.round(a)} m`; };
 
 /** seaLevel: forecast water level now (m above mean sea level), if known — adds the tide to the depth */
+const rangeTxt = d => {   // "3–18 m" from seabed heights (negative = under water)
+  const a = Math.max(0, -d.range[0]), b = -d.range[1];
+  if (b - a < 1) return fmtLen(b);
+  return a < 1 ? `under 1 m to ${fmtLen(b)}` : `${fmtLen(a).replace(' m', '')}–${fmtLen(b)}`;
+};
 export function depthText(d, seaLevel = null) {
   if (!d) return 'Depth: not available here.';
+  if (d.coarse && d.range) return `Depth: <strong>roughly ${rangeTxt(d)}</strong>${d.likelyDeeper ? ' — probably towards the deeper end' : ''}. No detailed survey here: the national 250 m depth grid mixes land and sea this close to shore, so this is a range, not a measurement. Check with your own eyes. <span class="muted">(Geoscience Australia national grid. Not for navigation.)</span>`;
   const v = d.value;
   // the 250 m national grid can't see shallow estuaries, inlets or the first few hundred metres off a beach
   if (d.coarse && v > -0.5) return 'Depth: <strong>no detailed survey here</strong> — likely shallow. The national 250 m depth grid is too coarse for this spot (it reads it as land). Check with your own eyes. <span class="muted">(Not for navigation.)</span>';                       // seabed height vs mean sea level (negative = under water)
@@ -147,6 +174,10 @@ function paint(d, o, v) {
 /** short form for the summary line and the label on the tapped pin: { line, label } */
 export function depthShort(d, seaLevel = null) {
   if (!d) return { line: 'Not available here', label: null };
+  if (d.coarse && d.range) return {
+    line: `Roughly <strong>${rangeTxt(d)}</strong>${d.likelyDeeper ? ' — probably towards the deeper end' : ''}<br><span class="small muted">No detailed survey here — rough range from the national 250 m grid · not for navigation</span>`,
+    label: `≈ ${rangeTxt(d)}`
+  };
   const v = d.value;
   if (d.coarse && v > -0.5) return { line: 'No detailed survey here — likely shallow', label: 'shallow?' };
   if (v > 0.05) return { line: `Dry or just awash (sand about ${fmtLen(v)} above mean sea level)`, label: 'dry' };
