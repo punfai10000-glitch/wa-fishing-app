@@ -33,7 +33,8 @@
   --r-sm: 10px; --r: 14px; --r-lg: 20px; --r-pill: 999px;
   --radius: var(--r);
   --font: "Inter", system-ui, -apple-system, "Segoe UI Variable", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --dur-1: 120ms; --dur-2: 200ms; --dur-3: 280ms;
+  --dur-1: 140ms; --dur-2: 240ms; --dur-3: 380ms;
+  --top-gap: calc(max(var(--safe-t, 0px), 8px) + 16px);   /* room above the Fishing/Spearfishing switch (status bar, notch) */
   --ease: cubic-bezier(.2, .7, .2, 1);
   --ease-out: cubic-bezier(.16, 1, .3, 1);
   font-family: var(--font);
@@ -161,14 +162,17 @@ table th, table td { border-bottom-color: var(--line); }
 .sheet { background: var(--surface); border-color: var(--line); border-radius: var(--r-lg) var(--r-lg) 0 0; box-shadow: var(--shadow-2);
   transition: height var(--dur-3) var(--ease-out); }
 .sheet:not([hidden]) { animation: sheet-in var(--dur-3) var(--ease-out); }
-@keyframes sheet-in { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes sheet-in { from { transform: translateY(100%); } to { transform: none; } }
 .sheet-handle span { background: var(--surface-3) !important; width: 40px; }
 .sheet-title { font-size: 1.08rem; font-weight: 750; letter-spacing: -.01em; }
 .sheet-body { padding-top: 2px; }
 
 /* ---- Page transitions (Forecast, Species, Learn, My Fishing) -------------------------------------------------------- */
 #view.view-enter > * { animation: view-in var(--dur-3) var(--ease-out); }
-@keyframes view-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes view-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop-in { 0% { opacity: 0; transform: scale(.92); } 60% { opacity: 1; transform: scale(1.02); } 100% { transform: none; } }
+@keyframes bob { 0%, 100% { transform: none; } 50% { transform: translateY(-4px); } }
 
 /* ---- Toast -------------------------------------------------------------------------------------------------------- */
 .toast { background: var(--glass) !important; color: var(--glass-text); border: 1px solid var(--glass-line) !important; box-shadow: var(--shadow-2) !important; border-radius: var(--r) !important;
@@ -191,7 +195,7 @@ table th, table td { border-bottom-color: var(--line); }
 }
 
 /* activity switch: Fishing | Spearfishing, with a sliding highlight */
-.mx-top { position: absolute; z-index: 905; top: calc(10px + var(--safe-t)); left: 50%; transform: translateX(-50%); width: min(calc(100% - 20px), 380px);
+.mx-top { position: absolute; z-index: 905; top: var(--top-gap); left: 50%; transform: translateX(-50%); width: min(calc(100% - 20px), 380px);
   display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
 .mx-top > * { pointer-events: auto; }
 .act-switch { position: relative; display: grid; grid-template-columns: 1fr 1fr; width: 100%; padding: 4px; border-radius: var(--r-pill) !important; }
@@ -247,12 +251,12 @@ table th, table td { border-bottom-color: var(--line); }
 
 /* the Key now lives in the Layers panel; on-map legends sit under the activity switch */
 .legend-box { display: none !important; }
-.habitat-legend, .habitat-legend.clarity-legend { top: calc(70px + var(--safe-t)) !important; background: var(--glass) !important; color: var(--glass-text); border: 1px solid var(--glass-line) !important;
+.habitat-legend, .habitat-legend.clarity-legend { top: calc(var(--top-gap) + 62px) !important; background: var(--glass) !important; color: var(--glass-text); border: 1px solid var(--glass-line) !important;
   border-radius: var(--r) !important; box-shadow: var(--shadow-1); }
 .habitat-legend.clarity-legend { left: 10px !important; }
-.toast { top: calc(70px + var(--safe-t)) !important; }
-.back-view { top: calc(70px + var(--safe-t)) !important; }
-.leaflet-top.leaflet-left { top: calc(70px + var(--safe-t)) !important; }
+.toast { top: calc(var(--top-gap) + 62px) !important; }
+.back-view { top: calc(var(--top-gap) + 62px) !important; }
+.leaflet-top.leaflet-left { top: calc(var(--top-gap) + 62px) !important; }
 #notes-slot, #spear-pills, .help-chip { display: none !important; }
 
 /* first-use hint pointing at LAYERS (shown once) */
@@ -262,7 +266,8 @@ table th, table td { border-bottom-color: var(--line); }
 .ly-hint b { font-weight: 750; }
 .ly-hint::after { content: ''; position: absolute; right: 44px; bottom: -7px; width: 14px; height: 14px; background: var(--text); transform: rotate(45deg); border-radius: 2px; }
 .ly-hint button { position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; border: 0; border-radius: 50%; background: transparent; color: var(--bg); font-size: 1rem; cursor: pointer; opacity: .8; }
-@keyframes hint-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes hint-in { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
+.ly-hint { animation: hint-in var(--dur-3) var(--ease-out), bob 2.4s 1s ease-in-out 3; }
 
 /* desktop / tablet landscape */
 @media (min-width: 900px) {
@@ -338,10 +343,7 @@ table th, table td { border-bottom-color: var(--line); }
 @media (max-width: 359px) { .ly-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ---- Reduced motion: no slides, fades or scaling --------------------------------------------------------------- */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-  button:active, .btn:active, .chip:active, .ctl:active, .ly-tile:active, #tabbar a:active { transform: none; }
-}
+
 
 /* =====================================================================================================================
    PAGES (stage 2): Forecast + Species
@@ -448,3 +450,32 @@ details.fish th, details.fish td { padding: 7px 6px 7px 0; border-bottom: 1px so
 .ly-more > summary::after { content: ''; width: 8px; height: 8px; margin-left: auto; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); float: none; }
 .ly-more[open] > summary::after { content: ''; transform: rotate(-135deg); }
 .ly-more > summary::-webkit-details-marker { display: none; }
+
+/* ---- Motion, more visible (Dec 2026 feedback: "no animation") ---------------------------------------------------- */
+.sheet.sheet-enter .sheet-body > * { animation: view-in var(--dur-3) var(--ease-out) both; }
+.sheet.sheet-enter .sheet-body > *:nth-child(2) { animation-delay: 40ms; } .sheet.sheet-enter .sheet-body > *:nth-child(3) { animation-delay: 80ms; } .sheet.sheet-enter .sheet-body > *:nth-child(n+4) { animation-delay: 110ms; }
+.sheet-enter .ly-sec .ly-tile { animation: pop-in var(--dur-3) var(--ease-out) both; }
+.sheet-enter .ly-sec .ly-tile:nth-child(2) { animation-delay: 30ms; } .sheet-enter .ly-sec .ly-tile:nth-child(3) { animation-delay: 60ms; } .sheet-enter .ly-sec .ly-tile:nth-child(4) { animation-delay: 90ms; }
+.sheet-enter .ly-sec .ly-tile:nth-child(5) { animation-delay: 120ms; } .sheet-enter .ly-sec .ly-tile:nth-child(6) { animation-delay: 150ms; }
+.ly-tile.just { animation: pop-in var(--dur-3) var(--ease-out); }
+#view.view-enter .card, #view.view-enter details.fish { animation: view-in var(--dur-3) var(--ease-out) both; }
+#view.view-enter .card:nth-of-type(2), #view.view-enter details.fish:nth-of-type(2) { animation-delay: 50ms; }
+#view.view-enter .card:nth-of-type(3), #view.view-enter details.fish:nth-of-type(3) { animation-delay: 100ms; }
+#view.view-enter .card:nth-of-type(n+4), #view.view-enter details.fish:nth-of-type(n+4) { animation-delay: 140ms; }
+details[open] > .body, details[open] > div:not(.fish-head) { animation: fade-in var(--dur-3) var(--ease-out); }
+#tabbar a[aria-current="page"] svg { animation: pop-in var(--dur-3) var(--ease-out); }
+.mx-chip:not([hidden]) { animation: pop-in var(--dur-3) var(--ease-out); }
+.act-switch button[aria-pressed="true"] svg { animation: pop-in var(--dur-3) var(--ease-out); }
+#search-results:not([hidden]) { animation: view-in var(--dur-2) var(--ease-out); }
+
+/* Phone set to Reduce Motion: no sliding, scaling or bobbing — just short fades */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes sheet-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes view-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes pop-in { from { opacity: .4; } to { opacity: 1; } }
+  @keyframes hint-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes bob { from, to { transform: none; } }
+  .act-ind, .switch::after, .sheet, details.fish > summary::after { transition: none !important; }
+  button:active, .btn:active, .chip:active, .ctl:active, .ly-tile:active, #tabbar a:active, .card.spot:active { transform: none !important; }
+  .flow .glyph, .spot-ico, .best-now svg, .best-now .line { animation: none !important; }
+}

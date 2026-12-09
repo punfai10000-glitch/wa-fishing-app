@@ -58,7 +58,9 @@ export function openSheet(html, { state = 'peek', title = '', onClose = null, on
   el.querySelector('.sheet-title').textContent = title;
   body.innerHTML = html;
   body.scrollTop = 0;
+  const wasOpen = !el.hidden;
   el.hidden = false;
+  if (!wasOpen) { el.classList.add('sheet-enter'); clearTimeout(openSheet._t); openSheet._t = setTimeout(() => el.classList.remove('sheet-enter'), 700); }
   if (!pushed) { history.pushState({ sheet: 1 }, ''); pushed = true; }
   requestAnimationFrame(() => setState(state));
   return body;

@@ -161,7 +161,7 @@ dialog li { margin-bottom: 8px; }
 @media (min-width: 900px) {
   .filters { grid-template-columns: repeat(4, 1fr); }
 }
-@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 
 /* v0.2 */
 .seg-link { display: inline-flex; align-items: center; padding: 8px 14px; border-radius: 9px; min-height: 40px; color: var(--muted); text-decoration: none; }

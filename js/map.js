@@ -493,14 +493,14 @@ function openLayersSheet() {
   };
   body.onclick = e => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
-    if (b.dataset.base) { setLayer('base', b.dataset.base); applyLayers(); redraw(); return; }
+    if (b.dataset.base) { setLayer('base', b.dataset.base); applyLayers(); redraw(); body.querySelector(`[data-base="${b.dataset.base}"]`)?.classList.add('just'); return; }
     if (b.dataset.layerSwitch) { setLayer(b.dataset.layerSwitch, b.getAttribute('aria-checked') !== 'true'); apply(); return; }
     if (b.dataset.tile) {
       const t = Object.values(TILES).flat().find(x => x.k === b.dataset.tile);
       if (t.view) { state.mapView = isWeatherView() ? 'spots' : 'weather'; syncToggles(); rerender(); redraw(); return; }
       const v = !tileOn(t);
       store.set('layers', { ...layerOn(), ...Object.fromEntries(t.ids.map(id => [id, v])) });
-      apply(); return;
+      apply(); body.querySelector(`[data-tile="${t.k}"]`)?.classList.add('just'); return;
     }
     if (b.dataset.act === 'species') { document.getElementById('species-btn').click(); return; }
     if (b.dataset.act === 'guide') { openGuide(); return; }
