@@ -94,8 +94,8 @@ export function clarityAt(c, lat, lng) {
 // a picture of the grid for the map (one pixel per cell; the map scales it up smoothly)
 // Picture of the satellite cells near the coast only (offshore water isn't useful for shore fishing or diving and
 // just hides the map). Crisp squares, one colour per band — clear water is see-through, murky water stands out.
-export function clarityImage(c, coastPts = [], maxKm = 12) {
-  if (c.fine?.idx?.length && c.fine.q) return clarityImageFine(c);
+export function clarityImage(c, coastPts = [], maxKm = 12, kdFn = null) {
+  if (c.fine?.idx?.length && c.fine.q) return clarityImageFine(c, kdFn);
   const S = 6;   // screen pixels per satellite cell in the picture (kept crisp)
   const cv = document.createElement('canvas'); cv.width = c.nx * S; cv.height = c.ny * S;
   const ctx = cv.getContext('2d');
@@ -125,12 +125,12 @@ export function clarityImage(c, coastPts = [], maxKm = 12) {
 // ~1 km picture: one pixel per near-coast SEA cell (drawn crisp, see .clarity-img CSS). The pipeline already filled
 // cloud gaps: q=1 from neighbouring 1 km cells, q=2 from the 4 km map — drawn fainter so they read as less exact.
 // Land cells are never in the grid, so nothing is painted over the land.
-function clarityImageFine(c) {
+function clarityImageFine(c, kdFn = null) {
   const f = c.fine, cv = document.createElement('canvas'); cv.width = f.nx; cv.height = f.ny;
   const ctx = cv.getContext('2d');
   const fade = [1, 0.8, 0.5];
   f.idx.forEach((k, n) => {
-    const i = Math.floor(k / f.nx), j = k % f.nx, b = clarityBand(f.kd[n]);
+    const i = Math.floor(k / f.nx), j = k % f.nx, b = clarityBand(kdFn ? kdFn(n) : f.kd[n]);
     ctx.globalAlpha = b.alpha * (fade[f.q?.[n] ?? 0] ?? 1); ctx.fillStyle = b.color; ctx.fillRect(j, f.ny - 1 - i, 1, 1);
   });
   return { url: cv.toDataURL(), bounds: [[f.lat0, f.lon0], [f.lat0 + f.ny * f.d, f.lon0 + f.nx * f.d]], fine: true };

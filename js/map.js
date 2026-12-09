@@ -9,7 +9,7 @@ import { fmtDateTime } from './units.js';
 import { fmtWind, fmtHeight, fmtTemp } from './units.js';
 import { degToCompass } from './scoring/geo.js';
 import { AMENITY_TYPES, loadAmenities } from './amenities.js';
-import { initCoastMap, refreshCoastMap, selectedTime, setSelectedTime, waveColor, sstColor, measuredTide } from './coastmap.js';
+import { initCoastMap, refreshCoastMap, selectedTime, setSelectedTime, waveColor, sstColor, measuredTide, onTimeChange } from './coastmap.js';
 import { tideCheckText, clarityImage, CLARITY_BANDS, clarityBand } from './ocean.js';
 import { verdict, verdictHTML, hourStrip } from './verdict.js';
 import { plainify } from './plain.js';
@@ -18,6 +18,7 @@ import { currentColor } from './flow.js';
 import { CURRENT_BANDS } from './units.js';
 import { loadShore, nearestShore, shoreData, riverWaterAt } from './shore.js';
 import { nearestCoastPoint } from './coast.js';
+import { buildClarityForecast, MAX_AHEAD_H } from './clarity-forecast.js';
 import { search as searchNames, loadPlaceIndex, placeIndex, nearestTown } from './search.js';
 import { fourChecks } from './checks.js';
 import { openSheet, closeSheet, setState as setSheetState, sheetState } from './sheet.js';
@@ -298,7 +299,8 @@ export function initMap() {
   // Zones that only ban the other activity are a thin dashed outline.
   zoneHalo = L.geoJSON(null, { interactive: false, style: zoneHaloStyle }).addTo(map);
   zoneLayer = L.geoJSON(null, { interactive: false, style: zoneStyle }).addTo(map);
-  map.on('zoomend', () => syncClarity(viewOn()));   // swap the clarity picture for the shoreline-cut version at zoom 11
+  map.on('zoomend', () => syncClarity(viewOn()));
+  onTimeChange(() => { if (viewOn().clarity) syncClarity(viewOn()); });   // clarity estimate follows the time bar   // swap the clarity picture for the shoreline-cut version at zoom 11
   map.on('zoomend', () => { if (zonesDrawn) { zoneHalo.setStyle(zoneHaloStyle); if (spearClean()) zoneLayer.setStyle(zoneStyle); } });
   zoneLabels = L.layerGroup().addTo(map);
   amenityLayer = L.layerGroup().addTo(map);
@@ -833,12 +835,16 @@ function clarityLegend(show) {
   if (!show || !state.clarity) return;
   const fine = state.clarity.fine;
   const d = new Date(fine?.newest || state.clarity.date), age = Math.max(0, Math.round((Date.now() - d) / 864e5));
-  const key = `${state.clarity.date}|${fine?.newest || ''}`;
+  const key = `${state.clarity.date}|${fine?.newest || ''}|${clarityT}|${clarityEstOn()}`;
   if (el.dataset.k === key) return;
   el.dataset.k = key;
   const when = `${d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' })}${age ? ` (${age} day${age === 1 ? '' : 's'} ago)` : ' (today)'}`;
   el.innerHTML = `<strong class="small">How far you can see underwater</strong><div class="hab-key">${CLARITY_BANDS.map(b => `<span><i style="background:${b.color};opacity:${b.alpha}"></i>${b.vis} · ${b.label.toLowerCase()}</span>`).join('')}</div>
-    <span class="small muted">${fine ? `Satellite ${when}. Squares ≈ 1 km. Fainter squares = filled in where cloud hid the water.` : `Satellite ${when}. Squares ≈ 4 km.`} Blank = no data. Swell and rain since then make it murkier.</span>`;
+    ${clarityT != null ? `<span class="small"><strong>Estimate for ${esc(fmtDateTime(clarityT))}</strong>: the satellite photo of ${when}, made murkier (or slowly clearer) by the forecast swell, onshore wind and rain since. A guess — the water can differ.</span>`
+      : `<span class="small">${clarityEstOn() ? 'Satellite photo (no forecast for this hour, or more than 3 days ahead).' : '<strong>Satellite photo only</strong>.'}</span>`}
+    <span class="small muted">${fine ? `Satellite ${when}. Squares ≈ 1 km. Fainter squares = filled in where cloud hid the water.` : `Satellite ${when}. Squares ≈ 4 km.`} Blank = no data.</span>
+    <button class="linkish small" data-clarity-mode>${clarityEstOn() ? 'Show the satellite photo only' : 'Show the estimate for the time-bar hour'}</button>`;
+  el.querySelector('[data-clarity-mode]')?.addEventListener('click', () => { store.set('clarityEst', !clarityEstOn()); syncClarity(viewOn()); });
 }
 
 function buildLegend() {
@@ -1004,6 +1010,17 @@ export function openGuide() {
 // nearest water square's value into squares the satellite called "land" (mixed beach/sea squares) — so the colour
 // reaches the beach instead of stopping up to ~1 km short of it.
 let clarityShore = null;
+// Estimate for the time-bar hour (clarity-forecast.js) — on by default; "satellite photo only" switches it off
+let clarityFc = null, clarityFcKey = '', clarityKdFn = null, clarityT = null, clarityRedrawTimer = null;
+const clarityEstOn = () => store.get('clarityEst', true);
+function clarityEstimateFor(t) {
+  const f = state.clarity?.fine;
+  if (!clarityEstOn() || !f?.idx?.length || !state.coast?.byId) return null;
+  const k = `${f.newest}|${state.coast.fetchedAt}|${state.coast.points?.length}`;
+  if (k !== clarityFcKey) { clarityFc = buildClarityForecast(state.coast, state.clarity); clarityFcKey = k; }
+  if (!clarityFc || t > Date.now() + MAX_AHEAD_H * 3600e3 || t < clarityFc.tPass - 3600e3) return null;
+  return n => clarityFc.kdAt(n, t);
+}
 function makeClarityShore(c) {
   const L = window.L, f = c.fine;
   if (!f?.idx?.length) return null;
@@ -1054,7 +1071,7 @@ function makeClarityShore(c) {
           const water = (sh && !sh.onLand) || (hit.river && riverWaterAt(ll.lat, ll.lng)) || (!sh && !hit.river && !hit.ext);
           if (!water) continue;
         }
-        const b = clarityBand(f.kd[hit.n]);
+        const b = clarityBand(clarityKdFn ? clarityKdFn(hit.n) : f.kd[hit.n]);
         ctx.globalAlpha = b.alpha * (fade[f.q?.[hit.n] ?? 0] ?? 1) * (hit.ext ? 0.9 : 1);
         ctx.fillStyle = b.color; ctx.fillRect(px, py, S, S);
       }
@@ -1065,22 +1082,31 @@ function makeClarityShore(c) {
 }
 
 function syncClarity(on) {
-  // satellite clarity picture (rebuilt when a new satellite day arrives); from zoom 11 the shoreline-cut version
+  // satellite clarity picture (rebuilt when a new satellite day arrives); from zoom 11 the shoreline-cut version;
+  // shifted to the time-bar hour by the forecast swell, wind and rain unless "satellite photo only" is picked
+  const tHour = Math.floor(selectedTime() / 3600e3) * 3600e3;
+  const kdFn = on.clarity && state.clarity ? clarityEstimateFor(tHour) : null;
+  const estKey = kdFn ? `est${tHour}` : 'photo';
+  clarityT = kdFn ? tHour : null;
   const zoomedIn = map.getZoom() >= 11 && state.clarity?.fine?.idx?.length && shoreData();
   if (on.clarity && state.clarity && !lite() && zoomedIn) {
     const ck = `${state.clarity.fine.newest}|${state.clarity.fine.idx.length}`;
-    if (clarityShore?._key !== ck) { clarityShore?.remove(); clarityShore = makeClarityShore(state.clarity); if (clarityShore) clarityShore._key = ck; }
+    if (clarityShore?._key !== ck) { clarityShore?.remove(); clarityKdFn = kdFn; clarityShore = makeClarityShore(state.clarity); if (clarityShore) { clarityShore._key = ck; clarityShore._est = estKey; } }
     if (clarityLayer && map.hasLayer(clarityLayer)) map.removeLayer(clarityLayer);
+    if (clarityShore && clarityShore._est !== estKey) {   // new hour on the time bar: repaint (short pause while dragging)
+      clarityKdFn = kdFn; clarityShore._est = estKey;
+      clearTimeout(clarityRedrawTimer); clarityRedrawTimer = setTimeout(() => clarityShore?.redraw(), 250);
+    }
     if (clarityShore && !map.hasLayer(clarityShore)) clarityShore.addTo(map);
     clarityLegend(true);
     return;
   }
   if (clarityShore && map.hasLayer(clarityShore)) map.removeLayer(clarityShore);
   if (on.clarity && state.clarity && !lite()) {
-    const ck = `${state.clarity.date}|${state.clarity.fine?.newest || ''}|${state.coast?.points?.length || 0}`;
+    const ck = `${state.clarity.date}|${state.clarity.fine?.newest || ''}|${state.coast?.points?.length || 0}|${estKey}`;
     if (clarityLayer?._key !== ck) {
       clarityLayer?.remove();
-      const im = clarityImage(state.clarity, state.coast?.points || []);
+      const im = clarityImage(state.clarity, state.coast?.points || [], 12, kdFn);
       clarityLayer = window.L.imageOverlay(im.url, im.bounds, { opacity: 1, pane: 'clarity', className: 'clarity-img', interactive: false, attribution: /NASA/.test(state.clarity?.dataset || '') ? 'Water clarity: NASA OB.DAAC (VIIRS Kd490)' : 'Water clarity: NOAA CoastWatch (VIIRS/OLCI Kd490)' });
       clarityLayer._key = ck;
     }

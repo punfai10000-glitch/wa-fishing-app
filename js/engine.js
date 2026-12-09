@@ -18,7 +18,7 @@ function sunFor(loc, t, sunFn) {
 
 
 // Prior-hours context for the visibility estimate (swell over last 24 h, rain over 48 h, onshore wind 12 h).
-function addVisibilityContext(hours, loc) {
+export function addVisibilityContext(hours, loc) {
   if (hours.__visFor === loc.id) return;
   hours.forEach((h, i) => {
     const prior = (n) => hours.slice(Math.max(0, i - n), i + 1);
