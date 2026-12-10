@@ -3,7 +3,7 @@
 // 2WD: tracks avoided; if the only way in is a sand/dirt 4WD track, the drive stops where it starts and you walk.
 // Road surfaces come from OpenStreetMap via Valhalla's trace_attributes (sealed / gravel / dirt-sand track).
 import { state } from './app.js';
-import { esc } from './ui.js';
+import { esc, comboKeys } from './ui.js';
 import * as store from './storage.js';
 import { openSheet, closeSheet } from './sheet.js';
 import { getMap } from './map.js';
@@ -162,6 +162,8 @@ export async function openDirections(dest) {
     if (!navigator.geolocation) return res(null);
     navigator.geolocation.getCurrentPosition(p => res([p.coords.latitude, p.coords.longitude]), () => res(null), { enableHighAccuracy: false, timeout: 10000, maximumAge: 120000 });
   });
+  const rtList = body.querySelector('.rt-res'); rtList.id = 'rt-res';
+  comboKeys(body.querySelector('#rt-q'), rtList, { onEscape: () => { body.querySelector('.rt-fromsearch').hidden = true; } });
   const showFromSearch = () => { body.querySelector('.rt-fromsearch').hidden = false; loadPlaceIndex(); setTimeout(() => body.querySelector('#rt-q')?.focus(), 50); };
   const start = async () => {
     from = await locate();

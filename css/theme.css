@@ -587,3 +587,6 @@ details[open] > .body, details[open] > div:not(.fish-head) { animation: fade-in 
 .sv-go { margin-left: auto; color: var(--ocean); font-weight: 700; }
 .sv.sv-none { padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
 .sv-no { font-weight: 700; }
+
+/* keyboard-highlighted search result */
+#search-results li button.active, .rt-pick.active { background: var(--accent-soft) !important; box-shadow: inset 3px 0 0 var(--accent); }

@@ -93,3 +93,26 @@ export function bestTimeText(ev, t = Date.now()) {
   if (t >= start && t < end) return `This is the best time in the next 24 h (about ${score})`;
   return `Best time in the next 24 h: <strong>${dayWord(start)} ${fmtHour(start)}–${fmtHour(end)}</strong> (about ${score})`;
 }
+
+// Keyboard for a search box with a results list: ↓ / Tab next, ↑ / Shift+Tab previous, Enter picks (the first if none
+// is highlighted), Esc closes. Focus stays in the box; the highlighted row is announced (aria-activedescendant).
+export function comboKeys(input, list, { onEscape } = {}) {
+  let idx = -1;
+  const rows = () => [...list.querySelectorAll('button')].filter(b => b.offsetParent !== null);
+  const mark = () => {
+    const r = rows();
+    r.forEach((b, i) => { b.id ||= `${list.id || 'cb'}-opt-${i}`; b.classList.toggle('active', i === idx); b.setAttribute('aria-selected', String(i === idx)); });
+    if (idx >= 0 && r[idx]) { input.setAttribute('aria-activedescendant', r[idx].id); r[idx].scrollIntoView({ block: 'nearest' }); }
+    else input.removeAttribute('aria-activedescendant');
+  };
+  new MutationObserver(() => { idx = -1; input.removeAttribute('aria-activedescendant'); }).observe(list, { childList: true });
+  input.setAttribute('role', 'combobox'); input.setAttribute('aria-autocomplete', 'list');
+  input.addEventListener('keydown', e => {
+    const open = !list.hidden && rows().length;
+    if (open && (e.key === 'ArrowDown' || (e.key === 'Tab' && !e.shiftKey))) { e.preventDefault(); idx = (idx + 1) % rows().length; mark(); }
+    else if (open && (e.key === 'ArrowUp' || (e.key === 'Tab' && e.shiftKey))) { e.preventDefault(); idx = idx <= 0 ? rows().length - 1 : idx - 1; mark(); }
+    else if (e.key === 'Enter' && open) { e.preventDefault(); (rows()[idx] || rows()[0])?.click(); }
+    else if (e.key === 'Escape') { onEscape?.(); }
+  });
+  list.addEventListener('mousemove', e => { const b = e.target.closest('button'); if (!b) return; const i = rows().indexOf(b); if (i !== idx) { idx = i; mark(); } });
+}

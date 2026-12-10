@@ -3,7 +3,7 @@ import { warningHTML, warningsAt } from './bomwarn.js';
 import { CONFIG, REGIONS, TYPE_LABELS } from './config.js';
 import { state, evalFor, visibleLocations, syncToggles, rerender } from './app.js';
 import * as store from './storage.js';
-import { esc, pill, windowText, confText, chanceIcon, blockPill, bestTimeText, scoreBadge } from './ui.js';
+import { esc, pill, windowText, confText, chanceIcon, blockPill, bestTimeText, scoreBadge, comboKeys } from './ui.js';
 import { band, BAND_LABEL } from './scoring/score.js';
 import { fmtDateTime } from './units.js';
 import { fmtWind, fmtHeight, fmtTemp } from './units.js';
@@ -1117,7 +1117,7 @@ function buildSearch() {
     clearTimeout(drawTimer); drawTimer = setTimeout(() => draw(q, [], q.length >= 3), 90);   // short pause: phones stay smooth while typing
     if (q.length >= 3) { const my = seq; timer = setTimeout(() => lookPlaces(input.value.trim(), my), 600); }
   });
-  input.addEventListener('keydown', e => { if (e.key === 'Enter') { const first = list.querySelector('button'); first?.click(); } if (e.key === 'Escape') { close(); input.blur(); } });
+  comboKeys(input, list, { onEscape: () => { close(); input.blur(); } });
   list.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
