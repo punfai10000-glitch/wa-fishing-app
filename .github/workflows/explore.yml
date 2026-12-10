@@ -1,0 +1,9 @@
+name: explore
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "== metadata (no key)"; curl -s -m 20 -D - -H "Origin: https://punfai10000-glitch.github.io" "https://maps.googleapis.com/maps/api/streetview/metadata?location=-31.95,115.86&radius=50&source=outdoor" | head -30
+          echo "== image (no key)"; curl -s -m 20 -o /dev/null -D - "https://maps.googleapis.com/maps/api/streetview?size=600x300&location=-31.95,115.86" | head -12
