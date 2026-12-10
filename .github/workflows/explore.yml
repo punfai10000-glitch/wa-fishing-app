@@ -1,0 +1,12 @@
+name: explore
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          B=https://services.ga.gov.au/gis/rest/services/Composite_Gazetteer_of_Australia/MapServer
+          echo "== layers"; curl -s -m 30 "$B/layers?f=json" | python3 -c "import json,sys;d=json.load(sys.stdin);[print(l['id'],l['name'],l.get('maxRecordCount'),[f['name'] for f in l.get('fields') or []]) for l in d.get('layers',[])]"
+          echo "== old man"; curl -s -m 30 "$B/0/query?f=json&where=upper(name)%20like%20%27%25OLD%20M%25%27%20and%20state_id%3D%27WA%27&outFields=*&returnGeometry=true&resultRecordCount=50" | head -c 3000; echo
+          echo "== cave"; curl -s -m 30 "$B/0/query?f=json&where=upper(name)%20like%20%27%25CAVE%25%27%20and%20state_id%3D%27WA%27&outFields=name,feature_code,state_id&returnGeometry=false&resultRecordCount=200" | head -c 3000; echo
+          echo "== count WA"; curl -s -m 30 "$B/0/query?f=json&where=state_id%3D%27WA%27&returnCountOnly=true"; echo
