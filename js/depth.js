@@ -117,6 +117,29 @@ export function depthText(d, seaLevel = null) {
   return `Depth: ${main}${tide} <span class="muted">(${d.coarse ? '≈ ' : ''}${d.source}, ${d.detail}. Waves and moving sand change this — check with your own eyes. Not for navigation.)</span>`;
 }
 
+// The same, as separate labelled rows (detail sections): Depth · Water now · Measured tide, each with a short
+// explanation underneath, and the safety line once at the end.
+export const dlRow = (k, v, n = '') => `<div class="dl-row"><dt>${k}</dt><dd><span class="dl-v">${v}</span>${n ? `<span class="dl-n">${n}</span>` : ''}</dd></div>`;
+export function depthRows(d, seaLevel = null, tc = null, label = 'Depth') {
+  const rows = [];
+  if (!d) rows.push(dlRow(label, 'Not available here'));
+  else if (d.coarse && d.range) rows.push(dlRow(label, `Roughly ${rangeTxt(d)}${d.likelyDeeper ? ', probably the deeper end' : ''}`, 'No detailed survey here. Estimated from the national 250 m depth grid, which mixes land and sea this close to shore.'));
+  else if (d.coarse && d.value > -0.5) rows.push(dlRow(label, 'No detailed survey — likely shallow', 'The national 250 m depth grid is too coarse for this spot.'));
+  else {
+    const v = d.value;
+    const main = v < -0.05 ? `About ${fmtLen(v)} deep` : v > 0.05 ? `Dry ground, about ${fmtLen(v)} above sea level` : 'Right at the water line';
+    rows.push(dlRow(label, main, `${v < -0.05 ? 'At mean sea level. ' : ''}${d.coarse ? 'Approximate — ' : ''}${d.source}, ${d.detail}.`));
+    const now = Number.isFinite(seaLevel) ? seaLevel - v : null;
+    if (now != null) rows.push(dlRow('Water now', now > 0.05 ? `About ${fmtLen(now)}` : 'Dry, or only a few cm', 'Depth plus the forecast tide at the chosen time.'));
+  }
+  if (tc && tc.ageH <= 6) {
+    const dir = tc.trend > 0.015 ? 'Rising' : tc.trend < -0.015 ? 'Falling' : 'About steady';
+    const off = !tc.usable ? '' : Math.abs(tc.offset) < 0.05 ? ' — matches the forecast' : ` — ${Math.round(Math.abs(tc.offset) * 100)} cm ${tc.offset > 0 ? 'higher' : 'lower'} than forecast`;
+    rows.push(dlRow('Measured tide', dir + off, `${tc.station} tide gauge, ${Math.round(tc.km)} km away.${!tc.usable ? ' It doesn\'t line up well with the forecast today, so depths use the forecast.' : Math.abs(tc.offset) >= 0.05 ? ' Water now includes this.' : ''}`));
+  }
+  return `<dl class="dl">${rows.join('')}</dl>${d ? '<p class="dl-foot">Waves and moving sand change the depth — look before you go in. Not for navigation.</p>' : ''}`;
+}
+
 // colour bands for the map layer (depth below datum, metres)
 export const DEPTH_BANDS = [[1, [198, 241, 245]], [2, [159, 227, 239]], [3, [115, 207, 230]], [5, [75, 179, 218]], [8, [46, 143, 200]], [12, [33, 105, 173]], [20, [27, 74, 138]], [Infinity, [20, 47, 98]]];
 export function bandColour(depth) {

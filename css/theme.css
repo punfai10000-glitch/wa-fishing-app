@@ -590,3 +590,15 @@ details[open] > .body, details[open] > div:not(.fish-head) { animation: fade-in 
 
 /* keyboard-highlighted search result */
 #search-results li button.active, .rt-pick.active { background: var(--accent-soft) !important; box-shadow: inset 3px 0 0 var(--accent); }
+
+/* detail sections: one fact per row — label left, value right, short explanation under the value */
+.dl { margin: 4px 0 6px; display: flex; flex-direction: column; }
+.dl-row { display: grid; grid-template-columns: minmax(96px, 34%) 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.dl-row:last-child { border-bottom: 0; }
+.dl dt { color: var(--muted); font-size: .84rem; font-weight: 600; }
+.dl dd { margin: 0; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.dl-v { font-size: .92rem; font-weight: 650; color: var(--text); }
+.dl-n { font-size: .78rem; color: var(--muted); line-height: 1.35; }
+.dl-h { margin: 16px 0 2px; font-size: .7rem; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.dl-foot { margin: 2px 0 6px; font-size: .78rem; color: var(--muted); }
+.dl-warn { margin: 8px 0; padding: 8px 10px; border-radius: 10px; background: var(--warn-bg); font-size: .86rem; }

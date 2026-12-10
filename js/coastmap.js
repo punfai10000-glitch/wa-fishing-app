@@ -2,7 +2,7 @@
 // tap-anywhere spot reports, measured buoy markers and the Windy animated view.
 import { warningHTML, warningsAt } from './bomwarn.js';
 import { openSheet } from './sheet.js';
-import { depthAt, depthText, depthShort } from './depth.js';
+import { depthAt, depthText, depthShort, depthRows, dlRow } from './depth.js';
 import { state, evalFor } from './app.js';
 import { viewOn as layerOn, refreshMap, openSpotSheet, setSheetRefresher } from './map.js';
 import { verdict, verdictHTML, hourStrip } from './verdict.js';
@@ -21,7 +21,7 @@ import { loadShore, shoreData, offshorePoint, nearestShore, riverWaterAt, estuar
 import { band, BAND_LABEL, visibilityEstimate } from './scoring/score.js';
 import { degToCompass, exposureOf } from './scoring/geo.js';
 import { esc, typeTag, chanceIcon, blockPill, currentLine, bestTimeText } from './ui.js';
-import { fmtWind, fmtHeight, fmtTemp, fmtDateTime, fmtAge , freshness, waveWords, fmtClock } from './units.js';
+import { fmtWind, fmtHeight, fmtTemp, fmtDateTime, fmtAge , freshness, waveWords, fmtClock, currentWords } from './units.js';
 
 let map, coastLayer, arrowLayer, buoyLayer, incidentLayer, bestLayer;
 let incidents = null;
@@ -494,7 +494,7 @@ async function onMapClick(latlng, title = 'Exact point') {
       lab.textContent = short.label;
     }
     const el = body.querySelector('#pop-depth'); if (!el) return;
-    el.innerHTML = depthText(d, sl) + (tc ? `<div class="muted">${esc(tideCheckText(tc))}</div>` : '');
+    el.innerHTML = depthRows(d, sl, tc);
   });
   fillDepth();
   // follow the time slider / play button
@@ -621,18 +621,33 @@ function tapHTML(loc, where, sh, exact) {
     ${hourStrip(ev, t)}
     <p class="glance-links"><button class="linkish" data-route-ll="${lat.toFixed(6)},${lng.toFixed(6)}" data-route-name="${esc(loc.name || where || 'this spot')}">Directions</button> · <a href="#/live/${encodeURIComponent(loc.id)}">Live summary →</a>${bomInVerdict ? ` · <a href="${esc(state.bomWarn?.link || 'https://www.bom.gov.au/wa/warnings/')}" target="_blank" rel="noopener">BOM warning ↗</a>` : ''}</p>
     <details class="more-detail">
-      <summary>More detail — depth, tide, current, measured buoy, rules, nearby</summary>
-      <span class="small muted">${lat.toFixed(5)}, ${lng.toFixed(5)} · ${t === Math.floor(Date.now() / HOUR) * HOUR ? 'Now' : fmtDateTime(t)}${loc.estuary ? '' : ` · water faces ${degToCompass(loc.facing)}`}</span>
-      <div class="small" id="pop-depth">Depth: checking…</div>
+      <summary>More detail — depth, tide, weather, rules, nearby</summary>
+      ${[rs, rp].flatMap(r => r?.blocks ?? []).filter(b => b.kind !== 'legal').map(b => `<p class="dl-warn">⚠ ${esc(b.reason)}</p>`).filter((v, i, a) => a.indexOf(v) === i).join('')}
+      ${(loc.safety_notes || []).filter(n => !/^Spearfishing is banned/.test(n)).map(n => `<p class="dl-warn">⚠ ${esc(n)}</p>`).join('')}
+      <h4 class="dl-h">This point</h4>
+      <dl class="dl">
+        ${dlRow('Time', t === Math.floor(Date.now() / HOUR) * HOUR ? 'Now' : esc(fmtDateTime(t)))}
+        ${loc.estuary ? '' : dlRow('Water faces', esc(degToCompass(loc.facing) || '—'), 'The direction you look out to sea from here.')}
+        ${dlRow('Position', `${lat.toFixed(5)}, ${lng.toFixed(5)}`)}
+      </dl>
+      <h4 class="dl-h">Depth &amp; tide</h4>
+      <div id="pop-depth"><p class="dl-foot">Checking the depth…</p></div>
+      <h4 class="dl-h">Weather &amp; sea</h4>
+      ${h ? `<dl class="dl">
+        ${dlRow('Wind', `${esc(degToCompass(h.wind_direction) ?? '')} ${fmtWind(h.wind_speed)}${h.wind_gust != null ? `, gusts ${fmtWind(h.wind_gust)}` : ''}`)}
+        ${dlRow('Waves', loc.estuary ? 'Sheltered — no ocean swell' : `${fmtHeight(h.wave_height)}${h.wave_period != null ? ` every ${Math.round(h.wave_period)} s` : ''}`, loc.estuary ? '' : 'Forecast about 1 km out to sea in front of this point.')}
+        ${dlRow('Tide', h.tide_rate == null ? 'Unknown' : h.tide_rate > 0.005 ? 'Rising' : h.tide_rate < -0.005 ? 'Falling' : 'Slack (turning)', 'Forecast.')}
+        ${h.sst != null ? dlRow('Sea temperature', fmtTemp(h.sst)) : ''}
+        ${!loc.estuary && h.current_speed != null ? (w => dlRow('Current', `<span class="cur-${w.key}">${w.label}</span>, ${h.current_speed.toFixed(1)} km/h${h.current_direction != null ? ` towards ${degToCompass(h.current_direction)}` : ''}`, `${esc(w.note.charAt(0).toUpperCase() + w.note.slice(1))}.<br>Forecast on an 8 km grid — the drift offshore, not rips at the beach.`))(currentWords(h.current_speed)) : ''}
+        ${dlRow('Underwater visibility', vis ? esc(vis.label) : 'Unknown', vis?.sat ? 'From satellite.' : 'Estimate from swell, wind and rain — not measured.')}
+        ${dlRow('Moon', `${moonName(moon.phase)}, ${Math.round(moon.fraction * 100)}% lit`)}
+        ${buoy && !loc.estuary ? dlRow('Measured waves', `${fmtHeight(buoy.b.hs)}${buoy.b.tp != null ? ` every ${Math.round(buoy.b.tp)} s` : ''}`, `${esc(buoy.b.site)} wave buoy, ${buoy.d.toFixed(0)} km away — reading ${fmtAge(Date.parse(buoy.b.time))}.`) : ''}
+      </dl>
+      <p class="dl-foot">${exact ? (loc.estuary ? 'Wind forecast for this exact point; tide from the nearest ocean point.' : 'Forecast for this exact point.') : 'Loading the forecast for this exact point — showing the nearest coast area for now.'}</p>` : '<p class="dl-foot">Forecast loading…</p>'}
+      <h4 class="dl-h">Rules</h4>
       <div style="margin:4px 0">${legalHTML(legal)}</div>
-      ${[rs, rp].flatMap(r => r?.blocks ?? []).filter(b => b.kind !== 'legal').map(b => `<div class="small warn-text">⚠ ${esc(b.reason)}</div>`).filter((v, i, a) => a.indexOf(v) === i).join('')}
-      ${h ? `<div class="small">Wind ${degToCompass(h.wind_direction) ?? ''} ${fmtWind(h.wind_speed)}${h.wind_gust != null ? ` (gusts ${fmtWind(h.wind_gust)})` : ''} · ${loc.estuary ? 'Sheltered water (no ocean swell)' : `Waves ${fmtHeight(h.wave_height)}${h.wave_period != null ? ` @ ${Math.round(h.wave_period)} s` : ''}`} · Tide ${h.tide_rate == null ? 'unknown' : h.tide_rate > 0.005 ? 'rising' : h.tide_rate < -0.005 ? 'falling' : 'slack'} · Sea ${fmtTemp(h.sst)}</div>
-        ${!loc.estuary ? currentLine(h) : ''}
-        <div class="small">Visibility: ${vis ? vis.label : 'unknown'} ${vis?.sat ? '' : '(estimate)'} · Moon ${moonName(moon.phase)} (${Math.round(moon.fraction * 100)}%)</div>
-        <div class="small muted">${exact ? (loc.estuary ? 'Wind forecast for this exact point; tide from the nearest ocean point.' : 'Forecast for this exact point (waves read ~1 km out to sea in front of it).') : 'Loading the forecast for this exact point… showing the nearest coast area for now.'}</div>` : '<div class="small muted">Forecast loading…</div>'}
-      ${buoy && !loc.estuary ? `<div class="small" style="margin-top:4px"><strong>Measured:</strong> ${esc(buoy.b.site)} buoy ${buoy.d.toFixed(0)} km away — ${fmtHeight(buoy.b.hs)}${buoy.b.tp != null ? ` @ ${Math.round(buoy.b.tp)} s` : ''}, ${fmtAge(Date.parse(buoy.b.time))}</div>` : ''}
-      ${(loc.safety_notes || []).filter(n => !/^Spearfishing is banned/.test(n)).map(n => `<div class="small">⚠ ${esc(n)}</div>`).join('')}
-      <div class="small" id="pop-nearby" style="margin-top:4px">Nearby: loading…</div>
+      <h4 class="dl-h">Nearby</h4>
+      <div class="small" id="pop-nearby">Loading…</div>
       <h3 class="sheet-h3">Nearest fishing spots</h3>${spotsListHTML(spotsNear(lat, lng, 15, 4))}
       <p class="small muted" style="margin:6px 0 0">Not a checked fishing spot — check access, cliffs and private land before you go.</p>
     </details>`;

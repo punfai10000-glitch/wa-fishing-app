@@ -26,7 +26,7 @@ import { renderLocation } from './views/location.js';
 import { likelyTargets, targetsData, LEVEL_LABEL } from './targets.js';
 import { legalStatus, legalHTML } from './zones.js';
 import { openWindy, placeReport } from './coastmap.js';
-import { makeDepthLayer, loadDepthIndex, depthAt, depthText, DEPTH_BANDS } from './depth.js';
+import { makeDepthLayer, loadDepthIndex, depthAt, depthText, depthRows, DEPTH_BANDS } from './depth.js';
 import { offshorePoint } from './shore.js';
 
 let openWater = () => false, S2, OPEN_KM;
@@ -718,8 +718,7 @@ export function openSpotSheet(loc) {
   depthAt(off.lat, off.lng).then(d => {
     const el = body.querySelector('#spot-depth'); if (!el) return;
     const tc = measuredTide(lat, lng), sl = p0.hr?.hour?.sea_level;
-    el.innerHTML = depthText(d, sl != null && tc && tc.ageH < 6 && Math.abs(tc.offset) >= 0.05 ? sl + tc.offset : sl).replace('Depth:', loc.estuary ? 'Depth here:' : 'Depth ~60 m out:')
-      + (tc ? `<div class="muted">${esc(tideCheckText(tc))}</div>` : '');
+    el.innerHTML = depthRows(d, sl != null && tc && tc.ageH < 6 && Math.abs(tc.offset) >= 0.05 ? sl + tc.offset : sl, tc, loc.estuary ? 'Depth here' : 'Depth 60 m out');
   });
   markSelected();
   // keep the chosen spot visible above the sheet without changing the zoom
