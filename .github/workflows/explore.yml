@@ -1,14 +1,21 @@
 name: explore
 on: workflow_dispatch
+permissions:
+  contents: write
 jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
       - run: |
-          B=https://services.ga.gov.au/gis/rest/services/Composite_Gazetteer_of_Australia/MapServer/0/query
-          q() { curl -s -m 60 -G "$B" --data-urlencode "f=json" --data-urlencode "where=$1" --data-urlencode "outFields=name,feature,category,authority,latitude,longitude" --data-urlencode "returnGeometry=false" --data-urlencode "resultRecordCount=${2:-30}"; echo; }
-          echo "== old man"; q "authority='WA' AND UPPER(name) LIKE '%OLD M%'"
-          echo "== cave"; q "authority='WA' AND UPPER(name) LIKE '%CAVE%'" 60
-          echo "== sample"; q "authority='WA'" 5
-          echo "== count"; curl -s -m 60 -G "$B" --data-urlencode "f=json" --data-urlencode "where=authority='WA' AND latitude < -28 AND longitude < 124" --data-urlencode "returnCountOnly=true"; echo
-          echo "== features"; curl -s -m 90 -G "$B" --data-urlencode "f=json" --data-urlencode "where=authority='WA' AND latitude < -28 AND longitude < 124" --data-urlencode "outFields=feature" --data-urlencode "returnDistinctValues=true" --data-urlencode "returnGeometry=false" | head -c 4000; echo
+          python pipeline/fetch_gazetteer.py
+          python3 -c "
+          import json,re; d=json.load(open('data/places.json')); print(d['kinds'])
+          for p in d['places']:
+              if re.search(r'old m|cave|men', p[0], re.I) and p[1] >= 16: print(p)
+          " | head -80
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/places.json; git diff --cached --quiet && exit 0
+          git commit -m "Place names: add official WA coastal names from the national gazetteer"; git pull --rebase -X theirs origin main; git push
