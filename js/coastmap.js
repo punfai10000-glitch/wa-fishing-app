@@ -638,7 +638,7 @@ function tapHTML(loc, where, sh, exact) {
         ${dlRow('Waves', loc.estuary ? 'Sheltered — no ocean swell' : `${fmtHeight(h.wave_height)}${h.wave_period != null ? ` every ${Math.round(h.wave_period)} s` : ''}`, loc.estuary ? '' : 'Forecast about 1 km out to sea in front of this point.')}
         ${dlRow('Tide', h.tide_rate == null ? 'Unknown' : h.tide_rate > 0.005 ? 'Rising' : h.tide_rate < -0.005 ? 'Falling' : 'Slack (turning)', 'Forecast.')}
         ${h.sst != null ? dlRow('Sea temperature', fmtTemp(h.sst)) : ''}
-        ${!loc.estuary && h.current_speed != null ? (w => dlRow('Current', `<span class="cur-${w.key}">${w.label}</span>, ${h.current_speed.toFixed(1)} km/h${h.current_direction != null ? ` towards ${degToCompass(h.current_direction)}` : ''}`, `${esc(w.note.charAt(0).toUpperCase() + w.note.slice(1))}.<br>Forecast on an 8 km grid — the drift offshore, not rips at the beach.`))(currentWords(h.current_speed)) : ''}
+        ${!loc.estuary && h.current_speed != null ? (w => dlRow('Current', `<span class="cur-${w.key}">${w.label}</span>, ${h.current_speed.toFixed(1)} km/h${h.current_direction != null ? ` towards ${degToCompass(h.current_direction)}` : ''}`, `${esc(w.note.charAt(0).toUpperCase() + w.note.slice(1))}.<br>Forecast on an 8 km grid — the drift further out to sea, not rips at the beach.`))(currentWords(h.current_speed)) : ''}
         ${dlRow('Underwater visibility', vis ? esc(vis.label) : 'Unknown', vis?.sat ? 'From satellite.' : 'Estimate from swell, wind and rain — not measured.')}
         ${dlRow('Moon', `${moonName(moon.phase)}, ${Math.round(moon.fraction * 100)}% lit`)}
         ${buoy && !loc.estuary ? dlRow('Measured waves', `${fmtHeight(buoy.b.hs)}${buoy.b.tp != null ? ` every ${Math.round(buoy.b.tp)} s` : ''}`, `${esc(buoy.b.site)} wave buoy, ${buoy.d.toFixed(0)} km away — reading ${fmtAge(Date.parse(buoy.b.time))}.`) : ''}
@@ -673,6 +673,10 @@ const dayWordShort = (x, t) => new Date(x + 8 * 3600e3).getUTCDate() === new Dat
 // The 5-line answer for beginners: plain words, one line per thing that matters. Numbers stay in "More detail".
 function glanceHTML(loc, h, vis, legal, ev, t, rs, rp, pillFor) {
   const rows = [];
+  const nowH = Math.floor(Date.now() / HOUR) * HOUR;
+  rows.push(['🕐', 'Showing', `<strong>${t === nowH ? 'Now' : esc(fmtDateTime(t))}</strong>
+    <span class="t-step" role="group" aria-label="Change the time"><button class="t-btn" data-tstep="-1" ${t <= nowH ? 'disabled' : ''} aria-label="One hour earlier">‹ 1 h</button>${t !== nowH ? '<button class="t-btn" data-tstep="now">Now</button>' : ''}<button class="t-btn" data-tstep="1" aria-label="One hour later">1 h ›</button>${ev?.best && !(t >= ev.best.start && t < ev.best.end) ? `<button class="t-btn best" data-tjump="${ev.best.start}">Best time</button>` : ''}</span>
+    <br><span class="small muted">The whole card is for this time.</span>`]);
   rows.push(['🎣', 'Scores', `<span class="glance-pills">Shore ${pillFor(rs)} Spear ${pillFor(rp)}</span>`]);
   if (h) {
     const exp = exposureOf(h.wind_direction, loc.exposure);
@@ -691,12 +695,16 @@ function glanceHTML(loc, h, vis, legal, ev, t, rs, rp, pillFor) {
       const wh = h.wave_height ?? h.swell_height, per = h.wave_period ?? h.swell_period;
       rows.push(['🌊', 'Waves', wh == null ? 'No forecast' : `${fmtHeight(wh)} — ${waveWords(wh)}${per != null && per >= 12 ? ' · <strong>long swell: surges further up the beach and rocks than it looks</strong>' : ''}`]);
     } else rows.push(['🌊', 'Waves', 'Sheltered river/estuary water — no ocean swell']);
+    if (!loc.estuary) {
+      const w = currentWords(h.current_speed);
+      rows.push(['🧭', 'Current', !w ? 'No forecast' : `<span class="cur-${w.key}">${w.label}</span>, ${h.current_speed.toFixed(1)} km/h${h.current_direction != null ? ` towards ${degToCompass(h.current_direction)}` : ''} — ${esc(w.note)}<br><span class="small muted">Forecast drift further out to sea (8 km grid) — not rips at the beach.</span>`]);
+    }
   }
   const tides = tideTurns(ev, t);
   if (tides.length) rows.push(['🌗', 'Tide', `${h?.tide_rate == null ? '' : h.tide_rate > 0.005 ? 'Rising · ' : h.tide_rate < -0.005 ? 'Falling · ' : 'Slack · '}${tides.slice(0, 2).map(x => `${x.high ? 'high' : 'low'} ${dayWordShort(x.t, t)}${fmtClock(x.t)}`).join(', ')}<br><span class="small muted">From the tide model, timed against the official AHO tables — about ±30 min</span>`]);
   rows.push(['📏', 'Depth', '<span class="glance-depth">checking…</span>']);
   rows.push(['👁', 'Water', vis ? `${vis.score >= 70 ? 'Clear' : vis.score >= 45 ? 'Average' : 'Murky'}${vis.sat ? ` — satellite: ${vis.sat.band.vis} visibility` : ' (estimate)'}` : 'Unknown']);
-  rows.push(['🕐', 'Best time', bestTimeText(ev, t).replace('Best time in the next 24 h: ', '') || '—']);
+  rows.push(['⭐', 'Best time', (bestTimeText(ev, t).replace('Best time in the next 24 h: ', '') || '—') + (ev?.best && !(t >= ev.best.start && t < ev.best.end) ? ` <button class="linkish small" data-tjump="${ev.best.start}">Show it</button>` : '')]);
   const extra = legal.zones?.filter(z => z.active && /✗/.test((z.details || []).join(' ')) || z.type === 'species' && z.active).length || 0;
   rows.push(['⚖️', 'Rules', legal.state === 'blocked' ? `<strong>Not allowed here</strong>` : legal.state === 'unchecked' ? 'Not checked — see the official rules'
     : `${legal.allow.shore ? 'Fishing ✓' : 'Fishing ✗'} · ${legal.allow.spear ? 'Spear ✓' : 'Spear ✗'}${extra ? ` · ${extra} extra rule${extra > 1 ? 's' : ''} (see More detail)` : ''}${legal.unverified ? ' · <strong>check the zone map</strong>' : ''}`]);

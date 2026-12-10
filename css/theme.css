@@ -602,3 +602,9 @@ details[open] > .body, details[open] > div:not(.fish-head) { animation: fade-in 
 .dl-h { margin: 16px 0 2px; font-size: .7rem; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
 .dl-foot { margin: 2px 0 6px; font-size: .78rem; color: var(--muted); }
 .dl-warn { margin: 8px 0; padding: 8px 10px; border-radius: 10px; background: var(--warn-bg); font-size: .86rem; }
+
+/* time controls inside a card */
+.t-step { display: inline-flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; vertical-align: middle; }
+.t-btn { min-height: 32px; padding: 0 11px; border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--surface); color: var(--text); font: 650 .8rem/1 var(--font); cursor: pointer; }
+.t-btn.best { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.t-btn:disabled { opacity: .4; cursor: default; }

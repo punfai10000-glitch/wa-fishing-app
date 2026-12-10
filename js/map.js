@@ -375,6 +375,13 @@ function buildControls() {
   });
   document.getElementById('layers-btn').addEventListener('click', openLayersSheet);
   document.getElementById('top-chip')?.addEventListener('click', openTopSheet);
+  // time buttons inside cards (‹ 1 h · Now · 1 h › · Best time): move the same time bar the map uses
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-tstep], [data-tjump]'); if (!b || b.disabled) return;
+    const now = Math.floor(Date.now() / 3600e3) * 3600e3, cur = selectedTime();
+    const t = b.dataset.tjump ? +b.dataset.tjump : b.dataset.tstep === 'now' ? now : cur + (+b.dataset.tstep) * 3600e3;
+    setSelectedTime(Math.max(now, t));
+  });
   // any "Directions" button elsewhere (tap report, Pipis, Live): data-route-ll="lat,lng" data-route-name="…"
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-route-ll]'); if (!b) return;
