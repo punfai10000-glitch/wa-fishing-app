@@ -77,7 +77,7 @@ export function renderKey(view) {
       ${row('<span class="sp-dot st-care" style="display:inline-block"></span>', 'Amber dot', 'Check the rules first — a marina or boat harbour, or a council beach whose rules aren\'t checked yet.')}
       ${row('<span class="sp-dot st-ban" style="display:inline-block"></span>', 'Red dot', 'No spearfishing (sanctuary, no-spear zone, council ban, no-swimming area).')}
       ${row('<span class="sp-dot st-ok dim" style="display:inline-block"></span>', 'Faded dot', 'Allowed, but not safe or too dark at the chosen time.')}
-      ${row('<span class="sp-cluster st-ok" style="display:inline-grid">4</span>', 'Number bubble', 'Several spots close together — colour of the best one. Tap to zoom in.')}
+      ${row('<span class="sp-group"><i class="st-ok"></i>4 spots</span>', '“4 spots” bubble (Spearfishing, zoomed out)', 'That many spots close together. The dot is the best one in the group: green allowed, orange check the rules, red not allowed. Tap to zoom in and see each spot.')}
       ${row('<span style="display:inline-block;width:28px;height:12px;background:rgba(255,59,48,.12);border:1.5px solid #ff3b30"></span>', 'Light red area', 'No spearfishing. Small zones and marinas appear when you zoom in close.')}
       <p class="small">Spots · Zones · Wind &amp; current (under the Spear button) switch the dots, the zones and the wind and current animation on or off. (The Weather button next to Spear is a different, full weather map.)</p></div>
         <div class="card"><h2>Score now vs best time</h2>

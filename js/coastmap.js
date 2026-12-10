@@ -329,7 +329,7 @@ export function refreshCoastMap() {
       // and report a different point)
       const lbl = act === 'spear' ? 'Best for spearfishing' : 'Best for fishing';
       L.marker([p.geometry.coordinates[1], p.geometry.coordinates[0]], { keyboard: true, zIndexOffset: 1500 - i, title: `No. ${i + 1} ${lbl.toLowerCase()} at the chosen time (${r.score})`,
-        icon: L.divIcon({ className: 'best-pin best-star', html: `<span><i>★</i><b>${i + 1}</b></span>`, iconSize: [34, 34], iconAnchor: [17, 38] }) })
+        icon: L.divIcon({ className: 'best-pin best-star', html: `<span><i>★</i><b>${i + 1}</b></span>`, iconSize: [34, 34], iconAnchor: [17, 50] }) })
         .on('click', () => openBestSheet(p, r)).addTo(bestLayer);
     });
   }

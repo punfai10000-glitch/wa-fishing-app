@@ -904,10 +904,11 @@ export function refreshMap() {
     const ll = map.containerPointToLatLng([c.items.reduce((a, i) => a + i.pt.x, 0) / n, c.items.reduce((a, i) => a + i.pt.y, 0) / n]);
     const counts = ['ok', 'care', 'ban'].map(s => c.items.filter(i => i.st === s).length);
     const m = L.marker(ll, { keyboard: true, zIndexOffset: 1000, title: `${n} spots: ${counts[0]} allowed, ${counts[1]} check rules, ${counts[2]} not allowed — tap to zoom in`,
-      icon: L.divIcon({ className: 'mk-wrap', html: `<div class="sp-cluster st-${best}" aria-hidden="true">${n}</div>`, iconSize: [30, 30], iconAnchor: [15, 15] }) });
+      // a group, not a score or a rank: "3 spots" with a dot in the best colour in the group
+      icon: L.divIcon({ className: 'mk-wrap', html: `<div class="sp-group" aria-hidden="true"><i class="st-${best}"></i>${n} spots</div>`, iconSize: [74, 26], iconAnchor: [37, 13] }) });
     m.on('click', () => map.flyTo(ll, Math.min(zoom + 2, 13), { duration: 0.6 }));
     markerLayer.addLayer(m);
-    pinsLL.push([ll.lat, ll.lng, 30, false]);
+    pinsLL.push([ll.lat, ll.lng, 40, false]);
   }
   zoneLabels.clearLayers();
   const zkey = on.zones && state.data?.zones?.features?.length ? state.data.zones : null;

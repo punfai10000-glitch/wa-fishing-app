@@ -573,3 +573,9 @@ details[open] > .body, details[open] > div:not(.fish-head) { animation: fade-in 
 .rt-start { background: #fff; color: #1f6a8e; border: 3px solid #1f6a8e; }
 .rt-park { background: #1f6a8e; color: #fff; border: 2px solid #fff; }
 .rt-end { background: #fff; border: 2px solid #2f6a4f; font-size: 14px; }
+
+/* spear, zoomed out: groups of spots read as "3 spots", never as a score or a rank */
+.sp-group { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px 0 7px; border-radius: 13px; background: rgba(16, 21, 19, .86); color: #fff;
+  font: 700 12px/1 var(--font); white-space: nowrap; box-shadow: 0 1px 5px rgba(0, 0, 0, .5); border: 1.5px solid rgba(255, 255, 255, .85); cursor: pointer; }
+.sp-group i { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid #fff; }
+.sp-group i.st-ok { background: #30d158; } .sp-group i.st-care { background: #f5a524; } .sp-group i.st-ban { background: #ff3b30; }
