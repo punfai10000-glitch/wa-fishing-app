@@ -579,3 +579,11 @@ details[open] > .body, details[open] > div:not(.fish-head) { animation: fade-in 
   font: 700 12px/1 var(--font); white-space: nowrap; box-shadow: 0 1px 5px rgba(0, 0, 0, .5); border: 1.5px solid rgba(255, 255, 255, .85); cursor: pointer; }
 .sp-group i { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid #fff; }
 .sp-group i.st-ok { background: #30d158; } .sp-group i.st-care { background: #f5a524; } .sp-group i.st-ban { background: #ff3b30; }
+
+/* street view card (tap on land) */
+.sv { display: block; margin: 10px 0 12px; border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); text-decoration: none; position: relative; }
+.sv img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; background: var(--surface-3); }
+.sv-cap { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 8px 12px; font-size: .82rem; }
+.sv-go { margin-left: auto; color: var(--ocean); font-weight: 700; }
+.sv.sv-none { padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.sv-no { font-weight: 700; }

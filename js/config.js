@@ -1,5 +1,7 @@
 // App configuration. Safe to commit — contains NO secrets.
 export const CONFIG = {
+  // Google Street View (Static API) browser key, locked to the app's web address in Google Cloud. Empty = off.
+  streetViewKey: '',
   // Esri World Imagery via a free ArcGIS Location Platform account.
   // Paste a REFERRER-RESTRICTED public API key here (locked to your GitHub Pages domain).
   // Leave empty to fall back to the OpenStreetMap standard map.

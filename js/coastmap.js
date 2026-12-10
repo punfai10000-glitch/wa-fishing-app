@@ -14,6 +14,7 @@ import { nearestBuoy, nearestStation } from './buoys.js';
 import { loadPointConditions } from './data.js';
 import { legalStatus, legalHTML, bannedAt } from './zones.js';
 import { boxes } from './declutter.js';
+import { fill as fillStreetView } from './streetview.js';
 import { initFlow, setFlowData, flowPausedByDevice, motionState, setPlayMotion } from './flow.js';
 import { inlandWaterAt, lakeForecast, lakeHTML } from './lakes.js';
 import { loadShore, shoreData, offshorePoint, nearestShore, riverWaterAt, estuaryNotes, placeIncident } from './shore.js';
@@ -576,6 +577,7 @@ function landReport(lat, lng, name, sh0) {
   const list = spotsNear(lat, lng);
   const body = openSheet(`
     <div class="verdict v-na"><strong>🏜 On dry land — no fishing score here</strong><br><span class="small">${sh ? `The sea is about <strong>${fmtDist(sh.km)}</strong> away${coast?.p?.near ? ` (nearest coast near ${esc(coast.p.near)})` : ''}.` : 'This is a long way from the coast.'} Scores are only given on the shore, in the sea and in estuaries. Tap a lake or dam itself for its weather and freshwater rules.</span></div>
+    <div id="pop-sv"></div>
     <h3 class="sheet-h3">Fishing spots near here</h3>
     ${spotsListHTML(list)}
     ${sh ? `<button class="btn" data-act="coast" style="margin:6px 0">Show the report for the nearest beach</button>` : ''}
@@ -590,6 +592,7 @@ function landReport(lat, lng, name, sh0) {
     }
   });
   fillNearby(body, [lng, lat]);
+  fillStreetView(body, lat, lng);
 }
 
 function fmtDist(km) { return km < 1 ? `${Math.max(10, Math.round(km * 1000 / 10) * 10)} m` : `${km.toFixed(1)} km`; }
