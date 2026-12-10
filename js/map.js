@@ -383,22 +383,6 @@ function buildControls() {
     if (!(location.hash || '#/map').startsWith('#/map')) location.hash = '#/map';
     setTimeout(() => import('./directions.js').then(m => m.openDirections({ lat, lng, name: b.dataset.routeName || 'here' })), 150);
   });
-  // Spear quick switches: Spots · Zones · Wind & current (the animation; 'Weather' is the separate map view)
-  document.getElementById('spear-pills')?.addEventListener('click', e => {
-    const b = e.target.closest('[data-pill]'); if (!b) return;
-    const on = layerOn(), k = b.dataset.pill;
-    if (k === 'weather') { const v = !(on.windFlow || on.currentFlow); store.set('layers', { ...on, windFlow: v, currentFlow: v }); }
-    else store.set('layers', { ...on, [k]: !on[k] });
-    applyLayers(); refreshMap();
-  });
-}
-function syncPills(on) {
-  const bar = document.getElementById('spear-pills'); if (!bar) return;
-  bar.hidden = !spearClean();
-  for (const b of bar.querySelectorAll('[data-pill]')) {
-    const k = b.dataset.pill, v = k === 'weather' ? !!(on.windFlow || on.currentFlow) : !!on[k];
-    b.setAttribute('aria-pressed', String(v));
-  }
 }
 
 // ---- LAYERS panel: big labelled tiles for the common choices, the full list (every layer) under "All layers" ----------
@@ -811,7 +795,6 @@ export function refreshMap() {
   const L = window.L;
   const on = viewOn();
   updateLegend(on);
-  syncPills(on);
   syncClarity(on);
   if (lastView !== (state.mapView || 'spots')) { lastView = state.mapView || 'spots'; renderAmenities(); }
   markerLayer.clearLayers();

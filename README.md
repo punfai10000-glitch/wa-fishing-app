@@ -58,7 +58,7 @@ If a job fails, open it in the Actions tab, copy the red error lines and send th
 ## Live data: measured wave buoys + BOM weather stations (free, hourly)
 `.github/workflows/live-data.yml` runs twice an hour (GitHub often delays scheduled runs) and fetches buoys, BOM weather stations, tide gauges, satellite water clarity and the coast forecast. It reads the latest DoT buoy readings from AODN and force-pushes a single small `buoys.json` to a branch called `live-data`, so the repo history doesn't grow. The app reads it from `raw.githubusercontent.com/<owner>/<repo>/live-data/buoys.json`. Set `GITHUB_REPO` in `js/config.js` if you rename the repo.
 
-To start it: **Actions → Live data (measured buoys) → Run workflow**. If it fails, open the run log and send it to Claude. The script was tested on sample files but not yet against the live AODN server.
+To start it: **Actions → Live data (measured buoys) → Run workflow**. If it fails, open the run log and send it to Claude. It has been running against the live AODN server since Dec 2026 (7 buoys). Note: AODN publishes buoy readings with a delay of a few hours up to about a day, so the app only uses a reading as "measured now" when it is under 3 hours old; older readings are shown as old (and the buoy layer is off by default).
 
 ## Update facilities: shops, servos, toilets (free, weekly)
 The app never queries OpenStreetMap from people's phones, because that would break the Overpass usage policy. Instead, a GitHub Action downloads the data once a week into `data/amenities.geojson`.
