@@ -10,8 +10,8 @@ const opts = (name, list, cur) => list.map(([v, l]) => `<label class="opt"><inpu
 const localInput = t => new Date(t + 8 * HOUR).toISOString().slice(0, 16);
 
 // what the app said for that spot and hour (stored with the trip so we can compare later)
-function predicted(locId, t, activity) {
-  const loc = [...state.data.locations, ...(state.osmSpots || [])].find(l => l.id === locId);
+function predicted(locId, t, activity, pointLoc = null) {
+  const loc = pointLoc || [...state.data.locations, ...(state.osmSpots || [])].find(l => l.id === locId);
   if (!loc) return null;
   const ev = evalFor(loc, activity);
   const h = ev?.hourly?.find(x => x.t === Math.floor(t / HOUR) * HOUR);
@@ -24,6 +24,9 @@ export async function renderDiary(view) {
   // pipi beaches (stable ids) so a pipi check can be logged against the beach the Pipis page shows
   const pipiBeaches = await import('./pipis.js').then(m => m.loadPipis()).then(p => p.beaches.map(b => ({ id: b.id, name: `🐚 ${b.name} (pipi beach)` }))).catch(() => []);
   const spots = [...state.data.locations, ...(state.osmSpots || []), ...pipiBeaches].slice().sort((a, b) => a.name.localeCompare(b.name));
+  // a point tapped on the map ("Log what you see here"): goes first, keeps its exact coordinates
+  const pt = d.point ? { id: `pt:${d.point.lat.toFixed(5)},${d.point.lng.toFixed(5)}`, name: `📍 ${d.point.name}`, lat: d.point.lat, lng: d.point.lng, tapLoc: d.point.loc } : null;
+  if (pt) { spots.unshift(pt); d.loc = pt.id; }
   const sp = state.data.species.species.slice().sort((a, b) => a.name.localeCompare(b.name));
   const t0 = d.t || Math.floor(Date.now() / HOUR) * HOUR;
   view.innerHTML = `
@@ -31,7 +34,7 @@ export async function renderDiary(view) {
       <h1>📓 Fishing diary</h1>
       <p class="small muted">Saved only on this phone. Each entry keeps what the app predicted, next to what it was really like — over time that shows how far to trust it at your spots.</p>
       <form id="trip" class="card diary-form">
-        <h2>Log a trip</h2>
+        <h2>${pt ? 'Log what you see here' : 'Log a trip'}</h2>${pt ? `<p class="small muted">At the exact point you tapped (${pt.lat.toFixed(4)}, ${pt.lng.toFixed(4)}). Fill in only what you noticed.</p>` : ''}
         <label>Where <select name="loc" required><option value="">Choose a spot…</option>${spots.map(l => `<option value="${esc(l.id)}" ${l.id === (d.loc || state.selectedId) ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select></label>
         <label>When <input type="datetime-local" name="t" value="${localInput(t0)}"></label>
         <div class="optrow"><span>Activity</span>${opts('act', [['shore', '🎣 Line fishing'], ['spear', '🔱 Spearfishing']], d.act || state.activity)}</div>
@@ -46,7 +49,7 @@ export async function renderDiary(view) {
         </div>
         <div class="optrow"><span>Kept or released</span>${opts('kept', [['kept', 'Kept'], ['released', 'Released'], ['mixed', 'Some of each']], '')}</div>
         <p class="small muted" id="d-pipi-hint" ${d.species === 'pipi' ? '' : 'hidden'}>🐚 Pipi check: put how many you found — <b>0 if none</b>. The Pipis page uses your newest check for this beach (beds move after storms).</p>
-        <label>Notes <textarea name="notes" rows="2" placeholder="Bait, rig, tide, anything worth remembering">${esc(d.notes || '')}</textarea></label>
+        <label>Notes / what you saw <textarea name="notes" rows="3" placeholder="What you saw: water depth where you stood, swell on the reef, abalone, sea lions, sharks, bait, tide…">${esc(d.notes || '')}</textarea></label>
         <label class="btn ghost" style="display:inline-block">📷 ${d.photo ? 'Change photo' : 'Add a photo'}<input type="file" name="photo" accept="image/*" capture="environment" hidden></label>
         <img id="d-prev" class="d-prev" ${d.photo ? `src="${d.photo}"` : 'hidden'} alt="Catch photo">
         <div class="row" style="gap:8px;margin-top:8px"><button class="btn" type="submit">Save trip</button></div>
@@ -70,9 +73,9 @@ export async function renderDiary(view) {
     const t = new Date(fd.get('t') + ':00+08:00').getTime();
     const act = fd.get('act') || 'shore';
     const loc = spots.find(l => l.id === fd.get('loc'));
-    await saveTrip({ t, loc: loc.id, locName: loc.name, act, waves: fd.get('waves'), wind: fd.get('wind'), clarity: fd.get('clarity'), result: fd.get('result'),
+    await saveTrip({ t, loc: loc.id, locName: loc.name, ...(loc.lat != null ? { lat: loc.lat, lng: loc.lng } : {}), act, waves: fd.get('waves'), wind: fd.get('wind'), clarity: fd.get('clarity'), result: fd.get('result'),
       species: fd.get('species'), count: fd.get('count') ? +fd.get('count') : null, length: fd.get('length') ? +fd.get('length') : null, kept: fd.get('kept'),
-      notes: fd.get('notes'), photo, predicted: predicted(loc.id, t, act), saved: Date.now() });
+      notes: fd.get('notes'), photo, predicted: predicted(loc.id, t, act, loc.tapLoc || null), saved: Date.now() });
     renderDiary(view);
   });
   view.querySelector('#d-export').addEventListener('click', () => exportTrips());

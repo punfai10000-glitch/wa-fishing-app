@@ -382,6 +382,14 @@ function buildControls() {
     const t = b.dataset.tjump ? +b.dataset.tjump : b.dataset.tstep === 'now' ? now : cur + (+b.dataset.tstep) * 3600e3;
     setSelectedTime(Math.max(now, t));
   });
+  // "Log what you see here" in a tap report: hand the exact point (and the chosen hour) to the diary
+  document.addEventListener('click', e => {
+    if (!e.target.closest('[data-log-here]')) return;
+    const r = document.querySelector('[data-route-ll]'), loc = state.tapLoc;
+    if (!r || !loc) return;
+    const [lat, lng] = r.dataset.routeLl.split(',').map(Number);
+    setDraft({ point: { lat, lng, name: r.dataset.routeName || 'Tapped point', loc }, act: state.activity, t: selectedTime() });
+  });
   // any "Directions" button elsewhere (tap report, Pipis, Live): data-route-ll="lat,lng" data-route-name="…"
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-route-ll]'); if (!b) return;

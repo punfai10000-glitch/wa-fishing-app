@@ -130,8 +130,7 @@ export function windGrid(pts, t) {
   const near = pts.map(p => ({ p, d: kmTo(c.lat, c.lng, p) })).sort((a, b) => a.d - b.d).slice(0, 6)
     .map(({ p }) => ({ p, h: hourAt(evalFor(p), t)?.hour })).filter(x => x.h?.wind_speed != null && x.h.wind_direction != null);
   if (!near.length) return [];
-  const s = map.getSize(), step = 170, out = [];
-  for (let y = step / 2; y < s.y; y += step) for (let x = step / 2; x < s.x; x += step) {
+  const at = (x, y) => {
     const ll = map.containerPointToLatLng([x, y]);
     let sw = 0, ss = 0, su = 0, sv = 0, dmin = Infinity;
     for (const { p, h } of near) {
@@ -139,23 +138,32 @@ export function windGrid(pts, t) {
       const w = 1 / Math.max(1, d) ** 2, a = h.wind_direction * Math.PI / 180;
       sw += w; ss += h.wind_speed * w; su += Math.sin(a) * w; sv += Math.cos(a) * w;
     }
-    if (dmin > 40) continue;
-    out.push({ lat: ll.lat, lng: ll.lng, speed: ss / sw, from: (Math.atan2(su, sv) * 180 / Math.PI + 360) % 360, km: dmin });
-  }
-  return out;
+    return dmin > 40 ? null : { lat: ll.lat, lng: ll.lng, speed: ss / sw, from: (Math.atan2(su, sv) * 180 / Math.PI + 360) % 360, km: dmin };
+  };
+  return gridPoints(map.getSize(), WIND_LABELS).map(([x, y]) => at(x, y)).filter(Boolean);
 }
 
-// Waves and swell at screen-grid points over the sea (offset half a step from the wind grid so the labels don't
-// fight for the same place), blended from the 6 offshore read points nearest the view centre. Heights and periods
-// are blended as numbers and directions as vectors. Land and rivers/estuaries are skipped (no ocean waves there),
-// and so is anything more than 25 km from every read point.
+// How many wind labels to aim for when zoomed in (Chloe, 11 Dec: 10 on a phone was too many). The screen is cut
+// into about this many equal cells and each gets one label at its centre; the cell nearest the middle of the
+// screen comes first, so if space runs out there is still one label where you're looking.
+const WIND_LABELS = { phone: 3, tablet: 5, desktop: 6 };
+const WAVE_LABELS = { phone: 3, tablet: 4, desktop: 6 };
+function gridPoints(size, want) {
+  const n = size.x < 600 ? want.phone : size.x < 1000 ? want.tablet : want.desktop;
+  const cols = Math.max(1, Math.round(Math.sqrt(n * size.x / size.y))), rows = Math.max(1, Math.round(n / cols));
+  const pts = [];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) pts.push([(c + 0.5) * size.x / cols, (r + 0.5) * size.y / rows]);
+  const cx = size.x / 2, cy = size.y / 2;
+  return pts.sort((a, b) => Math.hypot(a[0] - cx, a[1] - cy) - Math.hypot(b[0] - cx, b[1] - cy));
+}
+
 export function waveGrid(pts, t) {
   const c = map.getCenter(), k = Math.cos(c.lat * Math.PI / 180);
   const kmTo = (la, ln, p) => Math.hypot((p.sea[1] - ln) * k, p.sea[0] - la) * 111;
   const near = pts.filter(p => p.sea).map(p => ({ p, d: kmTo(c.lat, c.lng, p) })).sort((a, b) => a.d - b.d).slice(0, 6)
     .map(({ p }) => ({ p, h: hourAt(evalFor(p), t)?.hour })).filter(x => x.h && (x.h.wave_height ?? x.h.swell_height) != null);
   if (!near.length) return [];
-  const s = map.getSize(), step = 170, out = [];
+  const s = map.getSize(), out = [];
   const blend = (la, ln, hk, dk, pk) => {
     let sw = 0, sh = 0, su = 0, sv = 0, sp = 0, spw = 0;
     for (const { p, h } of near) {
@@ -166,13 +174,22 @@ export function waveGrid(pts, t) {
     }
     return sw ? { v: sh / sw, d: (Math.atan2(su, sv) * 180 / Math.PI + 360) % 360, p: spw ? sp / spw : null } : null;
   };
-  for (let y = step; y < s.y; y += step) for (let x = step; x < s.x; x += step) {
+  // same cells as the wind labels, shifted a third of a cell so the two kinds of label don't land on each other;
+  // a few extra candidate points per cell, because some fall on land
+  const want = s.x < 600 ? WAVE_LABELS.phone : s.x < 1000 ? WAVE_LABELS.tablet : WAVE_LABELS.desktop;
+  const cell = Math.sqrt(s.x * s.y / want), cand = [];
+  for (const [x, y] of gridPoints(s, WAVE_LABELS)) for (const [dx, dy] of [[0.33, 0.33], [-0.33, 0.33], [0.33, -0.33], [-0.33, -0.33]]) cand.push([x + dx * cell, y + dy * cell]);
+  const used = [];
+  for (const [x, y] of cand) {
+    if (x < 10 || y < 10 || x > s.x - 10 || y > s.y - 10 || out.length >= want) continue;
+    if (used.some(([ux, uy]) => Math.hypot(ux - x, uy - y) < cell * 0.6)) continue;
     const ll = map.containerPointToLatLng([x, y]);
     if (Math.min(...near.map(({ p }) => kmTo(ll.lat, ll.lng, p))) > 25) continue;
     const n = nearestShore(ll.lat, ll.lng, 5);
     if ((n && n.onLand) || riverWaterAt(ll.lat, ll.lng, 0)) continue;   // waves only over the sea
     const w = blend(ll.lat, ll.lng, 'wave_height', 'wave_direction') || blend(ll.lat, ll.lng, 'swell_height', 'swell_direction');
     const sw = blend(ll.lat, ll.lng, 'swell_height', 'swell_direction', 'swell_period');
+    used.push([x, y]);
     out.push({ lat: ll.lat, lng: ll.lng, wh: w?.v ?? null, wd: w?.d ?? null, sh: sw?.v ?? null, sd: sw?.d ?? null, sp: sw?.p ?? null });
   }
   return out;
@@ -315,6 +332,10 @@ export function refreshCoastMap() {
     const z = map.getZoom();
     const every = z >= 11 ? 1 : z >= 9 ? 2 : z >= 7 ? 4 : 7;
     const bounds = map.getBounds().pad(0.1);
+    // Zoomed out: at most one label of each kind (wind, wave, swell) per screen cell of about 150 px on a phone and
+    // 200 px on a big screen, so the coast isn't buried in numbers (Chloe, 11 Dec).
+    const gap = map.getSize().x < 600 ? 150 : 200, seen = { wind: [], wave: [], swell: [] };
+    const spaced = (kind, q) => { if (seen[kind].some(o => Math.hypot(o.x - q.x, o.y - q.y) < gap)) return false; seen[kind].push(q); return true; };
     pts.forEach((p, i) => {
       if (i % every) return;
       const h = hourAt(evalFor(p), t)?.hour;
@@ -324,18 +345,18 @@ export function refreshCoastMap() {
       const wh = h.wave_height ?? h.swell_height, wd = h.wave_direction ?? h.swell_direction;
       if (on.waves && z < WIND_GRID_ZOOM && wh != null && wd != null && p.sea) {
         const q = cp(p.sea[0], p.sea[1]);
-        if (room.place(q.x + 16, q.y + 2, 84, 40)) arrowLayer.addLayer(arrowMarker([p.sea[0], p.sea[1]], (wd + 180) % 360, 'wave', Math.min(1.7, 0.7 + wh / 2.5), `${wh.toFixed(1)} m`, waveColor(wh)));
+        if (spaced('wave', q) && room.place(q.x + 16, q.y + 2, 84, 40)) arrowLayer.addLayer(arrowMarker([p.sea[0], p.sea[1]], (wd + 180) % 360, 'wave', Math.min(1.7, 0.7 + wh / 2.5), `${wh.toFixed(1)} m`, waveColor(wh)));
       }
       // swell lines: say exactly what each set of lines is — height, period and where it comes from
       const sh = h.swell_height, sp = h.swell_period, sd = h.swell_direction;
       if (on.swellFlow && sh != null && sd != null && p.sea && z >= 9 && z < WIND_GRID_ZOOM) {
         const q = cp(p.sea[0], p.sea[1]);
-        const o = room.place(q.x - 10, q.y + 21, 96, 20, [[0, 0], [0, 22], [-60, 0], [60, 0], [0, -46]]);
+        const o = spaced('swell', q) && room.place(q.x - 10, q.y + 21, 96, 20, [[0, 0], [0, 22], [-60, 0], [60, 0], [0, -46]]);
         if (o) arrowLayer.addLayer(swellLabel([p.sea[0], p.sea[1]], sh, sp, sd, o));
       }
       if (on.wind && z < WIND_GRID_ZOOM && h.wind_speed != null && h.wind_direction != null) {
         const q = cp(lat, lng);
-        const o = room.place(q.x + 22, q.y + 2, 96, 40, [[0, 0], [-56, 0], [0, -40], [0, 40], [-56, -40]]);
+        const o = spaced('wind', q) && room.place(q.x + 22, q.y + 2, 96, 40, [[0, 0], [-56, 0], [0, -40], [0, 40], [-56, -40]]);
         if (o) arrowLayer.addLayer(arrowMarker([lat, lng], (h.wind_direction + 180) % 360, 'wind', Math.min(1.6, 0.7 + h.wind_speed / 40), `${Math.round(h.wind_speed)} km/h`, null, o));
       }
     });
@@ -358,10 +379,12 @@ export function refreshCoastMap() {
   // From WIND_GRID_ZOOM up, put wind labels on a screen grid instead, each blended from the nearest forecast points
   // (the same inverse-distance blend the wind animation uses), so there is always wind on screen.
   if (on.wind && hasData && pts.length && map.getZoom() >= WIND_GRID_ZOOM) {
-    for (const g of windGrid(pts, t)) {
+    let shown = 0;
+    for (const [i, g] of windGrid(pts, t).entries()) {
       const q = cp(g.lat, g.lng);
-      const o = room.place(q.x + 22, q.y + 2, 96, 40, [[0, 0], [-56, 0], [0, -40], [0, 40], [-56, -40]]);
-      if (o) arrowLayer.addLayer(arrowMarker([g.lat, g.lng], (g.from + 180) % 360, 'wind', Math.min(1.6, 0.7 + g.speed / 40), `${Math.round(g.speed)} km/h`, null, o));
+      // the first (middle-most) label is always drawn, even if other labels crowd it: one wind label is the minimum
+      const o = room.place(q.x + 22, q.y + 2, 96, 40, [[0, 0], [-56, 0], [0, -40], [0, 40], [-56, -40], [56, 0], [0, 80], [0, -80]]) || (i === 0 && !shown ? [0, 0] : null);
+      if (o) { shown++; arrowLayer.addLayer(arrowMarker([g.lat, g.lng], (g.from + 180) % 360, 'wind', Math.min(1.6, 0.7 + g.speed / 40), `${Math.round(g.speed)} km/h`, null, o)); }
     }
   }
 
@@ -701,7 +724,7 @@ function tapHTML(loc, where, sh, exact) {
     ${verdictHTML(verdict(ev, state.activity === 'spear' ? rp : rs, legal, state.activity, t, warningsAt(state.bomWarn, lat, lng, t)))}
     ${glanceHTML(loc, h, vis, legal, ev, t, rs, rp, pillFor)}
     ${hourStrip(ev, t)}
-    <p class="glance-links"><button class="linkish" data-route-ll="${lat.toFixed(6)},${lng.toFixed(6)}" data-route-name="${esc(loc.name || where || 'this spot')}">Directions</button> · <a href="#/live/${encodeURIComponent(loc.id)}">Live summary →</a>${bomInVerdict ? ` · <a href="${esc(state.bomWarn?.link || 'https://www.bom.gov.au/wa/warnings/')}" target="_blank" rel="noopener">BOM warning ↗</a>` : ''}</p>
+    <p class="glance-links"><button class="linkish" data-route-ll="${lat.toFixed(6)},${lng.toFixed(6)}" data-route-name="${esc(loc.name || where || 'this spot')}">Directions</button> · <a href="#/live/${encodeURIComponent(loc.id)}">Live summary →</a> · <a href="#/diary" data-log-here="1">📓 Log what you see here</a>${bomInVerdict ? ` · <a href="${esc(state.bomWarn?.link || 'https://www.bom.gov.au/wa/warnings/')}" target="_blank" rel="noopener">BOM warning ↗</a>` : ''}</p>
     <details class="more-detail">
       <summary>More detail — depth, tide, weather, rules, nearby</summary>
       ${[rs, rp].flatMap(r => r?.blocks ?? []).filter(b => b.kind !== 'legal').map(b => `<p class="dl-warn">⚠ ${esc(b.reason)}</p>`).filter((v, i, a) => a.indexOf(v) === i).join('')}
