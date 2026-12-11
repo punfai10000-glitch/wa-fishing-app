@@ -4,6 +4,7 @@ import { state, evalFor } from '../app.js';
 import { esc } from '../ui.js';
 import { fmtDateTime } from '../units.js';
 import { listTrips, saveTrip, deleteTrip, shrinkPhoto, exportTrips, importTrips, takeDraft } from '../diary.js';
+import { mountSightings, sightingText } from '../sightings.js';
 
 const HOUR = 3600e3;
 const opts = (name, list, cur) => list.map(([v, l]) => `<label class="opt"><input type="radio" name="${name}" value="${v}" ${cur === v ? 'checked' : ''}> ${l}</label>`).join('');
@@ -37,7 +38,7 @@ export async function renderDiary(view) {
         <h2>${pt ? 'Log what you see here' : 'Log a trip'}</h2>${pt ? `<p class="small muted">At the exact point you tapped (${pt.lat.toFixed(4)}, ${pt.lng.toFixed(4)}). Fill in only what you noticed.</p>` : ''}
         <label>Where <select name="loc" required><option value="">Choose a spot…</option>${spots.map(l => `<option value="${esc(l.id)}" ${l.id === (d.loc || state.selectedId) ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select></label>
         <label>When <input type="datetime-local" name="t" value="${localInput(t0)}"></label>
-        <div class="optrow"><span>Activity</span>${opts('act', [['shore', '🎣 Line fishing'], ['spear', '🔱 Spearfishing']], d.act || state.activity)}</div>
+        <div class="optrow"><span>Activity</span>${opts('act', [['shore', '🎣 Line fishing'], ['spear', '🔱 Spearfishing'], ['swim', '🏊 Swimming / snorkelling']], d.act || state.activity)}</div>
         <div class="optrow"><span>Waves really were</span>${opts('waves', [['calm', 'Calm'], ['ok', 'OK'], ['rough', 'Rough'], ['dangerous', 'Too dangerous']], '')}</div>
         <div class="optrow"><span>Wind</span>${opts('wind', [['light', 'Light'], ['ok', 'OK'], ['strong', 'Strong']], '')}</div>
         <div class="optrow"><span>Water clarity</span>${opts('clarity', [['clear', 'Clear'], ['ok', 'OK'], ['murky', 'Murky']], '')}</div>
@@ -49,6 +50,7 @@ export async function renderDiary(view) {
         </div>
         <div class="optrow"><span>Kept or released</span>${opts('kept', [['kept', 'Kept'], ['released', 'Released'], ['mixed', 'Some of each']], '')}</div>
         <p class="small muted" id="d-pipi-hint" ${d.species === 'pipi' ? '' : 'hidden'}>🐚 Pipi check: put how many you found — <b>0 if none</b>. The Pipis page uses your newest check for this beach (beds move after storms).</p>
+        <div id="d-sight" class="d-sight"></div>
         <label>Notes / what you saw <textarea name="notes" rows="3" placeholder="What you saw: water depth where you stood, swell on the reef, abalone, sea lions, sharks, bait, tide…">${esc(d.notes || '')}</textarea></label>
         <label class="btn ghost" style="display:inline-block">📷 ${d.photo ? 'Change photo' : 'Add a photo'}<input type="file" name="photo" accept="image/*" capture="environment" hidden></label>
         <img id="d-prev" class="d-prev" ${d.photo ? `src="${d.photo}"` : 'hidden'} alt="Catch photo">
@@ -63,6 +65,7 @@ export async function renderDiary(view) {
       <div id="d-list" class="small muted">Loading…</div>
     </div>`;
   let photo = d.photo || null;
+  const getSightings = mountSightings(view.querySelector('#d-sight'), d.sightings || []);
   view.querySelector('select[name=species]').addEventListener('change', e => { view.querySelector('#d-pipi-hint').hidden = e.target.value !== 'pipi'; });
   const form = view.querySelector('#trip');
   form.photo.addEventListener('change', async e => { const f = e.target.files?.[0]; if (!f) return; photo = await shrinkPhoto(f); const im = view.querySelector('#d-prev'); im.src = photo; im.hidden = false; });
@@ -75,7 +78,7 @@ export async function renderDiary(view) {
     const loc = spots.find(l => l.id === fd.get('loc'));
     await saveTrip({ t, loc: loc.id, locName: loc.name, ...(loc.lat != null ? { lat: loc.lat, lng: loc.lng } : {}), act, waves: fd.get('waves'), wind: fd.get('wind'), clarity: fd.get('clarity'), result: fd.get('result'),
       species: fd.get('species'), count: fd.get('count') ? +fd.get('count') : null, length: fd.get('length') ? +fd.get('length') : null, kept: fd.get('kept'),
-      notes: fd.get('notes'), photo, predicted: predicted(loc.id, t, act, loc.tapLoc || null), saved: Date.now() });
+      notes: fd.get('notes'), sightings: getSightings(), photo, predicted: predicted(loc.id, t, act === 'swim' ? 'spear' : act, loc.tapLoc || null), saved: Date.now() });
     renderDiary(view);
   });
   view.querySelector('#d-export').addEventListener('click', () => exportTrips());
@@ -88,9 +91,10 @@ export async function renderDiary(view) {
     const said = !p ? 'no forecast saved' : p.blocked ? ({ legal: 'not allowed', dark: 'too dark', safety: 'not safe' }[p.blockKind] || 'not safe') : `score ${p.score}${p.caution ? ', take care' : ''}`;
     return `<div class="card trip">
       ${tr.photo ? `<img src="${tr.photo}" alt="" class="trip-ph">` : ''}
-      <div><strong>${esc(tr.locName)}</strong> · ${tr.act === 'spear' ? '🔱' : '🎣'} <span class="muted">${fmtDateTime(tr.t)}</span>
+      <div><strong>${esc(tr.locName)}</strong> · ${tr.act === 'spear' ? '🔱' : tr.act === 'swim' ? '🏊' : '🎣'} <span class="muted">${fmtDateTime(tr.t)}</span>
       <div class="small">App said: <b>${esc(said)}</b>${p?.wave != null ? ` (waves ${p.wave.toFixed(1)} m, wind ${Math.round(p.wind ?? 0)} km/h)` : ''} · Really: ${esc([tr.waves && `waves ${tr.waves}`, tr.wind && `wind ${tr.wind}`, tr.clarity && `water ${tr.clarity}`, tr.result && `fishing ${tr.result}`].filter(Boolean).join(', ') || '—')}</div>
       ${s || tr.count != null ? `<div class="small">🐟 ${esc(s?.name || '')}${tr.count != null ? ` × ${tr.count}` : ''}${tr.length ? ` · biggest ${tr.length} cm` : ''}${tr.kept ? ` · ${tr.kept}` : ''}</div>` : ''}
+      ${tr.sightings?.length ? `<div class="small">👀 Saw: ${tr.sightings.map(x => esc(sightingText(x))).join(' · ')}</div>` : ''}
       ${tr.notes ? `<div class="small muted">${esc(tr.notes)}</div>` : ''}
       <button class="linklike small" data-del="${esc(tr.id)}">Delete</button></div></div>`;
   }).join('') : '<p class="small muted">No trips yet.</p>';
