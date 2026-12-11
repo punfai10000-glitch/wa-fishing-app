@@ -167,7 +167,7 @@ export function initMap() {
   // Gestures: Leaflet handles pinch, drag and double-tap on the map itself; the overlays get
   // touch-action rules in CSS so a pinch on a button can't zoom the whole web page.
   map = L.map('map', {
-    zoomControl: false, attributionControl: true, preferCanvas: true, minZoom: 5, maxZoom: 18, zoomSnap: 0.5, zoomDelta: 1,
+    zoomControl: false, attributionControl: true, preferCanvas: true, minZoom: 5, maxZoom: 21, zoomSnap: 0.5, zoomDelta: 1,
     bounceAtZoomLimits: false, tapTolerance: 15, wheelPxPerZoomLevel: 90,
     maxBounds: [[-40, 106], [-26, 130]], maxBoundsViscosity: 0.7
   });
@@ -176,7 +176,7 @@ export function initMap() {
   else map.fitBounds(COAST_BOUNDS, { animate: false });
 
   baseLayers.satellite = L.tileLayer('https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg', {
-    maxNativeZoom: 14, maxZoom: 18,
+    maxNativeZoom: 14, maxZoom: 21,
     attribution: '<a href="https://cloudless.eox.at">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024)'
   });
   // Open water (see EsriHD below and the Landgate aerial layer): one consistent picture, not a patchwork
@@ -233,7 +233,7 @@ export function initMap() {
       }
     });
     baseLayers.esri = new EsriHD('', {
-      maxZoom: 19, attribution: 'Powered by <a href="https://www.esri.com">Esri</a> | Esri, Maxar, Earthstar Geographics, and the GIS User Community | Sea close-ups © <a href="https://www.landgate.wa.gov.au">Landgate</a>'
+      maxNativeZoom: 19, maxZoom: 21, attribution: 'Powered by <a href="https://www.esri.com">Esri</a> | Esri, Maxar, Earthstar Geographics, and the GIS User Community | Sea close-ups © <a href="https://www.landgate.wa.gov.au">Landgate</a>'
     });
   }
   // Sharp aerial photos from zoom 15: Landgate's free whole-of-WA imagery (SLIP 'Locate'), drawn as 512 px
@@ -249,12 +249,12 @@ export function initMap() {
       return `https://public-services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Locate/MapServer/export?bbox=${a.x.toFixed(1)},${b.y.toFixed(1)},${b.x.toFixed(1)},${a.y.toFixed(1)}&bboxSR=3857&imageSR=3857&size=512,512&format=jpg&transparent=false&f=image`;
     }
   });
-  overlays.aerialHD = new Aerial('', { tileSize: 512, minZoom: 12, maxZoom: 19, maxNativeZoom: 19, zIndex: 2, keepBuffer: 1, updateWhenZooming: false,
+  overlays.aerialHD = new Aerial('', { tileSize: 512, minZoom: 12, maxZoom: 21, maxNativeZoom: 20, zIndex: 2, keepBuffer: 1, updateWhenZooming: false,
     bounds: [[-35.6, 112.9], [-13.6, 129.1]], attribution: 'Aerial photos © <a href="https://www.landgate.wa.gov.au">Landgate</a> (WA Government, SLIP)' });
-  overlays.aerial = new Aerial('', { tileSize: 512, minZoom: 15, maxZoom: 19, maxNativeZoom: 19, zIndex: 2, keepBuffer: 1, updateWhenZooming: false,
+  overlays.aerial = new Aerial('', { tileSize: 512, minZoom: 15, maxZoom: 21, maxNativeZoom: 20, zIndex: 2, keepBuffer: 1, updateWhenZooming: false,
     bounds: [[-35.6, 112.9], [-13.6, 129.1]], attribution: 'Aerial photos © <a href="https://www.landgate.wa.gov.au">Landgate</a> (WA Government, SLIP)' });
   baseLayers.street = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    maxNativeZoom: 19, maxZoom: 21, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
   });
 
   map.createPane('underwater'); map.getPane('underwater').style.zIndex = 350;
@@ -291,9 +291,9 @@ export function initMap() {
     });
     return new T('', opts);
   };
-  overlays.habitat = idxLayer('data/habitat', { minNativeZoom: 8, maxNativeZoom: 13, minZoom: 7, maxZoom: 19, opacity: 0.7, pane: 'underwater', keepBuffer: 3,
+  overlays.habitat = idxLayer('data/habitat', { minNativeZoom: 8, maxNativeZoom: 13, minZoom: 7, maxZoom: 21, opacity: 0.7, pane: 'underwater', keepBuffer: 3,
     attribution: 'Habitat: <a href="https://seamapaustralia.org">Seamap Australia</a> (UTAS, CC BY 4.0)' });
-  overlays.habitatEst = idxLayer('data/habitat-est', { minNativeZoom: 13, maxNativeZoom: 14, minZoom: 12, maxZoom: 19, opacity: 0.85, pane: 'underwater', keepBuffer: 2,
+  overlays.habitatEst = idxLayer('data/habitat-est', { minNativeZoom: 13, maxNativeZoom: 14, minZoom: 12, maxZoom: 21, opacity: 0.85, pane: 'underwater', keepBuffer: 2,
     attribution: 'Nearshore habitat estimate from <a href="https://cloudless.eox.at">EOxCloudless 2024</a> (CC BY-NC-SA)' });
 
   map.attributionControl.addAttribution('Forecasts: <a href="https://open-meteo.com/">Open-Meteo</a>');
@@ -1314,7 +1314,7 @@ function makeClarityShore(c) {
       }
     }
   };
-  return new Layer({ pane: 'clarity', minZoom: 11, maxZoom: 20, opacity: 1, interactive: false, updateWhenZooming: false, keepBuffer: 1 });
+  return new Layer({ pane: 'clarity', minZoom: 11, maxZoom: 21, opacity: 1, interactive: false, updateWhenZooming: false, keepBuffer: 1 });
 }
 
 function syncClarity(on) {

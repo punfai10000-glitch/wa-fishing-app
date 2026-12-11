@@ -225,7 +225,7 @@ export function makeDepthLayer(L) {
       return c;
     }
   });
-  return new Layer({ pane: 'depthPane', opacity: 0.78, minZoom: 11, maxZoom: 19, updateWhenIdle: false, updateWhenZooming: false, keepBuffer: 3, attribution: 'Depth: <a href="https://www.transport.wa.gov.au/imarine/marine-geographic-data.asp">Transport WA</a> (CC BY 3.0 AU)' });
+  return new Layer({ pane: 'depthPane', opacity: 0.78, minZoom: 11, maxZoom: 21, updateWhenIdle: false, updateWhenZooming: false, keepBuffer: 3, attribution: 'Depth: <a href="https://www.transport.wa.gov.au/imarine/marine-geographic-data.asp">Transport WA</a> (CC BY 3.0 AU)' });
 }
 function paint(d, o, v) {
   if (!Number.isFinite(v) || v > -0.2) return;   // land / dry / no survey: leave clear
