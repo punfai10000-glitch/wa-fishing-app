@@ -2,7 +2,7 @@
 // tap-anywhere spot reports, measured buoy markers and the Windy animated view.
 import { warningHTML, warningsAt } from './bomwarn.js';
 import { openSheet } from './sheet.js';
-import { depthAt, depthText, depthShort, depthRows, dlRow } from './depth.js';
+import { depthAt, depthSpread, depthText, depthShort, depthRows, dlRow } from './depth.js';
 import { state, evalFor } from './app.js';
 import { viewOn as layerOn, refreshMap, openSpotSheet, setSheetRefresher } from './map.js';
 import { verdict, verdictHTML, hourStrip } from './verdict.js';
@@ -118,6 +118,31 @@ function autoDaylightForSpear() {
   offset = Math.min(MAX_H, Math.max(1, Math.ceil((nextRise - now) / HOUR) + 1));
   if (range) range.value = offset;
   autoJumped = true;
+}
+
+const WIND_GRID_ZOOM = 12;
+// Wind at screen-grid points (about every 170 px), blended from the 6 forecast points nearest the view centre.
+// Speed is blended as a number and direction as a vector, so two different directions don't cancel the speed out.
+// Nothing is drawn further than 40 km from every forecast point.
+export function windGrid(pts, t) {
+  const c = map.getCenter(), k = Math.cos(c.lat * Math.PI / 180);
+  const kmTo = (la, ln, p) => Math.hypot((p.geometry.coordinates[0] - ln) * k, p.geometry.coordinates[1] - la) * 111;
+  const near = pts.map(p => ({ p, d: kmTo(c.lat, c.lng, p) })).sort((a, b) => a.d - b.d).slice(0, 6)
+    .map(({ p }) => ({ p, h: hourAt(evalFor(p), t)?.hour })).filter(x => x.h?.wind_speed != null && x.h.wind_direction != null);
+  if (!near.length) return [];
+  const s = map.getSize(), step = 170, out = [];
+  for (let y = step / 2; y < s.y; y += step) for (let x = step / 2; x < s.x; x += step) {
+    const ll = map.containerPointToLatLng([x, y]);
+    let sw = 0, ss = 0, su = 0, sv = 0, dmin = Infinity;
+    for (const { p, h } of near) {
+      const d = kmTo(ll.lat, ll.lng, p); dmin = Math.min(dmin, d);
+      const w = 1 / Math.max(1, d) ** 2, a = h.wind_direction * Math.PI / 180;
+      sw += w; ss += h.wind_speed * w; su += Math.sin(a) * w; sv += Math.cos(a) * w;
+    }
+    if (dmin > 40) continue;
+    out.push({ lat: ll.lat, lng: ll.lng, speed: ss / sw, from: (Math.atan2(su, sv) * 180 / Math.PI + 360) % 360, km: dmin });
+  }
+  return out;
 }
 
 export function refreshCoastMap() {
@@ -275,12 +300,23 @@ export function refreshCoastMap() {
         const o = room.place(q.x - 10, q.y + 21, 96, 20, [[0, 0], [0, 22], [-60, 0], [60, 0], [0, -46]]);
         if (o) arrowLayer.addLayer(swellLabel([p.sea[0], p.sea[1]], sh, sp, sd, o));
       }
-      if (on.wind && h.wind_speed != null && h.wind_direction != null) {
+      if (on.wind && z < WIND_GRID_ZOOM && h.wind_speed != null && h.wind_direction != null) {
         const q = cp(lat, lng);
         const o = room.place(q.x + 22, q.y + 2, 96, 40, [[0, 0], [-56, 0], [0, -40], [0, 40], [-56, -40]]);
         if (o) arrowLayer.addLayer(arrowMarker([lat, lng], (h.wind_direction + 180) % 360, 'wind', Math.min(1.6, 0.7 + h.wind_speed / 40), `${Math.round(h.wind_speed)} km/h`, null, o));
       }
     });
+  }
+
+  // Zoomed in, the forecast points (~8 km apart) fall off the screen and the wind labels vanished (Chloe, 11 Dec).
+  // From WIND_GRID_ZOOM up, put wind labels on a screen grid instead, each blended from the nearest forecast points
+  // (the same inverse-distance blend the wind animation uses), so there is always wind on screen.
+  if (on.wind && hasData && pts.length && map.getZoom() >= WIND_GRID_ZOOM) {
+    for (const g of windGrid(pts, t)) {
+      const q = cp(g.lat, g.lng);
+      const o = room.place(q.x + 22, q.y + 2, 96, 40, [[0, 0], [-56, 0], [0, -40], [0, 40], [-56, -40]]);
+      if (o) arrowLayer.addLayer(arrowMarker([g.lat, g.lng], (g.from + 180) % 360, 'wind', Math.min(1.6, 0.7 + g.speed / 40), `${Math.round(g.speed)} km/h`, null, o));
+    }
   }
 
   // Sea temperature: a coloured dot with °C along the whole coast (blue = cold, red = warm)
@@ -482,11 +518,11 @@ async function onMapClick(latlng, title = 'Exact point') {
     onClose: () => { open = false; setSheetRefresher(null); if (tapMarker && tapMarker === myPin) { tapMarker.remove(); tapMarker = null; } } });
   fillNearby(body, [lng, lat]);
   wireSpotLinks(body);
-  const depthP = depthAt(lat, lng);
-  const fillDepth = () => depthP.then(d => {
+  const depthP = Promise.all([depthAt(lat, lng), depthSpread(lat, lng).catch(() => null)]);
+  const fillDepth = () => depthP.then(([d, spread]) => {
     const tc = measuredTide(lat, lng), sl0 = hourAt(evalFor(loc, 'shore'), selectedTime())?.hour?.sea_level;
     const sl = sl0 != null && tc && tc.ageH < 6 && Math.abs(tc.offset) >= 0.05 ? sl0 + tc.offset : sl0;
-    const short = depthShort(d, sl);
+    const short = depthShort(d, sl, spread);
     const g = body.querySelector('.glance-depth'); if (g) g.innerHTML = short.line;
     // depth label on the tapped pin itself
     const pin = tapMarker?.getElement?.(); if (pin && short.label) {
@@ -494,7 +530,7 @@ async function onMapClick(latlng, title = 'Exact point') {
       lab.textContent = short.label;
     }
     const el = body.querySelector('#pop-depth'); if (!el) return;
-    el.innerHTML = depthRows(d, sl, tc);
+    el.innerHTML = depthRows(d, sl, tc, 'Depth', spread);
   });
   fillDepth();
   // follow the time slider / play button

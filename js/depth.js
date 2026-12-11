@@ -40,6 +40,42 @@ export function depthTile(x, y, z = Z) {
   return tileCache.get(ck);
 }
 
+// survey value at a point from the detailed tiles only (no network fallback), or NaN
+async function tileValue(lat, lng) {
+  const t = tileXY(lat, lng), x = Math.floor(t.x), y = Math.floor(t.y);
+  const a = await depthTile(x, y);
+  if (!a) return NaN;
+  const px = Math.max(0, Math.min(255, Math.floor((t.x - x) * 256))), py = Math.max(0, Math.min(255, Math.floor((t.y - y) * 256)));
+  return a[py * 256 + px];
+}
+
+/** Shallowest and deepest survey values within `r` metres (rings at r/3, 2r/3 and r, 8 directions each), or null.
+ *  On sand bars the depth changes a lot over a few tens of metres, and bars move after the survey, so one number
+ *  at the exact tap can be far off (Chloe walked the Penguin Island bar; a tap ~200 m off the survey's bar read 2 m). */
+export async function depthSpread(lat, lng, r = 60) {
+  await loadDepthIndex();
+  const k = Math.cos(lat * Math.PI / 180), vals = [];
+  for (const rr of [r / 3, 2 * r / 3, r]) for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI / 4;
+    const v = await tileValue(lat + rr * Math.cos(a) / 111320, lng + rr * Math.sin(a) / (111320 * k));
+    if (Number.isFinite(v)) vals.push(v);
+  }
+  if (vals.length < 8) return null;
+  return { shallow: Math.max(...vals), deep: Math.min(...vals), r };
+}
+
+// what the survey can't promise in shallow sand, and how rough the tide is (shown under the depth rows)
+const lvl = m => m < -0.05 ? `${fmtLen(m)} deep` : m > 0.05 ? `${fmtLen(m)} above the water` : 'at the water line';
+export function depthCaveats(d, spread = null) {
+  if (!d || d.coarse) return { fast: null, sand: null };
+  const fast = spread && spread.shallow - spread.deep >= 0.8 && spread.shallow > -0.5 && spread.deep < -0.3
+    ? `Within ${spread.r} m it goes from ${lvl(spread.shallow)} to ${lvl(spread.deep)} (at mean sea level): a bar, channel or reef edge. A few steps can change it a lot.` : null;
+  const sand = d.value > -3 && d.value < 1
+    ? 'Sand bars and channels move from year to year, and the Transport WA survey is several years old (the set was last updated in 2017). The shallow parts may not be where the map shows them now.' : null;
+  return { fast, sand };
+}
+export const TIDE_NOTE = 'The tide is a forecast model on a ~8 km grid (Open-Meteo / MeteoFrance), which says accuracy at the coast is limited. Use it as a guide.';
+
 /** { value (m, negative = below), source, detail, coarse } or null */
 export async function depthAt(lat, lng) {
   await loadDepthIndex();
@@ -120,8 +156,9 @@ export function depthText(d, seaLevel = null) {
 // The same, as separate labelled rows (detail sections): Depth · Water now · Measured tide, each with a short
 // explanation underneath, and the safety line once at the end.
 export const dlRow = (k, v, n = '') => `<div class="dl-row"><dt>${k}</dt><dd><span class="dl-v">${v}</span>${n ? `<span class="dl-n">${n}</span>` : ''}</dd></div>`;
-export function depthRows(d, seaLevel = null, tc = null, label = 'Depth') {
+export function depthRows(d, seaLevel = null, tc = null, label = 'Depth', spread = null) {
   const rows = [];
+  const cv = depthCaveats(d, spread);
   if (!d) rows.push(dlRow(label, 'Not available here'));
   else if (d.coarse && d.range) rows.push(dlRow(label, `Roughly ${rangeTxt(d)}${d.likelyDeeper ? ', probably the deeper end' : ''}`, 'No detailed survey here. Estimated from the national 250 m depth grid, which mixes land and sea this close to shore.'));
   else if (d.coarse && d.value > -0.5) rows.push(dlRow(label, 'No detailed survey — likely shallow', 'The national 250 m depth grid is too coarse for this spot.'));
@@ -130,7 +167,9 @@ export function depthRows(d, seaLevel = null, tc = null, label = 'Depth') {
     const main = v < -0.05 ? `About ${fmtLen(v)} deep` : v > 0.05 ? `Dry ground, about ${fmtLen(v)} above sea level` : 'Right at the water line';
     rows.push(dlRow(label, main, `${v < -0.05 ? 'At mean sea level. ' : ''}${d.coarse ? 'Approximate — ' : ''}${d.source}, ${d.detail}.`));
     const now = Number.isFinite(seaLevel) ? seaLevel - v : null;
-    if (now != null) rows.push(dlRow('Water now', now > 0.05 ? `About ${fmtLen(now)}` : 'Dry, or only a few cm', 'Depth plus the forecast tide at the chosen time.'));
+    if (now != null) rows.push(dlRow('Water now', now > 0.05 ? `About ${fmtLen(now)}` : 'Dry, or only a few cm', `Depth plus the forecast tide at the chosen time. ${TIDE_NOTE}`));
+    if (cv.fast) rows.push(dlRow('Changes fast', `${lvl(spread.shallow)} → ${lvl(spread.deep)} within ${spread.r} m`, cv.fast));
+    if (cv.sand) rows.push(dlRow('Sand moves', 'Survey may be out of date here', cv.sand));
   }
   if (tc && tc.ageH <= 6) {
     const dir = tc.trend > 0.015 ? 'Rising' : tc.trend < -0.015 ? 'Falling' : 'About steady';
@@ -195,7 +234,8 @@ function paint(d, o, v) {
 }
 
 /** short form for the summary line and the label on the tapped pin: { line, label } */
-export function depthShort(d, seaLevel = null) {
+export function depthShort(d, seaLevel = null, spread = null) {
+  const fastTxt = depthCaveats(d, spread).fast ? '<br><span class="small"><strong>Changes fast here</strong> (bar or channel) — and sand moves, so check by eye</span>' : '';
   if (!d) return { line: 'Not available here', label: null };
   if (d.coarse && d.range) return {
     line: `Roughly <strong>${rangeTxt(d)}</strong>${d.likelyDeeper ? ' — probably towards the deeper end' : ''}<br><span class="small muted">No detailed survey here — rough range from the national 250 m grid · not for navigation</span>`,
@@ -203,11 +243,11 @@ export function depthShort(d, seaLevel = null) {
   };
   const v = d.value;
   if (d.coarse && v > -0.5) return { line: 'No detailed survey here — likely shallow', label: 'shallow?' };
-  if (v > 0.05) return { line: `Dry or just awash (sand about ${fmtLen(v)} above mean sea level)`, label: 'dry' };
+  if (v > 0.05) return { line: `Dry or just awash (sand about ${fmtLen(v)} above mean sea level)${fastTxt}`, label: 'dry' };
   const now = Number.isFinite(seaLevel) ? seaLevel - v : null;
   const deep = `${d.coarse ? '≈ ' : ''}${fmtLen(v)}`;
   return {
-    line: `About <strong>${deep}</strong> deep${now != null && now > 0.05 ? ` · <strong>${fmtLen(now)}</strong> at this tide` : ''}<br><span class="small muted">${d.coarse ? 'National 250 m depth grid — rough this close in' : 'Transport WA survey'} · not for navigation</span>`,
+    line: `About <strong>${deep}</strong> deep${now != null && now > 0.05 ? ` · <strong>${fmtLen(now)}</strong> at this tide` : ''}${fastTxt}<br><span class="small muted">${d.coarse ? 'National 250 m depth grid — rough this close in' : 'Transport WA survey'} · not for navigation</span>`,
     label: `${deep} deep`
   };
 }
