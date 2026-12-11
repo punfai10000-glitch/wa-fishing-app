@@ -145,6 +145,39 @@ export function windGrid(pts, t) {
   return out;
 }
 
+// Waves and swell at screen-grid points over the sea (offset half a step from the wind grid so the labels don't
+// fight for the same place), blended from the 6 offshore read points nearest the view centre. Heights and periods
+// are blended as numbers and directions as vectors. Land and rivers/estuaries are skipped (no ocean waves there),
+// and so is anything more than 25 km from every read point.
+export function waveGrid(pts, t) {
+  const c = map.getCenter(), k = Math.cos(c.lat * Math.PI / 180);
+  const kmTo = (la, ln, p) => Math.hypot((p.sea[1] - ln) * k, p.sea[0] - la) * 111;
+  const near = pts.filter(p => p.sea).map(p => ({ p, d: kmTo(c.lat, c.lng, p) })).sort((a, b) => a.d - b.d).slice(0, 6)
+    .map(({ p }) => ({ p, h: hourAt(evalFor(p), t)?.hour })).filter(x => x.h && (x.h.wave_height ?? x.h.swell_height) != null);
+  if (!near.length) return [];
+  const s = map.getSize(), step = 170, out = [];
+  const blend = (la, ln, hk, dk, pk) => {
+    let sw = 0, sh = 0, su = 0, sv = 0, sp = 0, spw = 0;
+    for (const { p, h } of near) {
+      const v = h[hk], dir = h[dk]; if (v == null || dir == null) continue;
+      const w = 1 / Math.max(1, kmTo(la, ln, p)) ** 2, a = dir * Math.PI / 180;
+      sw += w; sh += v * w; su += Math.sin(a) * w; sv += Math.cos(a) * w;
+      if (pk && h[pk] != null) { sp += h[pk] * w; spw += w; }
+    }
+    return sw ? { v: sh / sw, d: (Math.atan2(su, sv) * 180 / Math.PI + 360) % 360, p: spw ? sp / spw : null } : null;
+  };
+  for (let y = step; y < s.y; y += step) for (let x = step; x < s.x; x += step) {
+    const ll = map.containerPointToLatLng([x, y]);
+    if (Math.min(...near.map(({ p }) => kmTo(ll.lat, ll.lng, p))) > 25) continue;
+    const n = nearestShore(ll.lat, ll.lng, 5);
+    if ((n && n.onLand) || riverWaterAt(ll.lat, ll.lng, 0)) continue;   // waves only over the sea
+    const w = blend(ll.lat, ll.lng, 'wave_height', 'wave_direction') || blend(ll.lat, ll.lng, 'swell_height', 'swell_direction');
+    const sw = blend(ll.lat, ll.lng, 'swell_height', 'swell_direction', 'swell_period');
+    out.push({ lat: ll.lat, lng: ll.lng, wh: w?.v ?? null, wd: w?.d ?? null, sh: sw?.v ?? null, sd: sw?.d ?? null, sp: sw?.p ?? null });
+  }
+  return out;
+}
+
 export function refreshCoastMap() {
   if (!map) return;
   autoDaylightForSpear();
@@ -289,13 +322,13 @@ export function refreshCoastMap() {
       const [lng, lat] = p.geometry.coordinates;
       if (!bounds.contains([lat, lng])) return;
       const wh = h.wave_height ?? h.swell_height, wd = h.wave_direction ?? h.swell_direction;
-      if (on.waves && wh != null && wd != null && p.sea) {
+      if (on.waves && z < WIND_GRID_ZOOM && wh != null && wd != null && p.sea) {
         const q = cp(p.sea[0], p.sea[1]);
         if (room.place(q.x + 16, q.y + 2, 84, 40)) arrowLayer.addLayer(arrowMarker([p.sea[0], p.sea[1]], (wd + 180) % 360, 'wave', Math.min(1.7, 0.7 + wh / 2.5), `${wh.toFixed(1)} m`, waveColor(wh)));
       }
       // swell lines: say exactly what each set of lines is — height, period and where it comes from
       const sh = h.swell_height, sp = h.swell_period, sd = h.swell_direction;
-      if (on.swellFlow && sh != null && sd != null && p.sea && z >= 9) {
+      if (on.swellFlow && sh != null && sd != null && p.sea && z >= 9 && z < WIND_GRID_ZOOM) {
         const q = cp(p.sea[0], p.sea[1]);
         const o = room.place(q.x - 10, q.y + 21, 96, 20, [[0, 0], [0, 22], [-60, 0], [60, 0], [0, -46]]);
         if (o) arrowLayer.addLayer(swellLabel([p.sea[0], p.sea[1]], sh, sp, sd, o));
@@ -306,6 +339,19 @@ export function refreshCoastMap() {
         if (o) arrowLayer.addLayer(arrowMarker([lat, lng], (h.wind_direction + 180) % 360, 'wind', Math.min(1.6, 0.7 + h.wind_speed / 40), `${Math.round(h.wind_speed)} km/h`, null, o));
       }
     });
+  }
+
+  // Same for waves and swell (Chloe, 11 Dec): from WIND_GRID_ZOOM up, wave height and swell labels sit on a screen
+  // grid over the water, blended from the nearest offshore read points (~1 km out to sea), so they never vanish.
+  if ((on.waves || on.swellFlow) && hasData && pts.length && map.getZoom() >= WIND_GRID_ZOOM) {
+    for (const g of waveGrid(pts, t)) {
+      const q = cp(g.lat, g.lng);
+      if (on.waves && g.wh != null && room.place(q.x + 16, q.y + 2, 84, 40)) arrowLayer.addLayer(arrowMarker([g.lat, g.lng], (g.wd + 180) % 360, 'wave', Math.min(1.7, 0.7 + g.wh / 2.5), `${g.wh.toFixed(1)} m`, waveColor(g.wh)));
+      if (on.swellFlow && g.sh != null) {
+        const o = room.place(q.x - 10, q.y + 21, 96, 20, [[0, 0], [0, 22], [-60, 0], [60, 0], [0, -46]]);
+        if (o) arrowLayer.addLayer(swellLabel([g.lat, g.lng], g.sh, g.sp, g.sd, o));
+      }
+    }
   }
 
   // Zoomed in, the forecast points (~8 km apart) fall off the screen and the wind labels vanished (Chloe, 11 Dec).
