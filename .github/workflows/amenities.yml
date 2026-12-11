@@ -1,4 +1,4 @@
-name: Weekly data (shops, servos, toilets, community posts, marine zones)
+name: Weekly data (shops, servos, toilets, community posts, marine zones, shark incidents)
 on:
   schedule:
     - cron: '23 3 * * 1'
@@ -41,6 +41,8 @@ jobs:
         env:
           REDDIT_CLIENT_ID: ${{ secrets.REDDIT_CLIENT_ID }}
           REDDIT_CLIENT_SECRET: ${{ secrets.REDDIT_CLIENT_SECRET }}
+      # Shark incidents: newest public Australian Shark-Incident Database spreadsheet (Zenodo). Keeps the old file on any problem.
+      - run: pip install -q openpyxl && python pipeline/fetch_incidents.py || echo "incidents failed"
       - name: Commit if changed
         run: |
           git config user.name "github-actions[bot]"
