@@ -425,7 +425,7 @@ export function refreshCoastMap() {
         .bindPopup(`<strong>Recorded shark incident</strong><br><span class="small">${esc(i.place)} · ${i.month ? ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][i.month - 1] + ' ' : ''}${i.year}</span><br>
           <span class="small">Outcome: <strong>${esc(i.outcome)}</strong>${i.shark ? ` · ${esc(i.shark)}` : ''}${i.activity ? ` · while ${esc(i.activity)}` : ''}</span><br>
           ${i.moved ? '<span class="small muted">Exact spot not recorded — shown just offshore from the reported place.</span><br>' : ''}
-          <span class="small muted">Australian Shark-Incident Database, Taronga Conservation Society Australia (records to ${incidents.records_to}). Check SharkSmart WA for current activity.</span>`)
+          <span class="small muted">Australian Shark-Incident Database, Taronga Conservation Society Australia (records to ${incidents.records_to}${incidents.published ? `, version of ${esc(incidents.published)}` : ''}). Check SharkSmart WA for current activity.</span>`)
         .addTo(incidentLayer);
     }
   }
