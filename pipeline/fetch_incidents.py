@@ -57,6 +57,29 @@ def num(v):
         return None
 
 
+MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+
+
+def month(v):
+    """1-12 from a number, '03', 'March', 'Mar' or a date; else None"""
+    if v is None or v == '':
+        return None
+    if hasattr(v, 'month'):
+        return v.month
+    n = num(v)
+    if n is not None:
+        return int(n) if 1 <= n <= 12 else None
+    s = str(v).strip().lower()[:3]
+    return MONTHS.index(s) + 1 if s in MONTHS else None
+
+
+def place_name(s):
+    """'perth, swan river' -> 'Perth, Swan River' (the spreadsheet mixes cases)"""
+    if not s:
+        return s
+    return ', '.join(' '.join(w[:1].upper() + w[1:] for w in part.strip().split(' ')) for part in s.split(','))
+
+
 def outcome(inj):
     s = str(inj or '').lower()
     if 'fatal' in s: return 'fatal'
@@ -100,6 +123,7 @@ def main():
         site=find(head, 'sitecategory'),
     )
     print('mapped:', c)
+    sample = []
     for k in ('year', 'lat', 'lon', 'state'):
         if c[k] is None:
             raise SystemExit(f'column for {k} not found')
@@ -116,13 +140,14 @@ def main():
         if lat > 0: lat = -lat           # a few rows store the latitude without its sign
         if not (BOX[0] <= lon <= BOX[2] and BOX[1] <= lat <= BOX[3]):
             continue
+        if len(sample) < 3 and c['month'] is not None: sample.append(repr(r[c['month']]))
         g = lambda k: (str(r[c[k]]).strip() if c[k] is not None and r[c[k]] not in (None, '') else None)
-        m = num(r[c['month']]) if c['month'] is not None else None
+        m = month(r[c['month']]) if c['month'] is not None else None
         d = num(r[c['day']]) if c['day'] is not None else None
         prov = (g('provoked') or '').lower()
         item = {
             'year': int(yr), 'month': int(m) if m else None, 'day': int(d) if d else None,
-            'place': g('place'), 'lat': round(lat, 4), 'lon': round(lon, 4),
+            'place': place_name(g('place')), 'lat': round(lat, 4), 'lon': round(lon, 4),
             'outcome': outcome(g('injury')),
             'shark': (g('shark') or '').lower() or None,
             'activity': (g('activity') or '').lower() or None,
@@ -131,6 +156,7 @@ def main():
         }
         out.append({k: v for k, v in item.items() if v is not None})
         last_year = max(last_year, int(yr))
+    print('month values look like:', sample)
     old = json.load(open(OUT)) if os.path.exists(OUT) else {}
     if len(out) < 0.9 * len(old.get('incidents', [])):
         raise SystemExit(f'only {len(out)} incidents (had {len(old.get("incidents", []))}) - keeping the old file')
@@ -143,7 +169,7 @@ def main():
                  'often geocoded to a place, so they are approximate.',
         'source': 'Australian Shark-Incident Database (Taronga Conservation Society Australia)',
         'source_url': rec.get('links', {}).get('html') or f'https://zenodo.org/records/{RECORD}',
-        'version': meta.get('version'), 'published': meta.get('publication_date'),
+        'version': meta.get('version') or rec.get('revision'), 'published': meta.get('publication_date'),
         'records_to': last_year,
         'fetched_at': datetime.now(timezone.utc).isoformat(timespec='seconds'),
         'incidents': out,
