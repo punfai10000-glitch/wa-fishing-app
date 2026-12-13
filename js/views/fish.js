@@ -5,6 +5,8 @@ import { speciesPhoto, speciesGallery } from '../wiki.js';
 import { renderFishId } from './fishid.js';
 import { renderRules } from './rules.js';
 import { renderGuides } from './guides.js';
+import { hasGuide, openWhereToCatch } from '../wheretocatch.js';
+import { targetsData } from '../targets.js';
 
 let query = '';
 let filter = 'all';
@@ -35,20 +37,49 @@ function limitsTable(s) {
   </tbody></table>`;
 }
 
+const EDIBLE = {
+  yes: ' <span class="badge ok">🍽 Eaten (roe)</span>',
+  maybe: ' <span class="badge warn">🍽 Eaten elsewhere — no WA reports</span>',
+  unknown: ' <span class="badge">🍽 No eating info</span>',
+  no: ' <span class="badge">Not eaten</span>'
+};
+const ABOUT_ROWS = [['habitat', '🏞 Habitat'], ['hides', '🔎 Where they hide'], ['season', '📅 Season'], ['where', '📍 Where (Perth → Esperance)'], ['how', '🧰 How people get them']];
+function aboutBox(s) {
+  const a = s.about;
+  if (!a) {   // the map's seasonal guide still knows a little about the common target species
+    const t = (targetsData()?.targets || []).find(x => x.id === s.id);
+    if (!t) return '';
+    const MON = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const span = m => m?.length === 12 ? 'all year' : (m || []).map(x => MON[x]).join(', ');
+    const AREA = { metro: 'Perth–Mandurah', southwest: 'Bunbury–Augusta', south: 'Denmark–Esperance' };
+    const hab = Object.entries(t.habitat).filter(([, v]) => v >= 0.8).map(([k]) => k.replaceAll('_', ' ')).join(', ');
+    const LIGHT = { low: 'dawn and dusk (and night)', low_strong: 'dawn and dusk', day: 'daytime', any: 'any time of day' };
+    return `<div class="about-box small"><div class="about-h">Where &amp; when <span class="muted">(app seasonal guide)</span></div>
+      <p><b>🔎 Where to look:</b> ${esc(t.why)}${hab ? ` — ${esc(hab)}` : ''}.</p>
+      <p><b>📅 Season:</b> ${esc(span(t.present))}${t.peak?.length ? `; best ${esc(span(t.peak))}` : ''}. <b>Time:</b> ${esc(LIGHT[t.light] || 'any')}.</p>
+      <p><b>📍 Where:</b> ${esc(t.areas.map(x => AREA[x]).join(', '))}.</p></div>`;
+  }
+  return `<div class="about-box small"><div class="about-h">Where &amp; when</div>
+    ${ABOUT_ROWS.filter(([k]) => a[k]).map(([k, l]) => `<p><b>${l}:</b> ${esc(a[k])}</p>`).join('')}
+    ${a.sources?.length ? `<p class="muted">From: ${a.sources.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>`).join(' · ')}</p>` : ''}</div>`;
+}
+
 function card(s, open) {
   return `<details class="fish" id="sp-${esc(s.id)}" ${open ? 'open' : ''} data-wiki="${esc(s.wiki || '')}" data-sci="${esc(s.scientific || '')}" data-name="${esc(s.name)}">
     <summary>
       <div class="fish-head">
         <div class="thumb" data-thumb aria-hidden="true"></div>
         <div class="fish-txt"><strong>${esc(s.name)}</strong>${s.aka?.length ? `<span class="muted small fish-aka">${esc(s.aka.join(', '))}</span>` : ''}
-          <span class="muted small"><i>${esc(s.scientific)}</i></span><span class="fish-badges">${statusBadge(s)}${s.licence && /required/.test(s.licence) ? ' <span class="badge warn">🪪 Licence</span>' : ''}</span></div>
+          <span class="muted small"><i>${esc(s.scientific)}</i></span><span class="fish-badges">${statusBadge(s)}${s.licence && /required/.test(s.licence) ? ' <span class="badge warn">🪪 Licence</span>' : ''}${EDIBLE[s.edible] || ''}</span></div>
       </div>
     </summary>
     <div class="body">
       <div class="gallery" data-gallery><span class="muted small">Loading photos…</span></div>
       ${s.caution ? `<p class="notice small">⚠ ${esc(s.caution)}</p>` : ''}
       ${s.licence ? `<p class="notice info small"><strong>🪪 Licence:</strong> ${esc(s.licence)}</p>` : ''}
+      ${hasGuide(s.id) ? `<button class="btn primary wtc-btn" data-wtc="${esc(s.id)}">📍 Where to catch — ranked map of legal spots</button>` : ''}
       ${limitsTable(s)}
+      ${aboutBox(s)}
       ${s.id_tips ? `<p class="small"><strong>How to tell:</strong> ${esc(s.id_tips)}</p>` : ''}
       ${s.group ? `<p class="small muted">Group: ${esc(s.group)}${s.region === 'north' ? ' · mostly found north of Geraldton' : ''}</p>` : ''}
       ${s.more?.length ? `<ul class="small fish-more">${s.more.map(m => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}
@@ -95,8 +126,9 @@ export function renderFish(view, sub) {
   const local = all.filter(s => s.region !== 'north');
   const list = all.filter(s =>
     (query || filter === 'north' ? true : s.region !== 'north') &&
-    (filter === 'all' || filter === 'north' || (filter === 'protected' ? s.status !== 'limits' : filter === 'spear' ? s.activities?.includes('spear') : s.status === 'limits')) &&
-    (!query || [s.name, s.scientific, ...(s.aka || [])].join(' ').toLowerCase().includes(query.toLowerCase())));
+    (filter === 'all' || filter === 'north' || filter === 'urchin' || filter === 'mapguide' || (filter === 'protected' ? s.status !== 'limits' : filter === 'spear' ? s.activities?.includes('spear') : s.status === 'limits')) &&
+    (filter !== 'urchin' || s.group === 'Sea urchins') && (filter !== 'mapguide' || hasGuide(s.id)) &&
+    (!query || [s.name, s.scientific, s.group || '', ...(s.aka || [])].join(' ').toLowerCase().includes(query.toLowerCase())));
 
   view.innerHTML = `${subnav('')}
     <a class="card pipi-pin" href="#/pipis">
@@ -109,13 +141,15 @@ export function renderFish(view, sub) {
     <p class="lede">${local.length} species you can meet from Geraldton to Esperance, plus ${all.length - local.length} mostly northern ones (pick "All of WA" or search).</p>
     <details class="ly-more"><summary>Where the names, limits and photos come from</summary><div class="body small">Extra names, groups and ID tips come from DPIRD's 2026 identification guides. Photos from iNaturalist and Wikimedia Commons (credit under each photo). Size and bag limits are from DPIRD's Recreational fishing guide 2026 (June 2026 edition), checked 27 Nov 2026 against the guide and DPIRD's 1 June 2026 statewide limits sheet. Kalbarri → Augusta is the West Coast bioregion (the Abrolhos Islands have their own, lower demersal limits); east of Augusta (Black Point) → Esperance is the South Coast. If DPIRD changes a rule, the official rule applies.</div></details>
     <div class="filters fish-filters">
-      <div class="search-field"><input type="search" id="fq" placeholder="Search fish" value="${esc(query)}" aria-label="Search fish"></div>
+      <div class="search-field"><input type="search" id="fq" placeholder="Search fish, crabs, lobster, urchins…" value="${esc(query)}" aria-label="Search fish"></div>
       <select id="ff" aria-label="Show">
         <option value="all" ${filter === 'all' ? 'selected' : ''}>Geraldton → Esperance (${local.length})</option>
         <option value="north" ${filter === 'north' ? 'selected' : ''}>All of WA, incl. the north (${all.length})</option>
         <option value="keep" ${filter === 'keep' ? 'selected' : ''}>Can keep within limits</option>
         <option value="protected" ${filter === 'protected' ? 'selected' : ''}>Protected or dangerous</option>
         <option value="spear" ${filter === 'spear' ? 'selected' : ''}>Seen when spearfishing / diving</option>
+        <option value="mapguide" ${filter === 'mapguide' ? 'selected' : ''}>📍 Has a "Where to catch" map</option>
+        <option value="urchin" ${filter === 'urchin' ? 'selected' : ''}>Sea urchins</option>
       </select>
     </div>
     <div id="fish-list">${list.map(s => card(s, s.id === focus)).join('') || '<p class="muted">No fish match.</p>'}</div>
@@ -132,4 +166,5 @@ export function renderFish(view, sub) {
   const fq = view.querySelector('#fq');
   fq.addEventListener('input', () => { query = fq.value; const pos = fq.selectionStart; renderFish(view); const n = view.querySelector('#fq'); n.focus(); n.setSelectionRange(pos, pos); });
   view.querySelector('#ff').addEventListener('change', e => { filter = e.target.value; renderFish(view); });
+  view.querySelector('#fish-list').addEventListener('click', e => { const b = e.target.closest('[data-wtc]'); if (b) openWhereToCatch(b.dataset.wtc); });
 }

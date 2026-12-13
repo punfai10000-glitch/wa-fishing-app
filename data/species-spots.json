@@ -1,0 +1,1024 @@
+{
+ "_note": "Spots named for a species in sources read 12-13 Dec 2026 (official = government/agency; community = forums, clubs, magazines). Positions from the app's place index, snapped to the shore at load. Evidence lifts a spot in 'Where to catch'; legality and today's conditions still decide.",
+ "generated_at": "2026-12-13",
+ "spots": [
+  {
+   "id": "ev-mindarie-reef",
+   "name": "Mindarie Beach reef",
+   "lat": -31.69684,
+   "lng": 115.70319,
+   "type": "shore_reef",
+   "terrain": [
+    "reef",
+    "limestone"
+   ],
+   "species": [
+    {
+     "species": "purple_urchin",
+     "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "evidence": [
+      {
+       "source": "Surf Life Saving WA: reefs patrolled during abalone sessions (2025/26)",
+       "url": "https://www.mybeach.com.au/media-release/fishers-safety-a-focus-as-abalone-season-opens/",
+       "date": "2025-12",
+       "kind": "official",
+       "says": "One of the Perth limestone reefs where abalone fishing is concentrated. A local on r/perth: the best abalone places are where the urchins are too, but easy reef tops are picked over."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ev-burns-beach",
+   "name": "Burns Beach reef",
+   "lat": -31.73092,
+   "lng": 115.72035,
+   "type": "shore_reef",
+   "terrain": [
+    "reef",
+    "limestone"
+   ],
+   "species": [
+    {
+     "species": "purple_urchin",
+     "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "evidence": [
+      {
+       "source": "Surf Life Saving WA: reefs patrolled during abalone sessions (2025/26)",
+       "url": "https://www.mybeach.com.au/media-release/fishers-safety-a-focus-as-abalone-season-opens/",
+       "date": "2025-12",
+       "kind": "official",
+       "says": "One of the Perth limestone reefs where abalone fishing is concentrated. A local on r/perth: the best abalone places are where the urchins are too, but easy reef tops are picked over."
+      }
+     ]
+    },
+    {
+     "species": "western_rock_lobster",
+     "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "evidence": [
+      {
+       "source": "r/perth: free diving for crays",
+       "url": "https://www.reddit.com/r/perth/comments/1wm0svf/free_diving_for_crays/",
+       "date": "2026-09",
+       "kind": "community",
+       "says": "A diver used to get crays here from shore off the caravan park, on scuba in 8-12 m."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ev-iluka",
+   "name": "Iluka reef",
+   "lat": -31.7366,
+   "lng": 115.7275,
+   "type": "shore_reef",
+   "terrain": [
+    "reef",
+    "limestone"
+   ],
+   "species": [
+    {
+     "species": "purple_urchin",
+     "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "evidence": [
+      {
+       "source": "Surf Life Saving WA: reefs patrolled during abalone sessions (2025/26)",
+       "url": "https://www.mybeach.com.au/media-release/fishers-safety-a-focus-as-abalone-season-opens/",
+       "date": "2025-12",
+       "kind": "official",
+       "says": "One of the Perth limestone reefs where abalone fishing is concentrated. A local on r/perth: the best abalone places are where the urchins are too, but easy reef tops are picked over."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ev-marmion-aac",
+   "name": "Marmion Angling & Aquatic Club reef",
+   "lat": -31.83658,
+   "lng": 115.74891,
+   "type": "shore_reef",
+   "terrain": [
+    "reef",
+    "limestone"
+   ],
+   "species": [
+    {
+     "species": "purple_urchin",
+     "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "evidence": [
+      {
+       "source": "Surf Life Saving WA: reefs patrolled during abalone sessions (2025/26)",
+       "url": "https://www.mybeach.com.au/media-release/fishers-safety-a-focus-as-abalone-season-opens/",
+       "date": "2025-12",
+       "kind": "official",
+       "says": "One of the Perth limestone reefs where abalone fishing is concentrated. A local on r/perth: the best abalone places are where the urchins are too, but easy reef tops are picked over."
+      },
+      {
+       "source": "DBCA info sheet 44/2012: intertidal reefs of Marmion & Shoalwater",
+       "url": "https://library.dbca.wa.gov.au/static/Journals/080525/080525-44.pdf",
+       "date": "2012",
+       "kind": "official",
+       "says": "Purple sea urchins are one of the common animals on these intertidal limestone reefs."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ev-mettams",
+   "name": "Mettams Pool",
+   "lat": -31.86776,
+   "lng": 115.75237,
+   "type": "shore_reef",
+   "terrain": [
+    "reef",
+    "limestone"
+   ],
+   "species": [
+    {
+     "species": "purple_urchin",
+     "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "evidence": [
+      {
+       "source": "Surf Life Saving WA: reefs patrolled during abalone sessions (2025/26)",
+       "url": "https://www.mybeach.com.au/media-release/fishers-safety-a-focus-as-abalone-season-opens/",
+       "date": "2025-12",
+       "kind": "official",
+       "says": "One of the Perth limestone reefs where abalone fishing is concentrated. A local on r/perth: the best abalone places are where the urchins are too, but easy reef tops are picked over."
+      },
+      {
+       "source": "DBCA info sheet 44/2012: intertidal reefs of Marmion & Shoalwater",
+       "url": "https://library.dbca.wa.gov.au/static/Journals/080525/080525-44.pdf",
+       "date": "2012",
+       "kind": "official",
+       "says": "Purple sea urchins are one of the common animals on these intertidal limestone reefs."
+      }
+     ]
+    },
+    {
+     "species": "western_rock_lobster",
+     "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "evidence": [
+      {
+       "source": "r/perth: where to shore dive for rock lobster",
+       "url": "https://www.reddit.com/r/perth/comments/1j3xcr8/where_to_go_for_shore_dive_rock_lobster/",
+       "date": "2025-03",
+       "kind": "community",
+       "says": "Out the back of Mettams is a good dive; one diver says a fisheries officer told him taking crays at Mettams was fine (spearfishing isn't)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ev-bennion",
+   "name": "Bennion Beach reef",
+   "lat": -31.87194,
+   "lng": 115.75222,
+   "type": "shore_reef",
+   "terrain": [
+    "reef",
+    "limestone"
+   ],
+   "species": [
+    {
+     "species": "purple_urchin",
+     "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "evidence": [
+      {
+       "source": "Surf Life Saving WA: reefs patrolled during abalone sessions (2025/26)",
+       "url": "https://www.mybeach.com.au/media-release/fishers-safety-a-focus-as-abalone-season-opens/",
+       "date": "2025-12",
+       "kind": "official",
+       "says": "One of the Perth limestone reefs where abalone fishing is concentrated. A local on r/perth: the best abalone places are where the urchins are too, but easy reef tops are picked over."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ev-trigg-reefs",
+   "name": "Trigg reefs",
+   "lat": -31.87711,
+   "lng": 115.75176,
+   "type": "shore_reef",
+   "terrain": [
+    "reef",
+    "limestone"
+   ],
+   "species": [
+    {
+     "species": "western_rock_lobster",
+     "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "evidence": [
+      {
+       "source": "r/perth: where to shore dive for rock lobster",
+       "url": "https://www.reddit.com/r/perth/comments/1j3xcr8/where_to_go_for_shore_dive_rock_lobster/",
+       "date": "2025-03",
+       "kind": "community",
+       "says": "The onshore reefs from north of Trigg up to Two Rocks are worth a look; the harder to reach, the better."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ev-sorrento",
+   "name": "Sorrento Beach reef",
+   "lat": -31.83015,
+   "lng": 115.74511,
+   "type": "shore_reef",
+   "terrain": [
+    "reef",
+    "limestone"
+   ],
+   "species": [
+    {
+     "species": "western_rock_lobster",
+     "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "evidence": [
+      {
+       "source": "r/perth: free diving for crays",
+       "url": "https://www.reddit.com/r/perth/comments/1wm0svf/free_diving_for_crays/",
+       "date": "2026-09",
+       "kind": "community",
+       "says": "Suggested (one word, no details) as a shore spot for free diving crays."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ev-yanchep-lagoon",
+   "name": "Yanchep Lagoon reef",
+   "lat": -31.54935,
+   "lng": 115.62475,
+   "type": "shore_reef",
+   "terrain": [
+    "reef",
+    "limestone"
+   ],
+   "species": [
+    {
+     "species": "purple_urchin",
+     "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "evidence": [
+      {
+       "source": "Surf Life Saving WA: reefs patrolled during abalone sessions (2025/26)",
+       "url": "https://www.mybeach.com.au/media-release/fishers-safety-a-focus-as-abalone-season-opens/",
+       "date": "2025-12",
+       "kind": "official",
+       "says": "One of the Perth limestone reefs where abalone fishing is concentrated. A local on r/perth: the best abalone places are where the urchins are too, but easy reef tops are picked over."
+      },
+      {
+       "source": "Culture Trip: snorkelling in Perth (Yanchep reef)",
+       "url": "https://www.theculturetrip.com/pacific/australia/articles/where-to-go-snorkelling-in-perth",
+       "date": "",
+       "kind": "community",
+       "says": "The reef off Yanchep's dog beach has sea urchins and crayfish."
+      }
+     ]
+    },
+    {
+     "species": "western_rock_lobster",
+     "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "evidence": [
+      {
+       "source": "Culture Trip: snorkelling in Perth (Yanchep reef)",
+       "url": "https://www.theculturetrip.com/pacific/australia/articles/where-to-go-snorkelling-in-perth",
+       "date": "",
+       "kind": "community",
+       "says": "The reef off Yanchep's dog beach has sea urchins and crayfish."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ev-point-peron",
+   "name": "Point Peron reefs",
+   "lat": -32.26962,
+   "lng": 115.68663,
+   "type": "shore_reef",
+   "terrain": [
+    "reef",
+    "limestone"
+   ],
+   "species": [
+    {
+     "species": "purple_urchin",
+     "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "evidence": [
+      {
+       "source": "Surf Life Saving WA: reefs patrolled during abalone sessions (2025/26)",
+       "url": "https://www.mybeach.com.au/media-release/fishers-safety-a-focus-as-abalone-season-opens/",
+       "date": "2025-12",
+       "kind": "official",
+       "says": "One of the Perth limestone reefs where abalone fishing is concentrated. A local on r/perth: the best abalone places are where the urchins are too, but easy reef tops are picked over."
+      },
+      {
+       "source": "DBCA info sheet 44/2012: intertidal reefs of Marmion & Shoalwater",
+       "url": "https://library.dbca.wa.gov.au/static/Journals/080525/080525-44.pdf",
+       "date": "2012",
+       "kind": "official",
+       "says": "Purple sea urchins are one of the common animals on these intertidal limestone reefs."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ev-penguin-island",
+   "name": "Penguin Island reef",
+   "lat": -32.3058,
+   "lng": 115.69103,
+   "type": "shore_reef",
+   "terrain": [
+    "reef",
+    "limestone"
+   ],
+   "note": "Ferry only (mid-Oct to early June). Never walk the sandbar.",
+   "species": [
+    {
+     "species": "purple_urchin",
+     "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "evidence": [
+      {
+       "source": "Surf Life Saving WA: reefs patrolled during abalone sessions (2025/26)",
+       "url": "https://www.mybeach.com.au/media-release/fishers-safety-a-focus-as-abalone-season-opens/",
+       "date": "2025-12",
+       "kind": "official",
+       "says": "One of the Perth limestone reefs where abalone fishing is concentrated. A local on r/perth: the best abalone places are where the urchins are too, but easy reef tops are picked over."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ev-halls-head",
+   "name": "Halls Head reef",
+   "lat": -32.52018,
+   "lng": 115.70427,
+   "type": "shore_reef",
+   "terrain": [
+    "reef",
+    "limestone"
+   ],
+   "species": [
+    {
+     "species": "purple_urchin",
+     "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "evidence": [
+      {
+       "source": "Surf Life Saving WA: reefs patrolled during abalone sessions (2025/26)",
+       "url": "https://www.mybeach.com.au/media-release/fishers-safety-a-focus-as-abalone-season-opens/",
+       "date": "2025-12",
+       "kind": "official",
+       "says": "One of the Perth limestone reefs where abalone fishing is concentrated. A local on r/perth: the best abalone places are where the urchins are too, but easy reef tops are picked over."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ev-peel-dawesville",
+   "name": "Dawesville Channel (Peel-Harvey)",
+   "lat": -32.60564,
+   "lng": 115.63765,
+   "type": "estuary",
+   "terrain": [
+    "sand",
+    "seagrass"
+   ],
+   "estuary": true,
+   "species": [
+    {
+     "species": "blue_swimmer_crab",
+     "months": [
+      12,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "evidence": [
+      {
+       "source": "WA Government: 2025/26 crab season",
+       "url": "https://www.wa.gov.au/government/announcements/get-ready-another-great-crabbing-season",
+       "date": "2025-11",
+       "kind": "official",
+       "says": "DPIRD sampling before the 2025/26 season pointed to a great season, especially in the Peel-Harvey Estuary."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ev-peel-coodanup",
+   "name": "Coodanup foreshore (Peel Inlet)",
+   "lat": -32.54507,
+   "lng": 115.74897,
+   "type": "estuary",
+   "terrain": [
+    "sand",
+    "seagrass"
+   ],
+   "estuary": true,
+   "species": [
+    {
+     "species": "blue_swimmer_crab",
+     "months": [
+      12,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "evidence": [
+      {
+       "source": "WA Government: 2025/26 crab season",
+       "url": "https://www.wa.gov.au/government/announcements/get-ready-another-great-crabbing-season",
+       "date": "2025-11",
+       "kind": "official",
+       "says": "Shallow Peel Inlet flats; Peel-Harvey is WA's best-known crab fishery."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ev-swan-point-walter",
+   "name": "Point Walter (Swan River)",
+   "lat": -32.01107,
+   "lng": 115.78646,
+   "type": "estuary",
+   "terrain": [
+    "sand"
+   ],
+   "estuary": true,
+   "species": [
+    {
+     "species": "blue_swimmer_crab",
+     "months": [
+      12,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "evidence": [
+      {
+       "source": "Recfishwest: Swan River crabs",
+       "url": "https://recfishwest.org.au/?p=22510",
+       "kind": "community",
+       "says": "Plenty of people reckon Swan River blueys are the best; drop nets or wading with a scoop."
+      }
+     ]
+    },
+    {
+     "species": "bar_tailed_flathead",
+     "months": [
+      10,
+      11,
+      12,
+      1,
+      2,
+      3,
+      4
+     ],
+     "evidence": [
+      {
+       "source": "Recfishwest Scott's Species: bartail flathead",
+       "url": "https://recfishwest.org.au/news/scotts-species-bartail-flathead-a-shallow-water-sensation/",
+       "kind": "community",
+       "says": "Sand flats in the Swan hold flathead, mostly in summer. (This flat is the app's example of one.)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ev-swan-applecross",
+   "name": "Applecross Jetty (Swan River)",
+   "lat": -32.00529,
+   "lng": 115.83278,
+   "type": "jetty",
+   "terrain": [
+    "jetty",
+    "sand"
+   ],
+   "estuary": true,
+   "species": [
+    {
+     "species": "blue_swimmer_crab",
+     "months": [
+      12,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "evidence": [
+      {
+       "source": "Recfishwest: Swan River crabs",
+       "url": "https://recfishwest.org.au/?p=22510",
+       "kind": "community",
+       "says": "Plenty of people reckon Swan River blueys are the best; drop nets or wading with a scoop."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ev-swan-como",
+   "name": "Como Jetty (Swan River)",
+   "lat": -31.99376,
+   "lng": 115.85247,
+   "type": "jetty",
+   "terrain": [
+    "jetty",
+    "sand"
+   ],
+   "estuary": true,
+   "species": [
+    {
+     "species": "blue_swimmer_crab",
+     "months": [
+      12,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "evidence": [
+      {
+       "source": "Recfishwest: Swan River crabs",
+       "url": "https://recfishwest.org.au/?p=22510",
+       "kind": "community",
+       "says": "Plenty of people reckon Swan River blueys are the best; drop nets or wading with a scoop."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ev-leschenault",
+   "name": "Leschenault Estuary (Australind)",
+   "lat": -33.28074,
+   "lng": 115.72045,
+   "type": "estuary",
+   "terrain": [
+    "sand",
+    "seagrass"
+   ],
+   "estuary": true,
+   "species": [
+    {
+     "species": "blue_swimmer_crab",
+     "months": [
+      12,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "evidence": [
+      {
+       "source": "DPIRD fact sheet: blue swimmer crab",
+       "url": "https://marinewaters.fish.wa.gov.au/resource/fact-sheet-blue-swimmer-crab/",
+       "kind": "official",
+       "says": "One of WA's popular recreational crab areas."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ev-busselton-jetty",
+   "name": "Busselton Jetty (Geographe Bay)",
+   "lat": -33.63864,
+   "lng": 115.34196,
+   "type": "jetty",
+   "terrain": [
+    "jetty",
+    "sand",
+    "seagrass"
+   ],
+   "species": [
+    {
+     "species": "blue_swimmer_crab",
+     "months": [
+      12,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "evidence": [
+      {
+       "source": "DPIRD fact sheet: blue swimmer crab",
+       "url": "https://marinewaters.fish.wa.gov.au/resource/fact-sheet-blue-swimmer-crab/",
+       "kind": "official",
+       "says": "Geographe Bay near Busselton is one of WA's popular recreational crab areas."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ev-woodman-point",
+   "name": "Woodman Point (Cockburn Sound)",
+   "lat": -32.13597,
+   "lng": 115.74354,
+   "type": "beach",
+   "terrain": [
+    "sand",
+    "seagrass"
+   ],
+   "species": [
+    {
+     "species": "blue_swimmer_crab",
+     "months": [
+      12,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "evidence": [
+      {
+       "source": "WA Government: 2025/26 crab season",
+       "url": "https://www.wa.gov.au/government/announcements/get-ready-another-great-crabbing-season",
+       "date": "2025-11",
+       "kind": "official",
+       "says": "Cockburn Sound reopened to recreational crabbing; bag 5 there. (Ammo Jetty is closed for rebuilding.)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ev-swan-narrows",
+   "name": "The Narrows (Swan River)",
+   "lat": -31.96222,
+   "lng": 115.84722,
+   "type": "estuary",
+   "terrain": [
+    "channel"
+   ],
+   "estuary": true,
+   "species": [
+    {
+     "species": "mulloway",
+     "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "evidence": [
+      {
+       "source": "Recfishwest Scott's Species: mulloway",
+       "url": "https://recfishwest.org.au/news/scotts-species-mulloway/",
+       "kind": "community",
+       "says": "The Narrows, the Causeway and deep holes in the lower Swan are named mulloway spots."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ev-kalgan",
+   "name": "Kalgan River (Albany)",
+   "lat": -34.9414,
+   "lng": 117.97599,
+   "type": "estuary",
+   "terrain": [
+    "channel"
+   ],
+   "estuary": true,
+   "species": [
+    {
+     "species": "mulloway",
+     "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "evidence": [
+      {
+       "source": "Recfishwest Scott's Species: mulloway",
+       "url": "https://recfishwest.org.au/news/scotts-species-mulloway/",
+       "kind": "community",
+       "says": "Albany's Kalgan River is a known mulloway fishery."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ev-mindarie-marina",
+   "name": "Mindarie Marina rock wall",
+   "lat": -31.68903,
+   "lng": 115.70152,
+   "type": "groyne",
+   "terrain": [
+    "rock_wall"
+   ],
+   "species": [
+    {
+     "species": "pink_snapper",
+     "months": [
+      5,
+      6,
+      7,
+      8
+     ],
+     "evidence": [
+      {
+       "source": "Recfishwest: metro land-based pink snapper",
+       "url": "https://recfishwest.org.au/news/abundant-fish-stocks-prompt-metro-land-based-fishers-to-think-pink",
+       "kind": "community",
+       "says": "Land-based pinkies have traditionally come from rock walls such as Mindarie Marina and North Mole, especially after winter storms."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ev-north-mole",
+   "name": "North Mole (Fremantle)",
+   "lat": -32.05218,
+   "lng": 115.72756,
+   "type": "groyne",
+   "terrain": [
+    "rock_wall"
+   ],
+   "species": [
+    {
+     "species": "pink_snapper",
+     "months": [
+      5,
+      6,
+      7,
+      8
+     ],
+     "evidence": [
+      {
+       "source": "Recfishwest: metro land-based pink snapper",
+       "url": "https://recfishwest.org.au/news/abundant-fish-stocks-prompt-metro-land-based-fishers-to-think-pink",
+       "kind": "community",
+       "says": "Land-based pinkies have traditionally come from rock walls such as Mindarie Marina and North Mole, especially after winter storms."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -87,3 +87,36 @@ export async function loadOsmSpots(coastPoints) {
   }
   return out;
 }
+
+// Spots named for a species in official or community sources (data/species-spots.json). Same shape as the OSM spots,
+// plus species_evidence (who said what, with links), so the species filter and "Where to catch" can rank them.
+export async function loadSpeciesSpots(coastPoints) {
+  await loadShore();
+  let d;
+  try { const r = await fetch('data/species-spots.json', { cache: 'no-cache' }); if (!r.ok) return []; d = await r.json(); } catch { return []; }
+  const out = [];
+  for (const s of d.spots || []) {
+    const pt = [s.lng, s.lat];
+    let best = null;
+    for (const p of coastPoints) {
+      const [x, y] = p.geometry.coordinates;
+      const dkm = Math.hypot((x - pt[0]) * Math.cos(pt[1] * Math.PI / 180), y - pt[1]) * 111;
+      if (!best || dkm < best.d) best = { d: dkm, p };
+    }
+    if (!best || best.d > 40) continue;
+    const water = s.estuary ? riverWaterAt(pt[1], pt[0], 0.3) : null;
+    out.push({
+      id: s.id, name: s.name, estuary: !!s.estuary, water_name: water?.name || null,
+      region: best.p.region, type: s.type,
+      activities: ['shore_reef', 'headland', 'rock_platform'].includes(s.type) ? ['shore', 'spear'] : ['shore'],
+      confidence: 'supported', status: 'evidence', evidence: true, osm: true, condFrom: best.p.id,
+      geometry: { type: 'Point', coordinates: pt }, sea: best.p.sea,
+      ...ownFacing(pt, best.p, !!s.estuary),
+      terrain: s.terrain || [], access: null, restrictions: [], sources: ['species-spots'],
+      species_evidence: (s.species || []).map(x => ({ species: x.species, months: x.months, evidence: x.evidence })),
+      safety_notes: [...(s.note ? [s.note] : []), ...(s.estuary ? estuaryNotes(pt[1], pt[0], water?.name) : [])],
+      last_verified: null
+    });
+  }
+  return out;
+}

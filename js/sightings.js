@@ -12,7 +12,7 @@ export const TYPES = [
   { id: 'fish', icon: '🐟', label: 'Fish', pick: s => !TYPES.slice(1).some(t => t.pick && t.pick(s)) && s.group !== 'Freshwater' && !s.pest },   // sea fish only
   { id: 'crab', icon: '🦀', label: 'Crab, prawn or cray', pick: s => has(s, 'crab', 'lobster', 'prawn') },
   { id: 'squid', icon: '🐙', label: 'Octopus, squid or cuttlefish', pick: s => shape(s).includes('squid') || has(s, 'calamari', 'octopus', 'squid', 'cuttlefish') },
-  { id: 'shell', icon: '🐚', label: 'Shell, abalone or urchin', pick: s => has(s, 'abalone', 'pipi', 'cockle', 'mussel', 'scallop', 'urchin') },
+  { id: 'shell', icon: '🐚', label: 'Shell, abalone or urchin', pick: s => has(s, 'abalone', 'pipi', 'cockle', 'mussel', 'scallop', 'urchin', 'sand dollar') },
   { id: 'shark', icon: '🦈', label: 'Shark', pick: s => shape(s).includes('shark') },
   { id: 'ray', icon: '🔷', label: 'Ray or stingray', pick: s => shape(s).includes('ray') || /\bray\b|stingray|shovelnose|skate\b/i.test(s.name) },
   { id: 'seal', icon: '🦭', label: 'Seal or sea lion' },

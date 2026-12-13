@@ -38,7 +38,7 @@ export async function loadCoastPoints() {
 
 const TOWN_REGION = { 'Kalbarri': 'geraldton', 'Horrocks': 'geraldton', 'Geraldton': 'geraldton', 'Dongara': 'geraldton', 'Port Denison': 'geraldton',
   'Leeman': 'jurien', 'Green Head': 'jurien', 'Jurien Bay': 'jurien', 'Cervantes': 'jurien', 'Wedge Island': 'jurien',
-  'Lancelin': 'lancelin', 'Ledge Point': 'lancelin', 'Seabird': 'lancelin', 'Guilderton': 'lancelin', 'Two Rocks': 'perth', 'Yanchep': 'perth', 'Cottesloe': 'perth', 'Fremantle': 'perth', 'Coogee': 'rockingham', 'Rockingham': 'rockingham', 'Secret Harbour': 'rockingham',
+  'Lancelin': 'lancelin', 'Ledge Point': 'lancelin', 'Seabird': 'lancelin', 'Guilderton': 'lancelin', 'Two Rocks': 'perth', 'Yanchep': 'perth', 'Mindarie': 'perth', 'Cottesloe': 'perth', 'Fremantle': 'perth', 'Coogee': 'rockingham', 'Rockingham': 'rockingham', 'Secret Harbour': 'rockingham',
   'Mandurah': 'mandurah', 'Dawesville': 'mandurah', 'Preston Beach': 'mandurah', 'Myalup': 'bunbury', 'Bunbury': 'bunbury', 'Busselton': 'busselton',
   'Dunsborough': 'busselton', 'Cape Naturaliste': 'busselton', 'Yallingup': 'margaret-river', 'Gracetown': 'margaret-river', 'Prevelly / Gnarabup': 'margaret-river',
   'Hamelin Bay': 'augusta', 'Augusta': 'augusta', 'Black Point': 'augusta', 'Windy Harbour': 'denmark', 'Walpole': 'denmark', 'Peaceful Bay': 'denmark',

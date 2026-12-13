@@ -261,3 +261,47 @@ export function legalHTML(ls, { small = true } = {}) {
     ${ls.zones.map(zoneBox).join('')}
     <div class="muted legal-foot">Bag and size limits, licences and statewide closures still apply. From the official fishing orders (DPIRD) and DBCA zoning maps — signs on site and new orders win.</div></div>`;
 }
+
+// ---- Can I take THIS species here? (used by "Where to catch") -----------------------------------------------
+// Urchins and rock lobster are taken by hand while snorkelling or diving from shore ('hand'): a speargun ban doesn't
+// stop that, but a zone that allows line fishing only, or no fishing, or no swimming/diving does. Some zones allow
+// one kind of catch only (rock lobster in scientific reference areas; lobster and crabs at the Yallingup Reef
+// observation area). Species closures (zone_type 'species') name a species_id or a list in species_ids.
+const LOBSTERS = ['western_rock_lobster', 'southern_rock_lobster'];
+const HAND_ALLOW = [
+  { re: /rock lobster OK|Only rock lobster|except rock lobster|hand collection of abalone, rock lobster/i, ids: LOBSTERS },
+  { re: /only take squid, cuttlefish, rock lobster and blue swimmer crab/i, ids: [...LOBSTERS, 'blue_swimmer_crab'] },
+  { re: /plus crabs, prawns and marron/i, ids: ['blue_swimmer_crab'] }
+];
+const HAND_BAN = /only line fishing|line fishing from the shore only|only rod or handline|shore line fishing and trolling|only rod and line or handline|except by line fishing|no fishing|banned all diving|no swimming|swimming prohibited|swimming or diving .*prohibited|closed to the public|exclusion zone/i;
+const allowsHere = (h, id) => HAND_ALLOW.some(a => a.re.test(h.note || '') && a.ids.includes(id));
+const speciesHit = (h, id) => h.zone_type === 'species' && (h.species_id === id || (h.species_ids || []).includes(id));
+
+/** { ok, why, link, caution? } for taking species `id` at `loc` by `method` ('hand' | 'shore' | 'spear') at time t */
+export function legalFor(zones, loc, id, method = 'shore', t = Date.now()) {
+  if (!zones?.loaded) return { ok: true, caution: true, why: 'Marine park zones not loaded yet.' };
+  const hits = zoneHitsFor(zones, loc), m = monthOf(t);
+  const closed = hits.find(h => speciesHit(h, id) && (!h.months?.length || h.months.includes(m)));
+  if (closed) return { ok: false, why: `${closed.name} — ${closed.note}`, link: closed.link };
+  const sanct = hits.find(h => h.zone_type === 'sanctuary');
+  if (sanct) return { ok: false, why: `${sanct.name} — ${sanct.note}`, link: sanct.link };
+  if (method === 'hand') {
+    const ban = hits.find(h => !allowsHere(h, id) && (HAND_BAN.test(h.note || '') || ((h.prohibits || []).includes('shore') && (h.prohibits || []).includes('spear'))));
+    if (ban) return { ok: false, why: `${ban.name} — ${ban.note}`, link: ban.link };
+    if (hits.some(h => h.daylight_only || h.closed_md)) {   // seasonal / daylight-only places (Penguin Island, Garden Island)
+      const ls = legalStatus(zones, loc, 'shore', { t });
+      if (!ls.allow.shore) return { ok: false, why: ls.why.shore, link: ls.link };
+    }
+    const unchecked = hits.find(h => h.zone_type === 'council_unchecked' && h.marina);
+    if (unchecked) return { ok: true, caution: true, why: unchecked.note, link: unchecked.link };
+    const near = nearZonesFor(zones, loc).find(z => z.zone_type === 'sanctuary');
+    if (near) return { ok: true, caution: true, why: `About ${near.dist} m from the ${near.name} (no fishing). Stay well clear of the line.`, link: near.link };
+    return { ok: true, why: '' };
+  }
+  const ls = legalStatus(zones, loc, method, { t });
+  if (!ls.allow[method]) {
+    const allowed = hits.some(h => allowsHere(h, id) && !(h.zone_type === 'sanctuary'));
+    if (!allowed) return { ok: false, why: ls.why[method] || ls.text, link: ls.link };
+  }
+  return { ok: true, caution: ls.state === 'caution', why: ls.state === 'caution' ? ls.text : '', link: ls.link };
+}

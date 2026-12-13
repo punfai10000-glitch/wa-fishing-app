@@ -13,7 +13,7 @@ import { loadBomWarnings, warningsAt, loadLiveStatus, loadBomCwf, bomForecastWin
 import { loadTides, loadClarity, clarityAt } from './ocean.js';
 import { loadTargets, seasonGuide, guideCovers } from './targets.js';
 import { zoneHitsFor, legalStatus } from './zones.js';
-import { loadOsmSpots } from './osmspots.js';
+import { loadOsmSpots, loadSpeciesSpots } from './osmspots.js';
 import { setCoastPoints } from './amenities.js';
 
 export const state = {
@@ -248,7 +248,9 @@ async function boot() {
     const shoreP = loadShore();
     [state.data, , state.coast.points] = await Promise.all([loadStatic(), loadTargets(), loadCoastPoints()]);
     setCoastPoints(state.coast.points);
-    [state.osmSpots] = await Promise.all([loadOsmSpots(state.coast.points), shoreP]);
+    const [osm, , evSpots] = await Promise.all([loadOsmSpots(state.coast.points), shoreP, loadSpeciesSpots(state.coast.points)]);
+    // evidence spots first; drop an OSM spot sitting on top of one (within 150 m)
+    state.osmSpots = [...evSpots, ...osm.filter(o => !evSpots.some(e => Math.hypot((e.geometry.coordinates[0] - o.geometry.coordinates[0]) * 0.85, e.geometry.coordinates[1] - o.geometry.coordinates[1]) * 111 < 0.15))];
     snapPinsToShore([...state.data.locations, ...state.osmSpots]);
   } catch (e) {
     document.getElementById('banners').innerHTML = `<div class="banner danger"><span>Could not load app data (${esc(e.message)}). Check your connection.</span><button onclick="location.reload()">Retry</button></div>`;

@@ -1,7 +1,7 @@
 // Species targets V1 — "what might be biting here, now". Transparent rules, not catch data:
 // season × habitat × light × sea state (× water clarity for squid and spearing).
 import { effectiveWave, visibilityEstimate } from './scoring/score.js';
-import { zoneHitsFor } from './zones.js';
+import { zoneHitsFor, legalFor } from './zones.js';
 
 let data = null;
 export async function loadTargets() {
@@ -34,6 +34,20 @@ function seaFactor(pref, wave) {
   return { f: 1, note: null };
 }
 
+// Rock lobster night ban (DPIRD): returns the rule's text when time t falls inside it, else null
+export function nightBan(sp, t) {
+  if (!sp?.night_ban) return null;
+  const d = new Date(t + 8 * 3600e3), md = d.toISOString().slice(5, 10), hm = d.toISOString().slice(11, 16);
+  const pad = ([m, dd]) => `${String(m).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
+  for (const r of sp.night_ban) {
+    const a = pad(r.from), b = pad(r.to);
+    const inDates = a <= b ? md >= a && md <= b : md >= a || md <= b;
+    const inHours = r.start > r.end ? hm >= r.start || hm < r.end : hm >= r.start && hm < r.end;
+    if (inDates && inHours) return r.text;
+  }
+  return null;
+}
+
 /** returns [{ id, name, level: 'good'|'possible'|'unlikely'|'closed', score, reasons[] }] best first */
 export function likelyTargets(loc, hour, activity, { max = 4, zones = null } = {}) {
   if (!data || !loc) return [];
@@ -51,10 +65,17 @@ export function likelyTargets(loc, hour, activity, { max = 4, zones = null } = {
     if (hab < 0.5) continue;
     const reasons = [];
     // official species closures (DPIRD order areas) first, then the simple region rule as a fallback
-    const official = zones ? zoneHitsFor(zones, loc).find(h => h.species_id === sp.id && (!h.months?.length || h.months.includes(month))) : null;
+    const official = zones ? zoneHitsFor(zones, loc).find(h => h.zone_type === 'species' && (h.species_id === sp.id || (h.species_ids || []).includes(sp.id)) && (!h.months?.length || h.months.includes(month))) : null;
     if (official || (sp.closed && sp.closed.months.includes(month) && sp.closed.regions.includes(loc.region))) {
       out.push({ id: sp.id, name: sp.name, level: 'closed', score: -1, reasons: [official ? `${official.name}: ${official.note}` : sp.closed.text] }); continue;
     }
+    // taken by hand when snorkelling/diving (urchins, rock lobster): line-fishing-only zones and no-swimming areas rule it out
+    if (zones && sp.method === 'hand') {
+      const lf = legalFor(zones, loc, sp.id, 'hand', t);
+      if (!lf.ok) { out.push({ id: sp.id, name: sp.name, level: 'closed', score: -1, reasons: [lf.why] }); continue; }
+    }
+    const nb = nightBan(sp, t);
+    if (nb) { out.push({ id: sp.id, name: sp.name, level: 'closed', score: -1, reasons: [nb] }); continue; }
     const present = sp.present_by_area?.[area] ?? sp.present ?? [];
     const peak = sp.peak_by_area?.[area] ?? sp.peak ?? [];
     const inSeason = present.includes(month), isPeak = inSeason && peak.includes(month);

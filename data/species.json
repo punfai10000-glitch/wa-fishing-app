@@ -444,14 +444,47 @@
     {
      "name": "DPIRD Catch care guide",
      "url": "https://www.dpird.wa.gov.au/individuals/recreational-fishing/"
+    },
+    {
+     "name": "Recfishwest: metro land-based fishers think pink",
+     "url": "https://recfishwest.org.au/news/abundant-fish-stocks-prompt-metro-land-based-fishers-to-think-pink"
+    },
+    {
+     "name": "Compleat Angler Nedlands: winter fishing in Perth (snapper close in after storms)",
+     "url": "https://compleatanglernedlands.com.au/blogs/news/winter-fishing-in-perth-your-complete-guide-to-the-cooler-months"
+    },
+    {
+     "name": "DPIRD West Coast bioregion: Cockburn & Warnbro pink snapper closure 1 Aug-31 Jan",
+     "url": "https://web-prd.dpird.wa.gov.au/individuals/recreational-fishing/recreational-fishing-rules/west-coast-bioregion/"
     }
    ],
-   "last_checked": "2026-11-27",
+   "last_checked": "2026-12-13",
    "limits_verified": true,
    "group": "Inshore demersal (bottom fish, 20–250 m)",
    "more": [
     "Demersal fish get barotrauma (bulging eyes, stomach out of the mouth) when pulled up from depth — especially baldchin groper, and dhufish from deeper than ~20 m. If you must release one, send it back down on a release weight (you must carry one when line fishing for demersals from a boat). Don't vent it, and stop once you have your bag."
-   ]
+   ],
+   "about": {
+    "habitat": "Reef and sand from very shallow water to offshore. Cockburn and Warnbro Sounds hold WA's biggest spawning schools.",
+    "hides": "Close to reef, rock walls and the edges of the sounds; they come in close after storms that stir up bait.",
+    "season": "Best from shore in the cooler months, especially after winter storms. Closed 1 Aug-31 Jan in Cockburn and Warnbro Sounds (spawning). Boat fishing for demersals is closed on the West Coast until spring 2027; land-based is open.",
+    "where": "Rock walls such as Mindarie Marina and North Mole after winter storms; Perth and Busselton beaches (including drone fishing).",
+    "how": "Dawn, dusk and night, rising tide. Most metro shore pinkies are undersize and released.",
+    "sources": [
+     {
+      "name": "Recfishwest: metro land-based fishers think pink",
+      "url": "https://recfishwest.org.au/news/abundant-fish-stocks-prompt-metro-land-based-fishers-to-think-pink"
+     },
+     {
+      "name": "Compleat Angler Nedlands: winter fishing in Perth (snapper close in after storms)",
+      "url": "https://compleatanglernedlands.com.au/blogs/news/winter-fishing-in-perth-your-complete-guide-to-the-cooler-months"
+     },
+     {
+      "name": "DPIRD West Coast bioregion: Cockburn & Warnbro pink snapper closure 1 Aug-31 Jan",
+      "url": "https://web-prd.dpird.wa.gov.au/individuals/recreational-fishing/recreational-fishing-rules/west-coast-bioregion/"
+     }
+    ]
+   }
   },
   {
    "id": "wa_dhufish",
@@ -611,11 +644,35 @@
     {
      "name": "DPIRD Recreational fishing identification guide (2026)",
      "url": "https://library.dpird.wa.gov.au/fr_fop/"
+    },
+    {
+     "name": "Fishes of Australia: tarwhine",
+     "url": "https://fishesofaustralia.net.au/home/species/679"
+    },
+    {
+     "name": "Hesp & Potter (2004): tarwhine habitat by size on the lower west coast",
+     "url": "https://link.springer.com/article/10.1007/s00227-003-1217-2"
     }
    ],
-   "last_checked": "2026-11-25",
+   "last_checked": "2026-12-13",
    "limits_verified": true,
-   "group": "Nearshore & estuarine"
+   "group": "Nearshore & estuarine",
+   "about": {
+    "habitat": "Small ones settle on bare sand close to shore, move into seagrass as they grow, then onto open nearshore water and reef. They also enter estuaries.",
+    "hides": "Around seagrass and reef edges near sand.",
+    "season": "All year. They spawn late winter to late spring and some move offshore to spawn.",
+    "where": "Bremer Bay north to Exmouth, including Perth beaches, reefs and the Swan.",
+    "sources": [
+     {
+      "name": "Fishes of Australia: tarwhine",
+      "url": "https://fishesofaustralia.net.au/home/species/679"
+     },
+     {
+      "name": "Hesp & Potter (2004): tarwhine habitat by size on the lower west coast",
+      "url": "https://link.springer.com/article/10.1007/s00227-003-1217-2"
+     }
+    ]
+   }
   },
   {
    "id": "flathead",
@@ -705,11 +762,28 @@
     {
      "name": "DPIRD Recreational fishing identification guide (2026)",
      "url": "https://library.dpird.wa.gov.au/fr_fop/"
+    },
+    {
+     "name": "Recfishwest Scott's Species: mulloway",
+     "url": "https://recfishwest.org.au/news/scotts-species-mulloway/"
     }
    ],
-   "last_checked": "2026-11-25",
+   "last_checked": "2026-12-13",
    "limits_verified": true,
-   "group": "Nearshore & estuarine"
+   "group": "Nearshore & estuarine",
+   "about": {
+    "habitat": "Mostly inshore: tidal rivers, estuaries, surf beaches, reefs and rocky headlands. Big ones are often alone; smaller ones (3-8 kg) school.",
+    "hides": "Deep holes in rivers, and gutters close to the beach (many are hooked near the angler's feet).",
+    "season": "Caught all year.",
+    "where": "Swan River (the Narrows, the Causeway, deep holes in the lower reaches), the Murray and Serpentine rivers, Perth and south-west beaches, and Albany's Kalgan River.",
+    "how": "Dawn and dusk on a rising tide, the turn of the tide, and around the new moon. Bait (pilchard, tailor or mullet strips); no wire trace near Perth beaches or in the Swan-Canning.",
+    "sources": [
+     {
+      "name": "Recfishwest Scott's Species: mulloway",
+      "url": "https://recfishwest.org.au/news/scotts-species-mulloway/"
+     }
+    ]
+   }
   },
   {
    "id": "western_blue_groper",
@@ -1555,11 +1629,44 @@
     {
      "name": "DPIRD Recreational fishing identification guide (2026)",
      "url": "https://library.dpird.wa.gov.au/fr_fop/"
+    },
+    {
+     "name": "Recfishwest Scott's Species: bartail flathead",
+     "url": "https://recfishwest.org.au/news/scotts-species-bartail-flathead-a-shallow-water-sensation/"
+    },
+    {
+     "name": "Compleat Angler Nedlands: flathead fishing in Perth",
+     "url": "https://compleatanglernedlands.com.au/blogs/news/the-ultimate-guide-to-flathead-fishing-in-perth"
+    },
+    {
+     "name": "Western Angler fish guide: flathead (bar-tails rarely south of the Swan-Canning)",
+     "url": "https://westernangler.com.au/blogs/western-angler-fish-guide/flathead"
     }
    ],
-   "last_checked": "2026-11-25",
+   "last_checked": "2026-12-13",
    "caution": "Sharp spines on the gill cover.",
-   "group": "Nearshore & estuarine"
+   "group": "Nearshore & estuarine",
+   "about": {
+    "habitat": "Shallow sand flats in estuaries. Rarely found south of the Swan-Canning.",
+    "hides": "Lying flat, half-buried in sand, waiting to ambush. Look for flathead-shaped prints in the sand where they've been lying.",
+    "season": "In the river all year, best October to April and peaking in summer when the water is warm.",
+    "where": "Swan and Canning rivers, pushing well upstream in summer.",
+    "how": "Rising tide: they move up onto the flats. Wade and cast soft plastics or jigs and bounce them along the bottom.",
+    "sources": [
+     {
+      "name": "Recfishwest Scott's Species: bartail flathead",
+      "url": "https://recfishwest.org.au/news/scotts-species-bartail-flathead-a-shallow-water-sensation/"
+     },
+     {
+      "name": "Compleat Angler Nedlands: flathead fishing in Perth",
+      "url": "https://compleatanglernedlands.com.au/blogs/news/the-ultimate-guide-to-flathead-fishing-in-perth"
+     },
+     {
+      "name": "Western Angler fish guide: flathead (bar-tails rarely south of the Swan-Canning)",
+      "url": "https://westernangler.com.au/blogs/western-angler-fish-guide/flathead"
+     }
+    ]
+   }
   },
   {
    "id": "southern_bluespotted_flathead",
@@ -4273,9 +4380,25 @@
     {
      "name": "DPIRD Crabbing for blue swimmer crabs (Nov 2025) and Crabbing code of conduct (Aug 2025)",
      "url": "https://www.dpird.wa.gov.au/individuals/recreational-fishing/"
+    },
+    {
+     "name": "DPIRD fact sheet: blue swimmer crab",
+     "url": "https://marinewaters.fish.wa.gov.au/resource/fact-sheet-blue-swimmer-crab/"
+    },
+    {
+     "name": "WA Government: 2025/26 crab season from 1 December (Peel-Harvey, Cockburn Sound)",
+     "url": "https://www.wa.gov.au/government/announcements/get-ready-another-great-crabbing-season"
+    },
+    {
+     "name": "Recfishwest: blue swimmer crab, a staple of the WA summer",
+     "url": "https://recfishwest.org.au/news/scotts-species-blue-swimmer-crab-a-staple-of-the-wa-summer/"
+    },
+    {
+     "name": "DPIRD Crabbing code of conduct (Aug 2025)",
+     "url": "https://web-prd.dpird.wa.gov.au/siteassets/documents/fisheries/recreational/guides-and-infographics/crabbing-code-of-conduct.pdf"
     }
    ],
-   "last_checked": "2026-11-25",
+   "last_checked": "2026-12-13",
    "licence": "No licence needed from the shore or a jetty. From a powered boat you need a Recreational Fishing from Boat Licence (RFBL).",
    "group": "Crustaceans",
    "more": [
@@ -4284,7 +4407,32 @@
     "Legal gear: hand, rigid scoop net (max 375 mm across, 210 mm deep), drop nets (max 1.5 m, 10 per person or per boat) or a blunt wire hook. Rakes, landing nets, fishing nets and dip nets are illegal.",
     "Swan & Canning rivers and Cockburn Sound: take off the top shell, guts (mustard) and gills before cooking or freezing — an algal toxin (Alexandrium) can build up in crabs and cooking doesn't destroy it.",
     "Keep crabs whole until home unless you're eating them straight away. Don't high-grade (swap smaller crabs for bigger ones) — discarded crabs usually die."
-   ]
+   ],
+   "about": {
+    "habitat": "Estuaries and sheltered sandy or weedy bays: Swan-Canning, Peel-Harvey, Leschenault, Geographe Bay and Cockburn Sound. Mainly a warm-water crab, found in WA from Karratha to about Dunsborough.",
+    "hides": "Half-buried in sand or among weed on shallow flats, and moving along channel edges. Estuary crabs move out to the sea in winter.",
+    "season": "Closed 1 Sep-30 Nov from the Swan River to Minninup. Summer (Dec-Mar) is the main estuary season; early in the season many crabs are still undersize.",
+    "where": "Peel-Harvey (Mandurah) is the best-known fishery; also the Swan River, Leschenault Inlet (Bunbury), Geographe Bay (Busselton) and Cockburn Sound (bag 5 there and in the Swan).",
+    "how": "Wade the shallows with a scoop net (spot them, sneak up) or use drop nets from jetties. Measure every crab with a proper gauge (127 mm), release egg-carrying females.",
+    "sources": [
+     {
+      "name": "DPIRD fact sheet: blue swimmer crab",
+      "url": "https://marinewaters.fish.wa.gov.au/resource/fact-sheet-blue-swimmer-crab/"
+     },
+     {
+      "name": "WA Government: 2025/26 crab season from 1 December (Peel-Harvey, Cockburn Sound)",
+      "url": "https://www.wa.gov.au/government/announcements/get-ready-another-great-crabbing-season"
+     },
+     {
+      "name": "Recfishwest: blue swimmer crab, a staple of the WA summer",
+      "url": "https://recfishwest.org.au/news/scotts-species-blue-swimmer-crab-a-staple-of-the-wa-summer/"
+     },
+     {
+      "name": "DPIRD Crabbing code of conduct (Aug 2025)",
+      "url": "https://web-prd.dpird.wa.gov.au/siteassets/documents/fisheries/recreational/guides-and-infographics/crabbing-code-of-conduct.pdf"
+     }
+    ]
+   }
   },
   {
    "id": "western_rock_lobster",
@@ -4332,9 +4480,29 @@
     {
      "name": "DPIRD Rock lobster recreational fishing guide 2026 (July 2026)",
      "url": "https://www.dpird.wa.gov.au/individuals/recreational-fishing/"
+    },
+    {
+     "name": "DPIRD fact sheet: western rock lobster",
+     "url": "https://marinewaters.fish.wa.gov.au/resource/fact-sheet-western-rock-lobster/"
+    },
+    {
+     "name": "DPIRD Rock lobster recreational fishing guide 2026 (Dec 2025)",
+     "url": "https://www.designsystem.dpird.wa.gov.au/siteassets/documents/fisheries/recreational/guides-and-infographics/rock-lobster-recreational-fishing-guide.pdf"
+    },
+    {
+     "name": "WA Government: the annual 'whites run' of rock lobster (late November)",
+     "url": "https://www.wa.gov.au/government/announcements/lobster-fishers-enjoy-the-coming-whites-run"
+    },
+    {
+     "name": "r/perth: where to shore dive for rock lobster (Mar 2025)",
+     "url": "https://www.reddit.com/r/perth/comments/1j3xcr8/where_to_go_for_shore_dive_rock_lobster/"
+    },
+    {
+     "name": "r/perth: free diving for crays (Sep 2026)",
+     "url": "https://www.reddit.com/r/perth/comments/1wm0svf/free_diving_for_crays/"
     }
    ],
-   "last_checked": "2026-11-25",
+   "last_checked": "2026-12-13",
    "licence": "Recreational rock lobster licence required (from shore or boat).",
    "group": "Crustaceans",
    "more": [
@@ -4346,7 +4514,36 @@
     "Pots: max 2 per licence (6 per boat), 1 entrance, escape gaps (3 between North West Cape and Cape Leeuwin, 1 south and east of Cape Leeuwin), max 2 floats, weighted rope 1 Apr–31 Oct for whales. Never pull someone else's pot.",
     "Release quickly over reef or weed where it was caught — lobsters left out of the water more than 5 minutes sink slowly and get eaten.",
     "No lobster fishing in Rottnest's five conservation areas (Parker Point, Thomson Bay, Armstrong Bay, Green Island, West End) or in marine park sanctuary zones. Report tagged lobsters (tag number, size, sex, place, depth) to DPIRD."
-   ]
+   ],
+   "about": {
+    "habitat": "Young lobsters live on shallow inshore limestone reef and seagrass for their first 3-4 years; adults move to deeper offshore reef. Found from Cape Leeuwin north, most between Perth and Geraldton.",
+    "hides": "In holes, caves and undercut ledges, often several to a hole. They back in with the spiny antennae pointing out, so look for antennae poking from under ledges.",
+    "season": "Legal all year. In late November many young lobsters moult to a pale 'white' shell and walk offshore at night (the whites run). No diving for lobster 7:30 pm-4:30 am (15 Oct-31 Mar) or 6 pm-6 am (1 Apr-14 Oct).",
+    "where": "People report shore-dive crays out the back of Mettams Pool (a fisheries officer told one diver it was allowed), off Burns Beach in 8-12 m, and on the inshore reefs from Trigg north to Two Rocks. They warn not to dive marina walls. Not at Rottnest's Parker Point, Thomson Bay, Armstrong Bay, Green Island or West End, or in any sanctuary zone.",
+    "how": "Licence needed. By hand, a hand-held snare or a blunt crook only. Measure (76 mm carapace), clip the tail within 5 minutes of landing, 8 a day.",
+    "sources": [
+     {
+      "name": "DPIRD fact sheet: western rock lobster",
+      "url": "https://marinewaters.fish.wa.gov.au/resource/fact-sheet-western-rock-lobster/"
+     },
+     {
+      "name": "DPIRD Rock lobster recreational fishing guide 2026 (Dec 2025)",
+      "url": "https://www.designsystem.dpird.wa.gov.au/siteassets/documents/fisheries/recreational/guides-and-infographics/rock-lobster-recreational-fishing-guide.pdf"
+     },
+     {
+      "name": "WA Government: the annual 'whites run' of rock lobster (late November)",
+      "url": "https://www.wa.gov.au/government/announcements/lobster-fishers-enjoy-the-coming-whites-run"
+     },
+     {
+      "name": "r/perth: where to shore dive for rock lobster (Mar 2025)",
+      "url": "https://www.reddit.com/r/perth/comments/1j3xcr8/where_to_go_for_shore_dive_rock_lobster/"
+     },
+     {
+      "name": "r/perth: free diving for crays (Sep 2026)",
+      "url": "https://www.reddit.com/r/perth/comments/1wm0svf/free_diving_for_crays/"
+     }
+    ]
+   }
   },
   {
    "id": "southern_rock_lobster",
@@ -4392,9 +4589,17 @@
     {
      "name": "DPIRD Rock lobster recreational fishing guide 2026 (July 2026)",
      "url": "https://www.dpird.wa.gov.au/individuals/recreational-fishing/"
+    },
+    {
+     "name": "GoodFish: southern rock lobster (WA south coast)",
+     "url": "https://goodfish.org.au/species/southern-rock-lobster-2/"
+    },
+    {
+     "name": "DPIRD Rock lobster recreational fishing guide 2026 (Dec 2025)",
+     "url": "https://www.designsystem.dpird.wa.gov.au/siteassets/documents/fisheries/recreational/guides-and-infographics/rock-lobster-recreational-fishing-guide.pdf"
     }
    ],
-   "last_checked": "2026-11-25",
+   "last_checked": "2026-12-13",
    "licence": "Recreational rock lobster licence required (from shore or boat).",
    "group": "Crustaceans",
    "more": [
@@ -4406,7 +4611,24 @@
     "Pots: max 2 per licence (6 per boat), 1 entrance, escape gaps (3 between North West Cape and Cape Leeuwin, 1 south and east of Cape Leeuwin), max 2 floats, weighted rope 1 Apr–31 Oct for whales. Never pull someone else's pot.",
     "Release quickly over reef or weed where it was caught — lobsters left out of the water more than 5 minutes sink slowly and get eaten.",
     "No lobster fishing in Rottnest's five conservation areas (Parker Point, Thomson Bay, Armstrong Bay, Green Island, West End) or in marine park sanctuary zones. Report tagged lobsters (tag number, size, sex, place, depth) to DPIRD."
-   ]
+   ],
+   "about": {
+    "habitat": "Rocky reef and the sand next to it on the south coast.",
+    "hides": "In reef holes, caves and under ledges by day.",
+    "season": "Legal all year, with the same night diving ban as western rock lobster.",
+    "where": "South coast reefs (Augusta to Esperance). We found no specific shore spots reported online.",
+    "how": "Licence needed. By hand, snare or blunt crook. 98.5 mm carapace minimum, 8 a day, clip the tail.",
+    "sources": [
+     {
+      "name": "GoodFish: southern rock lobster (WA south coast)",
+      "url": "https://goodfish.org.au/species/southern-rock-lobster-2/"
+     },
+     {
+      "name": "DPIRD Rock lobster recreational fishing guide 2026 (Dec 2025)",
+      "url": "https://www.designsystem.dpird.wa.gov.au/siteassets/documents/fisheries/recreational/guides-and-infographics/rock-lobster-recreational-fishing-guide.pdf"
+     }
+    ]
+   }
   },
   {
    "id": "roes_abalone",
@@ -9332,42 +9554,87 @@
   {
    "id": "purple_urchin",
    "name": "Purple sea urchin",
-   "aka": [],
+   "aka": [
+    "short-spined sea urchin",
+    "sea urchin",
+    "uni",
+    "kina"
+   ],
    "scientific": "Heliocidaris erythrogramma",
    "activities": [
-    "shore",
     "spear"
    ],
    "traits": {
     "shape": [
-     "flat"
+     "round"
     ],
     "marks": [
      "dark"
     ],
     "feature": []
    },
-   "id_tips": "Common urchin with purple-green spines on shallow reef.",
+   "id_tips": "Round urchin with short, stout spines. Colour varies a lot: purple, green, pink or white-tipped. The common urchin on shallow reef and reef platforms around Perth.",
    "rule_ids": [],
    "wiki": "Heliocidaris_erythrogramma",
    "status": "limits",
-   "category": "mollusc",
+   "category": "echinoderm",
+   "group": "Sea urchins",
    "limits": [
     {
-     "where": "All bioregions",
+     "where": "All of WA (open all year)",
      "min_size": "No minimum",
      "bag": 20,
-     "note": "No licence; check marine park zones."
+     "note": "20 sea urchins per person per day. No licence from the shore (a powered boat to get there needs an RFBL). Not allowed: Rottnest Island, Cottesloe (main groyne south to Rous Head), any sanctuary zone, Murray Reef (Warnbro Sound) and the Watermans Reef observation area."
     }
    ],
    "limits_verified": true,
+   "licence": "No licence needed from the shore. Using a powered boat to reach the spot needs a Recreational Fishing from Boat Licence (RFBL).",
    "sources": [
     {
-     "name": "DPIRD Recreational fishing guide 2026 (June 2026 Edition 2), bag & size limit tables",
-     "url": "https://www.dpird.wa.gov.au/individuals/recreational-fishing/recreational-fishing-rules/"
+     "name": "DPIRD Sea urchin recreational fishing guide (Dec 2024)",
+     "url": "https://fish.wa.gov.au/Documents/recreational_fishing/additional_fishing_information/sea_urchin_guide.pdf"
+    },
+    {
+     "name": "WA Government: sea urchins all year, 20 per person per day (11 Dec 2024)",
+     "url": "https://www.wa.gov.au/government/media-statements/Cook Labor Government/Rule-changes-to-provide-more-recreational-fishing-opportunities-20241211"
+    },
+    {
+     "name": "Status of Australian Fish Stocks: Shortspined Sea Urchin (2023)",
+     "url": "https://fish.gov.au/Archived-Reports/2023/Shortspined%20Sea%20Urchin%20(2023).pdf"
+    },
+    {
+     "name": "Binks et al. (UWA): two WA forms of the purple urchin spawn in summer vs autumn",
+     "url": "https://research-repository.uwa.edu.au/en/datasets/data-from-more-than-bindin-divergence-reproductive-isolation-betw-2/"
+    },
+    {
+     "name": "GoodFish: sea urchin (Better Choice) - hand-collected roe",
+     "url": "https://goodfish.org.au/?p=1664"
+    },
+    {
+     "name": "DBCA info sheet 44/2012: purple sea urchin on Marmion & Shoalwater intertidal reefs",
+     "url": "https://library.dbca.wa.gov.au/static/Journals/080525/080525-44.pdf"
+    },
+    {
+     "name": "r/perth: finding sea urchins for eating (Jul 2025)",
+     "url": "https://www.reddit.com/r/perth/comments/1lrj0bd/recommendations_for_finding_sea_urchins_for_eating/"
     }
    ],
-   "last_checked": "2026-11-26"
+   "last_checked": "2026-12-13",
+   "edible": "yes",
+   "more": [
+    "Eating: the five orange-yellow 'tongues' of roe inside are the part people eat (uni). This species is harvested commercially for roe in Victoria and Tasmania.",
+    "Roe is fullest just before spawning and thin or empty just after. Urchins packed onto bare 'barren' rock usually have little roe; ones on weedy reef are better.",
+    "Bag: the limit is 20 'sea urchin' per person per day, so all kinds you take count together.",
+    "Closed to urchins: Rottnest Island (no urchins or other shellfish), the Cottesloe area from the main groyne south to Rous Head, sanctuary zones of Marmion, Shoalwater Islands and Ngari Capes marine parks, the Murray Reef scientific reference zone in Warnbro Sound, and the Watermans Reef observation area (no fishing 300 m out between Elsie and Malcolm streets).",
+    "You must not take abalone while urchin fishing unless you hold an abalone licence, the abalone season is open there and you follow the abalone rules."
+   ],
+   "about": {
+    "habitat": "Rocky reef, reef platforms and seagrass edges in sheltered to moderately exposed water. Found down to about 35 m but most common in the shallows.",
+    "hides": "Wedged into cracks, holes and under ledges, often holding bits of weed or shell over itself. On Perth's limestone platforms look in rock pools and crevices; locals say the easy reef tops are picked over, so snorkel just past the reef edge.",
+    "season": "Legal all year. WA has two forms of this urchin: one spawns over summer, the other in autumn, so roe quality changes through the year. Crack one open and check before you take more.",
+    "where": "Perth to Esperance. Around Perth people find them on the same limestone reefs as abalone: Mindarie, Burns Beach, Iluka, Mettams Pool, Bennion Beach, Marmion, Point Peron, Penguin Island and Halls Head.",
+    "how": "Gloves and a blunt tool (a spoon or butter knife) to lever it off. No licence from the shore. Count as you go: 20 a day."
+   }
   },
   {
    "id": "turban_snail",
@@ -15845,6 +16112,317 @@
    "wiki": "",
    "region": "north",
    "last_checked": "2026-11-26"
+  },
+  {
+   "id": "western_longspined_urchin",
+   "name": "Western long-spined urchin",
+   "aka": [
+    "long-spined sea urchin",
+    "western centro"
+   ],
+   "scientific": "Centrostephanus tenuispinus",
+   "activities": [
+    "spear"
+   ],
+   "traits": {
+    "shape": [
+     "round"
+    ],
+    "marks": [
+     "dark"
+    ],
+    "feature": []
+   },
+   "id_tips": "Dark body with very long, thin, brittle spines, much longer than the purple urchin's.",
+   "rule_ids": [],
+   "wiki": "Centrostephanus",
+   "status": "limits",
+   "category": "echinoderm",
+   "group": "Sea urchins",
+   "limits": [
+    {
+     "where": "All of WA (open all year)",
+     "min_size": "No minimum",
+     "bag": 20,
+     "note": "20 sea urchins per person per day. No licence from the shore (a powered boat to get there needs an RFBL). Not allowed: Rottnest Island, Cottesloe (main groyne south to Rous Head), any sanctuary zone, Murray Reef (Warnbro Sound) and the Watermans Reef observation area."
+    }
+   ],
+   "limits_verified": true,
+   "licence": "No licence needed from the shore. Using a powered boat to reach the spot needs a Recreational Fishing from Boat Licence (RFBL).",
+   "sources": [
+    {
+     "name": "DPIRD Sea urchin recreational fishing guide (Dec 2024)",
+     "url": "https://fish.wa.gov.au/Documents/recreational_fishing/additional_fishing_information/sea_urchin_guide.pdf"
+    },
+    {
+     "name": "Reef Life Survey: Centrostephanus tenuispinus",
+     "url": "https://reeflifesurvey.com/species/centrostephanus-tenuispinus/"
+    },
+    {
+     "name": "Thilakarathna, van Keulen & Keesing (2025): C. tenuispinus spawns late winter-spring off WA",
+     "url": "https://www.cambridge.org/core/product/69C789AE2E3533C4102D7BEB73F7308E/core-reader"
+    },
+    {
+     "name": "Fishing Tasmania: longspined sea urchin (roe edible, quality varies by season)",
+     "url": "https://fishing.tas.gov.au/species/sea-urchin-longspined"
+    }
+   ],
+   "last_checked": "2026-12-13",
+   "edible": "maybe",
+   "caution": "Long, brittle spines go through gloves and skin and snap off inside. Use thick gloves and a tool, and don't stand on them.",
+   "more": [
+    "Eating: its east-coast relative (Centrostephanus rodgersii, 'centro') is harvested for roe, which tastes best in season and bitter out of it. We found no WA reports on eating this western species; it is legal to take within the 20.",
+    "Bag: the limit is 20 'sea urchin' per person per day, so all kinds you take count together.",
+    "Closed to urchins: Rottnest Island (no urchins or other shellfish), the Cottesloe area from the main groyne south to Rous Head, sanctuary zones of Marmion, Shoalwater Islands and Ngari Capes marine parks, the Murray Reef scientific reference zone in Warnbro Sound, and the Watermans Reef observation area (no fishing 300 m out between Elsie and Malcolm streets).",
+    "You must not take abalone while urchin fishing unless you hold an abalone licence, the abalone season is open there and you follow the abalone rules."
+   ],
+   "about": {
+    "habitat": "Temperate rocky reef, from the shallows to deeper offshore reef. Reef Life Survey divers record it at about a third of their sites, including Rottnest.",
+    "hides": "Under ledges, in caves and crevices during the day.",
+    "season": "A study off Perth found its roe builds from autumn and it spawns in late winter and spring.",
+    "where": "Perth to Esperance on reef. Studied at Mewstone and Straggler Rocks off Perth (boat access). Not allowed to take it at Rottnest.",
+    "how": "Thick gloves and tongs or a blunt tool. Don't grab by the spines."
+   }
+  },
+  {
+   "id": "slate_pencil_urchin",
+   "name": "Western slate-pencil urchin",
+   "aka": [
+    "pencil urchin",
+    "slate pencil urchin"
+   ],
+   "scientific": "Phyllacanthus irregularis",
+   "activities": [
+    "spear"
+   ],
+   "traits": {
+    "shape": [
+     "round"
+    ],
+    "marks": [
+     "dark"
+    ],
+    "feature": []
+   },
+   "id_tips": "Few, very thick, blunt pencil-like spines, often fouled with weed or sponge. Up to about 11 cm across.",
+   "rule_ids": [],
+   "wiki": "Phyllacanthus",
+   "status": "limits",
+   "category": "echinoderm",
+   "group": "Sea urchins",
+   "limits": [
+    {
+     "where": "All of WA (open all year)",
+     "min_size": "No minimum",
+     "bag": 20,
+     "note": "20 sea urchins per person per day. No licence from the shore (a powered boat to get there needs an RFBL). Not allowed: Rottnest Island, Cottesloe (main groyne south to Rous Head), any sanctuary zone, Murray Reef (Warnbro Sound) and the Watermans Reef observation area."
+    }
+   ],
+   "limits_verified": true,
+   "licence": "No licence needed from the shore. Using a powered boat to reach the spot needs a Recreational Fishing from Boat Licence (RFBL).",
+   "sources": [
+    {
+     "name": "DPIRD Sea urchin recreational fishing guide (Dec 2024)",
+     "url": "https://fish.wa.gov.au/Documents/recreational_fishing/additional_fishing_information/sea_urchin_guide.pdf"
+    },
+    {
+     "name": "Reef Life Survey: Phyllacanthus irregularis",
+     "url": "https://reeflifesurvey.com/species/phyllacanthus-irregularis/"
+    }
+   ],
+   "last_checked": "2026-12-13",
+   "edible": "unknown",
+   "more": [
+    "Eating: we found no source on eating it. It counts as a sea urchin under the bag of 20.",
+    "Bag: the limit is 20 'sea urchin' per person per day, so all kinds you take count together.",
+    "Closed to urchins: Rottnest Island (no urchins or other shellfish), the Cottesloe area from the main groyne south to Rous Head, sanctuary zones of Marmion, Shoalwater Islands and Ngari Capes marine parks, the Murray Reef scientific reference zone in Warnbro Sound, and the Watermans Reef observation area (no fishing 300 m out between Elsie and Malcolm streets).",
+    "You must not take abalone while urchin fishing unless you hold an abalone licence, the abalone season is open there and you follow the abalone rules."
+   ],
+   "about": {
+    "habitat": "Limestone reef from 1 to 20 m.",
+    "hides": "Mostly in shallow undercut caves in limestone reef.",
+    "season": "Seen all year.",
+    "where": "South-west reefs, e.g. Rottnest (where urchins can't be taken)."
+   }
+  },
+  {
+   "id": "burrowing_urchin",
+   "name": "Burrowing urchin",
+   "aka": [
+    "Matha's urchin",
+    "rock-boring urchin"
+   ],
+   "scientific": "Echinometra mathaei",
+   "activities": [
+    "spear"
+   ],
+   "traits": {
+    "shape": [
+     "round"
+    ],
+    "marks": [
+     "dark"
+    ],
+    "feature": []
+   },
+   "id_tips": "Oval urchin with short, fat spines that often have a white ring at the base. Sits in holes it bores into limestone.",
+   "rule_ids": [],
+   "wiki": "Echinometra_mathaei",
+   "status": "limits",
+   "category": "echinoderm",
+   "group": "Sea urchins",
+   "limits": [
+    {
+     "where": "All of WA (open all year)",
+     "min_size": "No minimum",
+     "bag": 20,
+     "note": "20 sea urchins per person per day. No licence from the shore (a powered boat to get there needs an RFBL). Not allowed: Rottnest Island, Cottesloe (main groyne south to Rous Head), any sanctuary zone, Murray Reef (Warnbro Sound) and the Watermans Reef observation area."
+    }
+   ],
+   "limits_verified": true,
+   "licence": "No licence needed from the shore. Using a powered boat to reach the spot needs a Recreational Fishing from Boat Licence (RFBL).",
+   "sources": [
+    {
+     "name": "DPIRD Sea urchin recreational fishing guide (Dec 2024)",
+     "url": "https://fish.wa.gov.au/Documents/recreational_fishing/additional_fishing_information/sea_urchin_guide.pdf"
+    },
+    {
+     "name": "Reef Life Survey: Echinometra mathaei",
+     "url": "https://reeflifesurvey.com/species/echinometra-mathaei/"
+    },
+    {
+     "name": "WA Museum record: Echinometra mathaei in WA (Rottnest platforms)",
+     "url": "https://archive.org/download/biostor-238143/biostor-238143.pdf"
+    }
+   ],
+   "last_checked": "2026-12-13",
+   "edible": "unknown",
+   "more": [
+    "At Rottnest you can't take any urchin. On the mainland it isn't recorded as far south as Rottnest.",
+    "Bag: the limit is 20 'sea urchin' per person per day, so all kinds you take count together.",
+    "Closed to urchins: Rottnest Island (no urchins or other shellfish), the Cottesloe area from the main groyne south to Rous Head, sanctuary zones of Marmion, Shoalwater Islands and Ngari Capes marine parks, the Murray Reef scientific reference zone in Warnbro Sound, and the Watermans Reef observation area (no fishing 300 m out between Elsie and Malcolm streets).",
+    "You must not take abalone while urchin fishing unless you hold an abalone licence, the abalone season is open there and you follow the abalone rules."
+   ],
+   "about": {
+    "habitat": "Intertidal limestone platforms and the surge zone just below low tide.",
+    "hides": "In burrows it grinds into the rock, often in large groups.",
+    "season": "At Rottnest it breeds all year round.",
+    "where": "Rottnest's wide reef platforms (where it is the dominant animal), and further north (Abrolhos, Shark Bay). Not on the mainland coast as far south as Perth."
+   }
+  },
+  {
+   "id": "pink_sand_dollar",
+   "name": "Pink sand dollar",
+   "aka": [
+    "Lesueur's sand dollar",
+    "sand dollar"
+   ],
+   "scientific": "Peronella lesueuri",
+   "activities": [
+    "spear"
+   ],
+   "traits": {
+    "shape": [
+     "flat"
+    ],
+    "marks": [
+     "colourful"
+    ],
+    "feature": []
+   },
+   "id_tips": "Flat, disc-shaped pinkish urchin with very short fine spines; lies just under the sand. Empty white shells (tests) up to about 12 cm wash up on beaches.",
+   "rule_ids": [],
+   "wiki": "Peronella_lesueuri",
+   "status": "limits",
+   "category": "echinoderm",
+   "group": "Sea urchins",
+   "limits": [
+    {
+     "where": "All of WA (open all year)",
+     "min_size": "No minimum",
+     "bag": 20,
+     "note": "20 sea urchins per person per day. No licence from the shore (a powered boat to get there needs an RFBL). Not allowed: Rottnest Island, Cottesloe (main groyne south to Rous Head), any sanctuary zone, Murray Reef (Warnbro Sound) and the Watermans Reef observation area."
+    }
+   ],
+   "limits_verified": true,
+   "licence": "No licence needed from the shore. Using a powered boat to reach the spot needs a Recreational Fishing from Boat Licence (RFBL).",
+   "sources": [
+    {
+     "name": "DPIRD Sea urchin recreational fishing guide (Dec 2024)",
+     "url": "https://fish.wa.gov.au/Documents/recreational_fishing/additional_fishing_information/sea_urchin_guide.pdf"
+    },
+    {
+     "name": "Yeo (Murdoch PhD 2013): pink sand dollar in Cockburn Sound",
+     "url": "https://researchportal.murdoch.edu.au/esploro/outputs/doctoral/Population-biology-of-the-sand-dollar/991005544699707891"
+    },
+    {
+     "name": "DBCA LANDSCOPE: sand dollar tests on Perth beaches",
+     "url": "https://library.dbca.wa.gov.au/static/Journals/080052/080052-20.035.pdf"
+    }
+   ],
+   "last_checked": "2026-12-13",
+   "edible": "no",
+   "more": [
+    "Not eaten. Leave live ones where they are; you'll often see their outline in the sand.",
+    "Closed to urchins: Rottnest Island (no urchins or other shellfish), the Cottesloe area from the main groyne south to Rous Head, sanctuary zones of Marmion, Shoalwater Islands and Ngari Capes marine parks, the Murray Reef scientific reference zone in Warnbro Sound, and the Watermans Reef observation area (no fishing 300 m out between Elsie and Malcolm streets)."
+   ],
+   "about": {
+    "habitat": "Clean sand in shallow water, under about 10 m; in Cockburn Sound on the shallow sandy sills, not in the silty middle.",
+    "hides": "Just under the sand surface.",
+    "season": "All year; spent after spawning in winter-spring (Jun-Oct).",
+    "where": "Cockburn Sound and other sheltered sandy bays around Perth; empty shells on beaches."
+   }
+  },
+  {
+   "id": "flower_urchin",
+   "name": "Flower urchin",
+   "aka": [
+    "flower sea urchin"
+   ],
+   "scientific": "Toxopneustes pileolus",
+   "activities": [
+    "spear"
+   ],
+   "traits": {
+    "shape": [
+     "round"
+    ],
+    "marks": [
+     "dark"
+    ],
+    "feature": []
+   },
+   "id_tips": "Big urchin covered in flower-like pink-white pincers that hide short spines. Often carries bits of rock or shell.",
+   "rule_ids": [],
+   "wiki": "Toxopneustes_pileolus",
+   "status": "danger",
+   "category": "echinoderm",
+   "group": "Sea urchins",
+   "limits": [],
+   "limits_verified": true,
+   "licence": "No licence needed from the shore. Using a powered boat to reach the spot needs a Recreational Fishing from Boat Licence (RFBL).",
+   "sources": [
+    {
+     "name": "Solitary Islands Underwater Research Group: flower urchin (WA records around Exmouth)",
+     "url": "https://www.surg.org.au/?p=1562"
+    },
+    {
+     "name": "Wikipedia: Toxopneustes pileolus",
+     "url": "https://en.wikipedia.org/wiki/Toxopneustes_pileolus"
+    }
+   ],
+   "last_checked": "2026-12-13",
+   "region": "north",
+   "edible": "no",
+   "protection": "Venomous - don't touch. The tiny flower-like pincers inject venom that causes severe pain and can cause breathing problems.",
+   "more": [
+    "In WA it's recorded around Exmouth and further north, not around Perth."
+   ],
+   "about": {
+    "habitat": "Tropical reef and rubble.",
+    "where": "Exmouth and north (not Perth to Esperance).",
+    "season": "All year."
+   }
   }
  ]
 }

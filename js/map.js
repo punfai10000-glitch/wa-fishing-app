@@ -600,8 +600,8 @@ function showLayersHint(tries = 0) {
 }
 
 // ---- Species picker (top bar) — filters the map without moving it ------------------
-const CATS = [['all', 'All'], ['fish', 'Finfish'], ['crab', 'Crabs'], ['squid', 'Squid'], ['spear', 'Spearfishing']];
-const catOf = t => t.id === 'blue_swimmer_crab' ? 'crab' : t.id === 'southern_calamari' ? 'squid' : 'fish';
+const CATS = [['all', 'All'], ['fish', 'Finfish'], ['crab', 'Crabs'], ['lobster', 'Lobster'], ['urchin', 'Urchins'], ['squid', 'Squid'], ['spear', 'Spearfishing']];
+const catOf = t => t.group || (t.id === 'southern_calamari' ? 'squid' : 'fish');
 function speciesList() {
   const seen = new Map();
   for (const t of targetsData()?.targets || []) {
@@ -618,6 +618,10 @@ function syncSpeciesChip() {
   document.getElementById('species-btn').hidden = !sp;   // the picker lives in LAYERS; the chip only shows an active filter
 }
 export function setTargetSpecies(id) {
+  if (id !== state.targetSpecies) import('./wheretocatch.js').then(m => m.clearLayer(state.targetSpecies));
+  // urchins and lobster are taken snorkelling/diving: switch the map to Spear if the species isn't in the current mode
+  const ts = (targetsData()?.targets || []).filter(t => t.id === id);
+  if (id && ts.length && !ts.some(t => t.activity === state.activity)) import('./app.js').then(m => m.setActivity(ts[0].activity));
   state.targetSpecies = id || null;
   state.species = id || '';   // the Forecast list follows the same species
   store.set('targetSpecies', state.targetSpecies);
@@ -641,11 +645,11 @@ function buildSpeciesPicker() {
         <button class="sp-star" data-star="${s.id}" aria-pressed="${favs.has(s.id)}" aria-label="${favs.has(s.id) ? 'Remove from' : 'Add to'} favourite species">${favs.has(s.id) ? '★' : '☆'}</button></li>`;
       return `${rec.length && !q ? `<div class="chips-row">${rec.map(s => `<button class="chip" data-id="${s.id}">${esc(s.name)}</button>`).join('')}</div>` : ''}
         <ul class="sp-list">${items.map(row).join('') || '<li class="muted small">No match.</li>'}</ul>
-        <p class="small muted">Lobster and freshwater species come with the next update. The map filter uses the seasonal guide (season, habitat, time of day) — not catch reports.</p>`;
+        <p class="small muted">The map filter uses the seasonal guide (season, habitat, time of day) and spots named in reports — not catch data. Urchins and lobster are taken by hand when snorkelling or diving, so they show in Spear mode.</p>`;
     };
     const html = `<input id="sp-q" type="search" class="sp-q" placeholder="Search species" aria-label="Search species">
       <div class="chips-row" role="tablist">${CATS.map(([k, l]) => `<button class="chip ${k === cat ? 'on' : ''}" data-cat="${k}">${l}</button>`).join('')}</div>
-      ${state.targetSpecies ? '<button class="btn ghost" data-clear style="margin:6px 0">✕ Show all species</button>' : ''}
+      ${state.targetSpecies ? `<div class="chips-row"><button class="btn primary" data-rank style="margin:6px 0">📍 Ranked places for ${esc(speciesList().find(s => s.id === state.targetSpecies)?.name || '')}</button><button class="btn ghost" data-clear style="margin:6px 0">✕ Show all species</button></div>` : ''}
       <div id="sp-list">${list()}</div>`;
     const body = openSheet(html, { title: 'Target species', state: 'half' });
     const redraw = () => { body.querySelector('#sp-list').innerHTML = list(); hydrateThumbs(body); };
@@ -656,6 +660,7 @@ function buildSpeciesPicker() {
       if (b.dataset.cat) { cat = b.dataset.cat; body.querySelectorAll('[data-cat]').forEach(x => x.classList.toggle('on', x === b)); redraw(); return; }
       if (b.dataset.star) { favs.has(b.dataset.star) ? favs.delete(b.dataset.star) : favs.add(b.dataset.star); store.set('favSpecies', [...favs]); redraw(); return; }
       if (b.hasAttribute('data-clear')) { setTargetSpecies(null); closeSheet(); toast('Showing all species.'); return; }
+      if (b.hasAttribute('data-rank')) { const id = state.targetSpecies; closeSheet(); import('./wheretocatch.js').then(m => m.openWhereToCatch(id)); return; }
       if (b.dataset.id) {
         setTargetSpecies(b.dataset.id); closeSheet();
         const n = document.querySelectorAll('.leaflet-marker-pane .mk, .leaflet-marker-pane .sp-dot').length, nm = speciesList().find(s => s.id === b.dataset.id)?.name;
@@ -798,7 +803,7 @@ export function showMap(show) {
 }
 
 
-function hourRow(ev) {
+export function hourRow(ev) {
   if (!ev?.hourly) return null;
   const t = selectedTime();
   return ev.hourly.find(h => h.t === t) ?? null;

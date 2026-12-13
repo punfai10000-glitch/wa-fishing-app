@@ -773,3 +773,16 @@ details.guide summary { cursor:pointer; list-style:none; } details.guide summary
 .sg-row { margin: 6px 0; padding: 8px 10px; }
 .sg-opts { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-top: 4px; }
 .sg-opts > span { min-width: 64px; }
+
+/* "Where to catch" (library button, ranked sheet, numbered pins) and "Where & when" notes */
+.wtc-btn { width: 100%; margin: 4px 0 10px; }
+.about-box { border: 1px solid var(--line); border-radius: var(--r); background: var(--surface-2); padding: 8px 10px; margin: 10px 0; }
+.about-box p { margin: 4px 0; }
+.about-h { font-weight: 800; margin-bottom: 2px; }
+.wtc-ev, .wtc-care { font-size: .8rem; margin: 0 6px 6px 48px; }
+.wtc-ev a { color: inherit; }
+.wtc-care { color: var(--warn, #b7791f); }
+.wtc-closed { padding-left: 18px; }
+.wtc-closed li { margin: 4px 0; }
+.wtc-pin span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #f4c430; color: #1f2421; font: 800 13px/1 var(--font); border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.45); }
+.wtc-pin span.dim { background: #9aa3a0; }

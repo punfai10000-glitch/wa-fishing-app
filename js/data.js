@@ -37,6 +37,11 @@ export async function loadStatic() {
     const co = await json('data/zones/councils.geojson');
     if (co?.features?.length && zones) zones.features = [...co.features, ...(zones.features || [])];
   } catch { /* optional */ }
+  // Species closures from DPIRD guides that aren't SLIP order polygons (sea urchins at Rottnest and Cottesloe)
+  try {
+    const sh = await json('data/zones/shellfish.geojson');
+    if (sh?.features?.length && zones) zones.features = [...sh.features, ...(zones.features || [])];
+  } catch { /* optional */ }
   if (zones?.features) fillEnclosedHoles(zones);
   return { locations: loc.locations, species, rules: rules.rules, ruleGuide: rules.guide, ruleLinks: rules.official_links, thresholds: thresholds.thresholds, thresholdSources: thresholds.sources || [], zones, sources: sources.sources };
 }
