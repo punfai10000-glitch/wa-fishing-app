@@ -1,0 +1,90 @@
+// "My tabs": species (or a whole group, e.g. Sea urchins) the user pins to a rail down the left side of the map.
+// Tapping a tab opens everything the library knows about it in the bottom sheet: photos, limits, where & when,
+// eating notes, how to tell it apart, and the "Where to catch" map. Saved on this device only.
+import { state } from './app.js';
+import { esc } from './ui.js';
+import * as store from './storage.js';
+
+const KEY = 'pinnedTabs';
+const same = (a, b) => a.kind === b.kind && (a.kind === 'group' ? a.group === b.group : a.id === b.id);
+export const pins = () => store.get(KEY, []);
+export const isPinned = item => pins().some(p => same(p, item));
+export function togglePin(item) {
+  const list = pins(), on = !list.some(p => same(p, item));
+  store.set(KEY, on ? [...list, item] : list.filter(p => !same(p, item)));
+  renderRail();
+  return on;
+}
+
+const speciesOf = id => state.data?.species?.species?.find(s => s.id === id);
+const GROUP_ICON = { 'Sea urchins': '🟣', Crustaceans: '🦞', Molluscs: '🐚', 'Sharks & rays': '🦈' };
+function label(p) {
+  if (p.kind === 'group') return p.group;
+  const s = speciesOf(p.id); return s ? s.name : p.id;
+}
+const short = t => t.length > 11 ? t.replace(/^(Western|Southern|Australian|Common) /, '').slice(0, 11) : t;
+
+export function renderRail() {
+  const wrap = document.getElementById('map-wrap'); if (!wrap || !state.data) return;
+  let rail = document.getElementById('pin-rail');
+  if (!rail) {
+    rail = document.createElement('nav'); rail.id = 'pin-rail'; rail.className = 'pin-rail'; rail.setAttribute('aria-label', 'My tabs');
+    wrap.appendChild(rail);
+    rail.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.add != null) { openAddSheet(); return; }
+      const p = pins()[+b.dataset.i]; if (p) openPinned(p);
+    });
+  }
+  const list = pins();
+  rail.innerHTML = list.map((p, i) => `<button class="pin-tab" data-i="${i}" title="${esc(label(p))}"><span class="pin-ic" data-thumb-id="${p.kind === 'species' ? esc(p.id) : ''}" aria-hidden="true">${p.kind === 'group' ? GROUP_ICON[p.group] || '📂' : ''}</span><span class="pin-lb">${esc(short(label(p)))}</span></button>`).join('')
+    + `<button class="pin-tab pin-add" data-add title="Add a tab"><span class="pin-ic" aria-hidden="true">＋</span><span class="pin-lb">${list.length ? 'Add' : 'My tabs'}</span></button>`;
+  thumbs(rail);
+}
+
+async function thumbs(root) {
+  const { speciesPhoto, speciesGallery } = await import('./wiki.js');
+  for (const el of root.querySelectorAll('[data-thumb-id]')) {
+    const s = speciesOf(el.dataset.thumbId); if (!s) continue;
+    const ph = await speciesPhoto(s.wiki).catch(() => null);
+    const src = ph?.src || (await speciesGallery(s.scientific, 1, s.name).catch(() => []))[0]?.src;
+    if (src) el.style.backgroundImage = `url("${src}")`;
+  }
+}
+
+export async function openPinned(p) {
+  const [{ openSheet, closeSheet }, fish, { openWhereToCatch }] = await Promise.all([import('./sheet.js'), import('./views/fish.js'), import('./wheretocatch.js')]);
+  const members = p.kind === 'group' ? state.data.species.species.filter(s => s.group === p.group && s.region !== 'north') : [speciesOf(p.id)].filter(Boolean);
+  if (!members.length) return;
+  const body = openSheet(`<div class="pin-sheet">${members.map(s => fish.card(s, members.length === 1)).join('')}
+      <button class="btn ghost" data-unpin style="margin-top:10px">Remove this tab</button></div>`,
+    { title: label(p), state: 'half' });
+  body.querySelectorAll('details.fish').forEach(el => {
+    fish.hydrateThumb(el);
+    if (el.open) fish.hydrateGallery(el);
+    el.addEventListener('toggle', () => { if (el.open) fish.hydrateGallery(el); });
+  });
+  body.onclick = e => {
+    const w = e.target.closest('[data-wtc]'); if (w) { closeSheet(); openWhereToCatch(w.dataset.wtc); return; }
+    const pin = e.target.closest('[data-pin]'); if (pin) { const on = togglePin({ kind: 'species', id: pin.dataset.pin }); pin.textContent = on ? '📌 In your map tabs — tap to remove' : '📌 Add to my map tabs'; return; }
+    if (e.target.closest('[data-unpin]')) { togglePin(p); closeSheet(); }
+  };
+}
+
+async function openAddSheet() {
+  const { openSheet, closeSheet } = await import('./sheet.js');
+  const all = [...state.data.species.species].filter(s => s.region !== 'north').sort((a, b) => a.name.localeCompare(b.name));
+  const groups = [...new Set(all.map(s => s.group).filter(Boolean))].sort();
+  let q = '';
+  const list = () => all.filter(s => !q || [s.name, s.group || '', ...(s.aka || [])].join(' ').toLowerCase().includes(q))
+    .slice(0, 40).map(s => `<li><button class="sp-pick" data-sp="${esc(s.id)}"><span><strong>${esc(s.name)}</strong><small>${esc(s.group || '')}</small></span><span class="pin-state">${isPinned({ kind: 'species', id: s.id }) ? '📌' : '＋'}</span></button></li>`).join('');
+  const body = openSheet(`<p class="small muted" style="margin:0 0 8px">Pick a species or a whole group. It gets its own tab on the left of the map — tap it any time for photos, limits, where &amp; when, and where to catch it.</p>
+    <div class="chips-row">${groups.map(g => `<button class="chip ${isPinned({ kind: 'group', group: g }) ? 'on' : ''}" data-group="${esc(g)}">📂 ${esc(g)}</button>`).join('')}</div>
+    <input id="pin-q" type="search" class="sp-q" placeholder="Search species (e.g. urchin, crab, whiting)" aria-label="Search species">
+    <ul class="sp-list" id="pin-list">${list()}</ul>`, { title: 'Add a tab', state: 'half' });
+  body.querySelector('#pin-q').addEventListener('input', e => { q = e.target.value.trim().toLowerCase(); body.querySelector('#pin-list').innerHTML = list(); });
+  body.onclick = e => {
+    const g = e.target.closest('[data-group]'); if (g) { const on = togglePin({ kind: 'group', group: g.dataset.group }); g.classList.toggle('on', on); return; }
+    const s = e.target.closest('[data-sp]'); if (s) { const on = togglePin({ kind: 'species', id: s.dataset.sp }); s.querySelector('.pin-state').textContent = on ? '📌' : '＋'; }
+  };
+}

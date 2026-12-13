@@ -7,6 +7,7 @@ import { renderRules } from './rules.js';
 import { renderGuides } from './guides.js';
 import { hasGuide, openWhereToCatch } from '../wheretocatch.js';
 import { targetsData } from '../targets.js';
+import { isPinned, togglePin } from '../pins.js';
 
 let query = '';
 let filter = 'all';
@@ -64,7 +65,7 @@ function aboutBox(s) {
     ${a.sources?.length ? `<p class="muted">From: ${a.sources.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>`).join(' · ')}</p>` : ''}</div>`;
 }
 
-function card(s, open) {
+export function card(s, open) {
   return `<details class="fish" id="sp-${esc(s.id)}" ${open ? 'open' : ''} data-wiki="${esc(s.wiki || '')}" data-sci="${esc(s.scientific || '')}" data-name="${esc(s.name)}">
     <summary>
       <div class="fish-head">
@@ -78,6 +79,7 @@ function card(s, open) {
       ${s.caution ? `<p class="notice small">⚠ ${esc(s.caution)}</p>` : ''}
       ${s.licence ? `<p class="notice info small"><strong>🪪 Licence:</strong> ${esc(s.licence)}</p>` : ''}
       ${hasGuide(s.id) ? `<button class="btn primary wtc-btn" data-wtc="${esc(s.id)}">📍 Where to catch — ranked map of legal spots</button>` : ''}
+      <button class="btn ghost pin-btn" data-pin="${esc(s.id)}" aria-pressed="${isPinned({ kind: 'species', id: s.id })}">${isPinned({ kind: 'species', id: s.id }) ? '📌 In your map tabs — tap to remove' : '📌 Add to my map tabs'}</button>
       ${limitsTable(s)}
       ${aboutBox(s)}
       ${s.id_tips ? `<p class="small"><strong>How to tell:</strong> ${esc(s.id_tips)}</p>` : ''}
@@ -90,7 +92,7 @@ function card(s, open) {
   </details>`;
 }
 
-async function hydrateThumb(el) {
+export async function hydrateThumb(el) {
   if (el.dataset.thumbDone) return;
   el.dataset.thumbDone = '1';
   const thumb = el.querySelector('[data-thumb]');
@@ -100,7 +102,7 @@ async function hydrateThumb(el) {
   if (g[0]) thumb.style.backgroundImage = `url("${g[0].src}")`;
 }
 
-async function hydrateGallery(el) {
+export async function hydrateGallery(el) {
   const box = el.querySelector('[data-gallery]');
   if (!box || box.dataset.done) return;
   box.dataset.done = '1';
@@ -130,6 +132,7 @@ export function renderFish(view, sub) {
     (filter !== 'urchin' || s.group === 'Sea urchins') && (filter !== 'mapguide' || hasGuide(s.id)) &&
     (!query || [s.name, s.scientific, s.group || '', ...(s.aka || [])].join(' ').toLowerCase().includes(query.toLowerCase())));
 
+  if (focus && !list.some(s => s.id === focus)) { const f = all.find(s => s.id === focus); if (f) list.unshift(f); }   // a link to one species always shows it, whatever the filter
   view.innerHTML = `${subnav('')}
     <a class="card pipi-pin" href="#/pipis">
       <span class="pipi-pin-ic" aria-hidden="true">🐚</span>
@@ -152,6 +155,7 @@ export function renderFish(view, sub) {
         <option value="urchin" ${filter === 'urchin' ? 'selected' : ''}>Sea urchins</option>
       </select>
     </div>
+    ${filter === 'urchin' ? `<button class="btn ghost" id="pin-group" data-group="Sea urchins" style="margin:6px 0">${isPinned({ kind: 'group', group: 'Sea urchins' }) ? '📌 "Sea urchins" is a map tab — tap to remove' : '📌 Add "Sea urchins" as a map tab'}</button>` : ''}
     <div id="fish-list">${list.map(s => card(s, s.id === focus)).join('') || '<p class="muted">No fish match.</p>'}</div>
     <p class="muted small">Not sure what you caught? Try the <a href="#/fish/id">ID helper</a>. If you can't identify it, release it.</p>`;
 
@@ -166,5 +170,9 @@ export function renderFish(view, sub) {
   const fq = view.querySelector('#fq');
   fq.addEventListener('input', () => { query = fq.value; const pos = fq.selectionStart; renderFish(view); const n = view.querySelector('#fq'); n.focus(); n.setSelectionRange(pos, pos); });
   view.querySelector('#ff').addEventListener('change', e => { filter = e.target.value; renderFish(view); });
-  view.querySelector('#fish-list').addEventListener('click', e => { const b = e.target.closest('[data-wtc]'); if (b) openWhereToCatch(b.dataset.wtc); });
+  view.querySelector('#fish-list').addEventListener('click', e => {
+    const b = e.target.closest('[data-wtc]'); if (b) { openWhereToCatch(b.dataset.wtc); return; }
+    const p = e.target.closest('[data-pin]'); if (p) { const on = togglePin({ kind: 'species', id: p.dataset.pin }); p.setAttribute('aria-pressed', on); p.textContent = on ? '📌 In your map tabs — tap to remove' : '📌 Add to my map tabs'; }
+  });
+  view.querySelector('#pin-group')?.addEventListener('click', e => { const on = togglePin({ kind: 'group', group: e.currentTarget.dataset.group }); e.currentTarget.textContent = on ? `📌 "${e.currentTarget.dataset.group}" is a map tab — tap to remove` : `📌 Add "${e.currentTarget.dataset.group}" as a map tab`; });
 }

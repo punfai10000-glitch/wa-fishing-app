@@ -787,3 +787,15 @@ details.guide summary { cursor:pointer; list-style:none; } details.guide summary
 .wtc-pin span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #f4c430; color: #1f2421; font: 800 13px/1 var(--font); border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.45); }
 .wtc-pin span.dim { background: #9aa3a0; }
 .wtc-parts { font-size: .72rem !important; opacity: .85; }
+
+/* "My tabs" rail: pinned species / groups down the left edge of the map */
+.pin-rail { position: absolute; z-index: 904; left: 8px; top: calc(var(--top-gap) + 64px); display: flex; flex-direction: column; gap: 8px; max-height: 36vh; overflow-y: auto; padding: 2px; scrollbar-width: none; touch-action: pan-y; }
+.pin-rail::-webkit-scrollbar { display: none; }
+#map-wrap[hidden] .pin-rail { display: none; }
+.pin-tab { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 58px; padding: 4px 2px 5px; border-radius: 14px; border: 1px solid var(--glass-line, rgba(0,0,0,.12)); background: var(--glass, rgba(255,255,255,.92)); color: var(--glass-text, #1f2421); font: 650 .64rem/1.1 var(--font); cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+.pin-ic { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-size: 1.2rem; background: var(--surface-2, #eee) center/cover no-repeat; }
+.pin-lb { max-width: 54px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pin-add .pin-ic { background: none; border: 1.5px dashed currentColor; font-weight: 800; }
+.pin-btn { width: 100%; margin: 0 0 10px; }
+.pin-state { margin-left: auto; font-size: 1.1rem; }
+.pin-sheet details.fish { margin-bottom: 8px; }
