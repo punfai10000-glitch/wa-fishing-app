@@ -1,3 +1,4 @@
+import { esc } from './ui.js';
 import { nearestShore } from './shore.js';
 // Water depth: detailed nearshore tiles from Transport WA surveys (LiDAR / multibeam, 5 m source grids,
 // pre-cut into z13 tiles by pipeline/fetch_depth.py), with Geoscience Australia's 250 m national grid as a
@@ -132,6 +133,18 @@ export async function depthAt(lat, lng) {
 
 const fmtLen = m => { const a = Math.abs(m); return a < 1 ? `${Math.max(5, Math.round(a * 100 / 5) * 5)} cm` : a < 10 ? `${a.toFixed(1)} m` : `${Math.round(a)} m`; };
 
+const clk = t => new Date(t).toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Perth' }).replace(':00', '');
+const pDay = t => Math.floor((t + 8 * 3600e3) / 86400e3);
+/** the forecast sea level's low and high on the selected day (Perth time), from an evalFor() result */
+export function tideDay(ev, t) {
+  const rows = (ev?.hourly || []).filter(h => h.hour?.sea_level != null && pDay(h.t) === pDay(t));
+  if (rows.length < 6) return null;
+  let lo = rows[0], hi = rows[0];
+  for (const h of rows) { if (h.hour.sea_level < lo.hour.sea_level) lo = h; if (h.hour.sea_level > hi.hour.sea_level) hi = h; }
+  return { min: lo.hour.sea_level, max: hi.hour.sea_level, minT: lo.t, maxT: hi.t };
+}
+const fmtTide = m => { const a = Math.abs(m); return a < 1 ? `${Math.max(5, Math.round(a * 100 / 5) * 5)} cm` : a < 20 ? `${a.toFixed(1)} m` : `${Math.round(a)} m`; };   // keeps tide changes visible
+const signCm = x => `${x >= 0 ? '+' : '−'}${Math.round(Math.abs(x) * 100)} cm`;
 /** seaLevel: forecast water level now (m above mean sea level), if known — adds the tide to the depth */
 const rangeTxt = d => {   // "3–18 m" from seabed heights (negative = under water)
   const a = Math.max(0, -d.range[0]), b = -d.range[1];
@@ -156,7 +169,7 @@ export function depthText(d, seaLevel = null) {
 // The same, as separate labelled rows (detail sections): Depth · Water now · Measured tide, each with a short
 // explanation underneath, and the safety line once at the end.
 export const dlRow = (k, v, n = '') => `<div class="dl-row"><dt>${k}</dt><dd><span class="dl-v">${v}</span>${n ? `<span class="dl-n">${n}</span>` : ''}</dd></div>`;
-export function depthRows(d, seaLevel = null, tc = null, label = 'Depth', spread = null) {
+export function depthRows(d, seaLevel = null, tc = null, label = 'Depth', spread = null, day = null) {
   const rows = [];
   const cv = depthCaveats(d, spread);
   if (!d) rows.push(dlRow(label, 'Not available here'));
@@ -167,7 +180,8 @@ export function depthRows(d, seaLevel = null, tc = null, label = 'Depth', spread
     const main = v < -0.05 ? `About ${fmtLen(v)} deep` : v > 0.05 ? `Dry ground, about ${fmtLen(v)} above sea level` : 'Right at the water line';
     rows.push(dlRow(label, main, `${v < -0.05 ? 'At mean sea level. ' : ''}${d.coarse ? 'Approximate — ' : ''}${d.source}, ${d.detail}.`));
     const now = Number.isFinite(seaLevel) ? seaLevel - v : null;
-    if (now != null) rows.push(dlRow('Water now', now > 0.05 ? `About ${fmtLen(now)}` : 'Dry, or only a few cm', `Depth plus the forecast tide at the chosen time. ${TIDE_NOTE}`));
+    if (now != null) rows.push(dlRow('At the chosen time', now > 0.05 ? `About ${fmtTide(now)} (tide ${signCm(seaLevel)})` : 'Dry, or only a few cm', `Depth plus the forecast tide at the chosen time. ${TIDE_NOTE}`));
+    if (day && v < 0) rows.push(dlRow('That day', `${fmtTide(Math.max(0, day.min - v))} at the low (~${clk(day.minT)}) → ${fmtTide(Math.max(0, day.max - v))} at the high (~${clk(day.maxT)})`, 'From the forecast sea level for that day. WA south-west tides are small, and wind and air pressure can shift the sea by a similar amount.'));
     if (cv.fast) rows.push(dlRow('Changes fast', `${lvl(spread.shallow)} → ${lvl(spread.deep)} within ${spread.r} m`, cv.fast));
     if (cv.sand) rows.push(dlRow('Sand moves', 'Survey may be out of date here', cv.sand));
   }
@@ -234,7 +248,7 @@ function paint(d, o, v) {
 }
 
 /** short form for the summary line and the label on the tapped pin: { line, label } */
-export function depthShort(d, seaLevel = null, spread = null) {
+export function depthShort(d, seaLevel = null, spread = null, day = null, when = null) {
   const fastTxt = depthCaveats(d, spread).fast ? '<br><span class="small"><strong>Changes fast here</strong> (bar or channel) — and sand moves, so check by eye</span>' : '';
   if (!d) return { line: 'Not available here', label: null };
   if (d.coarse && d.range) return {
@@ -246,8 +260,11 @@ export function depthShort(d, seaLevel = null, spread = null) {
   if (v > 0.05) return { line: `Dry or just awash (sand about ${fmtLen(v)} above mean sea level)${fastTxt}`, label: 'dry' };
   const now = Number.isFinite(seaLevel) ? seaLevel - v : null;
   const deep = `${d.coarse ? '≈ ' : ''}${fmtLen(v)}`;
+  const dayTxt = day && v < 0 ? `<br><span class="small">That day: <strong>${fmtTide(Math.max(0, day.min - v))}</strong> at the low (~${clk(day.minT)}) to <strong>${fmtTide(Math.max(0, day.max - v))}</strong> at the high (~${clk(day.maxT)})</span>` : '';
   return {
-    line: `About <strong>${deep}</strong> deep${now != null && now > 0.05 ? ` · <strong>${fmtLen(now)}</strong> at this tide` : ''}${fastTxt}<br><span class="small muted">${d.coarse ? 'National 250 m depth grid — rough this close in' : 'Transport WA survey'} · not for navigation</span>`,
-    label: `${deep} deep`
+    line: now != null
+      ? `<strong>${now > 0.05 ? fmtTide(now) : 'Dry or a few cm'}</strong> ${when === 'now' ? 'now' : `at ${esc(when || 'this time')}`} <span class="small muted">(${deep} at mean sea level, tide ${signCm(seaLevel)})</span>${dayTxt}${fastTxt}<br><span class="small muted">${d.coarse ? 'National 250 m depth grid — rough this close in' : 'Transport WA survey'} · not for navigation</span>`
+      : `About <strong>${deep}</strong> deep at mean sea level${fastTxt}<br><span class="small muted">No tide forecast for this time · ${d.coarse ? 'National 250 m depth grid — rough this close in' : 'Transport WA survey'} · not for navigation</span>`,
+    label: now != null ? `${now > 0.05 ? fmtTide(now) : 'dry'} deep` : `${deep} deep`
   };
 }

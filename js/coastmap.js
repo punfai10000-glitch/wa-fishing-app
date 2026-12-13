@@ -2,7 +2,7 @@
 // tap-anywhere spot reports, measured buoy markers and the Windy animated view.
 import { warningHTML, warningsAt } from './bomwarn.js';
 import { openSheet } from './sheet.js';
-import { depthAt, depthSpread, depthText, depthShort, depthRows, dlRow } from './depth.js';
+import { depthAt, depthSpread, depthText, depthShort, depthRows, dlRow, tideDay } from './depth.js';
 import { state, evalFor } from './app.js';
 import { viewOn as layerOn, refreshMap, openSpotSheet, setSheetRefresher } from './map.js';
 import { verdict, verdictHTML, hourStrip } from './verdict.js';
@@ -589,9 +589,11 @@ async function onMapClick(latlng, title = 'Exact point') {
   wireSpotLinks(body);
   const depthP = Promise.all([depthAt(lat, lng), depthSpread(lat, lng).catch(() => null)]);
   const fillDepth = () => depthP.then(([d, spread]) => {
-    const tc = measuredTide(lat, lng), sl0 = hourAt(evalFor(loc, 'shore'), selectedTime())?.hour?.sea_level;
+    const evS = evalFor(loc, 'shore'), t = selectedTime();
+    const tc = measuredTide(lat, lng), sl0 = hourAt(evS, t)?.hour?.sea_level;
     const sl = sl0 != null && tc && tc.ageH < 6 && Math.abs(tc.offset) >= 0.05 ? sl0 + tc.offset : sl0;
-    const short = depthShort(d, sl, spread);
+    const day = tideDay(evS, t);
+    const short = depthShort(d, sl, spread, day, t === Math.floor(Date.now() / 3600e3) * 3600e3 ? 'now' : fmtDateTime(t));
     const g = body.querySelector('.glance-depth'); if (g) g.innerHTML = short.line;
     // depth label on the tapped pin itself
     const pin = tapMarker?.getElement?.(); if (pin && short.label) {
@@ -599,7 +601,7 @@ async function onMapClick(latlng, title = 'Exact point') {
       lab.textContent = short.label;
     }
     const el = body.querySelector('#pop-depth'); if (!el) return;
-    el.innerHTML = depthRows(d, sl, tc, 'Depth', spread);
+    el.innerHTML = depthRows(d, sl, tc, 'Depth', spread, day);
   });
   fillDepth();
   // follow the time slider / play button
