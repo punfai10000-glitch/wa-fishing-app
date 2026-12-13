@@ -89,6 +89,13 @@
        "date": "2025-07",
        "kind": "indirect",
        "says": "General advice, not about this reef: \"Find the best abalone places in Perth. This is where the urchins are too.\""
+      },
+      {
+       "source": "City of Joondalup: Your Guide to Marmion Marine Park",
+       "url": "https://api.joondalup.wa.gov.au/files/Your%20Guide%20to%20Marmion%20Marine%20Park.pdf",
+       "date": "",
+       "kind": "indirect",
+       "says": "Lists urchins (species not named) among the animals seen on this reef at low tide. DBCA found purple urchins rare on Marmion's intertidal reefs, so these may be other urchins."
       }
      ]
     },
@@ -123,6 +130,13 @@
     "access": "walk",
     "note": "Rocky intertidal zone with tidal pools along the beach.",
     "sources": [
+     {
+      "source": "City of Joondalup: Your Guide to Marmion Marine Park",
+      "url": "https://api.joondalup.wa.gov.au/files/Your%20Guide%20to%20Marmion%20Marine%20Park.pdf",
+      "date": "",
+      "kind": "official",
+      "says": "Reef walking: with a low tide and a slight swell you can walk onto the inshore reefs at North Trigg, North Beach, Watermans Beach and Burns Beach and see sea stars, urchins, whelks, crabs and anemones. Wear shoes; don't trample the reef."
+     },
      {
       "source": "DBCA: Intertidal Investigations at Burns Beach",
       "url": "https://parksandwildlife.rezdy.com/613307/intertidal-investigations",
@@ -1381,6 +1395,245 @@
       "date": "",
       "kind": "community",
       "says": "On low tide you can walk out to the rocks at Twilight Beach."
+     }
+    ]
+   }
+  },
+  {
+   "id": "ev-north-trigg",
+   "name": "North Trigg reef walk",
+   "lat": -31.875,
+   "lng": 115.75111,
+   "type": "shore_reef",
+   "terrain": [
+    "reef",
+    "rock"
+   ],
+   "species": [
+    {
+     "species": "purple_urchin",
+     "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "evidence": [
+      {
+       "source": "City of Joondalup: Your Guide to Marmion Marine Park",
+       "url": "https://api.joondalup.wa.gov.au/files/Your%20Guide%20to%20Marmion%20Marine%20Park.pdf",
+       "date": "",
+       "kind": "indirect",
+       "says": "Lists urchins (species not named) among the animals seen on this reef at low tide. DBCA found purple urchins rare on Marmion's intertidal reefs, so these may be other urchins."
+      }
+     ]
+    }
+   ],
+   "tidepool": {
+    "access": "walk",
+    "note": "Inshore limestone reef you can walk at low tide with a slight swell.",
+    "sources": [
+     {
+      "source": "City of Joondalup: Your Guide to Marmion Marine Park",
+      "url": "https://api.joondalup.wa.gov.au/files/Your%20Guide%20to%20Marmion%20Marine%20Park.pdf",
+      "date": "",
+      "kind": "official",
+      "says": "Reef walking: with a low tide and a slight swell you can walk onto the inshore reefs at North Trigg, North Beach, Watermans Beach and Burns Beach and see sea stars, urchins, whelks, crabs and anemones. Wear shoes; don't trample the reef."
+     }
+    ]
+   }
+  },
+  {
+   "id": "ev-hamersley",
+   "name": "Hamersley Pool / North Beach reef",
+   "lat": -31.86041,
+   "lng": 115.75217,
+   "type": "shore_reef",
+   "terrain": [
+    "reef",
+    "rock"
+   ],
+   "species": [
+    {
+     "species": "purple_urchin",
+     "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "evidence": [
+      {
+       "source": "City of Joondalup: Your Guide to Marmion Marine Park",
+       "url": "https://api.joondalup.wa.gov.au/files/Your%20Guide%20to%20Marmion%20Marine%20Park.pdf",
+       "date": "",
+       "kind": "indirect",
+       "says": "Lists urchins (species not named) among the animals seen on this reef at low tide. DBCA found purple urchins rare on Marmion's intertidal reefs, so these may be other urchins."
+      }
+     ]
+    }
+   ],
+   "tidepool": {
+    "access": "walk",
+    "note": "A quieter reef pool about 600 m north of Mettams; the council lists North Beach for low-tide reef walks.",
+    "sources": [
+     {
+      "source": "City of Joondalup: Your Guide to Marmion Marine Park",
+      "url": "https://api.joondalup.wa.gov.au/files/Your%20Guide%20to%20Marmion%20Marine%20Park.pdf",
+      "date": "",
+      "kind": "official",
+      "says": "Reef walking: with a low tide and a slight swell you can walk onto the inshore reefs at North Trigg, North Beach, Watermans Beach and Burns Beach and see sea stars, urchins, whelks, crabs and anemones. Wear shoes; don't trample the reef."
+     },
+     {
+      "source": "Perth Is OK: snorkelling around Perth (Hamersley Pool)",
+      "url": "https://perthisok.com/best-of-wa/snorkelling-perth",
+      "date": "",
+      "kind": "community",
+      "says": "Hamersley Pool is about 600 m north of Mettams Pool."
+     }
+    ]
+   }
+  },
+  {
+   "id": "ev-watermans",
+   "name": "Watermans Beach reef walk",
+   "lat": -31.84778,
+   "lng": 115.75167,
+   "type": "shore_reef",
+   "terrain": [
+    "reef",
+    "rock"
+   ],
+   "species": [
+    {
+     "species": "purple_urchin",
+     "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "evidence": [
+      {
+       "source": "City of Joondalup: Your Guide to Marmion Marine Park",
+       "url": "https://api.joondalup.wa.gov.au/files/Your%20Guide%20to%20Marmion%20Marine%20Park.pdf",
+       "date": "",
+       "kind": "indirect",
+       "says": "Lists urchins (species not named) among the animals seen on this reef at low tide. DBCA found purple urchins rare on Marmion's intertidal reefs, so these may be other urchins."
+      }
+     ]
+    }
+   ],
+   "tidepool": {
+    "access": "walk",
+    "note": "Inshore reef you can walk at low tide with a slight swell.",
+    "sources": [
+     {
+      "source": "City of Joondalup: Your Guide to Marmion Marine Park",
+      "url": "https://api.joondalup.wa.gov.au/files/Your%20Guide%20to%20Marmion%20Marine%20Park.pdf",
+      "date": "",
+      "kind": "official",
+      "says": "Reef walking: with a low tide and a slight swell you can walk onto the inshore reefs at North Trigg, North Beach, Watermans Beach and Burns Beach and see sea stars, urchins, whelks, crabs and anemones. Wear shoes; don't trample the reef."
+     }
+    ]
+   }
+  },
+  {
+   "id": "ev-gnarabup",
+   "name": "Gnarabup rock pools (north of Surfers Point)",
+   "lat": -33.97706,
+   "lng": 114.98492,
+   "type": "shore_reef",
+   "terrain": [
+    "reef",
+    "rock"
+   ],
+   "species": [],
+   "tidepool": {
+    "access": "walk",
+    "note": "Low tide shows rock pools just north of Surfers Point. Big surf coast — only on calm days.",
+    "sources": [
+     {
+      "source": "Expedia travel guide: Gnarabup Beach",
+      "url": "https://www.expedia.co.in/Gnarabup-Beach-Prevelly.d6086963.Attraction",
+      "date": "",
+      "kind": "community",
+      "says": "Low tide reveals rock pools to the north of Surfers Point, with crabs and fish trapped between the rocks."
+     }
+    ],
+    "swell_warning": true
+   }
+  },
+  {
+   "id": "ev-greens-pool",
+   "name": "Greens Pool to Madfish Bay granite shelves",
+   "lat": -35.02628,
+   "lng": 117.23767,
+   "type": "shore_reef",
+   "terrain": [
+    "reef",
+    "rock"
+   ],
+   "species": [],
+   "tidepool": {
+    "access": "walk",
+    "note": "Granite boulders and rocky shelves run 100 m or more out to sea between Greens Pool and Madfish Bay, with sheltered pools and channels inside the reef. William Bay National Park.",
+    "sources": [
+     {
+      "source": "DBCA: Greens Pool and Elephant Rocks (William Bay National Park)",
+      "url": "https://exploreparks.dbca.wa.gov.au/media/2268/download",
+      "date": "",
+      "kind": "official",
+      "says": "Granite boulders and rocky shelves extend 100 m or more out to sea between Greens Pool and Madfish Bay; sheltered pools, channels and granite terraces inside this reef."
+     }
+    ]
+   }
+  },
+  {
+   "id": "ev-lights-beach",
+   "name": "Lights Beach rock pools (Denmark)",
+   "lat": -35.02254,
+   "lng": 117.27459,
+   "type": "shore_reef",
+   "terrain": [
+    "reef",
+    "rock"
+   ],
+   "species": [],
+   "tidepool": {
+    "access": "walk",
+    "note": "Rock pools to float in when it's warm; the surf here is rough.",
+    "sources": [
+     {
+      "source": "Perth Is OK: best beaches around Albany and Denmark",
+      "url": "https://perthisok.com/explore/the-best-beaches-around-albany-and-denmark",
+      "date": "",
+      "kind": "community",
+      "says": "At Lights Beach you can float around in the rock pools when it's warm; the waves are rough."
      }
     ]
    }

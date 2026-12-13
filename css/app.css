@@ -817,3 +817,7 @@ details.guide summary { cursor:pointer; list-style:none; } details.guide summary
 .wtc-pools { width: 100%; margin: 4px 0 6px; }
 .wtc-pool { margin: 4px 0; }
 .wtc-pin span small { font-size: 9px; font-weight: 700; opacity: .75; }
+.pool-pin { background: none; border: 0; }
+.pool-pin span { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #e8f6f3; border: 2px solid #1f7a68; box-shadow: 0 1px 4px rgba(0,0,0,.4); font-size: 14px; }
+.pool-pin span { position: relative; }
+.pool-pin span::after { content: ''; position: absolute; left: -9px; bottom: -8px; width: 14px; height: 2px; background: #1f7a68; transform: rotate(-45deg); transform-origin: right center; }

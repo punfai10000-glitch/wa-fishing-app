@@ -30,6 +30,7 @@ import { makeDepthLayer, loadDepthIndex, depthAt, depthText, depthRows, DEPTH_BA
 import { offshorePoint } from './shore.js';
 
 let openWater = () => false, S2, OPEN_KM;
+let poolLayer = null, poolsDrawn = '';
 let map, markerLayer, zoneLayer, zoneHalo, zoneStyledFor = null, zoneLabels, amenityLayer, zonesDrawn = null, sheetRefresher = null, clarityLayer = null;
 export const FISH_SVG = '<svg viewBox="0 0 32 20" width="26" height="16"><path d="M2 10c5-7 14-8 20-3l7-5v16l-7-5c-6 5-15 4-20-3z" fill="#56b4e9" stroke="#fff" stroke-width="1.5"/><circle cx="8" cy="9" r="1.6" fill="#04121f"/></svg>';
 export const SPEAR_SVG = '<svg viewBox="0 0 32 20" width="26" height="16"><path d="M1 10h24" stroke="#fff" stroke-width="2.2"/><path d="M25 5l6 5-6 5z" fill="#ffd166"/><path d="M3 6l4 4-4 4" stroke="#ffd166" stroke-width="1.6" fill="none"/></svg>';
@@ -47,6 +48,7 @@ const BASES = [
 const LAYERS = [
   { group: 'Background', id: 'aerial', label: 'Sharp aerial photos when zoomed in', note: 'WA Government (Landgate) aerial photos on top of the satellite map once you zoom in a little — reefs, rocks and tracks in detail. Photos are at least about a year old. Turn off to save data.' },
   { group: 'Fishing', id: 'spots', label: 'Fishing spots & scores', note: 'Checked spots plus OpenStreetMap spots (zoom in for more)' },
+  { group: 'Fishing', id: 'pools', label: '🦶 Rock pools & reef walks', note: 'Places a source says have rock pools or a reef platform you can walk at low tide (Geraldton to Esperance). Tap one for who says so and when the tide is lowest. Collecting rules still apply — the card checks them.' },
   { group: 'Fishing', id: 'coast', label: 'Coast colour (conditions)', note: 'Conditions every ~8 km of coast at the chosen time — tap the coast for details' },
   { group: 'Rules & hazards', id: 'zones', label: 'Marine parks, sanctuaries & closures', note: 'Red striped = not allowed for what you picked (Fishing or Spear), with a yellow band ~100 m either side of the line — stay clear of it. Orange dashed = special rules (or the other activity is banned), green = spearfishing area, purple dashed = special purpose zone (fishing allowed, extra care), purple dotted = gear or species rules (official DPIRD orders and DBCA zoning maps). Tap inside any zone for exactly what is allowed.' },
   { group: 'Rules & hazards', id: 'incidents', label: 'Past shark incidents', note: 'Australian Shark-Incident Database (Taronga). Skull = fatal, ! = injury, grey = no injury.' },
@@ -66,7 +68,7 @@ const LAYERS = [
   { group: 'Facilities', id: 'food24', label: '24/7 food', note: 'Within 10 km of the coast' },
   { group: 'Facilities', id: 'parking', label: 'Car parks near the coast', note: '' }
 ];
-const DEFAULTS = { base: 'esri', aerial: true, currentFlow: null, spots: true, coast: true, buoys: false, food24: false, parking: false, incidents: false, windFlow: false, swellFlow: false, wind: false, waves: false, sst: false, clarity: false, habitat: false, depth: false, zones: true, tackle: false, fuel: false, toilets: false };
+const DEFAULTS = { base: 'esri', aerial: true, pools: true, currentFlow: null, spots: true, coast: true, buoys: false, food24: false, parking: false, incidents: false, windFlow: false, swellFlow: false, wind: false, waves: false, sst: false, clarity: false, habitat: false, depth: false, zones: true, tackle: false, fuel: false, toilets: false };
 export const layerOn = () => {
   const saved = store.get('layers', {});
   // v2: facilities (bait/tackle, servos, toilets) on by default — switch them on once for people with saved settings
@@ -325,6 +327,7 @@ export function initMap() {
   map.on('zoomend', () => { if (zonesDrawn) { zoneHalo.setStyle(zoneHaloStyle); const z = map.getZoom(), band = spearClean() ? z : z >= 12; if (band !== zoneZ) { zoneZ = band; zoneLayer.setStyle(zoneStyle); } } });
   zoneLabels = L.layerGroup().addTo(map);
   amenityLayer = L.layerGroup().addTo(map);
+  poolLayer = L.layerGroup().addTo(map);
   initCoastMap(map);
   window.__wafiMap = map; // handy for debugging in the browser console
   markerLayer = L.layerGroup().addTo(map);
@@ -686,6 +689,17 @@ async function hydrateThumbs(root) {
 }
 
 // ---- Spot card (bottom sheet) ------------------------------------------------------
+function poolBox(loc, ev) {
+  const tp = loc.tidepool; if (!tp) return '';
+  const t = selectedTime(), day = tideDay(ev, t);
+  const clock = x => new Date(x).toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Perth' });
+  const head = tp.access === 'snorkel_high' ? '🤿 Reef for snorkelling at high tide' : tp.access === 'swim' ? '🌊 Wave-filled rock pool' : '🦶 Rock pools / reef walk at low tide';
+  return `<div class="about-box small"><div class="about-h">${head}</div><p>${esc(tp.note)}</p>
+    ${day && tp.access === 'walk' ? `<p><b>Lowest that day:</b> about ${esc(clock(day.minT))} (forecast sea level ${day.min.toFixed(2)} m; high ${day.max.toFixed(2)} m about ${esc(clock(day.maxT))}). WA tides are small, so pools don't drain every day.</p>` : ''}
+    ${tp.swell_warning ? '<p class="dl-warn">⚠ Waves surge through these rocks — stay off them in any real swell.</p>' : ''}
+    <p class="muted">Who says so: ${tp.sources.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.source)}</a>`).join(' · ')}. Wear shoes and don't trample the reef; taking anything still follows the rules below.</p></div>`;
+}
+
 export function openSpotSheet(loc, { back = null } = {}) {
   state.selectedId = loc.id;
   const fav = store.favourites().has(loc.id);
@@ -708,7 +722,7 @@ export function openSpotSheet(loc, { back = null } = {}) {
       ${ev.applicable === false ? '' : hourStrip(ev, t)}
       ${ev.applicable === false || ls.state === 'blocked' ? '' : `<div class="small">⏱ ${bestTimeText(ev, t)}</div>`}
       ${tg.length ? `<div class="small">🎯 Fish likely around now: ${esc(tg.map(x => x.name).join(', '))}</div>` : ''}`;
-    const half = plainify(`${ev.applicable === false ? '' : fourChecks(loc, ev, hr, state.data.zones, state.activity)}
+    const half = plainify(`${poolBox(loc, ev)}${ev.applicable === false ? '' : fourChecks(loc, ev, hr, state.data.zones, state.activity)}
       ${ls.zones?.length || ls.state !== 'ok' ? legalHTML(ls) : ''}`);
     return { top: plainify(top), half, hr };
   };
@@ -839,6 +853,7 @@ export function refreshMap() {
   if (!map) return;
   const L = window.L;
   const on = viewOn();
+  renderPools(on);
   updateLegend(on);
   syncClarity(on);
   if (lastView !== (state.mapView || 'spots')) { lastView = state.mapView || 'spots'; renderAmenities(); }
@@ -1012,6 +1027,23 @@ async function coastalAmenities() {
   const near = f => { const lim = COAST_KM[f.properties.kind] ?? 10; const [lng, lat] = f.geometry.coordinates; const n = nearestShore(lat, lng, lim); return !!n && (n.km <= lim); };
   coastalCache = { ...data, features: data.features.filter(f => f.properties.kind === 'tackle' || near(f)) };
   return coastalCache;
+}
+
+// Rock pools / reef walks (Chloe, 13 Dec): every sourced pool on the map, whatever species is picked
+function renderPools(on = viewOn()) {
+  if (!poolLayer) return;
+  const pools = (state.osmSpots || []).filter(l => l.tidepool && l.tidepool.access !== 'snorkel_high');
+  const key = on.pools && !isWeatherView() ? pools.map(l => l.id).join() : '';
+  if (key === poolsDrawn) return;
+  poolsDrawn = key; poolLayer.clearLayers();
+  if (!key) return;
+  const L = window.L;
+  for (const loc of pools) {
+    const [lng, lat] = loc.geometry.coordinates;
+    L.marker([lat, lng], { zIndexOffset: 4000, keyboard: false, title: `Rock pools: ${loc.name} — tap for details`,
+      icon: L.divIcon({ className: 'pool-pin', html: '<span aria-hidden="true">🦶</span>', iconSize: [28, 28], iconAnchor: [-10, 38] }) })
+      .on('click', () => openSpotSheet(loc)).addTo(poolLayer);
+  }
 }
 
 async function renderAmenities() {
