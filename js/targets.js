@@ -96,7 +96,8 @@ export function likelyTargets(loc, hour, activity, { max = 4, zones = null, t: a
     let clear = 1;
     if (sp.clear && vis) { clear = vis.score >= 70 ? 1 : vis.score >= 45 ? 0.75 : 0.45; if (clear < 1) reasons.push('needs clearer water'); }
     const score = season * hab * light * sea.f * clear;
-    out.push({ id: sp.id, name: sp.name, level: score >= 0.6 ? 'good' : score >= 0.35 ? 'possible' : 'unlikely', score, reasons, why: sp.why });
+    out.push({ id: sp.id, name: sp.name, level: score >= 0.6 ? 'good' : score >= 0.35 ? 'possible' : 'unlikely', score, reasons, why: sp.why,
+      parts: { season, seasonTxt: isPeak ? 'peak season' : inSeason ? 'in season' : 'out of season', hab, habitats, light, lightTxt: hour?.light || null, sea: sea.f, seaTxt: sea.note || null, wave, clear } });
   }
   return out.sort((a, b) => b.score - a.score).slice(0, max);
 }

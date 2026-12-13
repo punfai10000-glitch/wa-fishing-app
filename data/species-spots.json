@@ -1,5 +1,5 @@
 {
- "_note": "Spots named for a species in sources read 12-13 Dec 2026 (official = government/agency; community = forums, clubs, magazines). Positions from the app's place index, snapped to the shore at load. Evidence lifts a spot in 'Where to catch'; legality and today's conditions still decide.",
+ "_note": "Spots named for a species in sources read 12-13 Dec 2026 (official = government/agency; community = forums, clubs, magazines). Positions from the app's place index, snapped to the shore at load. Evidence lifts a spot in 'Where to catch'; legality and today's conditions still decide. Kinds: official = names the spot for this species; community = a forum/club names the spot; indirect = the source names the spot for something else (e.g. abalone) and the link to this species is general advice.",
  "generated_at": "2026-12-13",
  "spots": [
   {
@@ -34,8 +34,15 @@
        "source": "Surf Life Saving WA: reefs patrolled during abalone sessions (2025/26)",
        "url": "https://www.mybeach.com.au/media-release/fishers-safety-a-focus-as-abalone-season-opens/",
        "date": "2025-12",
-       "kind": "official",
-       "says": "One of the Perth limestone reefs where abalone fishing is concentrated. A local on r/perth: the best abalone places are where the urchins are too, but easy reef tops are picked over."
+       "kind": "indirect",
+       "says": "Lists this reef as one of the patrolled abalone reefs. It doesn't mention urchins."
+      },
+      {
+       "source": "r/perth comment (Jul 2025): urchins are where the abalone are",
+       "url": "https://www.reddit.com/r/perth/comments/1lrj0bd/comment/n1g4cwt/",
+       "date": "2025-07",
+       "kind": "indirect",
+       "says": "General advice, not about this reef: \"Find the best abalone places in Perth. This is where the urchins are too.\""
       }
      ]
     }
@@ -73,8 +80,15 @@
        "source": "Surf Life Saving WA: reefs patrolled during abalone sessions (2025/26)",
        "url": "https://www.mybeach.com.au/media-release/fishers-safety-a-focus-as-abalone-season-opens/",
        "date": "2025-12",
-       "kind": "official",
-       "says": "One of the Perth limestone reefs where abalone fishing is concentrated. A local on r/perth: the best abalone places are where the urchins are too, but easy reef tops are picked over."
+       "kind": "indirect",
+       "says": "Lists this reef as one of the patrolled abalone reefs. It doesn't mention urchins."
+      },
+      {
+       "source": "r/perth comment (Jul 2025): urchins are where the abalone are",
+       "url": "https://www.reddit.com/r/perth/comments/1lrj0bd/comment/n1g4cwt/",
+       "date": "2025-07",
+       "kind": "indirect",
+       "says": "General advice, not about this reef: \"Find the best abalone places in Perth. This is where the urchins are too.\""
       }
      ]
     },
@@ -138,8 +152,15 @@
        "source": "Surf Life Saving WA: reefs patrolled during abalone sessions (2025/26)",
        "url": "https://www.mybeach.com.au/media-release/fishers-safety-a-focus-as-abalone-season-opens/",
        "date": "2025-12",
-       "kind": "official",
-       "says": "One of the Perth limestone reefs where abalone fishing is concentrated. A local on r/perth: the best abalone places are where the urchins are too, but easy reef tops are picked over."
+       "kind": "indirect",
+       "says": "Lists this reef as one of the patrolled abalone reefs. It doesn't mention urchins."
+      },
+      {
+       "source": "r/perth comment (Jul 2025): urchins are where the abalone are",
+       "url": "https://www.reddit.com/r/perth/comments/1lrj0bd/comment/n1g4cwt/",
+       "date": "2025-07",
+       "kind": "indirect",
+       "says": "General advice, not about this reef: \"Find the best abalone places in Perth. This is where the urchins are too.\""
       }
      ]
     }
@@ -177,8 +198,15 @@
        "source": "Surf Life Saving WA: reefs patrolled during abalone sessions (2025/26)",
        "url": "https://www.mybeach.com.au/media-release/fishers-safety-a-focus-as-abalone-season-opens/",
        "date": "2025-12",
-       "kind": "official",
-       "says": "One of the Perth limestone reefs where abalone fishing is concentrated. A local on r/perth: the best abalone places are where the urchins are too, but easy reef tops are picked over."
+       "kind": "indirect",
+       "says": "Lists this reef as one of the patrolled abalone reefs. It doesn't mention urchins."
+      },
+      {
+       "source": "r/perth comment (Jul 2025): urchins are where the abalone are",
+       "url": "https://www.reddit.com/r/perth/comments/1lrj0bd/comment/n1g4cwt/",
+       "date": "2025-07",
+       "kind": "indirect",
+       "says": "General advice, not about this reef: \"Find the best abalone places in Perth. This is where the urchins are too.\""
       },
       {
        "source": "DBCA info sheet 44/2012: intertidal reefs of Marmion & Shoalwater",
@@ -223,8 +251,15 @@
        "source": "Surf Life Saving WA: reefs patrolled during abalone sessions (2025/26)",
        "url": "https://www.mybeach.com.au/media-release/fishers-safety-a-focus-as-abalone-season-opens/",
        "date": "2025-12",
-       "kind": "official",
-       "says": "One of the Perth limestone reefs where abalone fishing is concentrated. A local on r/perth: the best abalone places are where the urchins are too, but easy reef tops are picked over."
+       "kind": "indirect",
+       "says": "Lists this reef as one of the patrolled abalone reefs. It doesn't mention urchins."
+      },
+      {
+       "source": "r/perth comment (Jul 2025): urchins are where the abalone are",
+       "url": "https://www.reddit.com/r/perth/comments/1lrj0bd/comment/n1g4cwt/",
+       "date": "2025-07",
+       "kind": "indirect",
+       "says": "General advice, not about this reef: \"Find the best abalone places in Perth. This is where the urchins are too.\""
       },
       {
        "source": "DBCA info sheet 44/2012: intertidal reefs of Marmion & Shoalwater",
@@ -295,8 +330,15 @@
        "source": "Surf Life Saving WA: reefs patrolled during abalone sessions (2025/26)",
        "url": "https://www.mybeach.com.au/media-release/fishers-safety-a-focus-as-abalone-season-opens/",
        "date": "2025-12",
-       "kind": "official",
-       "says": "One of the Perth limestone reefs where abalone fishing is concentrated. A local on r/perth: the best abalone places are where the urchins are too, but easy reef tops are picked over."
+       "kind": "indirect",
+       "says": "Lists this reef as one of the patrolled abalone reefs. It doesn't mention urchins."
+      },
+      {
+       "source": "r/perth comment (Jul 2025): urchins are where the abalone are",
+       "url": "https://www.reddit.com/r/perth/comments/1lrj0bd/comment/n1g4cwt/",
+       "date": "2025-07",
+       "kind": "indirect",
+       "says": "General advice, not about this reef: \"Find the best abalone places in Perth. This is where the urchins are too.\""
       }
      ]
     }
@@ -412,8 +454,15 @@
        "source": "Surf Life Saving WA: reefs patrolled during abalone sessions (2025/26)",
        "url": "https://www.mybeach.com.au/media-release/fishers-safety-a-focus-as-abalone-season-opens/",
        "date": "2025-12",
-       "kind": "official",
-       "says": "One of the Perth limestone reefs where abalone fishing is concentrated. A local on r/perth: the best abalone places are where the urchins are too, but easy reef tops are picked over."
+       "kind": "indirect",
+       "says": "Lists this reef as one of the patrolled abalone reefs. It doesn't mention urchins."
+      },
+      {
+       "source": "r/perth comment (Jul 2025): urchins are where the abalone are",
+       "url": "https://www.reddit.com/r/perth/comments/1lrj0bd/comment/n1g4cwt/",
+       "date": "2025-07",
+       "kind": "indirect",
+       "says": "General advice, not about this reef: \"Find the best abalone places in Perth. This is where the urchins are too.\""
       },
       {
        "source": "Culture Trip: snorkelling in Perth (Yanchep reef)",
@@ -484,8 +533,15 @@
        "source": "Surf Life Saving WA: reefs patrolled during abalone sessions (2025/26)",
        "url": "https://www.mybeach.com.au/media-release/fishers-safety-a-focus-as-abalone-season-opens/",
        "date": "2025-12",
-       "kind": "official",
-       "says": "One of the Perth limestone reefs where abalone fishing is concentrated. A local on r/perth: the best abalone places are where the urchins are too, but easy reef tops are picked over."
+       "kind": "indirect",
+       "says": "Lists this reef as one of the patrolled abalone reefs. It doesn't mention urchins."
+      },
+      {
+       "source": "r/perth comment (Jul 2025): urchins are where the abalone are",
+       "url": "https://www.reddit.com/r/perth/comments/1lrj0bd/comment/n1g4cwt/",
+       "date": "2025-07",
+       "kind": "indirect",
+       "says": "General advice, not about this reef: \"Find the best abalone places in Perth. This is where the urchins are too.\""
       },
       {
        "source": "DBCA info sheet 44/2012: intertidal reefs of Marmion & Shoalwater",
@@ -531,8 +587,15 @@
        "source": "Surf Life Saving WA: reefs patrolled during abalone sessions (2025/26)",
        "url": "https://www.mybeach.com.au/media-release/fishers-safety-a-focus-as-abalone-season-opens/",
        "date": "2025-12",
-       "kind": "official",
-       "says": "One of the Perth limestone reefs where abalone fishing is concentrated. A local on r/perth: the best abalone places are where the urchins are too, but easy reef tops are picked over."
+       "kind": "indirect",
+       "says": "Lists this reef as one of the patrolled abalone reefs. It doesn't mention urchins."
+      },
+      {
+       "source": "r/perth comment (Jul 2025): urchins are where the abalone are",
+       "url": "https://www.reddit.com/r/perth/comments/1lrj0bd/comment/n1g4cwt/",
+       "date": "2025-07",
+       "kind": "indirect",
+       "says": "General advice, not about this reef: \"Find the best abalone places in Perth. This is where the urchins are too.\""
       }
      ]
     }
@@ -570,8 +633,15 @@
        "source": "Surf Life Saving WA: reefs patrolled during abalone sessions (2025/26)",
        "url": "https://www.mybeach.com.au/media-release/fishers-safety-a-focus-as-abalone-season-opens/",
        "date": "2025-12",
-       "kind": "official",
-       "says": "One of the Perth limestone reefs where abalone fishing is concentrated. A local on r/perth: the best abalone places are where the urchins are too, but easy reef tops are picked over."
+       "kind": "indirect",
+       "says": "Lists this reef as one of the patrolled abalone reefs. It doesn't mention urchins."
+      },
+      {
+       "source": "r/perth comment (Jul 2025): urchins are where the abalone are",
+       "url": "https://www.reddit.com/r/perth/comments/1lrj0bd/comment/n1g4cwt/",
+       "date": "2025-07",
+       "kind": "indirect",
+       "says": "General advice, not about this reef: \"Find the best abalone places in Perth. This is where the urchins are too.\""
       }
      ]
     }
@@ -1020,5 +1090,33 @@
     }
    ]
   }
- ]
+ ],
+ "species_notes": {
+  "purple_urchin": [
+   {
+    "source": "r/perth: finding sea urchins for eating (Jul 2025)",
+    "url": "https://www.reddit.com/r/perth/comments/1lrj0bd/comment/n1g4cwt/",
+    "date": "2025-07",
+    "says": "Look where the best abalone reefs are; urchins are there too."
+   },
+   {
+    "source": "r/perth comment",
+    "url": "https://www.reddit.com/r/perth/comments/1lrj0bd/comment/n1g0991/",
+    "date": "2025-07",
+    "says": "The easy-to-reach reefs are mostly picked clean; snorkel off the reef edge for better luck."
+   },
+   {
+    "source": "r/perth comment",
+    "url": "https://www.reddit.com/r/perth/comments/1lrj0bd/comment/n1by4rf/",
+    "date": "2025-07",
+    "says": "They're around offshore; easier with a boat. Can be taken year round."
+   },
+   {
+    "source": "r/perth comment",
+    "url": "https://www.reddit.com/r/perth/comments/1lrj0bd/comment/n1bepln/",
+    "date": "2025-07",
+    "says": "They only taste good at certain times of year."
+   }
+  ]
+ }
 }

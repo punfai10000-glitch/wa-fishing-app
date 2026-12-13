@@ -686,7 +686,7 @@ async function hydrateThumbs(root) {
 }
 
 // ---- Spot card (bottom sheet) ------------------------------------------------------
-export function openSpotSheet(loc) {
+export function openSpotSheet(loc, { back = null } = {}) {
   state.selectedId = loc.id;
   const fav = store.favourites().has(loc.id);
   const [lng, lat] = loc.geometry.coordinates;
@@ -712,7 +712,7 @@ export function openSpotSheet(loc) {
     return { top: plainify(top), half, hr };
   };
   const p0 = parts();
-  const html = `
+  const html = `${back ? `<button class="btn ghost back-btn" data-act="back">${esc(back.label)}</button>` : ''}
     <div class="spot-sum"><div data-top>${p0.top}</div>
       <div class="row sheet-actions">
         <button class="btn" data-act="more">Why? More details</button>
@@ -743,6 +743,7 @@ export function openSpotSheet(loc) {
     if (c) { setSelectedTime(+c.dataset.t); return; }
     if (e.target.closest('[data-act="log"]')) { setDraft({ loc: loc.id, act: state.activity, t: selectedTime() }); return; }
     const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.act === 'back' && back) { back.fn(); return; }
     if (b.dataset.act === 'more') setSheetState('full');
     if (b.dataset.act === 'route') { import('./directions.js').then(m => m.openDirections(loc)); return; }
     if (b.dataset.act === 'fav') { const on = store.toggleFavourite(loc.id); b.textContent = on ? '★ Saved' : '☆ Save'; b.setAttribute('aria-pressed', String(on)); }

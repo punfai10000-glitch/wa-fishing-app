@@ -804,3 +804,11 @@ details.guide summary { cursor:pointer; list-style:none; } details.guide summary
 .eat-box.eat-ok { border-left: 4px solid var(--good); }
 .eat-box.eat-warn { border-left: 4px solid var(--fair); }
 .eat-box.eat-danger { border-left: 4px solid var(--poor); }
+.wtc-why { margin: 6px 0 2px; }
+.wtc-why > summary { cursor: pointer; font-weight: 700; color: var(--accent, inherit); }
+.wtc-why h4 { margin: 10px 0 4px; font-size: .85rem; }
+.wtc-why p { margin: 4px 0; }
+.wtc-tbl td { padding: 2px 6px 2px 0; vertical-align: top; }
+.wtc-src { padding-left: 16px; margin: 4px 0; }
+.wtc-src li { margin: 0 0 8px; }
+.back-btn { margin: 0 0 8px; }

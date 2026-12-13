@@ -90,10 +90,12 @@ export async function loadOsmSpots(coastPoints) {
 
 // Spots named for a species in official or community sources (data/species-spots.json). Same shape as the OSM spots,
 // plus species_evidence (who said what, with links), so the species filter and "Where to catch" can rank them.
+export let speciesNotes = {};   // general, not-spot-specific comments per species (shown in "Where to catch")
 export async function loadSpeciesSpots(coastPoints) {
   await loadShore();
   let d;
   try { const r = await fetch('data/species-spots.json', { cache: 'no-cache' }); if (!r.ok) return []; d = await r.json(); } catch { return []; }
+  speciesNotes = d.species_notes || {};
   const out = [];
   for (const s of d.spots || []) {
     const pt = [s.lng, s.lat];
