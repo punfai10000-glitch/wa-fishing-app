@@ -728,7 +728,7 @@ export function openSpotSheet(loc, { back = null } = {}) {
     <div class="spot-full" data-full></div>`;
   const body = openSheet(html, {
     title: loc.name, state: 'peek', onBack: back?.fn || null,
-    onClose: () => { state.selectedId = null; sheetRefresher = null; markSelected(); },
+    onClose: () => { state.selectedId = null; sheetRefresher = null; markSelected(); back?.onClose?.(); },
     onState: (st, b) => {
       const box = b.querySelector('[data-full]');
       if (st === 'full' && box && !box.dataset.done) { box.dataset.done = '1'; renderLocation(box, loc.id); }

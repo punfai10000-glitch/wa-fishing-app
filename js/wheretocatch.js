@@ -18,7 +18,7 @@ import { card, hydrateThumb, hydrateGallery } from './views/fish.js';
 const AREA_OF = r => { const a = targetsData()?.regions || {}; for (const [k, v] of Object.entries(a)) if (v.includes(r)) return k; return null; };
 const km = (a, b) => Math.hypot((a[0] - b[0]) * 0.85, a[1] - b[1]) * 111;
 const GENERIC = /^(Beach|Jetty|Groyne|Reef|Rock|Point|Headland|Rock platform|Reef \(from shore\))( (on|near) .*)?$/;
-let layer = null, layerFor = null;
+let layer = null, layerFor = null, toPlace = false;   // toPlace: closing the ranking to open one of its places keeps the pins
 let live = null;   // the open "Where to catch" sheet: { id, body } — re-ranked when the time slider moves
 let unTime = null, timer = null;
 const poolsPref = {};   // remembers the rock-pool toggle per species when you go to a place and back
@@ -101,14 +101,18 @@ export function rankFor(id, { pools = false } = {}) {
 // keep = the species now picked: its own pins stay (the filter change that cleared them may resolve after drawing)
 export function clearLayer(keep = null) { if (keep && keep === layerFor) return; if (layer) { layer.remove(); layer = null; } }
 
+const nameOf = id => state.data.species.species.find(x => x.id === id)?.name || id;
+// the place card's "back" goes to the ranking; closing the place card for good removes the numbered pins
+const backFor = id => ({ label: `← Back to the ${nameOf(id)} ranking`, fn: () => openWhereToCatch(id, { fit: true }), onClose: () => { if (!toPlace) clearLayer(); toPlace = false; } });
 function drawPins(rows, id, fit = true) {
   const L = window.L, map = getMap(); clearLayer(); layerFor = id;
   layer = L.layerGroup().addTo(map);
   rows.forEach((r, i) => {
     const [lng, lat] = r.loc.geometry.coordinates;
     L.marker([lat, lng], { zIndexOffset: 2000 - i, keyboard: false,
-      icon: L.divIcon({ className: 'wtc-pin', html: `<span class="${r.unsafe ? 'dim' : ''}">${i + 1}</span>`, iconSize: [26, 26], iconAnchor: [13, 13] }) })
-      .on('click', () => openSpotSheet(r.loc, { back: live?.back })).addTo(layer);
+      title: `#${i + 1} place for ${nameOf(id)}: ${r.loc.name} (rank, not a score) — tap to open`,
+      icon: L.divIcon({ className: 'wtc-pin', html: `<span class="${r.unsafe ? 'dim' : ''}"><small>#</small>${i + 1}</span>`, iconSize: [30, 26], iconAnchor: [15, 13] }) })
+      .on('click', () => { toPlace = true; openSpotSheet(r.loc, { back: backFor(id) }); }).addTo(layer);
   });
   const pts = rows.slice(0, 6).map(r => [r.loc.geometry.coordinates[1], r.loc.geometry.coordinates[0]]);
   if (fit && pts.length) map.fitBounds(pts, { paddingTopLeft: [30, 150], paddingBottomRight: [30, Math.round(window.innerHeight * 0.5)], maxZoom: 12 });
@@ -127,7 +131,7 @@ export async function openWhereToCatch(id, { fit = true } = {}) {
   await new Promise(r => setTimeout(r, 60));   // let the filter change (which clears old pins) finish first
   const s = state.data.species.species.find(x => x.id === id);
   const name = s?.name || tg.name;
-  const body = openSheet(`<div data-spinfo></div><div data-rank></div>`, { title: `Where to catch ${name}`, state: 'half', onClose: () => { live = null; } });
+  const body = openSheet(`<div data-spinfo></div><div data-rank></div>`, { title: `Where to catch ${name}`, state: 'half', onClose: () => { live = null; if (!toPlace) clearLayer(); toPlace = false; } });
   live = { id, body, pools: !!poolsPref[id] };
   // the species card (rules, eating, where & when, photos) stays at the top; only the ranking below redraws
   if (s) {
@@ -139,7 +143,7 @@ export async function openWhereToCatch(id, { fit = true } = {}) {
   render(fit);
   // moving the time slider re-ranks the list and renumbers the pins (conditions, light and the night ban change by the hour)
   if (!unTime) unTime = onTimeChange(() => { if (!live) return; clearTimeout(timer); timer = setTimeout(() => live && render(false), 250); });
-  const back = { label: `← Back to the ${name} ranking`, fn: () => openWhereToCatch(id, { fit: true }) };
+  const back = backFor(id);
   body.onclick = e => {
     if (e.target.closest('[data-wtc]')) return;   // already here
     if (e.target.closest('[data-pools]')) { live.pools = poolsPref[id] = !live.pools; render(true); return; }
@@ -151,6 +155,7 @@ export async function openWhereToCatch(id, { fit = true } = {}) {
     if (r) { import('./directions.js').then(m => m.openDirections(loc)); return; }
     const map = getMap();
     map.flyTo([loc.geometry.coordinates[1], loc.geometry.coordinates[0]], Math.max(map.getZoom(), 14), { duration: 0.6 });
+    toPlace = true;
     map.once('moveend', () => openSpotSheet(loc, { back }));
   };
   live.back = back;

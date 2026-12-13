@@ -784,7 +784,7 @@ details.guide summary { cursor:pointer; list-style:none; } details.guide summary
 .wtc-care { color: var(--warn, #b7791f); }
 .wtc-closed { padding-left: 18px; }
 .wtc-closed li { margin: 4px 0; }
-.wtc-pin span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #f4c430; color: #1f2421; font: 800 13px/1 var(--font); border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.45); }
+.wtc-pin span { display: grid; grid-auto-flow: column; place-items: center; gap: 0; width: 30px; height: 26px; border-radius: 13px; background: #f4c430; color: #1f2421; font: 800 13px/1 var(--font); border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.45); }
 .wtc-pin span.dim { background: #9aa3a0; }
 .wtc-parts { font-size: .72rem !important; opacity: .85; }
 
@@ -816,3 +816,4 @@ details.guide summary { cursor:pointer; list-style:none; } details.guide summary
 .coords-ll { font-variant-numeric: tabular-nums; user-select: all; -webkit-user-select: all; }
 .wtc-pools { width: 100%; margin: 4px 0 6px; }
 .wtc-pool { margin: 4px 0; }
+.wtc-pin span small { font-size: 9px; font-weight: 700; opacity: .75; }
