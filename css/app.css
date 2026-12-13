@@ -799,3 +799,8 @@ details.guide summary { cursor:pointer; list-style:none; } details.guide summary
 .pin-btn { width: 100%; margin: 0 0 10px; }
 .pin-state { margin-left: auto; font-size: 1.1rem; }
 .pin-sheet details.fish { margin-bottom: 8px; }
+.eat-box { border: 1px solid var(--line); border-radius: var(--r); background: var(--surface-2); padding: 8px 10px; margin: 10px 0; }
+.eat-box p { margin: 4px 0; }
+.eat-box.eat-ok { border-left: 4px solid var(--good); }
+.eat-box.eat-warn { border-left: 4px solid var(--fair); }
+.eat-box.eat-danger { border-left: 4px solid var(--poor); }

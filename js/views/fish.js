@@ -38,12 +38,20 @@ function limitsTable(s) {
   </tbody></table>`;
 }
 
-const EDIBLE = {
-  yes: ' <span class="badge ok">🍽 Eaten (roe)</span>',
-  maybe: ' <span class="badge warn">🍽 Eaten elsewhere — no WA reports</span>',
-  unknown: ' <span class="badge">🍽 No eating info</span>',
-  no: ' <span class="badge">Not eaten</span>'
+// Eating verdicts are built from sources (data/species.json → eating); 'unknown' means none was found, not "inedible".
+export const EAT = {
+  great: ['ok', '🍽 Great eating'], good: ['ok', '🍽 Good eating'], ok: ['', '🍽 OK eating'], poor: ['', '🍽 Poor eating'],
+  eaten: ['', '🍽 Eaten'], caution: ['warn', '⚠ Eat with care'], toxic: ['danger', '☠ Poisonous — don\'t eat'],
+  danger: ['danger', '☠ Don\'t touch or eat'], protected: ['', '🚫 Protected — release'], unknown: ['', '🍽 No eating info']
 };
+const eatBadge = s => { const e = s.eating; if (!e || e.verdict === 'protected') return ''; const [c, t] = EAT[e.verdict] || EAT.unknown; return ` <span class="badge ${c}">${t}${e.stars ? ` ${e.stars}★` : ''}</span>`; };
+function eatBox(s) {
+  const e = s.eating; if (!e) return '';
+  const [c, t] = EAT[e.verdict] || EAT.unknown;
+  return `<div class="eat-box small ${c ? 'eat-' + c : ''}"><div class="about-h">${t}${e.stars ? ` · ${e.stars} / 5` : ''}</div>
+    <p>${esc(e.text)}</p>${e.warn ? `<p><b>⚠ ${esc(e.warn)}</b></p>` : ''}
+    ${e.sources?.length ? `<p class="muted">From: ${e.sources.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>`).join(' · ')}</p>` : ''}</div>`;
+}
 const ABOUT_ROWS = [['habitat', '🏞 Habitat'], ['hides', '🔎 Where they hide'], ['season', '📅 Season'], ['where', '📍 Where (Perth → Esperance)'], ['how', '🧰 How people get them']];
 function aboutBox(s) {
   const a = s.about;
@@ -71,7 +79,7 @@ export function card(s, open) {
       <div class="fish-head">
         <div class="thumb" data-thumb aria-hidden="true"></div>
         <div class="fish-txt"><strong>${esc(s.name)}</strong>${s.aka?.length ? `<span class="muted small fish-aka">${esc(s.aka.join(', '))}</span>` : ''}
-          <span class="muted small"><i>${esc(s.scientific)}</i></span><span class="fish-badges">${statusBadge(s)}${s.licence && /required/.test(s.licence) ? ' <span class="badge warn">🪪 Licence</span>' : ''}${EDIBLE[s.edible] || ''}</span></div>
+          <span class="muted small"><i>${esc(s.scientific)}</i></span><span class="fish-badges">${statusBadge(s)}${s.licence && /required/.test(s.licence) ? ' <span class="badge warn">🪪 Licence</span>' : ''}${eatBadge(s)}</span></div>
       </div>
     </summary>
     <div class="body">
@@ -81,6 +89,7 @@ export function card(s, open) {
       ${hasGuide(s.id) ? `<button class="btn primary wtc-btn" data-wtc="${esc(s.id)}">📍 Where to catch — ranked map of legal spots</button>` : ''}
       <button class="btn ghost pin-btn" data-pin="${esc(s.id)}" aria-pressed="${isPinned({ kind: 'species', id: s.id })}">${isPinned({ kind: 'species', id: s.id }) ? '📌 In your map tabs — tap to remove' : '📌 Add to my map tabs'}</button>
       ${limitsTable(s)}
+      ${eatBox(s)}
       ${aboutBox(s)}
       ${s.id_tips ? `<p class="small"><strong>How to tell:</strong> ${esc(s.id_tips)}</p>` : ''}
       ${s.group ? `<p class="small muted">Group: ${esc(s.group)}${s.region === 'north' ? ' · mostly found north of Geraldton' : ''}</p>` : ''}
@@ -128,8 +137,9 @@ export function renderFish(view, sub) {
   const local = all.filter(s => s.region !== 'north');
   const list = all.filter(s =>
     (query || filter === 'north' ? true : s.region !== 'north') &&
-    (filter === 'all' || filter === 'north' || filter === 'urchin' || filter === 'mapguide' || (filter === 'protected' ? s.status !== 'limits' : filter === 'spear' ? s.activities?.includes('spear') : s.status === 'limits')) &&
+    (filter === 'all' || filter === 'north' || filter === 'urchin' || filter === 'mapguide' || filter === 'eat' || filter === 'noeat' || (filter === 'protected' ? s.status !== 'limits' : filter === 'spear' ? s.activities?.includes('spear') : s.status === 'limits')) &&
     (filter !== 'urchin' || s.group === 'Sea urchins') && (filter !== 'mapguide' || hasGuide(s.id)) &&
+    (filter !== 'eat' || (s.status === 'limits' && ['great', 'good'].includes(s.eating?.verdict))) && (filter !== 'noeat' || ['toxic', 'danger', 'caution'].includes(s.eating?.verdict)) &&
     (!query || [s.name, s.scientific, s.group || '', ...(s.aka || [])].join(' ').toLowerCase().includes(query.toLowerCase())));
 
   if (focus && !list.some(s => s.id === focus)) { const f = all.find(s => s.id === focus); if (f) list.unshift(f); }   // a link to one species always shows it, whatever the filter
@@ -153,6 +163,8 @@ export function renderFish(view, sub) {
         <option value="spear" ${filter === 'spear' ? 'selected' : ''}>Seen when spearfishing / diving</option>
         <option value="mapguide" ${filter === 'mapguide' ? 'selected' : ''}>📍 Has a "Where to catch" map</option>
         <option value="urchin" ${filter === 'urchin' ? 'selected' : ''}>Sea urchins</option>
+        <option value="eat" ${filter === 'eat' ? 'selected' : ''}>🍽 Good to eat (sourced)</option>
+        <option value="noeat" ${filter === 'noeat' ? 'selected' : ''}>☠ Poisonous or eat with care</option>
       </select>
     </div>
     ${filter === 'urchin' ? `<button class="btn ghost" id="pin-group" data-group="Sea urchins" style="margin:6px 0">${isPinned({ kind: 'group', group: 'Sea urchins' }) ? '📌 "Sea urchins" is a map tab — tap to remove' : '📌 Add "Sea urchins" as a map tab'}</button>` : ''}
