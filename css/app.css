@@ -812,3 +812,7 @@ details.guide summary { cursor:pointer; list-style:none; } details.guide summary
 .wtc-src { padding-left: 16px; margin: 4px 0; }
 .wtc-src li { margin: 0 0 8px; }
 .back-btn { margin: 0 0 8px; }
+.coords { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 2px 0 6px; }
+.coords-ll { font-variant-numeric: tabular-nums; user-select: all; -webkit-user-select: all; }
+.wtc-pools { width: 100%; margin: 4px 0 6px; }
+.wtc-pool { margin: 4px 0; }

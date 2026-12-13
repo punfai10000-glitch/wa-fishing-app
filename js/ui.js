@@ -116,3 +116,20 @@ export function comboKeys(input, list, { onEscape } = {}) {
   });
   list.addEventListener('mousemove', e => { const b = e.target.closest('button'); if (!b) return; const i = rows().indexOf(b); if (i !== idx) { idx = i; mark(); } });
 }
+
+// Coordinates line for any point or place card: copy them, or open the spot in Google Maps (Chloe, 13 Dec).
+export function coordsLine(lat, lng) {
+  const ll = `${(+lat).toFixed(5)}, ${(+lng).toFixed(5)}`;
+  return `<div class="coords small"><span class="coords-ll" title="Latitude, longitude">📍 ${ll}</span>
+    <button class="linkish" data-copy-ll="${ll}">Copy</button> · <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ll.replace(' ', ''))}" target="_blank" rel="noopener">Google Maps ↗</a></div>`;
+}
+if (typeof document !== 'undefined') document.addEventListener('click', async e => {
+  const b = e.target.closest?.('[data-copy-ll]'); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const txt = b.dataset.copyLl;
+  try { await navigator.clipboard.writeText(txt); } catch {
+    const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch {} ta.remove();
+  }
+  const old = b.textContent; b.textContent = 'Copied ✓'; setTimeout(() => { b.textContent = old; }, 1500);
+}, true);

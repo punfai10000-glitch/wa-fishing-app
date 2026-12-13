@@ -3,7 +3,7 @@ import { warningHTML, warningsAt } from './bomwarn.js';
 import { CONFIG, REGIONS, TYPE_LABELS } from './config.js';
 import { state, evalFor, visibleLocations, syncToggles, rerender } from './app.js';
 import * as store from './storage.js';
-import { esc, pill, windowText, confText, chanceIcon, blockPill, bestTimeText, scoreBadge, comboKeys } from './ui.js';
+import { esc, pill, windowText, confText, chanceIcon, blockPill, bestTimeText, scoreBadge, comboKeys, coordsLine } from './ui.js';
 import { band, BAND_LABEL } from './scoring/score.js';
 import { fmtDateTime } from './units.js';
 import { fmtWind, fmtHeight, fmtTemp } from './units.js';
@@ -699,6 +699,7 @@ export function openSpotSheet(loc, { back = null } = {}) {
     const warnBox = warningHTML(state.bomWarn, lat, lng, t);
     const top = `
       <div class="small muted">${esc(REGIONS[loc.region]?.name ?? loc.region ?? '')} · ${esc(TYPE_LABELS[loc.type] ?? loc.type)} · ${state.activity === 'spear' ? 'spearfishing' : 'shore fishing'} · <strong>${timeLabel() === 'Now' ? 'now' : esc(timeLabel())}</strong></div>
+      ${coordsLine(lat, lng)}
       ${warnBox}
       ${verdictHTML(v)}
       ${ev.applicable === false ? '' : `<div class="ticks">${tick(ls.state === 'blocked' ? 'no' : ls.state === 'caution' ? 'care' : 'yes', 'Allowed?', ls.state === 'blocked' ? 'No' : ls.state === 'caution' ? 'Yes, extra rules' : 'Yes')}
@@ -726,7 +727,7 @@ export function openSpotSheet(loc, { back = null } = {}) {
       <div class="small" id="spot-depth" style="margin-top:6px">Depth: checking…</div></div>
     <div class="spot-full" data-full></div>`;
   const body = openSheet(html, {
-    title: loc.name, state: 'peek',
+    title: loc.name, state: 'peek', onBack: back?.fn || null,
     onClose: () => { state.selectedId = null; sheetRefresher = null; markSelected(); },
     onState: (st, b) => {
       const box = b.querySelector('[data-full]');
@@ -744,7 +745,11 @@ export function openSpotSheet(loc, { back = null } = {}) {
     if (e.target.closest('[data-act="log"]')) { setDraft({ loc: loc.id, act: state.activity, t: selectedTime() }); return; }
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.act === 'back' && back) { back.fn(); return; }
-    if (b.dataset.act === 'more') setSheetState('full');
+    if (b.dataset.act === 'more') {
+      setSheetState('full');
+      // on a wide screen the panel is already tall, so the details load below: scroll to them
+      setTimeout(() => body.querySelector('.spot-half')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+    }
     if (b.dataset.act === 'route') { import('./directions.js').then(m => m.openDirections(loc)); return; }
     if (b.dataset.act === 'fav') { const on = store.toggleFavourite(loc.id); b.textContent = on ? '★ Saved' : '☆ Save'; b.setAttribute('aria-pressed', String(on)); }
   };

@@ -1,5 +1,5 @@
 {
- "_note": "Species targets V1: simple, transparent rules (season × habitat × light × sea state). General WA angling guidance — NOT validated against catch data. Shown as 'Good chance / Possible / Unlikely', never as a % or catch probability. Months: 1 = Jan.",
+ "_note": "Species targets V1: simple, transparent rules (season × habitat × light × sea state). General WA angling guidance — NOT validated against catch data. Shown as 'Good chance / Possible / Unlikely', never as a % or catch probability. Months: 1 = Jan. 'midwest' (Lancelin, Jurien, Geraldton) added 13 Dec 2026 only for species whose published range reaches it (range_source). Season months there are copied from the Perth guide (assumed_season_areas) and the app says so. Not extended (range not shown to reach the Mid West, or no source found): King George whiting, southern garfish, silver trevally, southern calamari, bartail flathead, western buffalo bream, western long-spined urchin, southern rock lobster.",
  "regions": {
   "metro": [
    "perth",
@@ -16,6 +16,11 @@
    "denmark",
    "albany",
    "esperance"
+  ],
+  "midwest": [
+   "geraldton",
+   "jurien",
+   "lancelin"
   ]
  },
  "sources": [
@@ -76,7 +81,8 @@
    "areas": [
     "metro",
     "southwest",
-    "south"
+    "south",
+    "midwest"
    ],
    "present": [
     1,
@@ -109,7 +115,14 @@
    },
    "light": "low",
    "sea": "any",
-   "why": "Schools along beaches, jetties and groynes; autumn run"
+   "why": "Schools along beaches, jetties and groynes; autumn run",
+   "range_source": {
+    "name": "Fishes of Australia: Australian herring — to Shark Bay",
+    "url": "https://fishesofaustralia.net.au/home/species/405"
+   },
+   "assumed_season_areas": [
+    "midwest"
+   ]
   },
   {
    "id": "australian_salmon",
@@ -118,7 +131,8 @@
    "areas": [
     "south",
     "southwest",
-    "metro"
+    "metro",
+    "midwest"
    ],
    "present_by_area": {
     "south": [
@@ -138,6 +152,11 @@
      4,
      5,
      6
+    ],
+    "midwest": [
+     4,
+     5,
+     6
     ]
    },
    "peak_by_area": {
@@ -151,6 +170,9 @@
     ],
     "metro": [
      5
+    ],
+    "midwest": [
+     5
     ]
    },
    "habitat": {
@@ -161,7 +183,14 @@
    },
    "light": "day",
    "sea": "surf",
-   "why": "Autumn spawning run along surf beaches — how far north depends on the Leeuwin Current"
+   "why": "Autumn spawning run along surf beaches — how far north depends on the Leeuwin Current",
+   "range_source": {
+    "name": "Status of Australian Fish Stocks: WA salmon (2023) — stock from Kalbarri southwards",
+    "url": "https://fish.gov.au/Archived-Reports/2023/Western%20Australian%20Salmon%20(2023).pdf"
+   },
+   "assumed_season_areas": [
+    "midwest"
+   ]
   },
   {
    "id": "tailor",
@@ -170,7 +199,8 @@
    "areas": [
     "metro",
     "southwest",
-    "south"
+    "south",
+    "midwest"
    ],
    "present_by_area": {
     "metro": [
@@ -208,6 +238,20 @@
      3,
      4,
      5
+    ],
+    "midwest": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
     ]
    },
    "peak": [
@@ -227,7 +271,14 @@
    },
    "light": "low_strong",
    "sea": "surf",
-   "why": "Hunts baitfish in white water at dawn, dusk and after dark"
+   "why": "Hunts baitfish in white water at dawn, dusk and after dark",
+   "range_source": {
+    "name": "Fishes of Australia: Tailor — to the Dampier Archipelago",
+    "url": "https://fishesofaustralia.net.au/home/species/4246"
+   },
+   "assumed_season_areas": [
+    "midwest"
+   ]
   },
   {
    "id": "southern_calamari",
@@ -335,7 +386,8 @@
    "activity": "shore",
    "areas": [
     "metro",
-    "southwest"
+    "southwest",
+    "midwest"
    ],
    "present": [
     10,
@@ -359,7 +411,14 @@
    },
    "light": "day",
    "sea": "calm",
-   "why": "Shallow sandy flats in summer, often on a rising tide"
+   "why": "Shallow sandy flats in summer, often on a rising tide",
+   "range_source": {
+    "name": "Fishes of Australia: Yellowfin whiting — to Port Hedland",
+    "url": "https://fishesofaustralia.net.au/home/species/3698"
+   },
+   "assumed_season_areas": [
+    "midwest"
+   ]
   },
   {
    "id": "southern_school_whiting",
@@ -368,7 +427,8 @@
    "areas": [
     "metro",
     "southwest",
-    "south"
+    "south",
+    "midwest"
    ],
    "present": [
     1,
@@ -392,7 +452,14 @@
    },
    "light": "day",
    "sea": "calm",
-   "why": "Sandy bottoms off beaches and jetties"
+   "why": "Sandy bottoms off beaches and jetties",
+   "range_source": {
+    "name": "Fishes of Australia: Southern school whiting — to Geraldton",
+    "url": "https://fishesofaustralia.net.au/home/species/3692"
+   },
+   "assumed_season_areas": [
+    "midwest"
+   ]
   },
   {
    "id": "silver_trevally",
@@ -469,7 +536,8 @@
    "areas": [
     "metro",
     "southwest",
-    "south"
+    "south",
+    "midwest"
    ],
    "present": [
     1,
@@ -491,7 +559,14 @@
    },
    "light": "low_strong",
    "sea": "any",
-   "why": "Estuaries and rivers, around snags, jetties and rock walls"
+   "why": "Estuaries and rivers, around snags, jetties and rock walls",
+   "range_source": {
+    "name": "Fishes of Australia: Black bream — estuaries to the Murchison River, Kalbarri",
+    "url": "https://fishesofaustralia.net.au/home/species/674"
+   },
+   "assumed_season_areas": [
+    "midwest"
+   ]
   },
   {
    "id": "blue_swimmer_crab",
@@ -499,7 +574,8 @@
    "activity": "shore",
    "areas": [
     "metro",
-    "southwest"
+    "southwest",
+    "midwest"
    ],
    "present": [
     12,
@@ -536,7 +612,14 @@
     "text": "Closed 1 Sep–30 Nov from the Swan River to Minninup (DPIRD)"
    },
    "why": "Warm months in estuaries and sheltered sandy bays",
-   "group": "crab"
+   "group": "crab",
+   "range_source": {
+    "name": "DPIRD Marine WATERs: blue swimmer crab — sheltered waters from Nickol Bay to Albany",
+    "url": "https://marinewaters.fish.wa.gov.au/resource/fact-sheet-blue-swimmer-crab/"
+   },
+   "assumed_season_areas": [
+    "midwest"
+   ]
   },
   {
    "id": "silver_drummer",
@@ -545,7 +628,8 @@
    "areas": [
     "metro",
     "southwest",
-    "south"
+    "south",
+    "midwest"
    ],
    "present": [
     1,
@@ -573,7 +657,14 @@
    "light": "day",
    "sea": "calm",
    "clear": true,
-   "why": "Weedy shallow reef in the white-water fringe"
+   "why": "Weedy shallow reef in the white-water fringe",
+   "range_source": {
+    "name": "Fishes of Australia: Silver drummer — to the Houtman Abrolhos",
+    "url": "https://fishesofaustralia.net.au/home/species/523"
+   },
+   "assumed_season_areas": [
+    "midwest"
+   ]
   },
   {
    "id": "sea_sweep",
@@ -581,7 +672,9 @@
    "activity": "spear",
    "areas": [
     "southwest",
-    "south"
+    "south",
+    "metro",
+    "midwest"
    ],
    "present": [
     1,
@@ -607,7 +700,14 @@
    "light": "day",
    "sea": "calm",
    "clear": true,
-   "why": "Schools on reef edges"
+   "why": "Schools on reef edges",
+   "range_source": {
+    "name": "Fishes of Australia: Sea sweep — to Shark Bay",
+    "url": "https://fishesofaustralia.net.au/Home/species/2446"
+   },
+   "assumed_season_areas": [
+    "midwest"
+   ]
   },
   {
    "id": "western_buffalo_bream",
@@ -715,7 +815,8 @@
    "areas": [
     "metro",
     "southwest",
-    "south"
+    "south",
+    "midwest"
    ],
    "present": [
     1,
@@ -745,7 +846,14 @@
    },
    "light": "day",
    "sea": "calm",
-   "why": "Cracks and ledges on shallow reef; same reefs as abalone"
+   "why": "Cracks and ledges on shallow reef; same reefs as abalone",
+   "range_source": {
+    "name": "Australian Faunal Directory: Heliocidaris erythrogramma — Caloundra (Qld) to Shark Bay (WA)",
+    "url": "https://biodiversity.org.au/afd/taxa/Echinus_erythrogrammus"
+   },
+   "assumed_season_areas": [
+    "midwest"
+   ]
   },
   {
    "id": "western_longspined_urchin",
@@ -792,7 +900,8 @@
    "group": "lobster",
    "areas": [
     "metro",
-    "southwest"
+    "southwest",
+    "midwest"
    ],
    "present": [
     1,
@@ -848,7 +957,14 @@
      "text": "Night ban: no diving for lobster 6 pm-6 am (1 Apr-14 Oct)."
     }
    ],
-   "why": "Holes and ledges in inshore limestone reef"
+   "why": "Holes and ledges in inshore limestone reef",
+   "range_source": {
+    "name": "DPIRD fact sheet: western rock lobster — most live between Perth and Geraldton",
+    "url": "https://www.Fish.wa.gov.au/Documents/recreational_fishing/fact_sheets/fact_sheet_western_rock_lobster.pdf"
+   },
+   "assumed_season_areas": [
+    "midwest"
+   ]
   },
   {
    "id": "southern_rock_lobster",
@@ -921,7 +1037,8 @@
    "areas": [
     "metro",
     "southwest",
-    "south"
+    "south",
+    "midwest"
    ],
    "present": [
     1,
@@ -949,7 +1066,14 @@
    },
    "light": "low",
    "sea": "any",
-   "why": "Seagrass and reef edges near sand"
+   "why": "Seagrass and reef edges near sand",
+   "range_source": {
+    "name": "Fishes of Australia: Tarwhine — Bremer Bay to Exmouth Gulf",
+    "url": "https://fishesofaustralia.net.au/home/species/679"
+   },
+   "assumed_season_areas": [
+    "midwest"
+   ]
   },
   {
    "id": "bar_tailed_flathead",
@@ -996,7 +1120,8 @@
    "areas": [
     "metro",
     "southwest",
-    "south"
+    "south",
+    "midwest"
    ],
    "present": [
     1,
@@ -1023,7 +1148,14 @@
    },
    "light": "low_strong",
    "sea": "any",
-   "why": "Deep river holes and beach gutters at dawn and dusk"
+   "why": "Deep river holes and beach gutters at dawn and dusk",
+   "range_source": {
+    "name": "Fishes of Australia: Mulloway — to Exmouth Gulf",
+    "url": "https://fishesofaustralia.net.au/home/species/659"
+   },
+   "assumed_season_areas": [
+    "midwest"
+   ]
   },
   {
    "id": "pink_snapper",
@@ -1032,7 +1164,8 @@
    "areas": [
     "metro",
     "southwest",
-    "south"
+    "south",
+    "midwest"
    ],
    "present": [
     1,
@@ -1063,7 +1196,14 @@
    },
    "light": "low",
    "sea": "any",
-   "why": "Rock walls and beaches after winter storms"
+   "why": "Rock walls and beaches after winter storms",
+   "range_source": {
+    "name": "Fishes of Australia: Snapper — to Cape Cuvier",
+    "url": "https://fishesofaustralia.net.au/Home/species/678"
+   },
+   "assumed_season_areas": [
+    "midwest"
+   ]
   }
  ]
 }

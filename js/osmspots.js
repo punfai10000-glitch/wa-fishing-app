@@ -116,6 +116,7 @@ export async function loadSpeciesSpots(coastPoints) {
       ...ownFacing(pt, best.p, !!s.estuary),
       terrain: s.terrain || [], access: null, restrictions: [], sources: ['species-spots'],
       species_evidence: (s.species || []).map(x => ({ species: x.species, months: x.months, evidence: x.evidence })),
+      tidepool: s.tidepool || null,
       safety_notes: [...(s.note ? [s.note] : []), ...(s.estuary ? estuaryNotes(pt[1], pt[0], water?.name) : [])],
       last_verified: null
     });

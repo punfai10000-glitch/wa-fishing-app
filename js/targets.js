@@ -88,6 +88,7 @@ export function likelyTargets(loc, hour, activity, { max = 4, zones = null, t: a
     const inSeason = present.includes(month), isPeak = inSeason && peak.includes(month);
     const season = isPeak ? 1 : inSeason ? 0.65 : 0.15;
     reasons.push(isPeak ? 'peak season' : inSeason ? 'in season' : 'out of season');
+    if (sp.assumed_season_areas?.includes(area)) reasons.push('season months copied from the Perth guide (not checked for the Mid West)');
     const light = hour?.light ? (LIGHT[sp.light] ?? LIGHT.any)[hour.light] : 0.9;
     if (hour?.light && light >= 1 && sp.light !== 'any') reasons.push(hour.light === 'twilight' ? 'dawn/dusk' : hour.light === 'night' ? 'night bite' : 'daytime feeder');
     if (light <= 0.5) reasons.push(sp.light === 'day' ? 'mostly a daytime fish' : 'better at dawn/dusk');

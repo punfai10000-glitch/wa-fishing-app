@@ -1,5 +1,5 @@
 {
- "_note": "Spots named for a species in sources read 12-13 Dec 2026 (official = government/agency; community = forums, clubs, magazines). Positions from the app's place index, snapped to the shore at load. Evidence lifts a spot in 'Where to catch'; legality and today's conditions still decide. Kinds: official = names the spot for this species; community = a forum/club names the spot; indirect = the source names the spot for something else (e.g. abalone) and the link to this species is general advice.",
+ "_note": "Spots named for a species in sources read 12-13 Dec 2026 (official = government/agency; community = forums, clubs, magazines). Positions from the app's place index, snapped to the shore at load. Evidence lifts a spot in 'Where to catch'; legality and today's conditions still decide. Kinds: official = names the spot for this species; community = a forum/club names the spot; indirect = the source names the spot for something else (e.g. abalone) and the link to this species is general advice. 'tidepool' = a source says there are rock pools / a reef platform you can walk on at low tide (access: walk), a wave-filled pool (swim), or reef best at high tide (snorkel_high). A tidepool source doesn't say which animals are there unless the species evidence does. 'against' = a source says the species is rare there.",
  "generated_at": "2026-12-13",
  "spots": [
   {
@@ -118,7 +118,27 @@
       }
      ]
     }
-   ]
+   ],
+   "tidepool": {
+    "access": "walk",
+    "note": "Rocky intertidal zone with tidal pools along the beach.",
+    "sources": [
+     {
+      "source": "DBCA: Intertidal Investigations at Burns Beach",
+      "url": "https://parksandwildlife.rezdy.com/613307/intertidal-investigations",
+      "date": "",
+      "kind": "official",
+      "says": "DBCA runs guided explorations of the rocky intertidal zone at Burns Beach."
+     },
+     {
+      "source": "Out and About: Barefoot @ Burns Beach (2020)",
+      "url": "https://www.outandaboutfnc.com/post/barefoot-burns",
+      "date": "2020",
+      "kind": "community",
+      "says": "Rocky outcrops along the beach; you can wade through tidal pools."
+     }
+    ]
+   }
   },
   {
    "id": "ev-iluka",
@@ -212,8 +232,8 @@
        "source": "DBCA info sheet 44/2012: intertidal reefs of Marmion & Shoalwater",
        "url": "https://library.dbca.wa.gov.au/static/Journals/080525/080525-44.pdf",
        "date": "2012",
-       "kind": "official",
-       "says": "Purple sea urchins are one of the common animals on these intertidal limestone reefs."
+       "kind": "against",
+       "says": "DBCA surveyed Marmion's intertidal reefs and found purple sea urchins \"rarely seen\" there (common at Shoalwater Islands instead)."
       }
      ]
     }
@@ -265,8 +285,8 @@
        "source": "DBCA info sheet 44/2012: intertidal reefs of Marmion & Shoalwater",
        "url": "https://library.dbca.wa.gov.au/static/Journals/080525/080525-44.pdf",
        "date": "2012",
-       "kind": "official",
-       "says": "Purple sea urchins are one of the common animals on these intertidal limestone reefs."
+       "kind": "against",
+       "says": "DBCA surveyed Marmion's intertidal reefs and found purple sea urchins \"rarely seen\" there (common at Shoalwater Islands instead)."
       }
      ]
     },
@@ -296,7 +316,20 @@
       }
      ]
     }
-   ]
+   ],
+   "tidepool": {
+    "access": "walk",
+    "note": "Reef platform just south of Mettams Pool; DPIRD runs low-tide school reef walks there.",
+    "sources": [
+     {
+      "source": "DPIRD Marine WATERs: reef transect excursion at Mettams Pool",
+      "url": "https://marinewaters.fish.wa.gov.au/?p=700",
+      "date": "",
+      "kind": "official",
+      "says": "School excursions walk the reef platform south of Mettams Pool, best at low tide in the morning before the sea breeze."
+     }
+    ]
+   }
   },
   {
    "id": "ev-bennion",
@@ -499,7 +532,27 @@
       }
      ]
     }
-   ]
+   ],
+   "tidepool": {
+    "access": "walk",
+    "note": "Calm lagoon behind a reef, with many rock pools; best at low tide before the sea breeze.",
+    "sources": [
+     {
+      "source": "RAC: Perth snorkelling spots (Yanchep Lagoon)",
+      "url": "https://rac.com.au/horizons/explore/snorkelling-spots-perth",
+      "date": "",
+      "kind": "community",
+      "says": "Marine life along the outer reef wall or in one of the lagoon's many rock pools."
+     },
+     {
+      "source": "So Perth: Yanchep Lagoon",
+      "url": "https://soperth.com.au/travel-wa/yanchep-lagoon-everything-you-need-to-know-63105",
+      "date": "",
+      "kind": "community",
+      "says": "Shallow rock pools; go when the tide is low and before the sea breeze."
+     }
+    ]
+   }
   },
   {
    "id": "ev-point-peron",
@@ -544,15 +597,35 @@
        "says": "General advice, not about this reef: \"Find the best abalone places in Perth. This is where the urchins are too.\""
       },
       {
-       "source": "DBCA info sheet 44/2012: intertidal reefs of Marmion & Shoalwater",
+       "source": "DBCA info sheet 44/2012: intertidal reefs of Marmion & Shoalwater Islands marine parks",
        "url": "https://library.dbca.wa.gov.au/static/Journals/080525/080525-44.pdf",
        "date": "2012",
        "kind": "official",
-       "says": "Purple sea urchins are one of the common animals on these intertidal limestone reefs."
+       "says": "Purple sea urchins were \"quite common\" on the Shoalwater Islands intertidal reefs (photo: Cape Peron at low tide). The authors think the sheltered reefs suit them."
       }
      ]
     }
-   ]
+   ],
+   "tidepool": {
+    "access": "walk",
+    "note": "Rock pools and limestone reef around Point Peron; the inshore pools suit beginners and kids.",
+    "sources": [
+     {
+      "source": "RAC: snorkelling spots in Perth (Point Peron)",
+      "url": "https://rac.com.au/horizons/explore/snorkelling-spots-perth",
+      "date": "",
+      "kind": "community",
+      "says": "Point Peron has sea urchins, anemones and spider crabs; the rock pools are suitable for beginners and kids."
+     },
+     {
+      "source": "DBCA info sheet 44/2012",
+      "url": "https://library.dbca.wa.gov.au/static/Journals/080525/080525-44.pdf",
+      "date": "2012",
+      "kind": "official",
+      "says": "Photo of the intertidal reef at Cape Peron at low tide."
+     }
+    ]
+   }
   },
   {
    "id": "ev-penguin-island",
@@ -645,7 +718,20 @@
       }
      ]
     }
-   ]
+   ],
+   "tidepool": {
+    "access": "snorkel_high",
+    "note": "Not a low-tide rock pool. The City of Mandurah says the reef here is for exploring or snorkelling at high tide. Walk-in rock pools are next door at Blue Bay and Robert Point (north) and Seascapes (south).",
+    "sources": [
+     {
+      "source": "City of Mandurah: Best for water (Halls Head Foreshore)",
+      "url": "https://www.mandurah.wa.gov.au/-/media/files/com/downloads/community/services/best-for-water.pdf",
+      "date": "",
+      "kind": "official",
+      "says": "Reef area ideal for exploring or snorkelling at high tide."
+     }
+    ]
+   }
   },
   {
    "id": "ev-peel-dawesville",
@@ -1089,6 +1175,215 @@
      ]
     }
    ]
+  },
+  {
+   "id": "ev-seascapes",
+   "name": "Seascapes Beach rock pools",
+   "lat": -32.55194,
+   "lng": 115.67889,
+   "type": "shore_reef",
+   "terrain": [
+    "reef",
+    "rock"
+   ],
+   "species": [],
+   "tidepool": {
+    "access": "walk",
+    "note": "Shallow onshore reef with rock pools at low tide (not a swimming beach).",
+    "sources": [
+     {
+      "source": "WA geo-park site: Coastal Karst Formations, Seascapes Beach",
+      "url": "https://geo-park-pwa.pages.dev/sites/coastal-karst-formations",
+      "date": "",
+      "kind": "community",
+      "says": "Seascapes Beach has a shallow onshore reef and rock pool exploration at low tide."
+     }
+    ]
+   }
+  },
+  {
+   "id": "ev-blue-bay",
+   "name": "Blue Bay rock pools (Halls Head)",
+   "lat": -32.52306,
+   "lng": 115.69806,
+   "type": "shore_reef",
+   "terrain": [
+    "reef",
+    "rock"
+   ],
+   "species": [],
+   "tidepool": {
+    "access": "walk",
+    "note": "When the tide is out, the bay shows plenty of rock pools.",
+    "sources": [
+     {
+      "source": "Destination Perth: best beaches in Mandurah",
+      "url": "https://www.destinationperth.com.au/blog/post/best-beaches-in-mandurah-to-visit/",
+      "date": "",
+      "kind": "community",
+      "says": "Blue Bay, Halls Head: when the tide is out, the bay reveals plenty of rock pools."
+     }
+    ]
+   }
+  },
+  {
+   "id": "ev-robert-point",
+   "name": "Robert Point reef (Halls Head)",
+   "lat": -32.51835,
+   "lng": 115.70194,
+   "type": "shore_reef",
+   "terrain": [
+    "reef",
+    "rock"
+   ],
+   "species": [],
+   "tidepool": {
+    "access": "walk",
+    "note": "A low point sitting on an intertidal limestone (calcarenite) reef.",
+    "sources": [
+     {
+      "source": "Beachsafe (SLSA): Blue Bay / Robert Point",
+      "url": "https://www.beachsafe.org.au/beach/wa/mandurah/halls-head/blue-bay",
+      "date": "",
+      "kind": "official",
+      "says": "The beach ends at low sandy Robert Point, which sits on an intertidal calcarenite reef."
+     }
+    ]
+   }
+  },
+  {
+   "id": "ev-canal-rocks",
+   "name": "Canal Rocks rock pools",
+   "lat": -33.6702,
+   "lng": 114.99832,
+   "type": "shore_reef",
+   "terrain": [
+    "reef",
+    "rock"
+   ],
+   "species": [],
+   "tidepool": {
+    "access": "walk",
+    "note": "Granite rocks with calmer rock pools on the lee side; crabs and periwinkles. Big swell surges through the canal.",
+    "sources": [
+     {
+      "source": "Australia's South West: epic rock formations (Canal Rocks)",
+      "url": "https://australiassouthwest.com/blog/epic-rock-formations/",
+      "date": "",
+      "kind": "community",
+      "says": "Wander on to explore some of the calmer rockpools in the area."
+     },
+     {
+      "source": "komoot: Canal Rocks",
+      "url": "https://www.komoot.com/highlight/6264513",
+      "date": "",
+      "kind": "community",
+      "says": "Rock pools on the lee side of the rocks hold crabs and periwinkles."
+     }
+    ],
+    "swell_warning": true
+   }
+  },
+  {
+   "id": "ev-injidup-spa",
+   "name": "Injidup Natural Spa (Wyadup Rocks)",
+   "lat": -33.67647,
+   "lng": 114.99483,
+   "type": "shore_reef",
+   "terrain": [
+    "reef",
+    "rock"
+   ],
+   "species": [],
+   "tidepool": {
+    "access": "swim",
+    "note": "A swimming rock pool that waves wash into (\"spa\"); not a low-tide pool. Dangerous in big swell.",
+    "sources": [
+     {
+      "source": "We Are Explorers: Injidup Natural Spa",
+      "url": "https://weareexplorers.co/injidup-natural-spa-yallingup-wa/",
+      "date": "",
+      "kind": "community",
+      "says": "The pool is still affected by the waves and swell of the ocean."
+     }
+    ],
+    "swell_warning": true
+   }
+  },
+  {
+   "id": "ev-frenchman-bay",
+   "name": "Frenchman Bay rock pools (Albany)",
+   "lat": -35.07978,
+   "lng": 117.95684,
+   "type": "shore_reef",
+   "terrain": [
+    "reef",
+    "rock"
+   ],
+   "species": [],
+   "tidepool": {
+    "access": "walk",
+    "note": "Rock pools at low tide.",
+    "sources": [
+     {
+      "source": "WikiAustralia: Frenchman Bay",
+      "url": "https://wikiaustralia.com/destination/frenchman-bay/",
+      "date": "",
+      "kind": "community",
+      "says": "At low tide you can explore rock pools teeming with marine life."
+     }
+    ]
+   }
+  },
+  {
+   "id": "ev-munglinup",
+   "name": "Munglinup Beach headland pools",
+   "lat": -33.88972,
+   "lng": 120.80322,
+   "type": "shore_reef",
+   "terrain": [
+    "reef",
+    "rock"
+   ],
+   "species": [],
+   "tidepool": {
+    "access": "walk",
+    "note": "The headland has several tidal rock pools, calm at low tide.",
+    "sources": [
+     {
+      "source": "Australia's Golden Outback: snorkelling spots in Esperance",
+      "url": "https://www.australiasgoldenoutback.com/blog/5-must-visit-snorkelling-spots-in-esperance",
+      "date": "",
+      "kind": "community",
+      "says": "Munglinup headland has several tidal rock pools that are calm at low tide."
+     }
+    ]
+   }
+  },
+  {
+   "id": "ev-twilight",
+   "name": "Twilight Beach rocks (Esperance)",
+   "lat": -33.89124,
+   "lng": 121.8354,
+   "type": "shore_reef",
+   "terrain": [
+    "reef",
+    "rock"
+   ],
+   "species": [],
+   "tidepool": {
+    "access": "walk",
+    "note": "At low tide you can walk out to the rocks.",
+    "sources": [
+     {
+      "source": "Australia's Golden Outback: snorkelling spots in Esperance",
+      "url": "https://www.australiasgoldenoutback.com/blog/5-must-visit-snorkelling-spots-in-esperance",
+      "date": "",
+      "kind": "community",
+      "says": "On low tide you can walk out to the rocks at Twilight Beach."
+     }
+    ]
+   }
   }
  ],
  "species_notes": {

@@ -11545,8 +11545,18 @@
     "habitat": "Rocky reef, reef platforms and seagrass edges in sheltered to moderately exposed water. Found down to about 35 m but most common in the shallows.",
     "hides": "Wedged into cracks, holes and under ledges, often holding bits of weed or shell over itself. On Perth's limestone platforms look in rock pools and crevices; locals say the easy reef tops are picked over, so snorkel just past the reef edge.",
     "season": "Legal all year. WA has two forms of this urchin: one spawns over summer, the other in autumn, so roe quality changes through the year. Crack one open and check before you take more.",
-    "where": "Perth to Esperance. Around Perth people find them on the same limestone reefs as abalone: Mindarie, Burns Beach, Iluka, Mettams Pool, Bennion Beach, Marmion, Point Peron, Penguin Island and Halls Head.",
-    "how": "Gloves and a blunt tool (a spoon or butter knife) to lever it off. No licence from the shore. Count as you go: 20 a day."
+    "where": "Found from Shark Bay south and round to Esperance (Australian Faunal Directory), so the app ranks Geraldton to Esperance. DBCA found them common on the sheltered intertidal reefs of Shoalwater Islands (Point Peron, Penguin Island) but rarely on Marmion's. Around Perth people find them on the same limestone reefs as abalone: Mindarie, Burns Beach, Iluka, Mettams Pool, Bennion Beach, Marmion, Point Peron, Penguin Island and Halls Head.",
+    "how": "Gloves and a blunt tool (a spoon or butter knife) to lever it off. No licence from the shore. Count as you go: 20 a day.",
+    "sources": [
+     {
+      "name": "Australian Faunal Directory: Heliocidaris erythrogramma (Caloundra, Qld to Shark Bay, WA; 0-35 m)",
+      "url": "https://biodiversity.org.au/afd/taxa/Echinus_erythrogrammus"
+     },
+     {
+      "name": "DBCA info sheet 44/2012: common on Shoalwater intertidal reefs, rarely seen at Marmion",
+      "url": "https://library.dbca.wa.gov.au/static/Journals/080525/080525-44.pdf"
+     }
+    ]
    },
    "eating": {
     "verdict": "eaten",

@@ -2,7 +2,7 @@
 // States: 'peek' (small summary), 'half' (essentials), 'full' (details). Drag the handle, tap it,
 // or use the buttons. The browser Back button closes the sheet before leaving the map.
 const H = { peek: 0.34, half: 0.58, full: 0.92 };   // fraction of the map area height
-let el, body, handle, current = null, onCloseCb = null, onStateCb = null, pushed = false;
+let el, body, handle, current = null, onCloseCb = null, onStateCb = null, onBackCb = null, pushed = false;
 
 export function initSheet() {
   el = document.getElementById('sheet');
@@ -49,12 +49,18 @@ export function initSheet() {
   };
   el.querySelector('.sheet-head').addEventListener('pointerup', end);
   el.querySelector('.sheet-head').addEventListener('pointercancel', end);
-  window.addEventListener('popstate', () => { if (current && pushed) { pushed = false; closeSheet(true); } });
+  window.addEventListener('popstate', () => {
+    if (!current || !pushed) return;
+    pushed = false;
+    // a sheet opened from another one (e.g. a place from "Where to catch"): Back returns to that one
+    if (onBackCb) { const fn = onBackCb; onBackCb = null; fn(); return; }
+    closeSheet(true);
+  });
 }
 
-export function openSheet(html, { state = 'peek', title = '', onClose = null, onState = null } = {}) {
+export function openSheet(html, { state = 'peek', title = '', onClose = null, onState = null, onBack = null } = {}) {
   if (current && onCloseCb) { const cb = onCloseCb; onCloseCb = null; cb(); }   // replacing another sheet
-  onCloseCb = onClose; onStateCb = onState;
+  onCloseCb = onClose; onStateCb = onState; onBackCb = onBack;
   el.querySelector('.sheet-title').textContent = title;
   body.innerHTML = html;
   body.scrollTop = 0;
@@ -80,7 +86,7 @@ export function closeSheet(fromHistory = false) {
   if (!el || el.hidden) return;
   el.hidden = true; el.dataset.state = 'closed'; current = null;
   if (pushed && !fromHistory) { pushed = false; history.back(); }
-  const cb = onCloseCb; onCloseCb = null; onStateCb = null;
+  const cb = onCloseCb; onCloseCb = null; onStateCb = null; onBackCb = null;
   cb?.();
 }
 

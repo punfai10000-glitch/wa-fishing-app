@@ -20,7 +20,7 @@ import { inlandWaterAt, lakeForecast, lakeHTML } from './lakes.js';
 import { loadShore, shoreData, offshorePoint, nearestShore, riverWaterAt, estuaryNotes, placeIncident } from './shore.js';
 import { band, BAND_LABEL, visibilityEstimate } from './scoring/score.js';
 import { degToCompass, exposureOf } from './scoring/geo.js';
-import { esc, typeTag, chanceIcon, blockPill, currentLine, bestTimeText } from './ui.js';
+import { esc, typeTag, chanceIcon, blockPill, currentLine, bestTimeText, coordsLine } from './ui.js';
 import { fmtWind, fmtHeight, fmtTemp, fmtDateTime, fmtAge , freshness, waveWords, fmtClock, currentWords } from './units.js';
 
 let map, coastLayer, arrowLayer, buoyLayer, incidentLayer, bestLayer;
@@ -659,7 +659,7 @@ async function lakeReport(lat, lng, lake, title) {
   const legal = legalStatus(state.data.zones, loc, 'shore', { t: selectedTime() });
   const moon = window.SunCalc ? moonName(window.SunCalc.getMoonIllumination(new Date(selectedTime())).phase) : '';
   let hours = null, open = true;
-  const html = () => plainify(lakeHTML({ lake, lat, lng, hours, t: selectedTime(), legal, moon }))
+  const html = () => coordsLine(lat, lng) + plainify(lakeHTML({ lake, lat, lng, hours, t: selectedTime(), legal, moon }))
     + '<div class="small" id="pop-nearby" style="margin-top:6px">Nearby: loading…</div>';
   const body = openSheet(html() + (hours ? '' : '<p class="small muted">Loading the forecast for this point…</p>'),
     { title: title === 'Exact point' ? `💧 ${name}` : title, state: 'half', onClose: () => { open = false; setSheetRefresher(null); if (tapMarker && tapMarker === myPin) { tapMarker.remove(); tapMarker = null; } } });
@@ -680,7 +680,7 @@ function landReport(lat, lng, name, sh0) {
   const sh = sh0 || nearestShore(lat, lng, 300);
   const coast = nearestCoastPoint(lat, lng, 300);
   const list = spotsNear(lat, lng);
-  const body = openSheet(`
+  const body = openSheet(`${coordsLine(lat, lng)}
     <div class="verdict v-na"><strong>🏜 On dry land — no fishing score here</strong><br><span class="small">${sh ? `The sea is about <strong>${fmtDist(sh.km)}</strong> away${coast?.p?.near ? ` (nearest coast near ${esc(coast.p.near)})` : ''}.` : 'This is a long way from the coast.'} Scores are only given on the shore, in the sea and in estuaries. Tap a lake or dam itself for its weather and freshwater rules.</span></div>
     <div id="pop-sv"></div>
     <h3 class="sheet-h3">Fishing spots near here</h3>
@@ -720,6 +720,7 @@ function tapHTML(loc, where, sh, exact) {
   const bomInVerdict = [...(hr?.cautions || []), ...(hr?.blocks || [])].some(b => /^BOM/.test(b.reason));
   return `
     ${where ? `<div class="small">${esc(where)}</div>` : ''}
+    ${coordsLine(lat, lng)}
     ${bomInVerdict ? '' : warningHTML(state.bomWarn, lat, lng, t)}
     ${verdictHTML(verdict(ev, state.activity === 'spear' ? rp : rs, legal, state.activity, t, warningsAt(state.bomWarn, lat, lng, t)))}
     ${glanceHTML(loc, h, vis, legal, ev, t, rs, rp, pillFor)}

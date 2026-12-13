@@ -60,7 +60,7 @@ function aboutBox(s) {
     if (!t) return '';
     const MON = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const span = m => m?.length === 12 ? 'all year' : (m || []).map(x => MON[x]).join(', ');
-    const AREA = { metro: 'Perth–Mandurah', southwest: 'Bunbury–Augusta', south: 'Denmark–Esperance' };
+    const AREA = { midwest: 'Geraldton–Lancelin', metro: 'Perth–Mandurah', southwest: 'Bunbury–Augusta', south: 'Denmark–Esperance' };
     const hab = Object.entries(t.habitat).filter(([, v]) => v >= 0.8).map(([k]) => k.replaceAll('_', ' ')).join(', ');
     const LIGHT = { low: 'dawn and dusk (and night)', low_strong: 'dawn and dusk', day: 'daytime', any: 'any time of day' };
     return `<div class="about-box small"><div class="about-h">Where &amp; when <span class="muted">(app seasonal guide)</span></div>
