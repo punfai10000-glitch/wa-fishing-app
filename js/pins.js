@@ -24,12 +24,29 @@ function label(p) {
 }
 const short = t => t.length > 11 ? t.replace(/^(Western|Southern|Australian|Common) /, '').slice(0, 11) : t;
 
+function placeRail(rail) {
+  const wrap = document.getElementById('map-wrap'); if (!wrap || !rail) return;
+  const w = wrap.getBoundingClientRect();
+  const sw = wrap.querySelector('.act-switch')?.getBoundingClientRect();
+  // wide screens: the switch sits at the top, so start below it; phones: it's at the bottom, keep the CSS position
+  rail.style.top = sw && sw.height && sw.top - w.top < w.height / 3 ? `${Math.round(sw.bottom - w.top + 10)}px` : '';
+  const sheet = document.getElementById('sheet');
+  const side = sheet && !sheet.hidden && window.innerWidth >= 900 ? sheet.getBoundingClientRect() : null;
+  rail.style.left = side && side.left - w.left < 40 ? `${Math.round(side.right - w.left + 8)}px` : '8px';
+}
+
 export function renderRail() {
   const wrap = document.getElementById('map-wrap'); if (!wrap || !state.data) return;
   let rail = document.getElementById('pin-rail');
   if (!rail) {
     rail = document.createElement('nav'); rail.id = 'pin-rail'; rail.className = 'pin-rail'; rail.setAttribute('aria-label', 'My tabs');
     wrap.appendChild(rail);
+    placeRail(rail);
+    // keep it clear of the Fishing/Spearfishing switch and of the side panel on wide screens
+    window.addEventListener('resize', () => placeRail(rail));
+    const top = wrap.querySelector('.act-switch'), sheet = document.getElementById('sheet');
+    if (window.ResizeObserver && top) new ResizeObserver(() => placeRail(rail)).observe(top);
+    if (sheet) new MutationObserver(() => placeRail(rail)).observe(sheet, { attributes: true, attributeFilter: ['hidden', 'data-state', 'style', 'class'] });
     rail.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.add != null) { openAddSheet(); return; }
@@ -40,6 +57,7 @@ export function renderRail() {
   rail.innerHTML = list.map((p, i) => `<button class="pin-tab" data-i="${i}" title="${esc(label(p))}"><span class="pin-ic" data-thumb-id="${p.kind === 'species' ? esc(p.id) : ''}" aria-hidden="true">${p.kind === 'group' ? GROUP_ICON[p.group] || '📂' : ''}</span><span class="pin-lb">${esc(short(label(p)))}</span></button>`).join('')
     + `<button class="pin-tab pin-add" data-add title="Add a tab"><span class="pin-ic" aria-hidden="true">＋</span><span class="pin-lb">${list.length ? 'Add' : 'My tabs'}</span></button>`;
   thumbs(rail);
+  placeRail(rail);
 }
 
 async function thumbs(root) {
