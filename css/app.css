@@ -786,3 +786,4 @@ details.guide summary { cursor:pointer; list-style:none; } details.guide summary
 .wtc-closed li { margin: 4px 0; }
 .wtc-pin span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #f4c430; color: #1f2421; font: 800 13px/1 var(--font); border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.45); }
 .wtc-pin span.dim { background: #9aa3a0; }
+.wtc-parts { font-size: .72rem !important; opacity: .85; }

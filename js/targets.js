@@ -49,15 +49,22 @@ export function nightBan(sp, t) {
 }
 
 /** returns [{ id, name, level: 'good'|'possible'|'unlikely'|'closed', score, reasons[] }] best first */
-export function likelyTargets(loc, hour, activity, { max = 4, zones = null } = {}) {
+export function likelyTargets(loc, hour, activity, { max = 4, zones = null, t: at = null } = {}) {
   if (!data || !loc) return [];
   const area = areaOf(loc.region);
   if (!area) return [];
-  const t = hour?.t ?? Date.now();
+  const t = hour?.t ?? at ?? Date.now(), real = hour;
+  // no forecast row for this hour (offline, or beyond the forecast): work out dawn/dusk/day/night from the sun
+  if (!hour?.light && window.SunCalc) {
+    const [lng, lat] = loc.geometry.coordinates;
+    const sun = window.SunCalc.getTimes(new Date(`${new Date(t + 8 * 3600e3).toISOString().slice(0, 10)}T12:00:00+08:00`), lat, lng);
+    const light = (Math.abs(t + 1800e3 - sun.sunrise) <= 5400e3 || Math.abs(t + 1800e3 - sun.sunset) <= 5400e3) ? 'twilight' : (t > sun.sunrise && t < sun.sunset ? 'day' : 'night');
+    hour = { ...(hour || {}), t, light };
+  }
   const month = new Date(t).getMonth() + 1;
   const habitats = habitatsOf(loc);
-  const wave = loc.estuary ? 0 : (hour ? effectiveWave(hour, loc)?.height ?? null : null);
-  const vis = hour && hour.vis_ctx ? visibilityEstimate(hour, loc) : null;
+  const wave = loc.estuary ? 0 : (real ? effectiveWave(real, loc)?.height ?? null : null);
+  const vis = real && real.vis_ctx ? visibilityEstimate(real, loc) : null;
   const out = [];
   for (const sp of data.targets) {
     if (sp.activity !== activity || !sp.areas.includes(area)) continue;
