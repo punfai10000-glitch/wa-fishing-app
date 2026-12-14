@@ -122,9 +122,37 @@ export async function hydrateGallery(el) {
     if (ph) photos = [{ src: ph.src, attribution: 'Wikimedia Commons', license: 'see file page', page: ph.credit }];
   }
   if (!photos.length) { box.innerHTML = '<span class="muted small">No photos available yet.</span>'; return; }
-  box.innerHTML = `<div class="gal-strip">${photos.map((p, i) => `<figure class="gal-item"><img src="${esc(p.src)}" alt="${esc(name)} photo ${i + 1}" loading="lazy">
-      <figcaption class="small muted"><a href="${esc(p.page)}" target="_blank" rel="noopener">${esc(p.attribution)}</a> · ${esc(p.license)}</figcaption></figure>`).join('')}</div>
-    <p class="small muted" style="margin:4px 0 0">${photos.length} photo${photos.length > 1 ? 's' : ''} — swipe sideways. Colours change with size, age and time out of the water.${photos[0].taxon ? ` More on <a href="${esc(photos[0].taxon)}" target="_blank" rel="noopener">iNaturalist</a>.` : ''}</p>`;
+  // smaller photos (Chloe, 14 Dec): several fit across, ‹ › buttons for a mouse, tap a photo to see it big
+  box.innerHTML = `<div class="gal-wrap"><button class="gal-nav prev" aria-label="Previous photos" hidden>‹</button><div class="gal-strip">${photos.map((p, i) => `<figure class="gal-item"><img src="${esc(p.src)}" alt="${esc(name)} photo ${i + 1}" loading="lazy" data-big="${i}">
+      <figcaption class="small muted"><a href="${esc(p.page)}" target="_blank" rel="noopener">${esc(p.attribution)}</a> · ${esc(p.license)}</figcaption></figure>`).join('')}</div><button class="gal-nav next" aria-label="More photos" hidden>›</button></div>
+    <p class="small muted" style="margin:4px 0 0">${photos.length} photo${photos.length > 1 ? 's' : ''} — swipe or use ‹ ›; tap a photo to see it big. Colours change with size, age and time out of the water.${photos[0].taxon ? ` More on <a href="${esc(photos[0].taxon)}" target="_blank" rel="noopener">iNaturalist</a>.` : ''}</p>`;
+  const strip = box.querySelector('.gal-strip'), prev = box.querySelector('.prev'), next = box.querySelector('.next');
+  const sync = () => { prev.hidden = strip.scrollLeft < 4; next.hidden = strip.scrollLeft + strip.clientWidth > strip.scrollWidth - 4; };
+  const step = dir => strip.scrollBy({ left: dir * Math.max(160, strip.clientWidth * 0.8), behavior: 'smooth' });
+  prev.onclick = e => { e.preventDefault(); e.stopPropagation(); step(-1); };
+  next.onclick = e => { e.preventDefault(); e.stopPropagation(); step(1); };
+  strip.addEventListener('scroll', sync, { passive: true });
+  strip.querySelectorAll('img').forEach(im => im.addEventListener('load', sync, { once: true }));
+  setTimeout(sync, 50);
+  strip.addEventListener('click', e => { const im = e.target.closest('img[data-big]'); if (im) { e.preventDefault(); e.stopPropagation(); lightbox(photos, +im.dataset.big, name); } });
+}
+
+function lightbox(photos, i, name) {
+  document.querySelector('.lightbox')?.remove();
+  const lb = document.createElement('div'); lb.className = 'lightbox'; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-label', `${name} photos`);
+  const show = () => { const p = photos[i]; lb.innerHTML = `<button class="lb-x" aria-label="Close">✕</button>${photos.length > 1 ? '<button class="lb-nav prev" aria-label="Previous">‹</button><button class="lb-nav next" aria-label="Next">›</button>' : ''}
+    <figure><img src="${esc(p.src.replace(/\/(square|small|medium)\./, '/large.'))}" alt="${esc(name)} photo ${i + 1}"><figcaption class="small">${i + 1} / ${photos.length} · <a href="${esc(p.page)}" target="_blank" rel="noopener">${esc(p.attribution)}</a> · ${esc(p.license)}</figcaption></figure>`; };
+  const close = () => { lb.remove(); document.removeEventListener('keydown', key, true); };
+  const key = e => { if (['Escape', 'ArrowRight', 'ArrowLeft'].includes(e.key)) { e.stopPropagation(); e.preventDefault(); } if (e.key === 'Escape') close(); if (e.key === 'ArrowRight') { i = (i + 1) % photos.length; show(); } if (e.key === 'ArrowLeft') { i = (i - 1 + photos.length) % photos.length; show(); } };
+  lb.onclick = e => {
+    if (e.target.closest('a')) return;
+    if (e.target.closest('.lb-nav.next')) { i = (i + 1) % photos.length; show(); return; }
+    if (e.target.closest('.lb-nav.prev')) { i = (i - 1 + photos.length) % photos.length; show(); return; }
+    if (e.target.closest('img')) return;
+    close();
+  };
+  document.addEventListener('keydown', key, true);   // capture: Esc closes the photo, not the card behind it
+  show(); document.body.appendChild(lb);
 }
 
 export function renderFish(view, sub) {

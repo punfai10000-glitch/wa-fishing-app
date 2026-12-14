@@ -74,12 +74,13 @@ export async function openPinned(p) {
   const [{ openSheet, closeSheet }, fish, { openWhereToCatch }] = await Promise.all([import('./sheet.js'), import('./views/fish.js'), import('./wheretocatch.js')]);
   const members = p.kind === 'group' ? state.data.species.species.filter(s => s.group === p.group && s.region !== 'north') : [speciesOf(p.id)].filter(Boolean);
   if (!members.length) return;
-  const body = openSheet(`<div class="pin-sheet">${members.map(s => fish.card(s, members.length === 1)).join('')}
-      <button class="btn ghost" data-unpin style="margin-top:10px">Remove this tab</button></div>`,
-    { title: label(p), state: 'half' });
+  // compact (Chloe, 14 Dec: the card covered almost the whole screen): a short peek with each species closed — tap one to open it
+  const body = openSheet(`<div class="pin-sheet">${members.length > 1 ? `<p class="small muted" style="margin:0 0 6px">${members.length} species — tap one for photos, limits and where &amp; when.</p>` : ''}
+      ${members.map(s => fish.card(s, false)).join('')}
+      <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">${members.length === 1 ? `<button class="btn primary" data-wtc="${esc(members[0].id)}">📍 Where to catch</button>` : ''}<button class="btn ghost" data-unpin>Remove this tab</button></div></div>`,
+    { title: label(p), state: 'peek' });
   body.querySelectorAll('details.fish').forEach(el => {
     fish.hydrateThumb(el);
-    if (el.open) fish.hydrateGallery(el);
     el.addEventListener('toggle', () => { if (el.open) fish.hydrateGallery(el); });
   });
   body.onclick = e => {

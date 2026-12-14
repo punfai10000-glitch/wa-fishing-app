@@ -48,7 +48,7 @@ const BASES = [
 const LAYERS = [
   { group: 'Background', id: 'aerial', label: 'Sharp aerial photos when zoomed in', note: 'WA Government (Landgate) aerial photos on top of the satellite map once you zoom in a little — reefs, rocks and tracks in detail. Photos are at least about a year old. Turn off to save data.' },
   { group: 'Fishing', id: 'spots', label: 'Fishing spots & scores', note: 'Checked spots plus OpenStreetMap spots (zoom in for more)' },
-  { group: 'Fishing', id: 'pools', label: '🦶 Rock pools & reef walks', note: 'Places a source says have rock pools or a reef platform you can walk at low tide (Geraldton to Esperance). Tap one for who says so and when the tide is lowest. Collecting rules still apply — the card checks them.' },
+  { group: 'Fishing', id: 'pools', label: '🦶 Rock pools & reef walks', note: 'Places a source says have rock pools or a reef platform you can walk at low tide (zoom in to see them). Tap one for who says so and when the tide is lowest. Collecting rules still apply — the card checks them.' },
   { group: 'Fishing', id: 'coast', label: 'Coast colour (conditions)', note: 'Conditions every ~8 km of coast at the chosen time — tap the coast for details' },
   { group: 'Rules & hazards', id: 'zones', label: 'Marine parks, sanctuaries & closures', note: 'Red striped = not allowed for what you picked (Fishing or Spear), with a yellow band ~100 m either side of the line — stay clear of it. Orange dashed = special rules (or the other activity is banned), green = spearfishing area, purple dashed = special purpose zone (fishing allowed, extra care), purple dotted = gear or species rules (official DPIRD orders and DBCA zoning maps). Tap inside any zone for exactly what is allowed.' },
   { group: 'Rules & hazards', id: 'incidents', label: 'Past shark incidents', note: 'Australian Shark-Incident Database (Taronga). Skull = fatal, ! = injury, grey = no injury.' },
@@ -198,7 +198,10 @@ export function initMap() {
     // Over open water Esri has no detailed photo past about zoom 14-16 and sends a blank dark tile (~1 KB), so the sea
     // went black when zoomed in. For those tiles use the WA Government (Landgate) aerial photo of the same square, which
     // covers the coast and nearshore water; failing that, cut the piece out of the closest zoomed-out Esri tile.
-    const ESRI = (z, x, y) => `https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}?token=${CONFIG.ESRI_API_KEY}`;
+    // Zoom 20-21 (Chloe, 14 Dec: "blurry at max zoom"): Esri has sharper photos than zoom 19 in some places. Ask for
+    // them with blankTile=false so a missing square comes back as an error (not a grey "no data" picture) and the
+    // tile falls back to the stretched zoom-19 photo as before.
+    const ESRI = (z, x, y) => `https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}?token=${CONFIG.ESRI_API_KEY}${z >= 20 ? '&blankTile=false' : ''}`;
     const LANDGATE = (c, px = 256) => {
       const a = L.CRS.EPSG3857.project(map.unproject([c.x * 256, c.y * 256], c.z)), b = L.CRS.EPSG3857.project(map.unproject([(c.x + 1) * 256, (c.y + 1) * 256], c.z));
       return `https://public-services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Locate/MapServer/export?bbox=${a.x.toFixed(1)},${b.y.toFixed(1)},${b.x.toFixed(1)},${a.y.toFixed(1)}&bboxSR=3857&imageSR=3857&size=${px},${px}&format=jpg&transparent=false&f=image`;
@@ -206,6 +209,18 @@ export function initMap() {
     const inWA = c => { const ll = map.unproject([c.x * 256 + 128, c.y * 256 + 128], c.z); return ll.lat > -35.6 && ll.lat < -13.6 && ll.lng > 112.9 && ll.lng < 129.1; };
     const blobs = new Map();   // url -> Promise<Blob|null>, shared by neighbouring tiles that fall back to the same parent
     const getBlob = url => { if (!blobs.has(url)) { blobs.set(url, fetch(url).then(r => r.ok ? r.blob() : null).catch(() => null)); if (blobs.size > 400) blobs.delete(blobs.keys().next().value); } return blobs.get(url); };
+    // a "no data" picture is flat light grey: check a 16x16 shrink for almost no colour and almost no contrast
+    const looksBlank = async b => {
+      try {
+        const bmp = await createImageBitmap(b), cv = document.createElement('canvas'); cv.width = cv.height = 16;
+        const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(bmp, 0, 0, 16, 16);
+        const d = g.getImageData(0, 0, 16, 16).data; let sum = 0, sum2 = 0, sat = 0;
+        for (let i = 0; i < d.length; i += 4) { const l = (d[i] + d[i + 1] + d[i + 2]) / 3; sum += l; sum2 += l * l; sat += Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]); }
+        const n = d.length / 4, mean = sum / n, sd = Math.sqrt(Math.max(0, sum2 / n - mean * mean));
+        return mean > 170 && sd < 12 && sat / n < 10;
+      } catch { return false; }
+    };
+    const real = async b => b && b.size >= EMPTY && !(await looksBlank(b));
     const EMPTY = 1600;   // bytes: Esri's no-data sea tiles are 0.1-1.1 KB; real photos, even of calm water, are 2 KB+
     // Open water: past zoom 13 the sharp sources are a patchwork offshore (Esri photos from different dates, Landgate
     // flight strips with sun glare, blank tiles), so neighbouring squares never matched. A square that is all water and
@@ -220,9 +235,9 @@ export function initMap() {
         const tile = document.createElement('canvas'); tile.width = tile.height = W;
         const draw = async (b, sx = 0, sy = 0, w = 256) => { const bmp = await createImageBitmap(b); tile.getContext('2d').drawImage(bmp, sx, sy, w, w, 0, 0, W, W); done(null, tile); };
         (async () => {
-          if (R === 2 && c.z < 19 && !openWater(c)) {
+          if (R === 2 && c.z < 21 && !openWater(c)) {
             const kids = await Promise.all([0, 1, 2, 3].map(i => getBlob(ESRI(c.z + 1, c.x * 2 + (i & 1), c.y * 2 + (i >> 1)))));
-            if (kids.every(k => k && k.size >= EMPTY)) {
+            if (kids.every(k => k && k.size >= EMPTY) && (c.z < 19 || (await Promise.all(kids.map(real))).every(Boolean))) {
               const g = tile.getContext('2d'), bmps = await Promise.all(kids.map(k => createImageBitmap(k)));
               bmps.forEach((bmp, i) => g.drawImage(bmp, (i & 1) * 256, (i >> 1) * 256, 256, 256));
               tile.dataset.src = 'esri-x2'; return done(null, tile);
@@ -233,7 +248,13 @@ export function initMap() {
             if (b) { const w = 256 / (1 << d); tile.dataset.src = 's2-open-water'; return draw(b, (c.x - (x << d)) * w, (c.y - (y << d)) * w, w); }
           }
           const own = await getBlob(ESRI(c.z, c.x, c.y));
-          if (own && (own.size >= EMPTY || c.z <= 12)) return draw(own);
+          if (own && c.z >= 20 ? await real(own) : own && (own.size >= EMPTY || c.z <= 12)) { if (c.z >= 20) tile.dataset.src = 'esri-native-' + c.z; return draw(own); }
+          if (c.z >= 20) {   // no sharper Esri photo here: stretch the zoom-19 one (or 20 for 21), as before
+            for (let d = 1; d <= c.z - 19; d++) {
+              const z = c.z - d, x = c.x >> d, y = c.y >> d, b = await getBlob(ESRI(z, x, y));
+              if (z >= 20 ? await real(b) : b && b.size >= EMPTY) { const w = 256 / (1 << d); tile.dataset.overzoom = d; return draw(b, (c.x - (x << d)) * w, (c.y - (y << d)) * w, w); }
+            }
+          }
           if (c.z >= 13 && inWA(c)) { const lg = await getBlob(LANDGATE(c, W)); if (lg && lg.size >= EMPTY) { tile.dataset.src = 'landgate'; return draw(lg, 0, 0, W); } }
           for (let d = 1; d <= 6 && c.z - d >= 3; d++) {
             const z = c.z - d, x = c.x >> d, y = c.y >> d, b = await getBlob(ESRI(z, x, y));
@@ -248,7 +269,7 @@ export function initMap() {
       }
     });
     baseLayers.esri = new EsriHD('', {
-      maxNativeZoom: 19, maxZoom: 21, attribution: 'Powered by <a href="https://www.esri.com">Esri</a> | Esri, Maxar, Earthstar Geographics, and the GIS User Community | Sea close-ups © <a href="https://www.landgate.wa.gov.au">Landgate</a>'
+      maxNativeZoom: 21, maxZoom: 21, attribution: 'Powered by <a href="https://www.esri.com">Esri</a> | Esri, Maxar, Earthstar Geographics, and the GIS User Community | Sea close-ups © <a href="https://www.landgate.wa.gov.au">Landgate</a>'
     });
   }
   // Sharp aerial photos from zoom 15: Landgate's free whole-of-WA imagery (SLIP 'Locate'), drawn as 512 px
@@ -328,6 +349,9 @@ export function initMap() {
   zoneLabels = L.layerGroup().addTo(map);
   amenityLayer = L.layerGroup().addTo(map);
   poolLayer = L.layerGroup().addTo(map);
+  // rock-pool pins only from zoom 11 in: zoomed out they pile up around Perth
+  const poolZoom = () => { const show = map.getZoom() >= 11; if (show && !map.hasLayer(poolLayer)) map.addLayer(poolLayer); if (!show && map.hasLayer(poolLayer)) map.removeLayer(poolLayer); };
+  map.on('zoomend', poolZoom); poolZoom();
   initCoastMap(map);
   window.__wafiMap = map; // handy for debugging in the browser console
   markerLayer = L.layerGroup().addTo(map);
