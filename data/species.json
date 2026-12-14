@@ -988,9 +988,18 @@
     "Demersal fish get barotrauma (bulging eyes, stomach out of the mouth) when pulled up from depth — especially baldchin groper, and dhufish from deeper than ~20 m. If you must release one, send it back down on a release weight (you must carry one when line fishing for demersals from a boat). Don't vent it, and stop once you have your bag."
    ],
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
-    "sources": []
+    "verdict": "eaten",
+    "text": "Eaten: FishBase lists it as a minor commercial fish in its 'very high' price class, and Reef Life Survey notes its curiosity around divers is 'a fatal characteristic' for a fish that is 'large and tasty'. Slow-growing and long-lived (up to ~70 years) — bag limit is 1.",
+    "sources": [
+     {
+      "name": "FishBase: Achoerodus gouldii — minor commercial; price category very high",
+      "url": "https://www.fishbase.se/summary/Achoerodus-gouldii.html"
+     },
+     {
+      "name": "Reef Life Survey: western blue groper",
+      "url": "https://reeflifesurvey.com/species/achoerodus-gouldii/"
+     }
+    ]
    }
   },
   {
@@ -2171,7 +2180,7 @@
    "group": "Nearshore & estuarine",
    "eating": {
     "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
+    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
    }
   },
@@ -2215,7 +2224,7 @@
    "last_checked": "2026-11-25",
    "eating": {
     "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
+    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
    }
   },
@@ -2317,7 +2326,7 @@
    "last_checked": "2026-11-25",
    "eating": {
     "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
+    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
    }
   },
@@ -2412,7 +2421,7 @@
    "last_checked": "2026-11-25",
    "eating": {
     "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
+    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
    }
   },
@@ -2525,7 +2534,7 @@
    "group": "Nearshore & estuarine",
    "eating": {
     "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
+    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
    }
   },
@@ -2572,7 +2581,7 @@
    "last_checked": "2026-11-25",
    "eating": {
     "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
+    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
    }
   },
@@ -2624,9 +2633,14 @@
    "last_checked": "2026-11-25",
    "group": "Nearshore & estuarine",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
-    "sources": []
+    "verdict": "eaten",
+    "text": "Eaten: FishBase describes it as a good food fish.",
+    "sources": [
+     {
+      "name": "FishBase: Upeneichthys vlamingii — 'Good food fish'",
+      "url": "https://www.fishbase.se/summary/Upeneichthys-vlamingii.html"
+     }
+    ]
    }
   },
   {
@@ -3030,7 +3044,7 @@
    ],
    "eating": {
     "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
+    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
    }
   },
@@ -3186,7 +3200,7 @@
    ],
    "eating": {
     "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
+    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
    }
   },
@@ -3387,7 +3401,7 @@
    "group": "Nearshore & estuarine",
    "eating": {
     "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
+    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
    }
   },
@@ -3440,7 +3454,7 @@
    "group": "Nearshore & estuarine",
    "eating": {
     "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
+    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
    }
   },
@@ -3494,7 +3508,7 @@
    ],
    "eating": {
     "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
+    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
    }
   },
@@ -3555,7 +3569,7 @@
    ],
    "eating": {
     "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
+    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
    }
   },
@@ -3605,7 +3619,7 @@
    "group": "Nearshore & estuarine",
    "eating": {
     "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
+    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
    }
   },
@@ -3655,7 +3669,7 @@
    "group": "Nearshore & estuarine",
    "eating": {
     "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
+    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
    }
   },
@@ -3805,7 +3819,7 @@
    "last_checked": "2026-11-25",
    "eating": {
     "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
+    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
    }
   },
@@ -3850,7 +3864,7 @@
    "last_checked": "2026-11-25",
    "eating": {
     "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
+    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
    }
   },
@@ -3895,7 +3909,7 @@
    "last_checked": "2026-11-25",
    "eating": {
     "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
+    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
    }
   },
@@ -3941,7 +3955,7 @@
    "caution": "Mildly venomous dorsal spines.",
    "eating": {
     "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
+    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
    }
   },
@@ -3994,7 +4008,7 @@
    "group": "Nearshore & estuarine",
    "eating": {
     "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
+    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
    }
   },
@@ -4776,7 +4790,7 @@
    "group": "Sharks & rays",
    "eating": {
     "verdict": "unknown",
-    "text": "No eating rating found for this species. Sharks and rays are among the fish highest in mercury.",
+    "text": "No eating rating found for this species. Sharks and rays are among the fish highest in mercury. (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": [
      {
       "name": "Queensland Health: fish that may be high in mercury (shark, ray, billfish)",
@@ -4831,18 +4845,23 @@
    "last_checked": "2026-11-25",
    "caution": "Will bite if touched or stepped on.",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating rating found for this species. Sharks and rays are among the fish highest in mercury.",
+    "verdict": "caution",
+    "text": "Eaten: a NSW shark-fishery observer study found wobbegongs were usually kept for sale. Mercury: FSANZ advises limiting shark. It bites hard and holds on — Fishes of Australia warns of severe lacerations.",
     "sources": [
      {
-      "name": "Queensland Health: fish that may be high in mercury (shark, ray, billfish)",
-      "url": "https://www.qld.gov.au/health/staying-healthy/food-pantry/food-safety-for-consumers/potentially-hazardous-foods-processes/seafood/mercury-in-fish"
+      "name": "NSW observer study (Macbeth et al. 2009): wobbegongs usually retained for sale",
+      "url": "https://www.fish.gov.au/Archived-Reports/2012/reports/Documents/Macbeth_et_al_2009.pdf"
      },
      {
-      "name": "FSANZ: mercury in fish (shark and billfish: limit servings)",
+      "name": "FSANZ: mercury in fish — limit shark (flake): 1 serve a fortnight if pregnant or a child, 1 a week for everyone else",
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
+     },
+     {
+      "name": "Fishes of Australia: spotted wobbegong — bites can cause severe lacerations",
+      "url": "https://fishesofaustralia.net.au/home/species/1975"
      }
-    ]
+    ],
+    "warn": "Mercury (shark) and a strong bite."
    }
   },
   {
@@ -4892,16 +4911,16 @@
    "last_checked": "2026-11-25",
    "group": "Sharks & rays",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating rating found for this species. Sharks and rays are among the fish highest in mercury.",
+    "verdict": "eaten",
+    "text": "Eaten: Sydney Fish Market lists the southern fiddler ray among the related shovelnose rays it sells; the tail fillets of this family are 'remarkably similar to flathead'.",
     "sources": [
      {
-      "name": "Queensland Health: fish that may be high in mercury (shark, ray, billfish)",
-      "url": "https://www.qld.gov.au/health/staying-healthy/food-pantry/food-safety-for-consumers/potentially-hazardous-foods-processes/seafood/mercury-in-fish"
+      "name": "Sydney Fish Market: eastern shovelnose ray (relations include southern fiddler ray)",
+      "url": "https://www.sydneyfishmarket.com.au/Home/Seafood/Species-Information/List/eastern-shovelnose-ray"
      },
      {
-      "name": "FSANZ: mercury in fish (shark and billfish: limit servings)",
-      "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
+      "name": "Sydney Fish Market: rays",
+      "url": "https://www.sydneyfishmarket.com.au/species-category/rays/"
      }
     ]
    }
@@ -4947,18 +4966,19 @@
    "last_checked": "2026-11-25",
    "caution": "Venomous barb on the tail.",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating rating found for this species. Sharks and rays are among the fish highest in mercury.",
+    "verdict": "caution",
+    "text": "Eaten: Sydney Fish Market says eagle ray wings taste 'halfway between pork and prawn'. Handle with care: it has a venomous spine on the tail.",
     "sources": [
      {
-      "name": "Queensland Health: fish that may be high in mercury (shark, ray, billfish)",
-      "url": "https://www.qld.gov.au/health/staying-healthy/food-pantry/food-safety-for-consumers/potentially-hazardous-foods-processes/seafood/mercury-in-fish"
+      "name": "Sydney Fish Market: rays — eagle ray wings",
+      "url": "https://www.sydneyfishmarket.com.au/species-category/rays/"
      },
      {
-      "name": "FSANZ: mercury in fish (shark and billfish: limit servings)",
-      "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
+      "name": "Fishes of Australia: southern eagle ray — venomous tail spine",
+      "url": "https://fishesofaustralia.net.au/home/species/3545"
      }
-    ]
+    ],
+    "warn": "Venomous spine on the tail."
    }
   },
   {
@@ -5731,7 +5751,7 @@
    "protection": "Venomous spines cause severe pain. Cut the line or use pliers. First aid: immerse the sting in hot water (as hot as can be tolerated) and seek medical help if pain is severe.",
    "eating": {
     "verdict": "unknown",
-    "text": "Venomous spines: handle with care. No eating info found in the sources checked.",
+    "text": "Venomous spines: handle with care. No eating info found in the sources checked. (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
    }
   },
@@ -5784,7 +5804,7 @@
    ],
    "eating": {
     "verdict": "unknown",
-    "text": "Venomous spines: handle with care. No eating info found in the sources checked.",
+    "text": "Venomous spines: handle with care. No eating info found in the sources checked. (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
    }
   },
@@ -5881,8 +5901,13 @@
    "protection": "Highly venomous spines — do not handle. Hot-water first aid and seek medical help.",
    "eating": {
     "verdict": "unknown",
-    "text": "Venomous spines: handle with care. No eating info found in the sources checked.",
-    "sources": []
+    "text": "Taiwan's national fish database says it's usually treated as trash fish, and warns its venomous spines cause throbbing pain, cramps and numbness lasting 48+ hours. No record of it being eaten. (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
+    "sources": [
+     {
+      "name": "Taiwan Fish Database (Academia Sinica), in Chinese: 鰻鯰 — 漁業利用",
+      "url": "https://ascdc.digitalarchives.tw/collection_14430.html"
+     }
+    ]
    }
   },
   {
@@ -5925,7 +5950,7 @@
    "last_checked": "2026-11-25",
    "eating": {
     "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
+    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
    }
   },
@@ -5973,7 +5998,7 @@
    "last_checked": "2026-11-25",
    "eating": {
     "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
+    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
    }
   },
@@ -6330,7 +6355,7 @@
    "caution": "Strong bite.",
    "eating": {
     "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
+    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
    }
   },
@@ -6448,7 +6473,7 @@
    "last_checked": "2026-11-27",
    "eating": {
     "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
+    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
    }
   },
@@ -7244,9 +7269,19 @@
    "last_checked": "2026-11-26",
    "group": "Pelagic (open water)",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
-    "sources": []
+    "verdict": "caution",
+    "text": "Eaten: sold at Sydney Fish Market (marketed with samsonfish). Ciguatera risk: Queensland Health lists amberjack among reef fish that cause ciguatera poisoning in tropical and subtropical waters — relevant if you catch it up north.",
+    "sources": [
+     {
+      "name": "Sydney Fish Market: samsonfish (Seriola dumerili is marketed under this name too)",
+      "url": "https://sydneyfishmarket.com.au/Home/Seafood/Species-Information/List/samsonfish"
+     },
+     {
+      "name": "Queensland Health: ciguatera fish poisoning — amberjack among implicated fish",
+      "url": "https://www.health.qld.gov.au/cdcg/index/ciguatera-fish-poisoning"
+     }
+    ],
+    "warn": "Ciguatera risk in tropical/subtropical waters (Queensland Health)."
    }
   },
   {
@@ -7291,7 +7326,7 @@
    "last_checked": "2026-11-26",
    "eating": {
     "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
+    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
    }
   },
@@ -7509,9 +7544,14 @@
    "last_checked": "2026-11-26",
    "group": "Pelagic (open water)",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
-    "sources": []
+    "verdict": "eaten",
+    "text": "Eaten: commonly eaten across the Pacific and as sashimi, and canned or sold frozen.",
+    "sources": [
+     {
+      "name": "Wikipedia: Euthynnus affinis",
+      "url": "https://www.wikiwand.com/en/articles/Euthynnus_affinis"
+     }
+    ]
    }
   },
   {
@@ -8141,14 +8181,14 @@
    "last_checked": "2026-11-26",
    "eating": {
     "verdict": "unknown",
-    "text": "No eating rating found for this species. Sharks and rays are among the fish highest in mercury.",
+    "text": "No species-level record found. Other wobbegongs are kept for sale in the NSW shark fishery, and FSANZ advises limiting shark because of mercury. (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": [
      {
-      "name": "Queensland Health: fish that may be high in mercury (shark, ray, billfish)",
-      "url": "https://www.qld.gov.au/health/staying-healthy/food-pantry/food-safety-for-consumers/potentially-hazardous-foods-processes/seafood/mercury-in-fish"
+      "name": "NSW observer study: wobbegongs usually retained for sale",
+      "url": "https://www.fish.gov.au/Archived-Reports/2012/reports/Documents/Macbeth_et_al_2009.pdf"
      },
      {
-      "name": "FSANZ: mercury in fish (shark and billfish: limit servings)",
+      "name": "FSANZ: mercury in fish — limit shark (flake): 1 serve a fortnight if pregnant or a child, 1 a week for everyone else",
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
      }
     ]
@@ -8249,18 +8289,19 @@
    ],
    "last_checked": "2026-11-26",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating rating found for this species. Sharks and rays are among the fish highest in mercury.",
+    "verdict": "caution",
+    "text": "Eaten: with gummy shark, school shark provides much of the 'flake' sold in southern Australian fish and chip shops. Mercury: FSANZ advises limiting shark (flake), especially if pregnant or for children.",
     "sources": [
      {
-      "name": "Queensland Health: fish that may be high in mercury (shark, ray, billfish)",
-      "url": "https://www.qld.gov.au/health/staying-healthy/food-pantry/food-safety-for-consumers/potentially-hazardous-foods-processes/seafood/mercury-in-fish"
+      "name": "Fishes of Australia: gummy and school shark make up much of the 'flake' sold",
+      "url": "https://fishesofaustralia.net.au/home/species/3260"
      },
      {
-      "name": "FSANZ: mercury in fish (shark and billfish: limit servings)",
+      "name": "FSANZ: mercury in fish — limit shark (flake): 1 serve a fortnight if pregnant or a child, 1 a week for everyone else",
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
      }
-    ]
+    ],
+    "warn": "Mercury — limit how often you eat shark (FSANZ)."
    }
   },
   {
@@ -8963,7 +9004,7 @@
    "group": "Nearshore & estuarine",
    "eating": {
     "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
+    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
    }
   },
@@ -9498,7 +9539,7 @@
    "last_checked": "2026-11-26",
    "eating": {
     "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
+    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
    }
   },
@@ -9686,7 +9727,7 @@
    "last_checked": "2026-11-26",
    "eating": {
     "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
+    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
    }
   },
@@ -9865,9 +9906,14 @@
    ],
    "last_checked": "2026-11-26",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
-    "sources": []
+    "verdict": "eaten",
+    "text": "Eaten in Japan (カゴカキダイ): a Japanese fishing magazine found it excellent as sashimi; coastal locals call it a tasty fish but it's rarely sold because catches are small.",
+    "sources": [
+     {
+      "name": "TSURI HACK (Japan, in Japanese): カゴカキダイ eaten as sashimi",
+      "url": "https://tsurihack.com/1292"
+     }
+    ]
    }
   },
   {
@@ -9955,8 +10001,13 @@
    "caution": "Venomous spines above the pectoral fins.",
    "eating": {
     "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
-    "sources": []
+    "text": "No species-level record found; Sydney Fish Market recommends stargazers as a family as the substitute for monkfish. (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
+    "sources": [
+     {
+      "name": "Sydney Fish Market FAQ: stargazers (Uranoscopidae) as a monkfish substitute",
+      "url": "https://www.sydneyfishmarket.com.au/frequently-asked-questions/"
+     }
+    ]
    }
   },
   {
@@ -10098,7 +10149,7 @@
    "group": "Nearshore & estuarine",
    "eating": {
     "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
+    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
    }
   },
@@ -10189,7 +10240,7 @@
    "caution": "Strong bite.",
    "eating": {
     "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
+    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
    }
   },
@@ -10369,7 +10420,7 @@
    "last_checked": "2026-11-26",
    "eating": {
     "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
+    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
    }
   },
@@ -10411,9 +10462,14 @@
    ],
    "last_checked": "2026-11-26",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
-    "sources": []
+    "verdict": "eaten",
+    "text": "Eaten: Sydney Fish Market sells sandy sprat, sometimes as 'whitebait', and calls it a delicious, affordable option.",
+    "sources": [
+     {
+      "name": "Sydney Fish Market: top spring species — sandy sprat",
+      "url": "https://www.sydneyfishmarket.com.au/our-top-spring-species-picks/"
+     }
+    ]
    }
   },
   {
@@ -10455,7 +10511,7 @@
    "last_checked": "2026-11-26",
    "eating": {
     "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
+    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
    }
   },
@@ -11073,9 +11129,14 @@
    ],
    "last_checked": "2026-11-26",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked.",
-    "sources": []
+    "verdict": "eaten",
+    "text": "Eaten: Sydney Fish Market lists sand crabs (Ovalipes australiensis) among the swimmer crabs sold as bycatch of blue swimmer crab fishing.",
+    "sources": [
+     {
+      "name": "Sydney Fish Market: crabs",
+      "url": "https://www.sydneyfishmarket.com.au/species-category/crabs/"
+     }
+    ]
    }
   },
   {
@@ -11617,7 +11678,7 @@
    "last_checked": "2026-11-26",
    "eating": {
     "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
+    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
    }
   },
@@ -11660,7 +11721,7 @@
    "last_checked": "2026-11-26",
    "eating": {
     "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
+    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
    }
   },
@@ -11932,7 +11993,7 @@
    "protection": "Venomous spines — use pliers; hot-water first aid for stings.",
    "eating": {
     "verdict": "unknown",
-    "text": "Venomous spines: handle with care. No eating info found in the sources checked.",
+    "text": "Venomous spines: handle with care. No eating info found in the sources checked. (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
    }
   },
@@ -15138,9 +15199,14 @@
     "Demersal fish get barotrauma (bulging eyes, stomach out of the mouth) when pulled up from depth — especially baldchin groper, and dhufish from deeper than ~20 m. If you must release one, send it back down on a release weight (you must carry one when line fishing for demersals from a boat). Don't vent it, and stop once you have your bag."
    ],
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
-    "sources": []
+    "verdict": "eaten",
+    "text": "Eaten: Taiwan's national fish database (Academia Sinica) says the flesh is fair and suits sweet-and-sour, grilling or miso soup.",
+    "sources": [
+     {
+      "name": "Taiwan Fish Database (Academia Sinica), in Chinese: 太平洋黃尾龍占 — 漁業利用",
+      "url": "https://ascdc.digitalarchives.tw/collection_15396.html"
+     }
+    ]
    }
   },
   {
@@ -15819,7 +15885,7 @@
    "region": "south",
    "eating": {
     "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
+    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
    }
   },
@@ -16560,7 +16626,7 @@
    "region": "south",
    "eating": {
     "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
+    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
    }
   },
