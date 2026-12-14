@@ -861,7 +861,11 @@ function updateTimeLabel() {
   el.textContent = (dark ? '🌙 Dark now — showing spearfishing from ' : '') + (offset === 0 ? 'Now' : fmtDateTime(selectedTime())) + (state.coast.fetchedAt ? '' : ' · loading coast…');
   el.classList.toggle('long', el.textContent.length > 16);
   const tbtn = document.getElementById('time-btn-label');
-  if (tbtn) { tbtn.textContent = offset === 0 ? 'Now' : fmtDateTime(selectedTime()).replace(/:00(?= ?[ap]m)/, ''); document.getElementById('time-btn')?.classList.toggle('moved', offset !== 0); }   // long text gets its own line so the slider keeps its width
+  if (tbtn) {   // short, two lines when a time is picked ("Tue" over "11 pm") so the Fishing/Spear switch keeps its room
+    if (offset === 0) tbtn.textContent = 'Now';
+    else { const f = fmtDateTime(selectedTime()).replace(/:00(?= ?[ap]m)/, ''), i = f.indexOf(' '); tbtn.innerHTML = `<small>${f.slice(0, i)}</small>${f.slice(i + 1)}`; }
+    document.getElementById('time-btn')?.classList.toggle('moved', offset !== 0);
+  }   // long text gets its own line so the slider keeps its width
   // the slider ends at the last hour the coast forecast covers (7 days ahead minus the hours since local midnight)
   const range = document.getElementById('tb-range'), s = state.coast?.byId && Object.values(state.coast.byId).find(a => a?.length);
   if (range && s) {

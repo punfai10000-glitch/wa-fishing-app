@@ -788,3 +788,13 @@ details[open] > .body, details[open] > div:not(.fish-head) { animation: fade-in 
 .pin-rail .pin-tab { width: 40px !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
 .pin-rail .pin-ic { width: 40px !important; height: 40px !important; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .45); }
 .pin-rail .pin-lb { display: none !important; }
+
+/* time button: fixed narrow width, two short lines once a time is picked (the switch was getting squeezed) */
+.time-btn { width: 78px; justify-content: center; padding: 0 6px !important; }
+.time-btn span { max-width: none !important; display: flex; flex-direction: column; align-items: center; line-height: 1.05; text-align: center; }
+.time-btn span small { font-size: .66rem; font-weight: 700; opacity: .8; }
+.time-btn.moved svg { display: none; }
+.mx-bottom .layers-btn { padding: 0 10px !important; }
+@media (max-width: 370px) { .mx-bottom .layers-btn { font-size: .78rem !important; } .time-btn { width: 70px; } }
+@media (max-width: 370px) { .tb-days button { font-size: .74rem !important; padding: 0 2px !important; } }
+.tag.na { color: var(--muted) !important; border-color: var(--line) !important; }
