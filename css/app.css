@@ -833,3 +833,5 @@ details.guide summary { cursor:pointer; list-style:none; } details.guide summary
 .pool-pin span { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #e8f6f3; border: 2px solid #1f7a68; box-shadow: 0 1px 4px rgba(0,0,0,.4); font-size: 14px; }
 .pool-pin span { position: relative; }
 .pool-pin span::after { content: ''; position: absolute; left: -9px; bottom: -8px; width: 14px; height: 2px; background: #1f7a68; transform: rotate(-45deg); transform-origin: right center; }
+
+.urchin-how ul { margin: 6px 0 8px; padding-left: 18px; } .urchin-how li { margin: 4px 0; } .urchin-lede { margin: 8px 0 4px; }

@@ -47,18 +47,35 @@ export const EAT = {
 };
 // Sea urchin eating filter. Each verdict needs a source: 'venomous' = a source shows venom; 'unknown' = nothing either way (not "poisonous").
 const URCHIN_EAT = [['all', 'All'], ['eaten', '🍽 Eaten (sourced)'], ['caution', '⚠ Eaten, with a sourced risk'], ['venomous', '☠ Not recommended — venomous'], ['unknown', '? No evidence either way']];
+const URCHIN_MEANS = {
+  eaten: 'What this label means: a source shows people harvest and eat this urchin.',
+  caution: 'What this label means: it is eaten, but a source shows a real risk — read the warning below.',
+  venomous: 'What this label means: a source shows it can hurt you, so we don\'t recommend collecting it. This is based on proof, not just a lack of eating reports.',
+};
 function urchinBar(all) {
   const u = all.filter(s => s.group === 'Sea urchins');
   const n = v => v === 'all' ? u.length : u.filter(s => (s.eating?.verdict || 'unknown') === v).length;
   return `<div class="chips urchin-eat" role="group" aria-label="Filter urchins by eating">${URCHIN_EAT.map(([v, t]) => `<button type="button" class="chip${urchinEat === v ? ' on' : ''}" data-ueat="${v}" aria-pressed="${urchinEat === v}">${t} (${n(v)})</button>`).join('')}</div>
-    <p class="small muted">Every urchin found in WA waters, the north included. "Not recommended" only where a source shows harm (venom). "No evidence either way" means we found no record of it being eaten <i>and</i> nothing showing it's harmful — that is not the same as poisonous. Same rules for all urchins: 20 a day, no size limit (DPIRD).</p>`;
+    <p class="small urchin-lede">☠ only where a source proves harm (venom). "No evidence either way" is not the same as poisonous.</p>
+    <details class="ly-more urchin-how"><summary>How we decide if an urchin is OK to eat</summary><div class="body small">
+      <p>Every urchin recorded in WA waters is here, the north included. Each one gets one of four labels, and each label has to be backed by a source you can open on the card:</p>
+      <ul>
+        <li><b>🍽 Eaten (sourced)</b> — a fishery report or study shows people harvest and eat it.</li>
+        <li><b>⚠ Eaten, with a sourced risk</b> — it is eaten, but a source shows a real risk: a poisoning from eating it, or venomous spines when you handle it. Read the warning on the card.</li>
+        <li><b>☠ Not recommended — venomous</b> — a source shows it can hurt you (venom in its spines or pincers). We only use this label with that proof — "nobody online eats it" is not proof.</li>
+        <li><b>? No evidence either way</b> — we found no record of people eating it <i>and</i> nothing showing it's harmful. That is <i>not</i> the same as poisonous; it just means there's nothing to go on, so it isn't a tested food.</li>
+      </ul>
+      <p>Rules are the same for every urchin: 20 a day, no size limit, not in sanctuary zones, Rottnest, Cottesloe (groyne to Rous Head), Murray Reef or Watermans Reef (DPIRD). Wear gloves — even edible urchins have spines.</p>
+      <p class="muted">This is information, not food-safety advice. If you get stung by a venomous urchin, or feel unwell after eating one, get medical help.</p>
+    </div></details>`;
 }
-const eatBadge = s => { const e = s.eating; if (!e || e.verdict === 'protected') return ''; const [c, t] = EAT[e.verdict] || EAT.unknown; return ` <span class="badge ${c}">${t}${e.stars ? ` ${e.stars}★` : ''}</span>`; };
+const eatLabel = s => { const e = s.eating; const [c, t] = EAT[e.verdict] || EAT.unknown; const u = s.group === 'Sea urchins' && URCHIN_EAT.find(([v]) => v === (e.verdict || 'unknown')); return [c, u ? u[1] : t]; };
+const eatBadge = s => { const e = s.eating; if (!e || e.verdict === 'protected') return ''; const [c, t] = eatLabel(s); return ` <span class="badge ${c}">${t}${e.stars ? ` ${e.stars}★` : ''}</span>`; };
 function eatBox(s) {
   const e = s.eating; if (!e) return '';
-  const [c, t] = EAT[e.verdict] || EAT.unknown;
+  const [c, t] = eatLabel(s);
   return `<div class="eat-box small ${c ? 'eat-' + c : ''}"><div class="about-h">${t}${e.stars ? ` · ${e.stars} / 5` : ''}</div>
-    <p>${esc(e.text)}</p>${e.warn ? `<p><b>⚠ ${esc(e.warn)}</b></p>` : ''}
+    ${s.group === 'Sea urchins' && URCHIN_MEANS[e.verdict] ? `<p class="muted"><i>${URCHIN_MEANS[e.verdict]}</i></p>` : ''}<p>${esc(e.text)}</p>${e.warn ? `<p><b>⚠ ${esc(e.warn)}</b></p>` : ''}
     ${e.sources?.length ? `<p class="muted">From: ${e.sources.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>`).join(' · ')}</p>` : ''}</div>`;
 }
 const ABOUT_ROWS = [['habitat', '🏞 Habitat'], ['hides', '🔎 Where they hide'], ['season', '📅 Season'], ['where', '📍 Where (Perth → Esperance)'], ['how', '🧰 How people get them']];
