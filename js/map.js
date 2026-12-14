@@ -535,6 +535,7 @@ function openLayersSheet() {
       </div></details>
       <div class="ly-foot">
         <button class="btn" data-act="windy">Animated wind & waves (Windy)</button>
+        <button class="btn ghost" data-act="mytabs">📌 My species tabs</button>
         <button class="btn ghost" data-act="guide">How to use</button>
         <button class="btn ghost" data-act="reset">Reset layers</button>
       </div></div>`;
@@ -565,6 +566,7 @@ function openLayersSheet() {
     }
     if (b.dataset.act === 'species') { document.getElementById('species-btn').click(); return; }
     if (b.dataset.act === 'guide') { openGuide(); return; }
+    if (b.dataset.act === 'mytabs') { import('./pins.js').then(m => m.openAddSheet()); return; }
     if (b.dataset.act === 'reset') { store.set('layers', {}); apply(); toast('Layers reset to the defaults.'); return; }
     if (b.dataset.act === 'windy') { closeSheet(); openWindy(); }
   };

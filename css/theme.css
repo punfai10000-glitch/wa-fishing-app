@@ -775,3 +775,16 @@ details[open] > .body, details[open] > div:not(.fish-head) { animation: fade-in 
 .fx-locked .fx-tag { background: var(--surface-3) !important; color: var(--muted); }
 .fx-back { display: inline-block; margin: 0 0 10px; font-weight: 700; text-decoration: none; padding: 8px 0; }
 @media (max-width: 899px) { #map-wrap.time-open .ly-hint { bottom: calc(var(--tabbar-h) + var(--safe-b) + 28px + var(--row-h) + var(--tb-h, 92px)) !important; } }
+
+/* tab bar: 4 tabs spread evenly (the old rule still said 5 columns, so they leaned left) */
+#tabbar { grid-template-columns: repeat(4, 1fr) !important; }
+@media (min-width: 900px) { #tabbar { padding-left: max(0px, calc((100% - 720px) / 2)); padding-right: max(0px, calc((100% - 720px) / 2)); } }
+
+/* My tabs: one small button; tap it for small round photo tabs (no labels) */
+.pin-rail { gap: 6px !important; }
+.pin-rail[hidden] { display: none !important; }
+.pin-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 3px; min-width: 40px; height: 40px; padding: 0 8px; border-radius: var(--r);
+  background: var(--glass); color: var(--glass-text); border: 1px solid var(--glass-line); box-shadow: var(--shadow-1); font: 800 .8rem/1 var(--font); cursor: pointer; }
+.pin-rail .pin-tab { width: 40px !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+.pin-rail .pin-ic { width: 40px !important; height: 40px !important; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .45); }
+.pin-rail .pin-lb { display: none !important; }

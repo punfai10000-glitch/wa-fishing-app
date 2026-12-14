@@ -50,11 +50,18 @@ export function renderRail() {
     rail.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.add != null) { openAddSheet(); return; }
+      if (b.dataset.toggle != null) { store.set('railOpen', !store.get('railOpen', false)); renderRail(); return; }
       const p = pins()[+b.dataset.i]; if (p) openPinned(p);
     });
   }
   const list = pins();
-  rail.innerHTML = list.map((p, i) => `<button class="pin-tab" data-i="${i}" title="${esc(label(p))}"><span class="pin-ic" data-thumb-id="${p.kind === 'species' ? esc(p.id) : ''}" aria-hidden="true">${p.kind === 'group' ? GROUP_ICON[p.group] || '📂' : ''}</span><span class="pin-lb">${esc(short(label(p)))}</span></button>`).join('')
+  // Chloe 14 Dec: the rail blocked the map. Nothing pinned → nothing on the map (add tabs from LAYERS or the Fish
+  // library); pinned → one small button that opens the small round tabs.
+  rail.hidden = !list.length;
+  const open = store.get('railOpen', false);
+  rail.classList.toggle('open', open);
+  if (!open) { rail.innerHTML = `<button class="pin-toggle" data-toggle aria-expanded="false" title="My tabs: ${esc(list.map(label).join(', '))}"><span aria-hidden="true">📌</span><b>${list.length}</b></button>`; placeRail(rail); return; }
+  rail.innerHTML = `<button class="pin-toggle" data-toggle aria-expanded="true" title="Hide my tabs"><span aria-hidden="true">✕</span></button>` + list.map((p, i) => `<button class="pin-tab" data-i="${i}" title="${esc(label(p))}"><span class="pin-ic" data-thumb-id="${p.kind === 'species' ? esc(p.id) : ''}" aria-hidden="true">${p.kind === 'group' ? GROUP_ICON[p.group] || '📂' : ''}</span><span class="pin-lb">${esc(short(label(p)))}</span></button>`).join('')
     + `<button class="pin-tab pin-add" data-add title="Add a tab"><span class="pin-ic" aria-hidden="true">＋</span><span class="pin-lb">${list.length ? 'Add' : 'My tabs'}</span></button>`;
   thumbs(rail);
   placeRail(rail);
@@ -90,7 +97,7 @@ export async function openPinned(p) {
   };
 }
 
-async function openAddSheet() {
+export async function openAddSheet() {
   const { openSheet, closeSheet } = await import('./sheet.js');
   const all = [...state.data.species.species].filter(s => s.region !== 'north').sort((a, b) => a.name.localeCompare(b.name));
   const groups = [...new Set(all.map(s => s.group).filter(Boolean))].sort();
