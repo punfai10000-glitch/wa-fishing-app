@@ -11560,10 +11560,18 @@
    },
    "eating": {
     "verdict": "eaten",
-    "text": "The roe (uni) is eaten; this species is harvested for roe in Victoria and Tasmania.",
+    "text": "Eaten: its roe is harvested commercially in Tasmania and Victoria. WA's form is a separate subspecies (H. e. armigera), and the national stock report lists the WA harvest as negligible.",
     "sources": [
      {
-      "name": "GoodFish: sea urchin roe (uni)",
+      "name": "Status of Australian Fish Stocks: Shortspined Sea Urchin (2023)",
+      "url": "https://fish.gov.au/Archived-Reports/2023/Shortspined%20Sea%20Urchin%20(2023).pdf"
+     },
+     {
+      "name": "Andrew et al. (2002) Status and management of world sea urchin fisheries",
+      "url": "https://www.researchgate.net/publication/260677721_Status_and_Management_of_World_Sea_Urchin_Fisheries"
+     },
+     {
+      "name": "GoodFish: sea urchin roe (uni) — harvested in Victoria and Tasmania",
       "url": "https://goodfish.org.au/?p=1664"
      }
     ]
@@ -19103,12 +19111,20 @@
     "how": "Thick gloves and tongs or a blunt tool. Don't grab by the spines."
    },
    "eating": {
-    "verdict": "caution",
-    "text": "Its east-coast relative's roe is eaten (quality varies with season). No WA reports of eating this species.",
+    "verdict": "unknown",
+    "text": "No direct evidence for this species. Its east-coast relative Centrostephanus rodgersii is harvested commercially for roe in NSW and Tasmania, and WA researchers studying C. tenuispinus note urchin roe is a fisheries resource — but neither says C. tenuispinus itself is eaten.",
     "sources": [
      {
-      "name": "Fishing Tasmania: longspined urchin roe is edible",
-      "url": "https://fishing.tas.gov.au/species/sea-urchin-longspined"
+      "name": "Status of Australian Fish Stocks: Longspined Sea Urchin (Centrostephanus rodgersii, 2023)",
+      "url": "https://fish.gov.au/Archived-Reports/2023/Longspined%20Sea%20Urchin%20(2023).pdf"
+     },
+     {
+      "name": "Thilakarathna, Van Keulen & Keesing: reproduction of Centrostephanus tenuispinus off WA",
+      "url": "https://researchportal.murdoch.edu.au/esploro/outputs/journalArticle/Reproductive-seasonality-of-Sea-Urchin-Centrostephanus/991005830348907891"
+     },
+     {
+      "name": "Australian Faunal Directory: Centrostephanus tenuispinus — Shark Bay, WA to SA",
+      "url": "https://biodiversity.org.au/afd/taxa/Centrostephanus_tenuispinus"
      }
     ]
    }
@@ -19174,7 +19190,7 @@
    },
    "eating": {
     "verdict": "unknown",
-    "text": "No eating info found in the sources checked.",
+    "text": "No evidence either way: we found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules.",
     "sources": []
    }
   },
@@ -19242,9 +19258,18 @@
     "where": "Rottnest's wide reef platforms (where it is the dominant animal), and further north (Abrolhos, Shark Bay). Not on the mainland coast as far south as Perth."
    },
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked.",
-    "sources": []
+    "verdict": "eaten",
+    "text": "Eaten: traditionally eaten by fishers in the Gulf of Mannar (India) and in Sabah (Malaysia), and Echinometra species are widely collected for food in Pacific island countries.",
+    "sources": [
+     {
+      "name": "Indian Journal of Marine Sciences: Echinometra mathaei roe eaten in the Gulf of Mannar and Sabah",
+      "url": "https://or.niscpr.res.in/index.php/IJMS/article/download/14238/5778/132057"
+     },
+     {
+      "name": "Pacific Community (SPC): sea urchins — Echinometra and Tripneustes collected for food",
+      "url": "https://cbfm.spc.int/which-marine-resource/sea-urchins"
+     }
+    ]
    }
   },
   {
@@ -19299,7 +19324,7 @@
    ],
    "last_checked": "2026-12-13",
    "more": [
-    "Not eaten. Leave live ones where they are; you'll often see their outline in the sand.",
+    "Leave live ones where they are; you'll often see their outline in the sand.",
     "Closed to urchins: Rottnest Island (no urchins or other shellfish), the Cottesloe area from the main groyne south to Rous Head, sanctuary zones of Marmion, Shoalwater Islands and Ngari Capes marine parks, the Murray Reef scientific reference zone in Warnbro Sound, and the Watermans Reef observation area (no fishing 300 m out between Elsie and Malcolm streets)."
    ],
    "about": {
@@ -19310,7 +19335,7 @@
    },
    "eating": {
     "verdict": "unknown",
-    "text": "Not known as a food. Leave live ones in place.",
+    "text": "No evidence either way: we found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules.",
     "sources": []
    }
   },
@@ -19364,8 +19389,1191 @@
     "season": "All year."
    },
    "eating": {
+    "verdict": "venomous",
+    "text": "Don't handle it. Its flower-like pincers (pedicellariae) inject venom; Guinness World Records lists it as the most dangerous sea urchin, with stings causing severe pain, breathing problems and even paralysis. We found no source on eating its roe either way — the reason not to collect it is the sting.",
+    "sources": [
+     {
+      "name": "Guinness World Records: flower urchin, the most dangerous sea urchin",
+      "url": "https://www.guinnessworldrecords.com/world-records/70869-most-dangerous-sea-urchin"
+     },
+     {
+      "name": "Wikipedia: Toxopneustes — medically significant venom in the pedicellariae",
+      "url": "https://en.wikipedia.org/wiki/Toxopneustes"
+     },
+     {
+      "name": "Divers Alert Network: sea urchins (flower urchin is the most toxic)",
+      "url": "https://dan.org/health-medicine/health-resources/diseases-conditions/sea-urchins/"
+     }
+    ]
+   }
+  },
+  {
+   "id": "collector_urchin",
+   "name": "Collector urchin",
+   "aka": [
+    "Tripneustes",
+    "lamington urchin",
+    "cake urchin (tropics)",
+    "white-spined urchin"
+   ],
+   "scientific": "Tripneustes gratilla",
+   "activities": [
+    "spear"
+   ],
+   "traits": {
+    "shape": [
+     "round"
+    ],
+    "marks": [],
+    "feature": []
+   },
+   "id_tips": "Big rounded urchin with short white or orange spines, often covered in bits of seagrass, shell and rubble it holds on with its tube feet.",
+   "rule_ids": [],
+   "wiki": "Tripneustes_gratilla",
+   "status": "limits",
+   "category": "echinoderm",
+   "group": "Sea urchins",
+   "limits": [
+    {
+     "where": "All of WA (open all year)",
+     "min_size": "No minimum",
+     "bag": 20,
+     "note": "20 sea urchins per person per day. No licence from the shore (a powered boat to get there needs an RFBL). Not allowed: Rottnest Island, Cottesloe (main groyne south to Rous Head), any sanctuary zone, Murray Reef (Warnbro Sound) and the Watermans Reef observation area."
+    }
+   ],
+   "limits_verified": true,
+   "licence": "No licence needed from the shore. Using a powered boat to reach the spot needs a Recreational Fishing from Boat Licence (RFBL).",
+   "sources": [
+    {
+     "name": "DPIRD Sea urchin recreational fishing guide (Dec 2024) — covers all sea urchins",
+     "url": "https://fish.wa.gov.au/Documents/recreational_fishing/additional_fishing_information/sea_urchin_guide.pdf"
+    },
+    {
+     "name": "Australian Faunal Directory: Tripneustes gratilla — Rottnest Is. north and round to NSW",
+     "url": "https://biodiversity.org.au/afd/taxa/Echinus_gratilla"
+    },
+    {
+     "name": "SURG: Tripneustes — in Australia recorded from Perth north",
+     "url": "https://www.surg.org.au/?p=1565"
+    }
+   ],
+   "last_checked": "2026-12-14",
+   "about": {
+    "habitat": "Seagrass and shallow reef, 0–75 m.",
+    "where": "Rottnest and Perth north, and on round the tropics.",
+    "season": "All year.",
+    "sources": [
+     {
+      "name": "Australian Faunal Directory: Tripneustes gratilla — Rottnest Is. north and round to NSW",
+      "url": "https://biodiversity.org.au/afd/taxa/Echinus_gratilla"
+     },
+     {
+      "name": "SURG: Tripneustes — in Australia recorded from Perth north",
+      "url": "https://www.surg.org.au/?p=1565"
+     }
+    ]
+   },
+   "eating": {
+    "verdict": "caution",
+    "text": "Eaten: the most commercially important tropical urchin (Philippines, Fiji, Japan). Care up north: in French Polynesia collector urchins carried ciguatoxins and poisoned people — the same toxin as ciguatera in reef fish. Its pincers carry a weaker venom than the flower urchin's.",
+    "sources": [
+     {
+      "name": "Andrew et al. (2002) Status and management of world sea urchin fisheries",
+      "url": "https://www.researchgate.net/publication/260677721_Status_and_Management_of_World_Sea_Urchin_Fisheries"
+     },
+     {
+      "name": "Darius et al. 2018 (Marine Drugs): ciguatoxins in collector urchins, Nuku Hiva, French Polynesia",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5923409"
+     },
+     {
+      "name": "Medscape: echinoderm envenomation — Diadema and Echinothrix venomous spines; Tripneustes less venomous",
+      "url": "https://img.medscape.com/pi/iphone/medscapeapp/html/A770053-business.html"
+     }
+    ],
+    "warn": "Ciguatera risk in warm tropical waters (documented in French Polynesia). Around Perth there's no report of it."
+   }
+  },
+  {
+   "id": "diadema_setosum",
+   "name": "Black long-spined urchin",
+   "aka": [
+    "diadema",
+    "black long-spined urchin"
+   ],
+   "scientific": "Diadema setosum",
+   "activities": [
+    "spear"
+   ],
+   "traits": {
+    "shape": [
+     "round"
+    ],
+    "marks": [],
+    "feature": []
+   },
+   "id_tips": "Black urchin with very long thin spines and an orange ring round the vent on top; five small white spots on the body.",
+   "rule_ids": [],
+   "wiki": "Diadema_setosum",
+   "status": "limits",
+   "category": "echinoderm",
+   "group": "Sea urchins",
+   "limits": [
+    {
+     "where": "All of WA (open all year)",
+     "min_size": "No minimum",
+     "bag": 20,
+     "note": "20 sea urchins per person per day. No licence from the shore (a powered boat to get there needs an RFBL). Not allowed: Rottnest Island, Cottesloe (main groyne south to Rous Head), any sanctuary zone, Murray Reef (Warnbro Sound) and the Watermans Reef observation area."
+    }
+   ],
+   "limits_verified": true,
+   "licence": "No licence needed from the shore. Using a powered boat to reach the spot needs a Recreational Fishing from Boat Licence (RFBL).",
+   "sources": [
+    {
+     "name": "DPIRD Sea urchin recreational fishing guide (Dec 2024) — covers all sea urchins",
+     "url": "https://fish.wa.gov.au/Documents/recreational_fishing/additional_fishing_information/sea_urchin_guide.pdf"
+    },
+    {
+     "name": "WA Museum: Diadema setosum — Houtman Abrolhos north; brittle spines break off in skin",
+     "url": "https://museum.wa.gov.au/online-collections/names/Diadema-setosum"
+    },
+    {
+     "name": "List of echinoderms of the Houtman Abrolhos (Wikipedia list; no source named on the page)",
+     "url": "https://www.wikiwand.com/en/articles/List_of_echinoderms_of_the_Houtman_Abrolhos"
+    }
+   ],
+   "last_checked": "2026-12-14",
+   "about": {
+    "habitat": "Reef and rubble, shallow.",
+    "where": "Houtman Abrolhos and north; tropical reef.",
+    "season": "All year.",
+    "sources": [
+     {
+      "name": "WA Museum: Diadema setosum — Houtman Abrolhos north; brittle spines break off in skin",
+      "url": "https://museum.wa.gov.au/online-collections/names/Diadema-setosum"
+     },
+     {
+      "name": "List of echinoderms of the Houtman Abrolhos (Wikipedia list; no source named on the page)",
+      "url": "https://www.wikiwand.com/en/articles/List_of_echinoderms_of_the_Houtman_Abrolhos"
+     }
+    ]
+   },
+   "eating": {
+    "verdict": "caution",
+    "text": "Eaten in parts of Asia: harvested for local consumption and named among the species in Asian urchin fisheries. Its long spines are venomous and break off in the skin — very painful.",
+    "sources": [
+     {
+      "name": "Andrew et al. (2002) Status and management of world sea urchin fisheries",
+      "url": "https://www.researchgate.net/publication/260677721_Status_and_Management_of_World_Sea_Urchin_Fisheries"
+     },
+     {
+      "name": "Sea-urchin fishing around the world (Fisheries and Oceans Canada library)",
+      "url": "https://waves-vagues.dfo-mpo.gc.ca/library-bibliotheque/27098.pdf"
+     },
+     {
+      "name": "Medscape: echinoderm envenomation — Diadema and Echinothrix venomous spines; Tripneustes less venomous",
+      "url": "https://img.medscape.com/pi/iphone/medscapeapp/html/A770053-business.html"
+     }
+    ],
+    "warn": "Venomous, brittle spines — gloves and care."
+   }
+  },
+  {
+   "id": "diadema_savignyi",
+   "name": "Savigny's long-spined urchin",
+   "aka": [
+    "diadema",
+    "long-spined sea urchin"
+   ],
+   "scientific": "Diadema savignyi",
+   "activities": [
+    "spear"
+   ],
+   "traits": {
+    "shape": [
+     "round"
+    ],
+    "marks": [],
+    "feature": []
+   },
+   "id_tips": "Like Diadema setosum but no orange ring; blue lines on the body.",
+   "rule_ids": [],
+   "wiki": "Diadema_savignyi",
+   "status": "limits",
+   "category": "echinoderm",
+   "group": "Sea urchins",
+   "limits": [
+    {
+     "where": "All of WA (open all year)",
+     "min_size": "No minimum",
+     "bag": 20,
+     "note": "20 sea urchins per person per day. No licence from the shore (a powered boat to get there needs an RFBL). Not allowed: Rottnest Island, Cottesloe (main groyne south to Rous Head), any sanctuary zone, Murray Reef (Warnbro Sound) and the Watermans Reef observation area."
+    }
+   ],
+   "limits_verified": true,
+   "licence": "No licence needed from the shore. Using a powered boat to reach the spot needs a Recreational Fishing from Boat Licence (RFBL).",
+   "sources": [
+    {
+     "name": "DPIRD Sea urchin recreational fishing guide (Dec 2024) — covers all sea urchins",
+     "url": "https://fish.wa.gov.au/Documents/recreational_fishing/additional_fishing_information/sea_urchin_guide.pdf"
+    },
+    {
+     "name": "Australian Museum: Diadema savignyi — in Australia from southern WA round the north to Sydney",
+     "url": "https://australian.museum/learn/animals/sea-stars/invertebrates-collection-long-spined-sea-urchin/"
+    },
+    {
+     "name": "List of echinoderms of the Houtman Abrolhos (Wikipedia list; no source named on the page)",
+     "url": "https://www.wikiwand.com/en/articles/List_of_echinoderms_of_the_Houtman_Abrolhos"
+    }
+   ],
+   "last_checked": "2026-12-14",
+   "about": {
+    "habitat": "Reef, shoreline to 70 m.",
+    "where": "Southern WA round the north (Australian Museum); Houtman Abrolhos.",
+    "season": "All year.",
+    "sources": [
+     {
+      "name": "Australian Museum: Diadema savignyi — in Australia from southern WA round the north to Sydney",
+      "url": "https://australian.museum/learn/animals/sea-stars/invertebrates-collection-long-spined-sea-urchin/"
+     },
+     {
+      "name": "List of echinoderms of the Houtman Abrolhos (Wikipedia list; no source named on the page)",
+      "url": "https://www.wikiwand.com/en/articles/List_of_echinoderms_of_the_Houtman_Abrolhos"
+     }
+    ]
+   },
+   "eating": {
+    "verdict": "venomous",
+    "text": "Venomous spines: Diadema species inject venom when a spine punctures skin — handle with thick gloves or not at all. Its sister species D. setosum is eaten in Asia, but we found no source naming this species as food.",
+    "sources": [
+     {
+      "name": "Medscape: echinoderm envenomation — Diadema and Echinothrix venomous spines; Tripneustes less venomous",
+      "url": "https://img.medscape.com/pi/iphone/medscapeapp/html/A770053-business.html"
+     }
+    ]
+   },
+   "protection": "Venomous — handle with thick gloves or not at all."
+  },
+  {
+   "id": "double_spined_urchin",
+   "name": "Double-spined urchin",
+   "aka": [
+    "Echinothrix",
+    "banded urchin"
+   ],
+   "scientific": "Echinothrix calamaris",
+   "activities": [
+    "spear"
+   ],
+   "traits": {
+    "shape": [
+     "round"
+    ],
+    "marks": [],
+    "feature": []
+   },
+   "id_tips": "Long banded spines with a second layer of fine, needle-like spines underneath.",
+   "rule_ids": [],
+   "wiki": "Echinothrix_calamaris",
+   "status": "limits",
+   "category": "echinoderm",
+   "group": "Sea urchins",
+   "limits": [
+    {
+     "where": "All of WA (open all year)",
+     "min_size": "No minimum",
+     "bag": 20,
+     "note": "20 sea urchins per person per day. No licence from the shore (a powered boat to get there needs an RFBL). Not allowed: Rottnest Island, Cottesloe (main groyne south to Rous Head), any sanctuary zone, Murray Reef (Warnbro Sound) and the Watermans Reef observation area."
+    }
+   ],
+   "limits_verified": true,
+   "licence": "No licence needed from the shore. Using a powered boat to reach the spot needs a Recreational Fishing from Boat Licence (RFBL).",
+   "sources": [
+    {
+     "name": "DPIRD Sea urchin recreational fishing guide (Dec 2024) — covers all sea urchins",
+     "url": "https://fish.wa.gov.au/Documents/recreational_fishing/additional_fishing_information/sea_urchin_guide.pdf"
+    },
+    {
+     "name": "List of echinoderms of the Houtman Abrolhos (Wikipedia list; no source named on the page)",
+     "url": "https://www.wikiwand.com/en/articles/List_of_echinoderms_of_the_Houtman_Abrolhos"
+    }
+   ],
+   "last_checked": "2026-12-14",
+   "about": {
+    "habitat": "Tropical reef.",
+    "where": "Houtman Abrolhos and north.",
+    "season": "All year.",
+    "sources": [
+     {
+      "name": "List of echinoderms of the Houtman Abrolhos (Wikipedia list; no source named on the page)",
+      "url": "https://www.wikiwand.com/en/articles/List_of_echinoderms_of_the_Houtman_Abrolhos"
+     }
+    ]
+   },
+   "eating": {
+    "verdict": "venomous",
+    "text": "Venomous spines: Echinothrix releases venom from its hollow spines when they break. We found no source on eating it either way.",
+    "sources": [
+     {
+      "name": "Medscape: echinoderm envenomation — Diadema and Echinothrix venomous spines; Tripneustes less venomous",
+      "url": "https://img.medscape.com/pi/iphone/medscapeapp/html/A770053-business.html"
+     }
+    ]
+   },
+   "protection": "Venomous — handle with thick gloves or not at all."
+  },
+  {
+   "id": "fire_urchin",
+   "name": "Fire urchin",
+   "aka": [
+    "Asthenosoma",
+    "leather urchin"
+   ],
+   "scientific": "Asthenosoma varium",
+   "activities": [
+    "spear"
+   ],
+   "traits": {
+    "shape": [
+     "round"
+    ],
+    "marks": [],
+    "feature": []
+   },
+   "id_tips": "Soft, flexible red-brown urchin; spines with small round swellings near the tips.",
+   "rule_ids": [],
+   "wiki": "Asthenosoma_varium",
+   "status": "limits",
+   "category": "echinoderm",
+   "group": "Sea urchins",
+   "limits": [
+    {
+     "where": "All of WA (open all year)",
+     "min_size": "No minimum",
+     "bag": 20,
+     "note": "20 sea urchins per person per day. No licence from the shore (a powered boat to get there needs an RFBL). Not allowed: Rottnest Island, Cottesloe (main groyne south to Rous Head), any sanctuary zone, Murray Reef (Warnbro Sound) and the Watermans Reef observation area."
+    }
+   ],
+   "limits_verified": true,
+   "licence": "No licence needed from the shore. Using a powered boat to reach the spot needs a Recreational Fishing from Boat Licence (RFBL).",
+   "sources": [
+    {
+     "name": "DPIRD Sea urchin recreational fishing guide (Dec 2024) — covers all sea urchins",
+     "url": "https://fish.wa.gov.au/Documents/recreational_fishing/additional_fishing_information/sea_urchin_guide.pdf"
+    },
+    {
+     "name": "List of echinoderms of the Houtman Abrolhos (Wikipedia list; no source named on the page)",
+     "url": "https://www.wikiwand.com/en/articles/List_of_echinoderms_of_the_Houtman_Abrolhos"
+    }
+   ],
+   "last_checked": "2026-12-14",
+   "about": {
+    "habitat": "Reef and rubble.",
+    "where": "Houtman Abrolhos and north; usually deeper.",
+    "season": "All year.",
+    "sources": [
+     {
+      "name": "List of echinoderms of the Houtman Abrolhos (Wikipedia list; no source named on the page)",
+      "url": "https://www.wikiwand.com/en/articles/List_of_echinoderms_of_the_Houtman_Abrolhos"
+     }
+    ]
+   },
+   "eating": {
+    "verdict": "venomous",
+    "text": "Don't handle it: its spines are covered in venom capsules and the sting is very painful. We found no source on eating it either way.",
+    "sources": [
+     {
+      "name": "Wikipedia: Asthenosoma — spines covered with venom capsules",
+      "url": "https://en.wikipedia.org/wiki/Asthenosoma"
+     }
+    ]
+   },
+   "protection": "Venomous — handle with thick gloves or not at all."
+  },
+  {
+   "id": "mole_urchin",
+   "name": "Mole urchin",
+   "aka": [
+    "Echinostrephus"
+   ],
+   "scientific": "Echinostrephus molaris",
+   "activities": [
+    "spear"
+   ],
+   "traits": {
+    "shape": [
+     "round"
+    ],
+    "marks": [],
+    "feature": []
+   },
+   "id_tips": "Small urchin living in a round hole in the rock, only its spines showing.",
+   "rule_ids": [],
+   "wiki": "Echinostrephus_molaris",
+   "status": "limits",
+   "category": "echinoderm",
+   "group": "Sea urchins",
+   "limits": [
+    {
+     "where": "All of WA (open all year)",
+     "min_size": "No minimum",
+     "bag": 20,
+     "note": "20 sea urchins per person per day. No licence from the shore (a powered boat to get there needs an RFBL). Not allowed: Rottnest Island, Cottesloe (main groyne south to Rous Head), any sanctuary zone, Murray Reef (Warnbro Sound) and the Watermans Reef observation area."
+    }
+   ],
+   "limits_verified": true,
+   "licence": "No licence needed from the shore. Using a powered boat to reach the spot needs a Recreational Fishing from Boat Licence (RFBL).",
+   "sources": [
+    {
+     "name": "DPIRD Sea urchin recreational fishing guide (Dec 2024) — covers all sea urchins",
+     "url": "https://fish.wa.gov.au/Documents/recreational_fishing/additional_fishing_information/sea_urchin_guide.pdf"
+    },
+    {
+     "name": "List of echinoderms of the Houtman Abrolhos (Wikipedia list; no source named on the page)",
+     "url": "https://www.wikiwand.com/en/articles/List_of_echinoderms_of_the_Houtman_Abrolhos"
+    }
+   ],
+   "last_checked": "2026-12-14",
+   "about": {
+    "habitat": "Bores into reef.",
+    "where": "Houtman Abrolhos.",
+    "season": "All year.",
+    "sources": [
+     {
+      "name": "List of echinoderms of the Houtman Abrolhos (Wikipedia list; no source named on the page)",
+      "url": "https://www.wikiwand.com/en/articles/List_of_echinoderms_of_the_Houtman_Abrolhos"
+     }
+    ]
+   },
+   "eating": {
     "verdict": "unknown",
-    "text": "Venomous spines: handle with care. No eating info found in the sources checked.",
+    "text": "No evidence either way: we found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules.",
+    "sources": []
+   }
+  },
+  {
+   "id": "nudechinus_urchin",
+   "name": "Nudechinus urchin",
+   "aka": [
+    "Nudechinus scotiopremnus"
+   ],
+   "scientific": "Nudechinus scotiopremnus",
+   "activities": [
+    "spear"
+   ],
+   "traits": {
+    "shape": [
+     "round"
+    ],
+    "marks": [],
+    "feature": []
+   },
+   "id_tips": "Small urchin hiding in reef holes and turf algae on Perth reefs.",
+   "rule_ids": [],
+   "wiki": "",
+   "status": "limits",
+   "category": "echinoderm",
+   "group": "Sea urchins",
+   "limits": [
+    {
+     "where": "All of WA (open all year)",
+     "min_size": "No minimum",
+     "bag": 20,
+     "note": "20 sea urchins per person per day. No licence from the shore (a powered boat to get there needs an RFBL). Not allowed: Rottnest Island, Cottesloe (main groyne south to Rous Head), any sanctuary zone, Murray Reef (Warnbro Sound) and the Watermans Reef observation area."
+    }
+   ],
+   "limits_verified": true,
+   "licence": "No licence needed from the shore. Using a powered boat to reach the spot needs a Recreational Fishing from Boat Licence (RFBL).",
+   "sources": [
+    {
+     "name": "DPIRD Sea urchin recreational fishing guide (Dec 2024) — covers all sea urchins",
+     "url": "https://fish.wa.gov.au/Documents/recreational_fishing/additional_fishing_information/sea_urchin_guide.pdf"
+    },
+    {
+     "name": "DBCA: checklist of intertidal invertebrates, Marmion & Shoalwater Islands marine parks",
+     "url": "https://library.dbca.wa.gov.au/static/Journals/080559/080559-09.005.pdf"
+    },
+    {
+     "name": "List of echinoderms of the Houtman Abrolhos (Wikipedia list; no source named on the page)",
+     "url": "https://www.wikiwand.com/en/articles/List_of_echinoderms_of_the_Houtman_Abrolhos"
+    }
+   ],
+   "last_checked": "2026-12-14",
+   "about": {
+    "habitat": "Reef hollows and turf, shore and offshore reefs.",
+    "where": "Common on Perth reef platforms (Marmion, Shoalwater Islands); Houtman Abrolhos.",
+    "season": "All year.",
+    "sources": [
+     {
+      "name": "DBCA: checklist of intertidal invertebrates, Marmion & Shoalwater Islands marine parks",
+      "url": "https://library.dbca.wa.gov.au/static/Journals/080559/080559-09.005.pdf"
+     },
+     {
+      "name": "List of echinoderms of the Houtman Abrolhos (Wikipedia list; no source named on the page)",
+      "url": "https://www.wikiwand.com/en/articles/List_of_echinoderms_of_the_Houtman_Abrolhos"
+     }
+    ]
+   },
+   "eating": {
+    "verdict": "unknown",
+    "text": "No evidence either way: we found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules.",
+    "sources": []
+   }
+  },
+  {
+   "id": "holopneustes_urchin",
+   "name": "Weed urchin",
+   "aka": [
+    "Holopneustes"
+   ],
+   "scientific": "Holopneustes porosissimus",
+   "activities": [
+    "spear"
+   ],
+   "traits": {
+    "shape": [
+     "round"
+    ],
+    "marks": [],
+    "feature": []
+   },
+   "id_tips": "Small round urchin wrapped in the fronds of tall weed such as Sargassum.",
+   "rule_ids": [],
+   "wiki": "",
+   "status": "limits",
+   "category": "echinoderm",
+   "group": "Sea urchins",
+   "limits": [
+    {
+     "where": "All of WA (open all year)",
+     "min_size": "No minimum",
+     "bag": 20,
+     "note": "20 sea urchins per person per day. No licence from the shore (a powered boat to get there needs an RFBL). Not allowed: Rottnest Island, Cottesloe (main groyne south to Rous Head), any sanctuary zone, Murray Reef (Warnbro Sound) and the Watermans Reef observation area."
+    }
+   ],
+   "limits_verified": true,
+   "licence": "No licence needed from the shore. Using a powered boat to reach the spot needs a Recreational Fishing from Boat Licence (RFBL).",
+   "sources": [
+    {
+     "name": "DPIRD Sea urchin recreational fishing guide (Dec 2024) — covers all sea urchins",
+     "url": "https://fish.wa.gov.au/Documents/recreational_fishing/additional_fishing_information/sea_urchin_guide.pdf"
+    },
+    {
+     "name": "DBCA: checklist of intertidal invertebrates, Marmion & Shoalwater Islands marine parks",
+     "url": "https://library.dbca.wa.gov.au/static/Journals/080559/080559-09.005.pdf"
+    },
+    {
+     "name": "List of echinoderms of the Houtman Abrolhos (Wikipedia list; no source named on the page)",
+     "url": "https://www.wikiwand.com/en/articles/List_of_echinoderms_of_the_Houtman_Abrolhos"
+    }
+   ],
+   "last_checked": "2026-12-14",
+   "about": {
+    "habitat": "Among tall branched weed.",
+    "where": "Frequent on Perth reefs (Marmion, Shoalwater Islands); Houtman Abrolhos.",
+    "season": "All year.",
+    "sources": [
+     {
+      "name": "DBCA: checklist of intertidal invertebrates, Marmion & Shoalwater Islands marine parks",
+      "url": "https://library.dbca.wa.gov.au/static/Journals/080559/080559-09.005.pdf"
+     },
+     {
+      "name": "List of echinoderms of the Houtman Abrolhos (Wikipedia list; no source named on the page)",
+      "url": "https://www.wikiwand.com/en/articles/List_of_echinoderms_of_the_Houtman_Abrolhos"
+     }
+    ]
+   },
+   "eating": {
+    "verdict": "unknown",
+    "text": "No evidence either way: we found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules.",
+    "sources": []
+   }
+  },
+  {
+   "id": "pink_sea_urchin",
+   "name": "Pink sea urchin",
+   "aka": [
+    "seagrass sea urchin",
+    "Holopneustes inflatus"
+   ],
+   "scientific": "Holopneustes inflatus",
+   "activities": [
+    "spear"
+   ],
+   "traits": {
+    "shape": [
+     "round"
+    ],
+    "marks": [],
+    "feature": []
+   },
+   "id_tips": "Small delicate pink urchin with spines under 5 mm, often in kelp.",
+   "rule_ids": [],
+   "wiki": "Holopneustes_inflatus",
+   "status": "limits",
+   "category": "echinoderm",
+   "group": "Sea urchins",
+   "limits": [
+    {
+     "where": "All of WA (open all year)",
+     "min_size": "No minimum",
+     "bag": 20,
+     "note": "20 sea urchins per person per day. No licence from the shore (a powered boat to get there needs an RFBL). Not allowed: Rottnest Island, Cottesloe (main groyne south to Rous Head), any sanctuary zone, Murray Reef (Warnbro Sound) and the Watermans Reef observation area."
+    }
+   ],
+   "limits_verified": true,
+   "licence": "No licence needed from the shore. Using a powered boat to reach the spot needs a Recreational Fishing from Boat Licence (RFBL).",
+   "sources": [
+    {
+     "name": "DPIRD Sea urchin recreational fishing guide (Dec 2024) — covers all sea urchins",
+     "url": "https://fish.wa.gov.au/Documents/recreational_fishing/additional_fishing_information/sea_urchin_guide.pdf"
+    },
+    {
+     "name": "Wikipedia: Holopneustes inflatus (pink sea urchin) — southern Australia incl. WA",
+     "url": "https://en.wikipedia.org/wiki/Holopneustes_inflatus"
+    }
+   ],
+   "last_checked": "2026-12-14",
+   "about": {
+    "habitat": "Kelp, seagrass, rocky shores to 75 m.",
+    "where": "Southern Australia including WA.",
+    "season": "All year.",
+    "sources": [
+     {
+      "name": "Wikipedia: Holopneustes inflatus (pink sea urchin) — southern Australia incl. WA",
+      "url": "https://en.wikipedia.org/wiki/Holopneustes_inflatus"
+     }
+    ]
+   },
+   "eating": {
+    "verdict": "unknown",
+    "text": "No evidence either way: we found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules.",
+    "sources": []
+   }
+  },
+  {
+   "id": "amblypneustes_urchin",
+   "name": "Amblypneustes urchin",
+   "aka": [
+    "Amblypneustes pallidus",
+    "Amblypneustes leucoglobus"
+   ],
+   "scientific": "Amblypneustes pallidus",
+   "activities": [
+    "spear"
+   ],
+   "traits": {
+    "shape": [
+     "round"
+    ],
+    "marks": [],
+    "feature": []
+   },
+   "id_tips": "Small, pale, rounded urchin with short spines. A. leucoglobus has been recorded at Wreck Rock (Marmion).",
+   "rule_ids": [],
+   "wiki": "Amblypneustes_pallidus",
+   "status": "limits",
+   "category": "echinoderm",
+   "group": "Sea urchins",
+   "limits": [
+    {
+     "where": "All of WA (open all year)",
+     "min_size": "No minimum",
+     "bag": 20,
+     "note": "20 sea urchins per person per day. No licence from the shore (a powered boat to get there needs an RFBL). Not allowed: Rottnest Island, Cottesloe (main groyne south to Rous Head), any sanctuary zone, Murray Reef (Warnbro Sound) and the Watermans Reef observation area."
+    }
+   ],
+   "limits_verified": true,
+   "licence": "No licence needed from the shore. Using a powered boat to reach the spot needs a Recreational Fishing from Boat Licence (RFBL).",
+   "sources": [
+    {
+     "name": "DPIRD Sea urchin recreational fishing guide (Dec 2024) — covers all sea urchins",
+     "url": "https://fish.wa.gov.au/Documents/recreational_fishing/additional_fishing_information/sea_urchin_guide.pdf"
+    },
+    {
+     "name": "DBCA: checklist of intertidal invertebrates, Marmion & Shoalwater Islands marine parks",
+     "url": "https://library.dbca.wa.gov.au/static/Journals/080559/080559-09.005.pdf"
+    },
+    {
+     "name": "List of echinoderms of the Houtman Abrolhos (Wikipedia list; no source named on the page)",
+     "url": "https://www.wikiwand.com/en/articles/List_of_echinoderms_of_the_Houtman_Abrolhos"
+    }
+   ],
+   "last_checked": "2026-12-14",
+   "about": {
+    "habitat": "Reef and weed.",
+    "where": "Perth reefs (occasional); Houtman Abrolhos.",
+    "season": "All year.",
+    "sources": [
+     {
+      "name": "DBCA: checklist of intertidal invertebrates, Marmion & Shoalwater Islands marine parks",
+      "url": "https://library.dbca.wa.gov.au/static/Journals/080559/080559-09.005.pdf"
+     },
+     {
+      "name": "List of echinoderms of the Houtman Abrolhos (Wikipedia list; no source named on the page)",
+      "url": "https://www.wikiwand.com/en/articles/List_of_echinoderms_of_the_Houtman_Abrolhos"
+     }
+    ]
+   },
+   "eating": {
+    "verdict": "unknown",
+    "text": "No evidence either way: we found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules.",
+    "sources": []
+   }
+  },
+  {
+   "id": "pseudoboletia_urchin",
+   "name": "Pseudoboletia urchin",
+   "aka": [
+    "Pseudoboletia indiana"
+   ],
+   "scientific": "Pseudoboletia indiana",
+   "activities": [
+    "spear"
+   ],
+   "traits": {
+    "shape": [
+     "round"
+    ],
+    "marks": [],
+    "feature": []
+   },
+   "id_tips": "White urchin with purple-tipped spines that covers itself in shell and rubble.",
+   "rule_ids": [],
+   "wiki": "Pseudoboletia_indiana",
+   "status": "limits",
+   "category": "echinoderm",
+   "group": "Sea urchins",
+   "limits": [
+    {
+     "where": "All of WA (open all year)",
+     "min_size": "No minimum",
+     "bag": 20,
+     "note": "20 sea urchins per person per day. No licence from the shore (a powered boat to get there needs an RFBL). Not allowed: Rottnest Island, Cottesloe (main groyne south to Rous Head), any sanctuary zone, Murray Reef (Warnbro Sound) and the Watermans Reef observation area."
+    }
+   ],
+   "limits_verified": true,
+   "licence": "No licence needed from the shore. Using a powered boat to reach the spot needs a Recreational Fishing from Boat Licence (RFBL).",
+   "sources": [
+    {
+     "name": "DPIRD Sea urchin recreational fishing guide (Dec 2024) — covers all sea urchins",
+     "url": "https://fish.wa.gov.au/Documents/recreational_fishing/additional_fishing_information/sea_urchin_guide.pdf"
+    },
+    {
+     "name": "Australian Faunal Directory: Pseudoboletia indiana — Houtman Abrolhos, WA to NSW",
+     "url": "https://biodiversity.org.au/afd/taxa/Pseudoboletia_indiana"
+    },
+    {
+     "name": "Reef Life Survey: Pseudoboletia indiana — white with purple-tipped spines, carries shell bits",
+     "url": "https://reeflifesurvey.com/species/pseudoboletia-indiana"
+    }
+   ],
+   "last_checked": "2026-12-14",
+   "about": {
+    "habitat": "Sand and rubble near reef, 0–100 m.",
+    "where": "Houtman Abrolhos round to NSW.",
+    "season": "All year.",
+    "sources": [
+     {
+      "name": "Australian Faunal Directory: Pseudoboletia indiana — Houtman Abrolhos, WA to NSW",
+      "url": "https://biodiversity.org.au/afd/taxa/Pseudoboletia_indiana"
+     },
+     {
+      "name": "Reef Life Survey: Pseudoboletia indiana — white with purple-tipped spines, carries shell bits",
+      "url": "https://reeflifesurvey.com/species/pseudoboletia-indiana"
+     }
+    ]
+   },
+   "eating": {
+    "verdict": "unknown",
+    "text": "No evidence either way: we found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules.",
+    "sources": []
+   }
+  },
+  {
+   "id": "prionocidaris_urchin",
+   "name": "Prionocidaris pencil urchin",
+   "aka": [
+    "Prionocidaris bispinosa",
+    "cidaroid"
+   ],
+   "scientific": "Prionocidaris bispinosa",
+   "activities": [
+    "spear"
+   ],
+   "traits": {
+    "shape": [
+     "round"
+    ],
+    "marks": [],
+    "feature": []
+   },
+   "id_tips": "Few, thick, rough spines often fouled with growth, like the slate-pencil urchin.",
+   "rule_ids": [],
+   "wiki": "",
+   "status": "limits",
+   "category": "echinoderm",
+   "group": "Sea urchins",
+   "limits": [
+    {
+     "where": "All of WA (open all year)",
+     "min_size": "No minimum",
+     "bag": 20,
+     "note": "20 sea urchins per person per day. No licence from the shore (a powered boat to get there needs an RFBL). Not allowed: Rottnest Island, Cottesloe (main groyne south to Rous Head), any sanctuary zone, Murray Reef (Warnbro Sound) and the Watermans Reef observation area."
+    }
+   ],
+   "limits_verified": true,
+   "licence": "No licence needed from the shore. Using a powered boat to reach the spot needs a Recreational Fishing from Boat Licence (RFBL).",
+   "sources": [
+    {
+     "name": "DPIRD Sea urchin recreational fishing guide (Dec 2024) — covers all sea urchins",
+     "url": "https://fish.wa.gov.au/Documents/recreational_fishing/additional_fishing_information/sea_urchin_guide.pdf"
+    },
+    {
+     "name": "List of echinoderms of the Houtman Abrolhos (Wikipedia list; no source named on the page)",
+     "url": "https://www.wikiwand.com/en/articles/List_of_echinoderms_of_the_Houtman_Abrolhos"
+    }
+   ],
+   "last_checked": "2026-12-14",
+   "about": {
+    "habitat": "Reef.",
+    "where": "Houtman Abrolhos.",
+    "season": "All year.",
+    "sources": [
+     {
+      "name": "List of echinoderms of the Houtman Abrolhos (Wikipedia list; no source named on the page)",
+      "url": "https://www.wikiwand.com/en/articles/List_of_echinoderms_of_the_Houtman_Abrolhos"
+     }
+    ]
+   },
+   "eating": {
+    "verdict": "unknown",
+    "text": "No evidence either way: we found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules.",
+    "sources": []
+   }
+  },
+  {
+   "id": "heart_urchin_protenaster",
+   "name": "Heart urchin (Protenaster)",
+   "aka": [
+    "sea heart",
+    "Protenaster australis"
+   ],
+   "scientific": "Protenaster australis",
+   "activities": [
+    "spear"
+   ],
+   "traits": {
+    "shape": [
+     "flat"
+    ],
+    "marks": [],
+    "feature": []
+   },
+   "id_tips": "Heart-shaped urchin buried in sand, covered in short fur-like spines; pale empty shells wash up.",
+   "rule_ids": [],
+   "wiki": "",
+   "status": "limits",
+   "category": "echinoderm",
+   "group": "Sea urchins",
+   "limits": [
+    {
+     "where": "All of WA (open all year)",
+     "min_size": "No minimum",
+     "bag": 20,
+     "note": "20 sea urchins per person per day. No licence from the shore (a powered boat to get there needs an RFBL). Not allowed: Rottnest Island, Cottesloe (main groyne south to Rous Head), any sanctuary zone, Murray Reef (Warnbro Sound) and the Watermans Reef observation area."
+    }
+   ],
+   "limits_verified": true,
+   "licence": "No licence needed from the shore. Using a powered boat to reach the spot needs a Recreational Fishing from Boat Licence (RFBL).",
+   "sources": [
+    {
+     "name": "DPIRD Sea urchin recreational fishing guide (Dec 2024) — covers all sea urchins",
+     "url": "https://fish.wa.gov.au/Documents/recreational_fishing/additional_fishing_information/sea_urchin_guide.pdf"
+    },
+    {
+     "name": "WA Museum: habitats of the heart urchins Protenaster and Rhynobrissus (Trigg Beach specimens)",
+     "url": "https://museum.wa.gov.au/research/records-supplements/records/habitats-heart-urchins-protenaster-and-rhynobrissus"
+    },
+    {
+     "name": "DBCA: sea urchins in WA marine parks (heart and cake urchins)",
+     "url": "https://www.dbca.wa.gov.au/wildlife-and-ecosystems/marine/marine-parks/fun-facts/sea-urchins"
+    }
+   ],
+   "last_checked": "2026-12-14",
+   "about": {
+    "habitat": "Buried in sand pockets on reef platforms.",
+    "where": "Perth (WA Museum specimens off Trigg).",
+    "season": "All year.",
+    "sources": [
+     {
+      "name": "WA Museum: habitats of the heart urchins Protenaster and Rhynobrissus (Trigg Beach specimens)",
+      "url": "https://museum.wa.gov.au/research/records-supplements/records/habitats-heart-urchins-protenaster-and-rhynobrissus"
+     },
+     {
+      "name": "DBCA: sea urchins in WA marine parks (heart and cake urchins)",
+      "url": "https://www.dbca.wa.gov.au/wildlife-and-ecosystems/marine/marine-parks/fun-facts/sea-urchins"
+     }
+    ]
+   },
+   "eating": {
+    "verdict": "unknown",
+    "text": "No evidence either way: we found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules.",
+    "sources": []
+   }
+  },
+  {
+   "id": "heart_urchin_breynia",
+   "name": "Heart urchin (Breynia)",
+   "aka": [
+    "sea heart",
+    "Breynia desorii"
+   ],
+   "scientific": "Breynia desorii",
+   "activities": [
+    "spear"
+   ],
+   "traits": {
+    "shape": [
+     "flat"
+    ],
+    "marks": [],
+    "feature": []
+   },
+   "id_tips": "Large heart urchin living buried in sand.",
+   "rule_ids": [],
+   "wiki": "",
+   "status": "limits",
+   "category": "echinoderm",
+   "group": "Sea urchins",
+   "limits": [
+    {
+     "where": "All of WA (open all year)",
+     "min_size": "No minimum",
+     "bag": 20,
+     "note": "20 sea urchins per person per day. No licence from the shore (a powered boat to get there needs an RFBL). Not allowed: Rottnest Island, Cottesloe (main groyne south to Rous Head), any sanctuary zone, Murray Reef (Warnbro Sound) and the Watermans Reef observation area."
+    }
+   ],
+   "limits_verified": true,
+   "licence": "No licence needed from the shore. Using a powered boat to reach the spot needs a Recreational Fishing from Boat Licence (RFBL).",
+   "sources": [
+    {
+     "name": "DPIRD Sea urchin recreational fishing guide (Dec 2024) — covers all sea urchins",
+     "url": "https://fish.wa.gov.au/Documents/recreational_fishing/additional_fishing_information/sea_urchin_guide.pdf"
+    },
+    {
+     "name": "List of echinoderms of the Houtman Abrolhos (Wikipedia list; no source named on the page)",
+     "url": "https://www.wikiwand.com/en/articles/List_of_echinoderms_of_the_Houtman_Abrolhos"
+    }
+   ],
+   "last_checked": "2026-12-14",
+   "about": {
+    "habitat": "Sand.",
+    "where": "Houtman Abrolhos.",
+    "season": "All year.",
+    "sources": [
+     {
+      "name": "List of echinoderms of the Houtman Abrolhos (Wikipedia list; no source named on the page)",
+      "url": "https://www.wikiwand.com/en/articles/List_of_echinoderms_of_the_Houtman_Abrolhos"
+     }
+    ]
+   },
+   "eating": {
+    "verdict": "unknown",
+    "text": "No evidence either way: we found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules.",
+    "sources": []
+   }
+  },
+  {
+   "id": "sea_potato",
+   "name": "Sea potato",
+   "aka": [
+    "heart urchin",
+    "Echinocardium cordatum"
+   ],
+   "scientific": "Echinocardium cordatum",
+   "activities": [
+    "spear"
+   ],
+   "traits": {
+    "shape": [
+     "flat"
+    ],
+    "marks": [],
+    "feature": []
+   },
+   "id_tips": "Small heart urchin covered in fine golden spines; thin white empty shells wash up.",
+   "rule_ids": [],
+   "wiki": "Echinocardium_cordatum",
+   "status": "limits",
+   "category": "echinoderm",
+   "group": "Sea urchins",
+   "limits": [
+    {
+     "where": "All of WA (open all year)",
+     "min_size": "No minimum",
+     "bag": 20,
+     "note": "20 sea urchins per person per day. No licence from the shore (a powered boat to get there needs an RFBL). Not allowed: Rottnest Island, Cottesloe (main groyne south to Rous Head), any sanctuary zone, Murray Reef (Warnbro Sound) and the Watermans Reef observation area."
+    }
+   ],
+   "limits_verified": true,
+   "licence": "No licence needed from the shore. Using a powered boat to reach the spot needs a Recreational Fishing from Boat Licence (RFBL).",
+   "sources": [
+    {
+     "name": "DPIRD Sea urchin recreational fishing guide (Dec 2024) — covers all sea urchins",
+     "url": "https://fish.wa.gov.au/Documents/recreational_fishing/additional_fishing_information/sea_urchin_guide.pdf"
+    },
+    {
+     "name": "List of echinoderms of the Houtman Abrolhos (Wikipedia list; no source named on the page)",
+     "url": "https://www.wikiwand.com/en/articles/List_of_echinoderms_of_the_Houtman_Abrolhos"
+    }
+   ],
+   "last_checked": "2026-12-14",
+   "about": {
+    "habitat": "Buried deep in sand.",
+    "where": "Houtman Abrolhos.",
+    "season": "All year.",
+    "sources": [
+     {
+      "name": "List of echinoderms of the Houtman Abrolhos (Wikipedia list; no source named on the page)",
+      "url": "https://www.wikiwand.com/en/articles/List_of_echinoderms_of_the_Houtman_Abrolhos"
+     }
+    ]
+   },
+   "eating": {
+    "verdict": "unknown",
+    "text": "No evidence either way: we found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules.",
+    "sources": []
+   }
+  },
+  {
+   "id": "keyhole_sand_dollar",
+   "name": "Two-hole sand dollar",
+   "aka": [
+    "keyhole sand dollar",
+    "Echinodiscus auritus"
+   ],
+   "scientific": "Echinodiscus auritus",
+   "activities": [
+    "spear"
+   ],
+   "traits": {
+    "shape": [
+     "flat"
+    ],
+    "marks": [],
+    "feature": []
+   },
+   "id_tips": "Flat sand dollar with two slots at the back edge.",
+   "rule_ids": [],
+   "wiki": "Echinodiscus_auritus",
+   "status": "limits",
+   "category": "echinoderm",
+   "group": "Sea urchins",
+   "limits": [
+    {
+     "where": "All of WA (open all year)",
+     "min_size": "No minimum",
+     "bag": 20,
+     "note": "20 sea urchins per person per day. No licence from the shore (a powered boat to get there needs an RFBL). Not allowed: Rottnest Island, Cottesloe (main groyne south to Rous Head), any sanctuary zone, Murray Reef (Warnbro Sound) and the Watermans Reef observation area."
+    }
+   ],
+   "limits_verified": true,
+   "licence": "No licence needed from the shore. Using a powered boat to reach the spot needs a Recreational Fishing from Boat Licence (RFBL).",
+   "sources": [
+    {
+     "name": "DPIRD Sea urchin recreational fishing guide (Dec 2024) — covers all sea urchins",
+     "url": "https://fish.wa.gov.au/Documents/recreational_fishing/additional_fishing_information/sea_urchin_guide.pdf"
+    },
+    {
+     "name": "List of echinoderms of the Houtman Abrolhos (Wikipedia list; no source named on the page)",
+     "url": "https://www.wikiwand.com/en/articles/List_of_echinoderms_of_the_Houtman_Abrolhos"
+    }
+   ],
+   "last_checked": "2026-12-14",
+   "about": {
+    "habitat": "Sand.",
+    "where": "Houtman Abrolhos.",
+    "season": "All year.",
+    "sources": [
+     {
+      "name": "List of echinoderms of the Houtman Abrolhos (Wikipedia list; no source named on the page)",
+      "url": "https://www.wikiwand.com/en/articles/List_of_echinoderms_of_the_Houtman_Abrolhos"
+     }
+    ]
+   },
+   "eating": {
+    "verdict": "unknown",
+    "text": "No evidence either way: we found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules.",
+    "sources": []
+   }
+  },
+  {
+   "id": "cake_urchin",
+   "name": "Cake urchin",
+   "aka": [
+    "sea biscuit",
+    "Clypeaster reticulatus"
+   ],
+   "scientific": "Clypeaster reticulatus",
+   "activities": [
+    "spear"
+   ],
+   "traits": {
+    "shape": [
+     "flat"
+    ],
+    "marks": [],
+    "feature": []
+   },
+   "id_tips": "Thick, flattened oval urchin with a flower pattern on top; lives on sand.",
+   "rule_ids": [],
+   "wiki": "",
+   "status": "limits",
+   "category": "echinoderm",
+   "group": "Sea urchins",
+   "limits": [
+    {
+     "where": "All of WA (open all year)",
+     "min_size": "No minimum",
+     "bag": 20,
+     "note": "20 sea urchins per person per day. No licence from the shore (a powered boat to get there needs an RFBL). Not allowed: Rottnest Island, Cottesloe (main groyne south to Rous Head), any sanctuary zone, Murray Reef (Warnbro Sound) and the Watermans Reef observation area."
+    }
+   ],
+   "limits_verified": true,
+   "licence": "No licence needed from the shore. Using a powered boat to reach the spot needs a Recreational Fishing from Boat Licence (RFBL).",
+   "sources": [
+    {
+     "name": "DPIRD Sea urchin recreational fishing guide (Dec 2024) — covers all sea urchins",
+     "url": "https://fish.wa.gov.au/Documents/recreational_fishing/additional_fishing_information/sea_urchin_guide.pdf"
+    },
+    {
+     "name": "List of echinoderms of the Houtman Abrolhos (Wikipedia list; no source named on the page)",
+     "url": "https://www.wikiwand.com/en/articles/List_of_echinoderms_of_the_Houtman_Abrolhos"
+    },
+    {
+     "name": "DBCA: sea urchins in WA marine parks (heart and cake urchins)",
+     "url": "https://www.dbca.wa.gov.au/wildlife-and-ecosystems/marine/marine-parks/fun-facts/sea-urchins"
+    }
+   ],
+   "last_checked": "2026-12-14",
+   "about": {
+    "habitat": "Sand.",
+    "where": "Houtman Abrolhos.",
+    "season": "All year.",
+    "sources": [
+     {
+      "name": "List of echinoderms of the Houtman Abrolhos (Wikipedia list; no source named on the page)",
+      "url": "https://www.wikiwand.com/en/articles/List_of_echinoderms_of_the_Houtman_Abrolhos"
+     },
+     {
+      "name": "DBCA: sea urchins in WA marine parks (heart and cake urchins)",
+      "url": "https://www.dbca.wa.gov.au/wildlife-and-ecosystems/marine/marine-parks/fun-facts/sea-urchins"
+     }
+    ]
+   },
+   "eating": {
+    "verdict": "unknown",
+    "text": "No evidence either way: we found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules.",
     "sources": []
    }
   }

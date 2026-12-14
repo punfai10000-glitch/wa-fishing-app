@@ -11,6 +11,7 @@ import { isPinned, togglePin } from '../pins.js';
 
 let query = '';
 let filter = 'all';
+let urchinEat = 'all';   // sub-filter on the Sea urchins list: all | eaten | caution | venomous | unknown
 
 function subnav(active) {
   const items = [['', 'Library'], ['id', 'Identify'], ['guides', 'How-to'], ['rules', 'Rules']];
@@ -42,8 +43,16 @@ function limitsTable(s) {
 export const EAT = {
   great: ['ok', '🍽 Great eating'], good: ['ok', '🍽 Good eating'], ok: ['', '🍽 OK eating'], poor: ['', '🍽 Poor eating'],
   eaten: ['', '🍽 Eaten'], caution: ['warn', '⚠ Eat with care'], toxic: ['danger', '☠ Poisonous — don\'t eat'],
-  danger: ['danger', '☠ Don\'t touch or eat'], protected: ['', '🚫 Protected — release'], unknown: ['', '🍽 No eating info']
+  danger: ['danger', '☠ Don\'t touch or eat'], venomous: ['danger', '☠ Not recommended — venomous'], protected: ['', '🚫 Protected — release'], unknown: ['', '🍽 No eating info']
 };
+// Sea urchin eating filter. Each verdict needs a source: 'venomous' = a source shows venom; 'unknown' = nothing either way (not "poisonous").
+const URCHIN_EAT = [['all', 'All'], ['eaten', '🍽 Eaten (sourced)'], ['caution', '⚠ Eaten, with a sourced risk'], ['venomous', '☠ Not recommended — venomous'], ['unknown', '? No evidence either way']];
+function urchinBar(all) {
+  const u = all.filter(s => s.group === 'Sea urchins');
+  const n = v => v === 'all' ? u.length : u.filter(s => (s.eating?.verdict || 'unknown') === v).length;
+  return `<div class="chips urchin-eat" role="group" aria-label="Filter urchins by eating">${URCHIN_EAT.map(([v, t]) => `<button type="button" class="chip${urchinEat === v ? ' on' : ''}" data-ueat="${v}" aria-pressed="${urchinEat === v}">${t} (${n(v)})</button>`).join('')}</div>
+    <p class="small muted">Every urchin found in WA waters, the north included. "Not recommended" only where a source shows harm (venom). "No evidence either way" means we found no record of it being eaten <i>and</i> nothing showing it's harmful — that is not the same as poisonous. Same rules for all urchins: 20 a day, no size limit (DPIRD).</p>`;
+}
 const eatBadge = s => { const e = s.eating; if (!e || e.verdict === 'protected') return ''; const [c, t] = EAT[e.verdict] || EAT.unknown; return ` <span class="badge ${c}">${t}${e.stars ? ` ${e.stars}★` : ''}</span>`; };
 function eatBox(s) {
   const e = s.eating; if (!e) return '';
@@ -164,10 +173,11 @@ export function renderFish(view, sub) {
   const all = [...state.data.species.species].sort((a, b) => a.name.localeCompare(b.name));
   const local = all.filter(s => s.region !== 'north');
   const list = all.filter(s =>
-    (query || filter === 'north' ? true : s.region !== 'north') &&
+    (query || filter === 'north' || filter === 'urchin' ? true : s.region !== 'north') &&
     (filter === 'all' || filter === 'north' || filter === 'urchin' || filter === 'mapguide' || filter === 'eat' || filter === 'noeat' || (filter === 'protected' ? s.status !== 'limits' : filter === 'spear' ? s.activities?.includes('spear') : s.status === 'limits')) &&
     (filter !== 'urchin' || s.group === 'Sea urchins') && (filter !== 'mapguide' || hasGuide(s.id)) &&
-    (filter !== 'eat' || (s.status === 'limits' && ['great', 'good'].includes(s.eating?.verdict))) && (filter !== 'noeat' || ['toxic', 'danger', 'caution'].includes(s.eating?.verdict)) &&
+    (filter !== 'eat' || (s.status === 'limits' && ['great', 'good'].includes(s.eating?.verdict))) && (filter !== 'noeat' || ['toxic', 'danger', 'caution', 'venomous'].includes(s.eating?.verdict)) &&
+    (filter !== 'urchin' || urchinEat === 'all' || (s.eating?.verdict || 'unknown') === urchinEat) &&
     (!query || [s.name, s.scientific, s.group || '', ...(s.aka || [])].join(' ').toLowerCase().includes(query.toLowerCase())));
 
   if (focus && !list.some(s => s.id === focus)) { const f = all.find(s => s.id === focus); if (f) list.unshift(f); }   // a link to one species always shows it, whatever the filter
@@ -195,6 +205,7 @@ export function renderFish(view, sub) {
         <option value="noeat" ${filter === 'noeat' ? 'selected' : ''}>☠ Poisonous or eat with care</option>
       </select>
     </div>
+    ${filter === 'urchin' ? urchinBar(all) : ''}
     ${filter === 'urchin' ? `<button class="btn ghost" id="pin-group" data-group="Sea urchins" style="margin:6px 0">${isPinned({ kind: 'group', group: 'Sea urchins' }) ? '📌 "Sea urchins" is a map tab — tap to remove' : '📌 Add "Sea urchins" as a map tab'}</button>` : ''}
     <div id="fish-list">${list.map(s => card(s, s.id === focus)).join('') || '<p class="muted">No fish match.</p>'}</div>
     <p class="muted small">Not sure what you caught? Try the <a href="#/fish/id">ID helper</a>. If you can't identify it, release it.</p>`;
@@ -210,6 +221,7 @@ export function renderFish(view, sub) {
   const fq = view.querySelector('#fq');
   fq.addEventListener('input', () => { query = fq.value; const pos = fq.selectionStart; renderFish(view); const n = view.querySelector('#fq'); n.focus(); n.setSelectionRange(pos, pos); });
   view.querySelector('#ff').addEventListener('change', e => { filter = e.target.value; renderFish(view); });
+  view.querySelectorAll('[data-ueat]').forEach(b => b.addEventListener('click', () => { urchinEat = b.dataset.ueat; renderFish(view); }));
   view.querySelector('#fish-list').addEventListener('click', e => {
     const b = e.target.closest('[data-wtc]'); if (b) { openWhereToCatch(b.dataset.wtc); return; }
     const p = e.target.closest('[data-pin]'); if (p) { const on = togglePin({ kind: 'species', id: p.dataset.pin }); p.setAttribute('aria-pressed', on); p.textContent = on ? '📌 In your map tabs — tap to remove' : '📌 Add to my map tabs'; }
