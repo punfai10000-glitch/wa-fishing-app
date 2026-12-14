@@ -1,6 +1,6 @@
 {
  "generated_at": "2026-11-29",
- "source": "Reddit and forum links collected by hand (titles and links only)",
+ "source": "Community and travel posts in any language (Reddit, forums, Facebook groups, dive agencies, Chinese/Korean pages), plus some official pages marked as such. Collected by hand; links only.",
  "type": "community, unverified",
  "areas": {
   "Woodman Point": [
@@ -11,6 +11,14 @@
     "month": 1,
     "url": "https://www.reddit.com/r/perth/comments/o2b84/is_it_legal_to_spearfish_at_woodman_point/",
     "note": "From 2012 and out of date: replies guess spearfishing is OK, but the City of Cockburn now says spearfishing is banned on its beaches and within 200 m of shore. Useful only for what people catch there (herring, blowies).",
+    "curated": true
+   },
+   {
+    "title": "Woodman Point groyne fishing",
+    "site": "Destination Perth",
+    "lang": "en",
+    "url": "https://www.destinationperth.com.au/things-to-do/action-and-adventure/fishing",
+    "note": "Seaward groyne: herring, garfish and plenty of squid; some snapper and tailor at times.",
     "curated": true
    }
   ],
@@ -65,6 +73,94 @@
     "date": "2026-02",
     "url": "https://www.facebook.com/groups/1509094186054194/",
     "note": "Locals name Point Peron and the old jetty at Naval Base (Kwinana) as the only decent beginner shore dives near Perth: whiting, flathead, leatherjackets; salmon in season, skippy, samson. Shore-based spearers can't take dhufish (West Coast demersal rules).",
+    "curated": true
+   },
+   {
+    "title": "探索珀斯最佳潜水地点 (Best diving in Perth, Chinese)",
+    "site": "SSI dive agency blog (zh)",
+    "lang": "zh",
+    "url": "https://www.divessi.com/cn/blog/best-diving-in-perth-guide-2155",
+    "note": "Chinese-language guide from the SSI dive agency: Shoalwater Islands Marine Park (Seal Island, Penguin Island) has shallow clear water suited to freediving and photography; sea lions often approach divers.",
+    "curated": true
+   }
+  ],
+  "Mettams Pool": [
+   {
+    "title": "Mettam's Pool — DBCA Explore Parks",
+    "site": "DBCA (official)",
+    "official": true,
+    "lang": "en",
+    "date": "2026",
+    "url": "https://exploreparks.dbca.wa.gov.au/site/mettams-pool",
+    "note": "Lagoon under 2 m deep. Fish seen: red-lip morwong, banded sweep, bullseyes, wrasse, buffalo bream, sea mullet, tarwhine, blowfish; sand whiting and herring in open water. Surge can be strong on the outer reef edge; watch for cobblers in the weed near shore.",
+    "curated": true
+   },
+   {
+    "title": "Mettams Pool (LANDSCOPE magazine)",
+    "site": "DBCA LANDSCOPE (official)",
+    "official": true,
+    "lang": "en",
+    "url": "https://library.dbca.wa.gov.au/static/Journals/080052/080052-33.026.pdf",
+    "note": "1–2 m deep inside the pool, 3–4 m outside the reef for experienced snorkellers and divers. Popular with abalone fishers in season. Part of Marmion Marine Park since 1987.",
+    "curated": true
+   },
+   {
+    "title": "Mettams Pool — locals' tips (Airbnb, Chinese-language page)",
+    "site": "Airbnb 爱彼迎 (zh)",
+    "lang": "zh",
+    "url": "https://zh.airbnb.com/things-to-do/places/1815316",
+    "note": "Locals' tips (written in English on the Chinese site): maybe the best snorkelling in Perth, with 'caves' to dive under; go on a low-wind day.",
+    "curated": true
+   }
+  ],
+  "North Mole": [
+   {
+    "title": "Fishing North and South Mole, Fremantle",
+    "site": "Destination Perth",
+    "lang": "en",
+    "url": "https://destinationperth.com.au/page/fishing-perth",
+    "note": "North Mole: rays, snapper, sharks, mulloway and smaller fish; herring and garfish are the easiest catches; mornings best. South Mole is described as the safer place to fish off the rocks.",
+    "curated": true
+   }
+  ],
+  "South Mole": [
+   {
+    "title": "Fishing North and South Mole, Fremantle",
+    "site": "Destination Perth",
+    "lang": "en",
+    "url": "https://destinationperth.com.au/page/fishing-perth",
+    "note": "North Mole: rays, snapper, sharks, mulloway and smaller fish; herring and garfish are the easiest catches; mornings best. South Mole is described as the safer place to fish off the rocks.",
+    "curated": true
+   }
+  ],
+  "Cottesloe": [
+   {
+    "title": "코테슬로 비치 가이드 (Cottesloe Beach guide, Korean)",
+    "site": "Tourism Australia, Korean (official tourism)",
+    "official": true,
+    "lang": "ko",
+    "url": "https://www.australia.com/ko-kr/places/perth-and-surrounds/guide-to-cottesloe-beach.html",
+    "note": "Says it's one of Perth's top snorkelling spots when the waves are calm.",
+    "curated": true
+   }
+  ],
+  "Coogee": [
+   {
+    "title": "Coogee Maritime Trail (snorkel and dive trail)",
+    "site": "Localista",
+    "lang": "en",
+    "url": "https://localista.com.au/blogs/snorkelling-sites-along-the-perth-coast",
+    "note": "Trail starts about 25 m from shore, mostly 2.5–5 m deep: underwater sculptures, artificial reef and the Omeo wreck. Access and free parking from Socrates Parade, North Coogee.",
+    "curated": true
+   }
+  ],
+  "Grain Jetty": [
+   {
+    "title": "探索珀斯最佳潜水地点 — Kwinana Grain Terminal (Chinese)",
+    "site": "SSI dive agency blog (zh)",
+    "lang": "zh",
+    "url": "https://www.divessi.com/cn/blog/best-diving-in-perth-guide-2155",
+    "note": "Listed by SSI as a Perth dive site. It's a working port jetty — check current access rules before diving.",
     "curated": true
    }
   ]

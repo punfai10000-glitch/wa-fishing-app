@@ -66,6 +66,7 @@ function areaFor(loc, areas) {
     || Object.keys(areas).find(a => (REGIONS[loc.region]?.name || '').toLowerCase().includes(a.toLowerCase()));
 }
 
+const LANG = { zh: 'Chinese', ja: 'Japanese', ko: 'Korean', vi: 'Vietnamese', id: 'Indonesian' };
 export function communityCard(loc) {
   const id = `comm-${Math.random().toString(36).slice(2, 8)}`;
   queueMicrotask(async () => {
@@ -80,8 +81,8 @@ export function communityCard(loc) {
     const near = p => p.month != null && [m - 1, m, m + 1].map(x => ((x + 11) % 12) + 1).includes(p.month);
     const sorted = [...posts.filter(near), ...posts.filter(p => !near(p))].slice(0, 8);
     el.innerHTML = `<h2>Community talk — ${esc(area)}</h2>
-      <ul class="small">${sorted.map(p => `<li><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a> <span class="muted">${p.subreddit ? `r/${esc(p.subreddit)}` : esc(p.site || 'forum')}${p.date ? ` · ${esc(p.date)}` : ''}${near(p) ? ' · this time of year' : ''}</span>${p.note ? `<br><span class="muted">${esc(p.note)}</span>` : ''}</li>`).join('')}</ul>
-      <p class="small muted">Public Reddit and forum posts, unverified. Shown for local knowledge only — never used in scores or rules.</p>`;
+      <ul class="small">${sorted.map(p => `<li><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a> <span class="muted">${p.official ? '🏛 ' : ''}${p.subreddit ? `r/${esc(p.subreddit)}` : esc(p.site || 'forum')}${p.lang && p.lang !== 'en' ? ` · ${esc(LANG[p.lang] || p.lang)}` : ''}${p.date ? ` · ${esc(p.date)}` : ''}${near(p) ? ' · this time of year' : ''}</span>${p.note ? `<br><span class="muted">${esc(p.note)}</span>` : ''}</li>`).join('')}</ul>
+      <p class="small muted">Posts and pages in any language (forums, dive agencies, travel sites; Chinese, Japanese and Korean included). 🏛 = official page. The rest are unverified — local knowledge only, never used in scores or rules.</p>`;
   });
   return `<div class="card" id="${id}"><h2>Community talk</h2><p class="small muted">Loading…</p></div>`;
 }
