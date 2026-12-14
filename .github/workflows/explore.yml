@@ -1,0 +1,9 @@
+name: explore
+on: workflow_dispatch
+jobs:
+  x:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -s "https://marine-api.open-meteo.com/v1/marine?latitude=-32.305&longitude=115.675&hourly=wave_height,wave_period,wave_direction,swell_wave_height,swell_wave_period,swell_wave_direction,wind_wave_height,secondary_swell_wave_height,secondary_swell_wave_period&start_date=2026-12-12&end_date=2026-12-12&timezone=Australia%2FPerth" | python3 -c "import json,sys;d=json.load(sys.stdin)['hourly'];[print(*[d[k][i] for k in d]) for i in range(5,12)];print(list(d))"
+          curl -s "https://api.open-meteo.com/v1/forecast?latitude=-32.305&longitude=115.69&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m&start_date=2026-12-12&end_date=2026-12-12&timezone=Australia%2FPerth" | python3 -c "import json,sys;d=json.load(sys.stdin)['hourly'];[print(*[d[k][i] for k in d]) for i in range(5,12)]"
