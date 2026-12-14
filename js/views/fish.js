@@ -58,7 +58,7 @@ function urchinBar(all) {
   return `<div class="chips urchin-eat" role="group" aria-label="Filter urchins by eating">${URCHIN_EAT.map(([v, t]) => `<button type="button" class="chip${urchinEat === v ? ' on' : ''}" data-ueat="${v}" aria-pressed="${urchinEat === v}">${t} (${n(v)})</button>`).join('')}</div>
     <p class="small urchin-lede">☠ only where a source proves harm (venom). "No evidence either way" is not the same as poisonous.</p>
     <details class="ly-more urchin-how"><summary>How we decide if an urchin is OK to eat</summary><div class="body small">
-      <p>Every urchin recorded in WA waters is here, the north included. Each one gets one of four labels, and each label has to be backed by a source you can open on the card:</p>
+      <p>Every urchin recorded in WA waters is here, the north included. We checked fisheries reports and research in English, Japanese, Chinese, Indonesian, Vietnamese and Filipino/Sama sources, because many of these urchins are eaten in Asia and the Pacific rather than in Australia. Each urchin gets one of four labels, and each label has to be backed by a source you can open on the card:</p>
       <ul>
         <li><b>🍽 Eaten (sourced)</b> — a fishery report or study shows people harvest and eat it.</li>
         <li><b>⚠ Eaten, with a sourced risk</b> — it is eaten, but a source shows a real risk: a poisoning from eating it, or venomous spines when you handle it. Read the warning on the card.</li>

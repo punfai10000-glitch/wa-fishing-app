@@ -19112,7 +19112,7 @@
    },
    "eating": {
     "verdict": "unknown",
-    "text": "No direct evidence for this species. Its east-coast relative Centrostephanus rodgersii is harvested commercially for roe in NSW and Tasmania, and WA researchers studying C. tenuispinus note urchin roe is a fisheries resource — but neither says C. tenuispinus itself is eaten.",
+    "text": "No direct evidence for this species. Its east-coast relative Centrostephanus rodgersii is harvested commercially for roe in NSW and Tasmania, and WA researchers studying C. tenuispinus note urchin roe is a fisheries resource — but neither says C. tenuispinus itself is eaten. (Searched English, Japanese, Chinese, Indonesian, Vietnamese and Filipino/Sama sources.)",
     "sources": [
      {
       "name": "Status of Australian Fish Stocks: Longspined Sea Urchin (Centrostephanus rodgersii, 2023)",
@@ -19190,7 +19190,7 @@
    },
    "eating": {
     "verdict": "unknown",
-    "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules.",
+    "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules. (Searched English, Japanese, Chinese, Indonesian, Vietnamese and Filipino/Sama sources.)",
     "sources": []
    }
   },
@@ -19259,7 +19259,7 @@
    },
    "eating": {
     "verdict": "eaten",
-    "text": "Eaten: traditionally eaten by fishers in the Gulf of Mannar (India) and in Sabah (Malaysia), and Echinometra species are widely collected for food in Pacific island countries.",
+    "text": "Eaten: traditionally eaten by fishers in the Gulf of Mannar (India) and in Sabah (Malaysia), and Echinometra species are widely collected for food in Pacific island countries. Not everywhere, though: it isn't eaten in Okinawa or at a surveyed village on Buton (Indonesia); neither source says why.",
     "sources": [
      {
       "name": "Indian Journal of Marine Sciences: Echinometra mathaei roe eaten in the Gulf of Mannar and Sabah",
@@ -19268,6 +19268,14 @@
      {
       "name": "Pacific Community (SPC): sea urchins — Echinometra and Tripneustes collected for food",
       "url": "https://cbfm.spc.int/which-marine-resource/sea-urchins"
+     },
+     {
+      "name": "Ryukyu Shimpo (Okinawa): the collector urchin (シラヒゲウニ) is Okinawa's edible urchin; Echinometra are not eaten there",
+      "url": "https://ryukyushimpo.jp/news/national/entry-3133284.html"
+     },
+     {
+      "name": "Purnamasari et al. 2023 (Buton, Indonesia): which urchins are eaten locally",
+      "url": "https://vliz.be/imisdocs/publications/394849.pdf"
      }
     ]
    }
@@ -19335,7 +19343,7 @@
    },
    "eating": {
     "verdict": "unknown",
-    "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules.",
+    "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules. (Searched English, Japanese, Chinese, Indonesian, Vietnamese and Filipino/Sama sources.)",
     "sources": []
    }
   },
@@ -19390,7 +19398,7 @@
    },
    "eating": {
     "verdict": "venomous",
-    "text": "Don't handle it. Its flower-like pincers (pedicellariae) inject venom; Guinness World Records lists it as the most dangerous sea urchin, with stings causing severe pain, breathing problems and even paralysis. We found no source on eating its roe either way — the reason not to collect it is the sting.",
+    "text": "Don't handle it. Its flower-like pincers inject venom; Guinness lists it as the most dangerous sea urchin (severe pain, breathing problems, even paralysis), the Pacific Community says it should not be handled, and a Japanese university aquarium names it as one of the two urchins to watch out for. Its roe is sometimes eaten in parts of Asia and the Pacific, but the reason we don't recommend it is the sting, not the roe.",
     "sources": [
      {
       "name": "Guinness World Records: flower urchin, the most dangerous sea urchin",
@@ -19403,6 +19411,18 @@
      {
       "name": "Divers Alert Network: sea urchins (flower urchin is the most toxic)",
       "url": "https://dan.org/health-medicine/health-resources/diseases-conditions/sea-urchins/"
+     },
+     {
+      "name": "Pacific Community (SPC): the flower urchin is poisonous and should not be handled",
+      "url": "https://cbfm.spc.int/which-marine-resource/sea-urchins"
+     },
+     {
+      "name": "Kyoto Univ. Shirahama Aquarium (Japan): venomous echinoderms — Diadema (ガンガゼ) and the flower urchin (ラッパウニ)",
+      "url": "https://www.seto.kyoto-u.ac.jp/shirahama_aqua/wp-content/uploads/2023/03/dokunoaru-kyokuhi.pdf"
+     },
+     {
+      "name": "Wikipedia: flower urchin — roe sometimes harvested in Asia and the Pacific; deaths reported but unconfirmed",
+      "url": "https://www.wikiwand.com/en/articles/Flower_urchin"
      }
     ]
    }
@@ -19475,7 +19495,7 @@
    },
    "eating": {
     "verdict": "caution",
-    "text": "Eaten: the most commercially important tropical urchin (Philippines, Fiji, Japan). Care up north: in French Polynesia collector urchins carried ciguatoxins and poisoned people — the same toxin as ciguatera in reef fish. Its pincers carry a weaker venom than the flower urchin's.",
+    "text": "Eaten: the most commercially important tropical urchin — Fiji's main edible urchin, and the urchin eaten in Okinawa. Care up north: in French Polynesia collector urchins carried ciguatoxins and poisoned people — the same toxin as ciguatera in reef fish. Its pincers carry a weaker venom than the flower urchin's.",
     "sources": [
      {
       "name": "Andrew et al. (2002) Status and management of world sea urchin fisheries",
@@ -19488,6 +19508,18 @@
      {
       "name": "Medscape: echinoderm envenomation — Diadema and Echinothrix venomous spines; Tripneustes less venomous",
       "url": "https://img.medscape.com/pi/iphone/medscapeapp/html/A770053-business.html"
+     },
+     {
+      "name": "University of the South Pacific: Tripneustes gratilla (cawaki) is Fiji's main edible urchin",
+      "url": "https://repository.usp.ac.fj/id/eprint/8622/1/JL_Chilled_Sea_Urchin_Progress_Report_Final.pdf"
+     },
+     {
+      "name": "Ryukyu Shimpo (Okinawa): the collector urchin (シラヒゲウニ) is Okinawa's edible urchin; Echinometra are not eaten there",
+      "url": "https://ryukyushimpo.jp/news/national/entry-3133284.html"
+     },
+     {
+      "name": "Tamti et al. 2023: sea urchin use in eastern Indonesia — Tripneustes, Diadema, Echinometra, Echinothrix collected, mostly eaten at home",
+      "url": "https://ejournal.undip.ac.id/index.php/ijms/article/download/53015/pdf"
      }
     ],
     "warn": "Ciguatera risk in warm tropical waters (documented in French Polynesia). Around Perth there's no report of it."
@@ -19559,7 +19591,7 @@
    },
    "eating": {
     "verdict": "caution",
-    "text": "Eaten in parts of Asia: harvested for local consumption and named among the species in Asian urchin fisheries. Its long spines are venomous and break off in the skin — very painful.",
+    "text": "Eaten in Asia: named in Asian urchin fisheries, eaten by coastal communities in eastern Indonesia, and wanted as food in central Vietnam. In Japan its roe is edible but bitter, so it's eaten only locally (e.g. Akune, Kagoshima). Its long spines are venomous and break off in the skin.",
     "sources": [
      {
       "name": "Andrew et al. (2002) Status and management of world sea urchin fisheries",
@@ -19572,6 +19604,22 @@
      {
       "name": "Medscape: echinoderm envenomation — Diadema and Echinothrix venomous spines; Tripneustes less venomous",
       "url": "https://img.medscape.com/pi/iphone/medscapeapp/html/A770053-business.html"
+     },
+     {
+      "name": "Lipids of Diadema setosum gonads, Nha Trang (2021): edible and wanted as food in central Vietnam",
+      "url": "https://agris.fao.org/search/en/records/65df9a276eef00c2cea312d6"
+     },
+     {
+      "name": "Shizuoka Prefecture fisheries research (Japan): Diadema setosum roe is bitter; eaten only locally, e.g. Akune, Kagoshima",
+      "url": "https://fish-exp.pref.shizuoka.jp/03research/bull_pdf/46/bull46_023-031.pdf"
+     },
+     {
+      "name": "Tokyo Univ. of Marine Science (Japan): Diadema setosum roe is edible but poor-tasting; spines venomous and brittle",
+      "url": "https://olcr.kaiyodai.ac.jp/wd/wp-content/uploads/2010_kaiyodai_osako1.pdf"
+     },
+     {
+      "name": "Purnamasari et al. 2023 (Buton, Indonesia): which urchins are eaten locally",
+      "url": "https://vliz.be/imisdocs/publications/394849.pdf"
      }
     ],
     "warn": "Venomous, brittle spines — gloves and care."
@@ -19642,16 +19690,25 @@
     ]
    },
    "eating": {
-    "verdict": "venomous",
-    "text": "Venomous spines: Diadema species inject venom when a spine punctures skin — handle with thick gloves or not at all. Its sister species D. setosum is eaten in Asia, but we found no source naming this species as food.",
+    "verdict": "caution",
+    "text": "Eaten in Vietnam: a Vietnamese Academy of Science survey lists it among the species harvested for food on Lý Sơn island, and its roe from Nha Trang is studied as a food. Its long, brittle spines are venomous and break off in the skin.",
     "sources": [
+     {
+      "name": "Phan Thị Kim Hồng et al. (VAST, Vietnam): Lý Sơn island — Diadema savignyi, Echinothrix diadema, Tripneustes gratilla harvested for food",
+      "url": "https://vjs.ac.vn/index.php/jmst/article/download/14607/383750/397643"
+     },
+     {
+      "name": "Vietnamese study: Diadema savignyi (cầu gai đen) roe from Nha Trang treated as a food",
+      "url": "https://sti.vista.gov.vn/publication/download/358182-93bcde2b45e9d3a5bb122281f1f46ae0.html"
+     },
      {
       "name": "Medscape: echinoderm envenomation — Diadema and Echinothrix venomous spines; Tripneustes less venomous",
       "url": "https://img.medscape.com/pi/iphone/medscapeapp/html/A770053-business.html"
      }
-    ]
+    ],
+    "warn": "Venomous, brittle spines — thick gloves, or leave it."
    },
-   "protection": "Venomous — handle with thick gloves or not at all."
+   "protection": "Venomous spines — handle with thick gloves."
   },
   {
    "id": "double_spined_urchin",
@@ -19710,16 +19767,29 @@
     ]
    },
    "eating": {
-    "verdict": "venomous",
-    "text": "Venomous spines: Echinothrix releases venom from its hollow spines when they break. We found no source on eating it either way.",
+    "verdict": "caution",
+    "text": "Eaten in Indonesia: an Indonesian food-science study used its roe as a cooking ingredient, and a survey on Buton lists it among the edible urchins (though that village didn't eat it). Its close relative Echinothrix diadema is harvested for food in Vietnam. Its hollow spines are venomous.",
     "sources": [
+     {
+      "name": "Silaban & Srimariana 2013 (IPB, Indonesia): Echinothrix calamaris gonads used as a food ingredient",
+      "url": "https://journal.ipb.ac.id/index.php/jphpi/article/download/8045/6305"
+     },
+     {
+      "name": "Purnamasari et al. 2023 (Buton, Indonesia): which urchins are eaten locally",
+      "url": "https://vliz.be/imisdocs/publications/394849.pdf"
+     },
+     {
+      "name": "Phan Thị Kim Hồng et al. (VAST, Vietnam): Lý Sơn island — Diadema savignyi, Echinothrix diadema, Tripneustes gratilla harvested for food",
+      "url": "https://vjs.ac.vn/index.php/jmst/article/download/14607/383750/397643"
+     },
      {
       "name": "Medscape: echinoderm envenomation — Diadema and Echinothrix venomous spines; Tripneustes less venomous",
       "url": "https://img.medscape.com/pi/iphone/medscapeapp/html/A770053-business.html"
      }
-    ]
+    ],
+    "warn": "Venomous hollow spines — thick gloves, or leave it."
    },
-   "protection": "Venomous — handle with thick gloves or not at all."
+   "protection": "Venomous spines — handle with thick gloves."
   },
   {
    "id": "fire_urchin",
@@ -19779,11 +19849,15 @@
    },
    "eating": {
     "verdict": "venomous",
-    "text": "Don't handle it: its spines are covered in venom capsules and the sting is very painful. We found no source on eating it either way.",
+    "text": "Don't handle it: its spines carry venom capsules and the sting can hurt for several hours. We found no record of it being eaten in English, Japanese, Chinese, Indonesian, Vietnamese and Filipino/Sama sources.",
     "sources": [
      {
       "name": "Wikipedia: Asthenosoma — spines covered with venom capsules",
       "url": "https://en.wikipedia.org/wiki/Asthenosoma"
+     },
+     {
+      "name": "Wikipedia: Asthenosoma varium — venom-tipped spines, pain lasting several hours",
+      "url": "https://www.wikiwand.com/en/Asthenosoma_varium"
      }
     ]
    },
@@ -19846,7 +19920,7 @@
    },
    "eating": {
     "verdict": "unknown",
-    "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules.",
+    "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules. (Searched English, Japanese, Chinese, Indonesian, Vietnamese and Filipino/Sama sources.)",
     "sources": []
    }
   },
@@ -19915,7 +19989,7 @@
    },
    "eating": {
     "verdict": "unknown",
-    "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules.",
+    "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules. (Searched English, Japanese, Chinese, Indonesian, Vietnamese and Filipino/Sama sources.)",
     "sources": []
    }
   },
@@ -19984,7 +20058,7 @@
    },
    "eating": {
     "verdict": "unknown",
-    "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules.",
+    "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules. (Searched English, Japanese, Chinese, Indonesian, Vietnamese and Filipino/Sama sources.)",
     "sources": []
    }
   },
@@ -20046,7 +20120,7 @@
    },
    "eating": {
     "verdict": "unknown",
-    "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules.",
+    "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules. (Searched English, Japanese, Chinese, Indonesian, Vietnamese and Filipino/Sama sources.)",
     "sources": []
    }
   },
@@ -20116,7 +20190,7 @@
    },
    "eating": {
     "verdict": "unknown",
-    "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules.",
+    "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules. (Searched English, Japanese, Chinese, Indonesian, Vietnamese and Filipino/Sama sources.)",
     "sources": []
    }
   },
@@ -20185,7 +20259,7 @@
    },
    "eating": {
     "verdict": "unknown",
-    "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules.",
+    "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules. (Searched English, Japanese, Chinese, Indonesian, Vietnamese and Filipino/Sama sources.)",
     "sources": []
    }
   },
@@ -20247,7 +20321,7 @@
    },
    "eating": {
     "verdict": "unknown",
-    "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules.",
+    "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules. (Searched English, Japanese, Chinese, Indonesian, Vietnamese and Filipino/Sama sources.)",
     "sources": []
    }
   },
@@ -20317,7 +20391,7 @@
    },
    "eating": {
     "verdict": "unknown",
-    "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules.",
+    "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules. (Searched English, Japanese, Chinese, Indonesian, Vietnamese and Filipino/Sama sources.)",
     "sources": []
    }
   },
@@ -20379,7 +20453,7 @@
    },
    "eating": {
     "verdict": "unknown",
-    "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules.",
+    "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules. (Searched English, Japanese, Chinese, Indonesian, Vietnamese and Filipino/Sama sources.)",
     "sources": []
    }
   },
@@ -20441,7 +20515,7 @@
    },
    "eating": {
     "verdict": "unknown",
-    "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules.",
+    "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules. (Searched English, Japanese, Chinese, Indonesian, Vietnamese and Filipino/Sama sources.)",
     "sources": []
    }
   },
@@ -20503,7 +20577,7 @@
    },
    "eating": {
     "verdict": "unknown",
-    "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules.",
+    "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules. (Searched English, Japanese, Chinese, Indonesian, Vietnamese and Filipino/Sama sources.)",
     "sources": []
    }
   },
@@ -20573,7 +20647,7 @@
    },
    "eating": {
     "verdict": "unknown",
-    "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules.",
+    "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules. (Searched English, Japanese, Chinese, Indonesian, Vietnamese and Filipino/Sama sources.)",
     "sources": []
    }
   }
