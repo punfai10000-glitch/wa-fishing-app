@@ -798,3 +798,65 @@ details[open] > .body, details[open] > div:not(.fish-head) { animation: fade-in 
 @media (max-width: 370px) { .mx-bottom .layers-btn { font-size: .78rem !important; } .time-btn { width: 70px; } }
 @media (max-width: 370px) { .tb-days button { font-size: .74rem !important; padding: 0 2px !important; } }
 .tag.na { color: var(--muted) !important; border-color: var(--line) !important; }
+
+/* =====================================================================================================================
+   LIGHTER, SMALLER (Chloe, 14 Dec: buttons, fonts and pictures too big; looks blocky)
+   ===================================================================================================================== */
+body { font-size: 15px; }
+:root { --row-h: 42px; --tabbar-h: 54px; }
+h1 { font-size: 1.35rem; } h2 { font-size: 1.02rem; }
+.sheet-leave { transform: translateY(100%); opacity: 0; transition: transform 200ms var(--ease), opacity 200ms var(--ease) !important; }
+@media (min-width: 900px) { .sheet-leave { transform: translateX(-24px); } }
+
+/* map controls */
+.map-top .search input { font-size: 16px; }   /* 16 px stops iPhone zooming in when you type */
+.search-ico { top: 11px !important; }
+.mx-bottom .act-switch button { font-size: .8rem; }
+.time-btn, .mx-bottom .layers-btn { font-size: .78rem !important; }
+.time-btn { width: 70px; }
+.ctl { width: 42px !important; height: 42px !important; }
+.mx-chip { min-height: 32px !important; font-size: .78rem !important; }
+.top-chip { min-height: 34px !important; }
+#tabbar a svg { width: 20px; height: 20px; padding: 2px 12px; }
+#tabbar a span { font-size: .66rem; }
+
+/* cards: less shouting, more air */
+.sheet-title { font-size: 1rem !important; }
+.sheet-close, .sheet-grow { width: 34px !important; height: 34px !important; }
+.cd-meta { font-size: .74rem; margin-bottom: 8px; }
+.cd-verdict { padding: 10px 12px; gap: 12px; border-left-width: 4px; background: none; border-top: 0; border-right: 0; border-bottom: 0; }
+.cd-num { font-size: 2.1rem; min-width: 46px; }
+.cd-mark { width: 40px; height: 40px; } .cd-mark .ic { width: 20px; height: 20px; }
+.cd-word { font-size: 1.08rem; }
+.cd-why { font-size: .8rem; opacity: .8; }
+.cd-facts { gap: 6px; margin-top: 8px; }
+.cd-fact { padding: 7px 8px; border-color: var(--line); background: var(--surface-2); border: 0; }
+.cd-fk { font-size: .62rem; } .cd-fk .ic { width: 13px; height: 13px; }
+.cd-fact b { font-size: .92rem; }
+.cd-fs { font-size: .68rem; }
+.cd-acts { gap: 6px; margin: 10px 0 4px; }
+.cd-btn { min-height: 44px; min-width: 56px; padding: 4px 8px; font-size: .68rem; gap: 2px; border-color: var(--line); }
+.cd-btn .ic { width: 17px; height: 17px; }
+.cd-sec > summary { min-height: 44px; font-size: .86rem; font-weight: 650; gap: 10px; }
+.cd-sec > summary > .ic:first-child { width: 17px; height: 17px; }
+.cd-body { font-size: .86rem; }
+.dl-v { font-size: .86rem; } .dl dt { font-size: .78rem; } .dl-n { font-size: .72rem; }
+.glance li { font-size: .84rem; }
+
+/* pictures: smaller */
+.gal-item img { height: 120px !important; }
+.sv img { aspect-ratio: 5 / 2; }
+.fx-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+@media (max-width: 359px) { .fx-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 640px) { .fx-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .fx-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+.fx-name { font-size: .68rem; padding: 5px 6px 1px; }
+.fx-tag { font-size: .54rem; padding: 3px 6px; letter-spacing: .05em; }
+.fx-caught { width: 18px; height: 18px; font-size: 10px; }
+
+/* pages */
+.card { padding: 12px 14px; }
+.btn { min-height: 40px; font-size: .86rem; }
+.search-field > input[type=search] { height: 44px; }
+.ly-tile { padding: 8px; } .ly-tile .ly-ic { width: 24px; height: 24px; } .ly-tile .ly-ic svg { width: 16px; height: 16px; } .ly-tile .ly-name { font-size: .78rem; } .ly-tile .ly-sub { font-size: .64rem; }
+.ly-base .ly-swatch { height: 36px; }

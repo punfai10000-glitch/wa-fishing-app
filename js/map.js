@@ -172,7 +172,7 @@ export function initMap() {
   // Gestures: Leaflet handles pinch, drag and double-tap on the map itself; the overlays get
   // touch-action rules in CSS so a pinch on a button can't zoom the whole web page.
   map = L.map('map', {
-    zoomControl: false, attributionControl: true, preferCanvas: true, minZoom: 5, maxZoom: 21, zoomSnap: 0.5, zoomDelta: 1,
+    zoomControl: false, attributionControl: true, preferCanvas: true, minZoom: 5, maxZoom: 21, zoomSnap: 1, zoomDelta: 1,   /* whole zoom levels only: at 12.5 every photo is stretched 1.4x and looks soft */
     bounceAtZoomLimits: false, tapTolerance: 15, wheelPxPerZoomLevel: 90,
     maxBounds: [[-40, 106], [-26, 130]], maxBoundsViscosity: 0.7
   });
@@ -181,7 +181,7 @@ export function initMap() {
   else map.fitBounds(COAST_BOUNDS, { animate: false });
 
   baseLayers.satellite = L.tileLayer('https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg', {
-    maxNativeZoom: 14, maxZoom: 21,
+    maxNativeZoom: 14, maxZoom: 21, detectRetina: HIDPI,   // phones: tiles one zoom sharper at half size
     attribution: '<a href="https://cloudless.eox.at">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024)'
   });
   // Open water (see EsriHD below and the Landgate aerial layer): one consistent picture, not a patchwork
@@ -233,7 +233,8 @@ export function initMap() {
         // Phones have 2-3 screen pixels per CSS pixel, so a 256 px photo tile looked soft close in. From zoom 14 on
         // such screens the tile is drawn from the four photos one zoom level sharper (Esri stops at 19), and the
         // Landgate fallback is asked for at 512 px. Leaflet still shows the canvas at 256 CSS px.
-        const R = HIDPI && c.z >= 14 ? 2 : 1, W = 256 * R;
+        // Was only from zoom 14, so the map looked soft at the zooms people use most (10-13). Now at every zoom.
+        const R = HIDPI && c.z >= 3 ? 2 : 1, W = 256 * R;
         const tile = document.createElement('canvas'); tile.width = tile.height = W;
         const draw = async (b, sx = 0, sy = 0, w = 256) => { const bmp = await createImageBitmap(b); tile.getContext('2d').drawImage(bmp, sx, sy, w, w, 0, 0, W, W); done(null, tile); };
         (async () => {
@@ -293,7 +294,7 @@ export function initMap() {
   overlays.aerial = new Aerial('', { tileSize: 512, minZoom: 15, maxZoom: 21, maxNativeZoom: 20, zIndex: 2, keepBuffer: 1, updateWhenZooming: false,
     bounds: [[-35.6, 112.9], [-13.6, 129.1]], attribution: 'Aerial photos © <a href="https://www.landgate.wa.gov.au">Landgate</a> (WA Government, SLIP)' });
   baseLayers.street = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxNativeZoom: 19, maxZoom: 21, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    maxNativeZoom: 19, maxZoom: 21, detectRetina: HIDPI, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
   });
 
   map.createPane('underwater'); map.getPane('underwater').style.zIndex = 350;

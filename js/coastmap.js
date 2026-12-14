@@ -1,7 +1,7 @@
 // Coastline conditions layer, animated wind/wave arrows, time slider with play,
 // tap-anywhere spot reports, measured buoy markers and the Windy animated view.
 import { warningHTML, warningsAt } from './bomwarn.js';
-import { openSheet } from './sheet.js';
+import { openSheet, closeSheet, sheetState } from './sheet.js';
 import { depthAt, depthSpread, depthText, depthShort, depthRows, dlRow, tideDay } from './depth.js';
 import { state, evalFor } from './app.js';
 import { viewOn as layerOn, refreshMap, openSpotSheet, setSheetRefresher } from './map.js';
@@ -93,7 +93,16 @@ export function initCoastMap(m) {
   loadShore().then(() => { shoreIdx = null; shoreLegal = null; refreshCoastMap(); });
   buildTimeBar();
   buildWindy();
-  map.on('click', e => onMapClick(e.latlng));
+  // Tapping the map first closes whatever is open (time bar, card, search list) — the next tap opens a new report.
+  // (Chloe, 14 Dec: things she opened wouldn't go away.)
+  map.on('click', e => {
+    const wrap = document.getElementById('map-wrap');
+    if (wrap?.classList.contains('time-open')) { wrap.classList.remove('time-open'); document.getElementById('time-btn')?.setAttribute('aria-expanded', 'false'); return; }
+    const res = document.getElementById('search-results');
+    if (res && !res.hidden) { res.hidden = true; document.getElementById('search')?.blur(); return; }
+    if (sheetState()) { closeSheet(); return; }
+    onMapClick(e.latlng);
+  });
   map.on('zoomend', () => refreshCoastMap());
 }
 

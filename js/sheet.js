@@ -62,6 +62,7 @@ export function openSheet(html, { state = 'peek', title = '', onClose = null, on
   if (current && onCloseCb) { const cb = onCloseCb; onCloseCb = null; cb(); }   // replacing another sheet
   onCloseCb = onClose; onStateCb = onState; onBackCb = onBack;
   el.querySelector('.sheet-title').textContent = title;
+  clearTimeout(closeSheet._t); el.classList.remove('sheet-leave');
   body.innerHTML = html;
   // always start a new card at its top (an instant jump, even if the old card was scrolled a long way down)
   body.style.scrollBehavior = 'auto'; body.scrollTop = 0;
@@ -86,7 +87,10 @@ export function setState(s) {
 
 export function closeSheet(fromHistory = false) {
   if (!el || el.hidden) return;
-  el.hidden = true; el.dataset.state = 'closed'; current = null;
+  current = null;
+  // slide away instead of vanishing; a new card opened meanwhile cancels this
+  clearTimeout(closeSheet._t); el.classList.add('sheet-leave');
+  closeSheet._t = setTimeout(() => { el.classList.remove('sheet-leave'); if (current) return; el.hidden = true; el.dataset.state = 'closed'; }, 200);
   if (pushed && !fromHistory) { pushed = false; history.back(); }
   const cb = onCloseCb; onCloseCb = null; onStateCb = null; onBackCb = null;
   cb?.();
