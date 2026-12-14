@@ -7,7 +7,7 @@ const mem = new Map();
 export async function speciesPhoto(title) {
   if (!title) return null;
   if (mem.has(title)) return mem.get(title);
-  const cached = store.get('wiki.' + title);
+  const cached = store.get('wiki2.' + title);   // v2: also keeps a sharp 640 px copy for the library tiles
   if (cached && Date.now() - cached.at < 30 * 86400e3) { mem.set(title, cached.v); return cached.v; }
   const p = fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`)
     .then(r => (r.ok ? r.json() : null))
@@ -15,12 +15,17 @@ export async function speciesPhoto(title) {
       if (!j?.thumbnail?.source) return null;
       const orig = j.originalimage?.source || j.thumbnail.source;
       const file = decodeURIComponent(orig.split('/').pop()).replace(/^\d+px-/, '');
+      // tiles are up to ~250 px on screen (x2-3 on phones): the summary's 320 px thumbnail looks soft, so ask for 640 px
+      // (or the original when it is smaller than that — Wikimedia won't scale a picture up)
+      const ow = j.originalimage?.width || 0;
+      const sharp = ow && ow <= 960 ? orig : /\/\d+px-[^/]+$/.test(j.thumbnail.source) ? j.thumbnail.source.replace(/\/\d+px-([^/]+)$/, '/640px-$1') : orig;
       const v = {
         src: j.thumbnail.source,
+        sharp,
         page: j.content_urls?.desktop?.page,
         credit: `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file)}`
       };
-      store.set('wiki.' + title, { at: Date.now(), v });
+      store.set('wiki2.' + title, { at: Date.now(), v });
       return v;
     })
     .catch(() => null);

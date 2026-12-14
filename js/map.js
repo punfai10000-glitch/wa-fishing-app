@@ -12,6 +12,8 @@ import { AMENITY_TYPES, loadAmenities } from './amenities.js';
 import { initCoastMap, refreshCoastMap, selectedTime, setSelectedTime, waveColor, sstColor, measuredTide, onTimeChange, bestStretches } from './coastmap.js';
 import { tideCheckText, clarityImage, CLARITY_BANDS, clarityBand } from './ocean.js';
 import { verdict, verdictHTML, hourStrip } from './verdict.js';
+import { icon } from './icons.js';
+import { verdictBlock, factsRow, cardMeta, cardActions, actBtn, cardSection } from './card.js';
 import { plainify } from './plain.js';
 import { setDraft } from './diary.js';
 import { currentColor } from './flow.js';
@@ -25,7 +27,7 @@ import { openSheet, closeSheet, setState as setSheetState, sheetState } from './
 import { renderLocation } from './views/location.js';
 import { likelyTargets, targetsData, LEVEL_LABEL } from './targets.js';
 import { legalStatus, legalHTML } from './zones.js';
-import { openWindy, placeReport } from './coastmap.js';
+import { openWindy, placeReport, tideTurns } from './coastmap.js';
 import { makeDepthLayer, loadDepthIndex, depthAt, depthText, depthRows, DEPTH_BANDS, tideDay } from './depth.js';
 import { offshorePoint } from './shore.js';
 
@@ -416,6 +418,9 @@ function buildControls() {
   });
   document.getElementById('layers-btn').addEventListener('click', openLayersSheet);
   document.getElementById('top-chip')?.addEventListener('click', openTopSheet);
+  // time: one button in the bottom row; the slider, play and day buttons open above it on phones
+  const tbtn = document.getElementById('time-btn'), wrapEl = document.getElementById('map-wrap');
+  tbtn?.addEventListener('click', () => { const on = !wrapEl.classList.contains('time-open'); wrapEl.classList.toggle('time-open', on); tbtn.setAttribute('aria-expanded', String(on)); });
   // time buttons inside cards (‹ 1 h · Now · 1 h › · Best time): move the same time bar the map uses
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-tstep], [data-tjump]'); if (!b || b.disabled) return;
@@ -735,47 +740,41 @@ export function openSpotSheet(loc, { back = null } = {}) {
     const tg = ls.state === 'blocked' || ev.applicable === false ? [] : likelyTargets(loc, hr?.hour, state.activity, { max: 3, zones: state.data.zones }).filter(x => x.level === 'good' || x.level === 'possible');
     const v = verdict(ev, hr, ls, state.activity, t, warningsAt(state.bomWarn, lat, lng, t));
     const warnBox = warningHTML(state.bomWarn, lat, lng, t);
-    const top = `
-      <div class="small muted">${esc(REGIONS[loc.region]?.name ?? loc.region ?? '')} · ${esc(TYPE_LABELS[loc.type] ?? loc.type)} · ${state.activity === 'spear' ? 'spearfishing' : 'shore fishing'} · <strong>${timeLabel() === 'Now' ? 'now' : esc(timeLabel())}</strong></div>
-      ${coordsLine(lat, lng)}
-      ${warnBox}
-      ${verdictHTML(v)}
-      ${ev.applicable === false ? '' : `<div class="ticks">${tick(ls.state === 'blocked' ? 'no' : ls.state === 'caution' ? 'care' : 'yes', 'Allowed?', ls.state === 'blocked' ? 'No' : ls.state === 'caution' ? 'Yes, extra rules' : 'Yes')}
-        ${tick(!hr ? 'unknown' : hr.blockKind === 'safety' ? 'no' : hr.blockKind === 'dark' ? 'no' : hr.cautions?.length ? 'care' : 'yes', 'Safe?', !hr ? '?' : hr.blockKind === 'safety' ? 'No' : hr.blockKind === 'dark' ? 'Dark' : hr.cautions?.length ? 'Take care' : 'Within limits')}
-        ${tick(!hr || hr.blocked || hr.score == null ? 'unknown' : band(hr.score) === 'good' ? 'yes' : band(hr.score) === 'fair' ? 'care' : 'no', 'Conditions', !hr || hr.blocked || hr.score == null ? '—' : `${BAND_LABEL[band(hr.score)]} ${hr.score}`)}</div>`}
-      ${ev.applicable === false ? '' : hourStrip(ev, t)}
-      ${ev.applicable === false || ls.state === 'blocked' ? '' : `<div class="small">⏱ ${bestTimeText(ev, t)}</div>`}
-      ${tg.length ? `<div class="small">🎯 Fish likely around now: ${esc(tg.map(x => x.name).join(', '))}</div>` : ''}`;
-    const half = plainify(`${poolBox(loc, ev)}${ev.applicable === false ? '' : fourChecks(loc, ev, hr, state.data.zones, state.activity)}
-      ${ls.zones?.length || ls.state !== 'ok' ? legalHTML(ls) : ''}`);
-    return { top: plainify(top), half, hr };
+    const top = `${warnBox}
+      ${cardMeta([REGIONS[loc.region]?.name ?? loc.region ?? '', TYPE_LABELS[loc.type] ?? loc.type, state.activity === 'spear' ? 'Spearfishing' : 'Fishing'], t, ev.applicable === false ? null : ev.best)}
+      ${verdictBlock(v, hr && !hr.blocked ? hr.score : null)}
+      ${ev.applicable === false ? '' : factsRow(hr?.hour, loc, tideTurns(ev, t), t)}`;
+    const when = ev.applicable === false ? '<p class="small muted">Not rated for this activity.</p>' : `${hourStrip(ev, t)}
+      ${ls.state === 'blocked' ? '' : `<p class="small">${bestTimeText(ev, t)}</p>`}`;
+    const fish = tg.length ? `<ul class="cd-list">${tg.map(x => `<li>${icon('fish')}<b>${esc(x.name)}</b><span class="muted small">${esc(x.level === 'good' ? 'good chance' : 'possible')}</span></li>`).join('')}</ul><p class="small muted">From the seasonal guide for this area, habitat and time of day.</p>`
+      : '<p class="small muted">No species stand out for this spot at this time.</p>';
+    const half = plainify(`${poolBox(loc, ev)}${ev.applicable === false ? '' : fourChecks(loc, ev, hr, state.data.zones, state.activity)}`);
+    return { top: plainify(top), when, fish, half, rules: legalHTML(ls), hr };
   };
   const p0 = parts();
   const html = `${back ? `<button class="btn ghost back-btn" data-act="back">${esc(back.label)}</button>` : ''}
     <div class="spot-sum"><div data-top>${p0.top}</div>
-      <div class="row sheet-actions">
-        <button class="btn" data-act="more">Why? More details</button>
-        <button class="btn primary" data-act="route">Directions</button>
-        <button class="btn ghost" data-act="fav" aria-pressed="${fav}">${fav ? '★ Saved' : '☆ Save'}</button>
-        <a class="btn ghost" href="#/diary" data-act="log">📓 Log a trip</a>
-        <a class="btn ghost" href="#/measure">📏 Measure</a>
-      </div>
+      ${cardActions([actBtn('route', 'Directions', 'data-act="route"', true), actBtn('bookmark', fav ? 'Saved' : 'Save', `data-act="fav" aria-pressed="${fav}"`),
+        `<a class="cd-btn" href="#/diary" data-act="log">${icon('notebook')}<span>Log</span></a>`, `<a class="cd-btn" href="#/measure">${icon('ruler')}<span>Measure</span></a>`])}
     </div>
-    <div class="spot-half"><h3 class="sheet-h3">The details</h3><div data-half>${p0.half}</div>
-      <div class="small" id="spot-depth" style="margin-top:6px">Depth: checking…</div></div>
-    <div class="spot-full" data-full></div>`;
+    ${cardSection('clock', 'When to go', `<div data-when>${p0.when}</div>`)}
+    ${cardSection('fish', 'Fish likely here', `<div data-fish>${p0.fish}</div>`)}
+    ${cardSection('check', 'Why this answer', `<div data-half>${p0.half}</div>`)}
+    ${cardSection('depth', 'Depth &amp; tide', '<div id="spot-depth"><p class="dl-foot">Checking the depth…</p></div>')}
+    ${cardSection('scale', 'Rules', `<div data-rules>${p0.rules}</div>`)}
+    ${cardSection('list', 'Full forecast &amp; spot details', '<div data-full><p class="dl-foot">Loading…</p></div>', { id: 'sec-full' })}
+    ${cardSection('pin', 'Where this is', coordsLine(lat, lng))}`;
   const body = openSheet(html, {
     title: loc.name, state: 'peek', onBack: back?.fn || null,
-    onClose: () => { state.selectedId = null; sheetRefresher = null; markSelected(); back?.onClose?.(); },
-    onState: (st, b) => {
-      const box = b.querySelector('[data-full]');
-      if (st === 'full' && box && !box.dataset.done) { box.dataset.done = '1'; renderLocation(box, loc.id); }
-    }
+    onClose: () => { state.selectedId = null; sheetRefresher = null; markSelected(); back?.onClose?.(); }
+  });
+  body.querySelector('#sec-full')?.addEventListener('toggle', e => {
+    const box = body.querySelector('[data-full]');
+    if (e.target.open && box && !box.dataset.done) { box.dataset.done = '1'; box.innerHTML = ''; renderLocation(box, loc.id); }
   });
   sheetRefresher = () => {
     const p = parts();
-    const a = body.querySelector('[data-top]'), b = body.querySelector('[data-half]');
-    if (a) a.innerHTML = p.top; if (b) b.innerHTML = p.half;
+    for (const [k, v] of [['top', p.top], ['when', p.when], ['fish', p.fish], ['half', p.half], ['rules', p.rules]]) { const el = body.querySelector(`[data-${k}]`); if (el) el.innerHTML = v; }
   };
   body.onclick = e => {
     const c = e.target.closest('[data-t]');
@@ -783,13 +782,8 @@ export function openSpotSheet(loc, { back = null } = {}) {
     if (e.target.closest('[data-act="log"]')) { setDraft({ loc: loc.id, act: state.activity, t: selectedTime() }); return; }
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.act === 'back' && back) { back.fn(); return; }
-    if (b.dataset.act === 'more') {
-      setSheetState('full');
-      // on a wide screen the panel is already tall, so the details load below: scroll to them
-      setTimeout(() => body.querySelector('.spot-half')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
-    }
     if (b.dataset.act === 'route') { import('./directions.js').then(m => m.openDirections(loc)); return; }
-    if (b.dataset.act === 'fav') { const on = store.toggleFavourite(loc.id); b.textContent = on ? '★ Saved' : '☆ Save'; b.setAttribute('aria-pressed', String(on)); }
+    if (b.dataset.act === 'fav') { const on = store.toggleFavourite(loc.id); b.querySelector('span').textContent = on ? 'Saved' : 'Save'; b.setAttribute('aria-pressed', String(on)); }
   };
   // depth ~60 m out from the spot (the pin itself sits on the shoreline)
   const off = loc.estuary ? { lat, lng } : (offshorePoint(lat, lng, 0.06) || { lat, lng });

@@ -9,7 +9,8 @@ export function renderMore(view) {
   const opt = (v, cur, label) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${label}</option>`;
   view.innerHTML = `
   <div>
-    <h1>My Fishing</h1>
+    <h1>Me</h1>
+    <a class="card" href="#/key" style="display:block;text-decoration:none"><h2>📖 How to use the app &amp; map key</h2><p class="small muted">What the numbers, colours and pins on the map mean, and how to get around.</p></a>
     <a class="card" href="#/diary" style="display:block;text-decoration:none"><h2>📓 Fishing diary</h2><p class="small muted">Log trips and catches (with photos) and how it really was — saved only on this phone.</p></a>
     <a class="card" href="#/measure" style="display:block;text-decoration:none"><h2>📏 Measure a catch</h2><p class="small muted">Take a photo with a bank card next to the fish — the app works out its length and checks the legal size.</p></a>
 

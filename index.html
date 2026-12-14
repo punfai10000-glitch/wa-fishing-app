@@ -41,13 +41,7 @@
             <ul id="search-results" role="listbox" hidden></ul>
           </div>
           <div class="search-backdrop" aria-hidden="true"></div>
-          <button id="layers-btn" class="layers-btn" aria-haspopup="dialog" aria-expanded="false" aria-label="Layers: choose what the map shows"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5Zm-8 9 8 4 8-4M4 16l8 4 8-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Layers</button>
           <button id="help-btn" class="chip help-chip" aria-label="How to use the app" title="How to use" hidden>?</button>
-        </div>
-        <div class="act-switch" role="group" aria-label="What are you doing?" data-activity-toggle data-active="shore">
-          <span class="act-ind" aria-hidden="true"></span>
-          <button data-activity="shore" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3v9.5a4.5 4.5 0 0 1-9 0V10l-2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15" cy="3" r="1.4" fill="currentColor"/></svg>Fishing</button>
-          <button data-activity="spear" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5C3 7.6 4.6 6 6.5 6h11C19.4 6 21 7.6 21 9.5v1c0 2.5-2 4.5-4.5 4.5-1.5 0-2.5-.8-3.2-2h-2.6c-.7 1.2-1.7 2-3.2 2C5 15 3 13 3 10.5v-1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M21 9h1.5v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Spearfishing</button>
         </div>
         <div id="notes-slot" hidden></div>
       </div>
@@ -58,6 +52,15 @@
         <span class="ctl-gap" aria-hidden="true"></span>
         <button id="locate-btn" class="ctl" aria-label="Go to my location" title="My location"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
         <button id="home-btn" class="ctl" aria-label="Show the whole coast (Geraldton to Esperance)" title="Whole coast"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="mx-bottom" role="group" aria-label="Map controls">
+          <div class="act-switch" role="group" aria-label="What are you doing?" data-activity-toggle data-active="shore">
+          <span class="act-ind" aria-hidden="true"></span>
+          <button data-activity="shore" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3v9.5a4.5 4.5 0 0 1-9 0V10l-2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15" cy="3" r="1.4" fill="currentColor"/></svg>Fishing</button>
+          <button data-activity="spear" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5C3 7.6 4.6 6 6.5 6h11C19.4 6 21 7.6 21 9.5v1c0 2.5-2 4.5-4.5 4.5-1.5 0-2.5-.8-3.2-2h-2.6c-.7 1.2-1.7 2-3.2 2C5 15 3 13 3 10.5v-1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M21 9h1.5v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="long">Spearfishing</span><span class="short">Spear</span></button>
+        </div>
+          <button id="time-btn" class="time-btn" aria-expanded="false" aria-controls="timebar" aria-label="Change the time shown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="time-btn-label">Now</span></button>
+          <button id="layers-btn" class="layers-btn" aria-haspopup="dialog" aria-expanded="false" aria-label="Layers: choose what the map shows"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5Zm-8 9 8 4 8-4M4 16l8 4 8-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Layers</button>
       </div>
       <div class="timebar-wrap"><div id="timebar" class="timebar"></div><div id="coast-status" class="small muted coast-status"></div></div>
       <details id="legend-box" class="legend-box"><summary>Key</summary><div id="legend" class="legend" aria-label="Legend"></div></details>
@@ -91,11 +94,10 @@
   </main>
 
   <nav id="tabbar" aria-label="Main">
-    <a href="#/map" data-tab="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Map</span></a>
-    <a href="#/spots" data-tab="spots"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18 9 12l4 3 7-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 21h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Forecast</span></a>
-    <a href="#/fish" data-tab="fish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c3-5 9-6 13-3l5-3v12l-5-3c-4 3-10 2-13-3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="8" cy="11" r="1.2" fill="currentColor"/></svg><span>Species</span></a>
-    <a href="#/key" data-tab="key"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4V5Zm16 0h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6V5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Learn</span></a>
-    <a href="#/more" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>My Fishing</span></a>
+    <a href="#/map" data-tab="map"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.1 4.9 9.9 3.1a2 2 0 0 0-1.8 0L3.6 5.3A1 1 0 0 0 3 6.2v13.2a1 1 0 0 0 1.4.9l3.7-1.8a2 2 0 0 1 1.8 0l4.2 2.1a2 2 0 0 0 1.8 0l4.5-2.2a1 1 0 0 0 .6-.9V4.6a1 1 0 0 0-1.4-.9l-3.7 1.8a2 2 0 0 1-1.8 0Z"/><path d="M15 5.8v15"/><path d="M9 3.2v15"/></svg><span>Map</span></a>
+    <a href="#/spots" data-tab="spots"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18"/><path d="M3 6h18"/><path d="M3 18h12"/></svg><span>Best spots</span></a>
+    <a href="#/fish" data-tab="fish"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/><path d="M18 12v.5"/><path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33"/></svg><span>Fish</span></a>
+    <a href="#/more" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Me</span></a>
   </nav>
 
   <dialog id="ack" aria-labelledby="ack-title">

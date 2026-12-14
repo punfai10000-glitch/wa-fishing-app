@@ -63,7 +63,9 @@ export function openSheet(html, { state = 'peek', title = '', onClose = null, on
   onCloseCb = onClose; onStateCb = onState; onBackCb = onBack;
   el.querySelector('.sheet-title').textContent = title;
   body.innerHTML = html;
-  body.scrollTop = 0;
+  // always start a new card at its top (an instant jump, even if the old card was scrolled a long way down)
+  body.style.scrollBehavior = 'auto'; body.scrollTop = 0;
+  requestAnimationFrame(() => { body.scrollTop = 0; body.style.scrollBehavior = ''; });
   const wasOpen = !el.hidden;
   el.hidden = false;
   if (!wasOpen) { el.classList.add('sheet-enter'); clearTimeout(openSheet._t); openSheet._t = setTimeout(() => el.classList.remove('sheet-enter'), 700); }

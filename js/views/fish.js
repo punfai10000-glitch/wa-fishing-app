@@ -99,6 +99,30 @@ function aboutBox(s) {
     ${a.sources?.length ? `<p class="muted">From: ${a.sources.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>`).join(' · ')}</p>` : ''}</div>`;
 }
 
+// Collection grid (Chloe's reference: a fishing game's fish collection): photo tile, name, one coloured tag.
+// Species you've logged in the diary get a ✓; with "My catches" on, the rest are greyed out like locked cards.
+function tagOf(s) {
+  if (s.status === 'danger') return ['danger', 'Don\'t touch'];
+  if (s.status === 'protected') return ['protected', 'Protected'];
+  if (s.pest || s.category === 'pest') return ['pest', 'Pest'];
+  if (['toxic'].includes(s.eating?.verdict)) return ['danger', 'Poisonous'];
+  if (['great', 'good'].includes(s.eating?.verdict)) return ['eat', s.eating.verdict === 'great' ? 'Great eating' : 'Good eating'];
+  return s.limits_verified === false ? ['check', 'Check limit'] : ['keep', 'Can keep'];
+}
+function tile(s, caught, mine) {
+  const [k, t] = tagOf(s);
+  return `<a class="fx-tile fx-${k}${mine && !caught ? ' fx-locked' : ''}" href="#/fish/${encodeURIComponent(s.id)}" data-wiki="${esc(s.wiki || '')}" data-sci="${esc(s.scientific || '')}" data-name="${esc(s.name)}">
+    <span class="fx-photo" data-thumb aria-hidden="true"></span>${caught ? '<span class="fx-caught" title="In your diary">✓</span>' : ''}
+    <span class="fx-name">${esc(s.name)}</span><span class="fx-tag">${esc(t)}</span></a>`;
+}
+let caughtIds = null;
+async function loadCaught() {
+  try { const { listTrips } = await import('../diary.js'); caughtIds = new Set((await listTrips()).filter(t => t.species && t.count !== 0).map(t => t.species)); }
+  catch { caughtIds = new Set(); }
+  return caughtIds;
+}
+let mineOnly = false;
+
 export function card(s, open) {
   return `<details class="fish" id="sp-${esc(s.id)}" ${open ? 'open' : ''} data-wiki="${esc(s.wiki || '')}" data-sci="${esc(s.scientific || '')}" data-name="${esc(s.name)}">
     <summary>
@@ -132,7 +156,14 @@ export async function hydrateThumb(el) {
   el.dataset.thumbDone = '1';
   const thumb = el.querySelector('[data-thumb]');
   const ph = await speciesPhoto(el.dataset.wiki);
-  if (ph) { thumb.style.backgroundImage = `url("${ph.src}")`; return; }
+  if (ph) {
+    // library tiles are big: use the sharp copy, and fall back to the small one if it fails to load
+    const want = el.classList.contains('fx-tile') && ph.sharp ? ph.sharp : ph.src;
+    if (want === ph.src) { thumb.style.backgroundImage = `url("${ph.src}")`; return; }
+    const im = new Image(); im.onload = () => { thumb.style.backgroundImage = `url("${want}")`; }; im.onerror = () => { thumb.style.backgroundImage = `url("${ph.src}")`; }; im.src = want;
+    thumb.style.backgroundImage = `url("${ph.src}")`;   // show the small one straight away, swap in the sharp one when it arrives
+    return;
+  }
   const g = await speciesGallery(el.dataset.sci, 6, el.dataset.name);
   if (g[0]) thumb.style.backgroundImage = `url("${g[0].src}")`;
 }
@@ -188,6 +219,19 @@ export function renderFish(view, sub) {
 
   const focus = sub && sub !== '' ? decodeURIComponent(sub) : null;
   const all = [...state.data.species.species].sort((a, b) => a.name.localeCompare(b.name));
+  if (caughtIds === null) { loadCaught().then(() => { if ((location.hash || '').startsWith('#/fish') && !/#\/fish\/(id|guides|rules)/.test(location.hash)) renderFish(view, sub); }); }
+  const one = focus && all.find(x => x.id === focus);
+  if (one) {   // one species: its full card on its own page, with a clear way back
+    view.innerHTML = `${subnav('')}<a class="fx-back" href="#/fish">← All fish</a><div id="fish-list">${card(one, true)}</div>`;
+    const el = view.querySelector('details.fish'); hydrateThumb(el); hydrateGallery(el);
+    el.addEventListener('toggle', () => { if (!el.open) location.hash = '#/fish'; });
+    view.querySelector('#fish-list').addEventListener('click', e => {
+      const b = e.target.closest('[data-wtc]'); if (b) { openWhereToCatch(b.dataset.wtc); return; }
+      const pn = e.target.closest('[data-pin]'); if (pn) { const on = togglePin({ kind: 'species', id: pn.dataset.pin }); pn.setAttribute('aria-pressed', on); pn.textContent = on ? '📌 In your map tabs — tap to remove' : '📌 Add to my map tabs'; }
+    });
+    view.scrollTop = 0;
+    return;
+  }
   const local = all.filter(s => s.region !== 'north');
   const list = all.filter(s =>
     (query || filter === 'north' || filter === 'urchin' ? true : s.region !== 'north') &&
@@ -196,6 +240,8 @@ export function renderFish(view, sub) {
     (filter !== 'eat' || (s.status === 'limits' && ['great', 'good'].includes(s.eating?.verdict))) && (filter !== 'noeat' || ['toxic', 'danger', 'caution', 'venomous'].includes(s.eating?.verdict)) &&
     (filter !== 'urchin' || urchinEat === 'all' || (s.eating?.verdict || 'unknown') === urchinEat) &&
     (!query || [s.name, s.scientific, s.group || '', ...(s.aka || [])].join(' ').toLowerCase().includes(query.toLowerCase())));
+  const caught = caughtIds || new Set();
+  const nCaught = local.filter(x => caught.has(x.id)).length;
 
   if (focus && !list.some(s => s.id === focus)) { const f = all.find(s => s.id === focus); if (f) list.unshift(f); }   // a link to one species always shows it, whatever the filter
   view.innerHTML = `${subnav('')}
@@ -224,17 +270,15 @@ export function renderFish(view, sub) {
     </div>
     ${filter === 'urchin' ? urchinBar(all) : ''}
     ${filter === 'urchin' ? `<button class="btn ghost" id="pin-group" data-group="Sea urchins" style="margin:6px 0">${isPinned({ kind: 'group', group: 'Sea urchins' }) ? '📌 "Sea urchins" is a map tab — tap to remove' : '📌 Add "Sea urchins" as a map tab'}</button>` : ''}
-    <div id="fish-list">${list.map(s => card(s, s.id === focus)).join('') || '<p class="muted">No fish match.</p>'}</div>
+    <div class="fx-bar"><span class="fx-count"><b>${nCaught}</b> / ${local.length} caught</span>
+      <label class="fx-mine"><input type="checkbox" id="fx-mine" ${mineOnly ? 'checked' : ''}> My catches</label></div>
+    <div id="fish-list" class="fx-grid">${list.map(x => tile(x, caught.has(x.id), mineOnly)).join('') || '<p class="muted">No fish match.</p>'}</div>
     <p class="muted small">Not sure what you caught? Try the <a href="#/fish/id">ID helper</a>. If you can't identify it, release it.</p>`;
 
   // load thumbnails only as cards scroll into view (100+ species)
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); hydrateThumb(e.target); } }), { rootMargin: '200px' }) : null;
-  view.querySelectorAll('details.fish').forEach(el => {
-    if (io) io.observe(el); else hydrateThumb(el);
-    if (el.open) hydrateGallery(el);
-    el.addEventListener('toggle', () => { if (el.open) hydrateGallery(el); });
-  });
-  if (focus) view.querySelector(`#sp-${CSS.escape(focus)}`)?.scrollIntoView();
+  view.querySelectorAll('.fx-tile').forEach(el => { if (io) io.observe(el); else hydrateThumb(el); });
+  view.querySelector('#fx-mine')?.addEventListener('change', e => { mineOnly = e.target.checked; renderFish(view); });
   const fq = view.querySelector('#fq');
   fq.addEventListener('input', () => { query = fq.value; const pos = fq.selectionStart; renderFish(view); const n = view.querySelector('#fq'); n.focus(); n.setSelectionRange(pos, pos); });
   view.querySelector('#ff').addEventListener('change', e => { filter = e.target.value; renderFish(view); });

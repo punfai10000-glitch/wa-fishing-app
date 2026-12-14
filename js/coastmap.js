@@ -6,6 +6,8 @@ import { depthAt, depthSpread, depthText, depthShort, depthRows, dlRow, tideDay 
 import { state, evalFor } from './app.js';
 import { viewOn as layerOn, refreshMap, openSpotSheet, setSheetRefresher } from './map.js';
 import { verdict, verdictHTML, hourStrip } from './verdict.js';
+import { icon } from './icons.js';
+import { verdictBlock, factsRow, cardMeta, cardActions, actBtn, cardSection } from './card.js';
 import { tideCheck, tideCheckText } from './ocean.js';
 import { plainify } from './plain.js';
 import { nearestCoastPoint } from './coast.js';
@@ -605,7 +607,7 @@ async function onMapClick(latlng, title = 'Exact point') {
   });
   fillDepth();
   // follow the time slider / play button
-  setSheetRefresher(() => { if (!open) return; const y = body.scrollTop; body.innerHTML = plainify(tapHTML(loc, where, sh, exact)); fillNearby(body, [lng, lat]); fillDepth(); body.scrollTop = y; });
+  setSheetRefresher(() => { if (!open) return; const y = body.scrollTop, op = [...body.querySelectorAll('details')].map(d => d.open); body.innerHTML = plainify(tapHTML(loc, where, sh, exact)); body.querySelectorAll('details').forEach((d, i) => { if (op[i]) d.open = true; }); fillNearby(body, [lng, lat]); fillDepth(); body.scrollTop = y; });
 
   // exact forecast for this point (one small request), then redraw the card
   const cond = await loadPointConditions(loc);
@@ -665,7 +667,7 @@ async function lakeReport(lat, lng, lake, title) {
     + '<div class="small" id="pop-nearby" style="margin-top:6px">Nearby: loading…</div>';
   const body = openSheet(html() + (hours ? '' : '<p class="small muted">Loading the forecast for this point…</p>'),
     { title: title === 'Exact point' ? `💧 ${name}` : title, state: 'half', onClose: () => { open = false; setSheetRefresher(null); if (tapMarker && tapMarker === myPin) { tapMarker.remove(); tapMarker = null; } } });
-  const redraw = () => { if (!open) return; const y = body.scrollTop; body.innerHTML = html(); fillNearby(body, [lng, lat]); body.scrollTop = y; };
+  const redraw = () => { if (!open) return; const y = body.scrollTop, op = [...body.querySelectorAll('details')].map(d => d.open); body.innerHTML = html(); body.querySelectorAll('details').forEach((d, i) => { if (op[i]) d.open = true; }); fillNearby(body, [lng, lat]); body.scrollTop = y; };
   fillNearby(body, [lng, lat]);
   wireSpotLinks(body);
   setSheetRefresher(redraw);
@@ -682,14 +684,13 @@ function landReport(lat, lng, name, sh0) {
   const sh = sh0 || nearestShore(lat, lng, 300);
   const coast = nearestCoastPoint(lat, lng, 300);
   const list = spotsNear(lat, lng);
-  const body = openSheet(`${coordsLine(lat, lng)}
-    <div class="verdict v-na"><strong>🏜 On dry land — no fishing score here</strong><br><span class="small">${sh ? `The sea is about <strong>${fmtDist(sh.km)}</strong> away${coast?.p?.near ? ` (nearest coast near ${esc(coast.p.near)})` : ''}.` : 'This is a long way from the coast.'} Scores are only given on the shore, in the sea and in estuaries. Tap a lake or dam itself for its weather and freshwater rules.</span></div>
+  const body = openSheet(`
+    <div class="cd-verdict cv-na"><span class="cd-mark">${icon('pin')}</span><div class="cd-vt"><span class="cd-word">On dry land</span>
+      <span class="cd-why">${sh ? `The sea is about ${fmtDist(sh.km)} away${coast?.p?.near ? `, near ${esc(coast.p.near)}` : ''}. Scores are only given on the shore and in the water.` : 'A long way from the coast.'}</span></div></div>
+    ${cardActions([actBtn('route', 'Directions', `data-route-ll="${lat.toFixed(6)},${lng.toFixed(6)}" data-route-name="${esc(name)}"`, true), sh ? actBtn('waves', 'Nearest beach', 'data-act="coast"') : ''])}
     <div id="pop-sv"></div>
-    <h3 class="sheet-h3">Fishing spots near here</h3>
-    ${spotsListHTML(list)}
-    ${sh ? `<button class="btn" data-act="coast" style="margin:6px 0">Show the report for the nearest beach</button>` : ''}
-    <div class="small" id="pop-nearby" style="margin-top:6px">Nearby: loading…</div>
-    <p class="small muted">Tap any spot for its full card, or tap the water anywhere for an exact report.</p>`,
+    ${cardSection('fish', 'Fishing spots near here', spotsListHTML(list), { open: true })}
+    ${cardSection('pin', 'Where this is &amp; nearby', `${coordsLine(lat, lng)}<div class="small" id="pop-nearby">Loading…</div>`)}`,
     { title: `📍 ${name}`, state: 'half', onClose: () => { placeMarker?.remove(); placeMarker = null; } });
   if (tapMarker) { tapMarker.remove(); tapMarker = null; }
   wireSpotLinks(body, e => {
@@ -720,50 +721,43 @@ function tapHTML(loc, where, sh, exact) {
   const hr = state.activity === 'spear' ? rp : rs;
   // the verdict already says it when a BOM warning drives it: don't show the same warning twice
   const bomInVerdict = [...(hr?.cautions || []), ...(hr?.blocks || [])].some(b => /^BOM/.test(b.reason));
-  return `
-    ${where ? `<div class="small">${esc(where)}</div>` : ''}
-    ${coordsLine(lat, lng)}
-    ${bomInVerdict ? '' : warningHTML(state.bomWarn, lat, lng, t)}
-    ${verdictHTML(verdict(ev, state.activity === 'spear' ? rp : rs, legal, state.activity, t, warningsAt(state.bomWarn, lat, lng, t)))}
-    ${glanceHTML(loc, h, vis, legal, ev, t, rs, rp, pillFor)}
-    ${hourStrip(ev, t)}
-    <p class="glance-links"><button class="linkish" data-route-ll="${lat.toFixed(6)},${lng.toFixed(6)}" data-route-name="${esc(loc.name || where || 'this spot')}">Directions</button> · <a href="#/live/${encodeURIComponent(loc.id)}">Live summary →</a> · <a href="#/diary" data-log-here="1">📓 Log what you see here</a>${bomInVerdict ? ` · <a href="${esc(state.bomWarn?.link || 'https://www.bom.gov.au/wa/warnings/')}" target="_blank" rel="noopener">BOM warning ↗</a>` : ''}</p>
-    <details class="more-detail">
-      <summary>More detail — depth, tide, weather, rules, nearby</summary>
-      ${[rs, rp].flatMap(r => r?.blocks ?? []).filter(b => b.kind !== 'legal').map(b => `<p class="dl-warn">⚠ ${esc(b.reason)}</p>`).filter((v, i, a) => a.indexOf(v) === i).join('')}
-      ${(loc.safety_notes || []).filter(n => !/^Spearfishing is banned/.test(n)).map(n => `<p class="dl-warn">⚠ ${esc(n)}</p>`).join('')}
-      <h4 class="dl-h">This point</h4>
-      <dl class="dl">
-        ${dlRow('Time', t === Math.floor(Date.now() / HOUR) * HOUR ? 'Now' : esc(fmtDateTime(t)))}
-        ${loc.estuary ? '' : dlRow('Water faces', esc(degToCompass(loc.facing) || '—'), 'The direction you look out to sea from here.')}
-        ${dlRow('Position', `${lat.toFixed(5)}, ${lng.toFixed(5)}`)}
-      </dl>
-      <h4 class="dl-h">Depth &amp; tide</h4>
-      <div id="pop-depth"><p class="dl-foot">Checking the depth…</p></div>
-      <h4 class="dl-h">Weather &amp; sea</h4>
-      ${h ? `<dl class="dl">
+  const v = verdict(ev, hr, legal, state.activity, t, warningsAt(state.bomWarn, lat, lng, t));
+  const sec = [...[rs, rp].flatMap(r => r?.blocks ?? []).filter(b => b.kind !== 'legal').map(b => `<p class="dl-warn">⚠ ${esc(b.reason)}</p>`),
+    ...(loc.safety_notes || []).filter(n => !/^Spearfishing is banned/.test(n)).map(n => `<p class="dl-warn">⚠ ${esc(n)}</p>`)].filter((x, i, arr) => arr.indexOf(x) === i).join('');
+  const numbers = h ? `<h4 class="dl-h">The numbers</h4><dl class="dl">
         ${dlRow('Wind', `${esc(degToCompass(h.wind_direction) ?? '')} ${fmtWind(h.wind_speed)}${h.wind_gust != null ? `, gusts ${fmtWind(h.wind_gust)}` : ''}`)}
         ${dlRow('Waves', loc.estuary ? 'Sheltered — no ocean swell' : `${fmtHeight(h.wave_height)}${h.wave_period != null ? ` every ${Math.round(h.wave_period)} s` : ''}`, loc.estuary ? '' : 'Forecast about 1 km out to sea in front of this point.')}
-        ${dlRow('Tide', h.tide_rate == null ? 'Unknown' : h.tide_rate > 0.005 ? 'Rising' : h.tide_rate < -0.005 ? 'Falling' : 'Slack (turning)', 'Forecast.')}
         ${h.sst != null ? dlRow('Sea temperature', fmtTemp(h.sst)) : ''}
         ${!loc.estuary && h.current_speed != null ? (w => dlRow('Current', `<span class="cur-${w.key}">${w.label}</span>, ${h.current_speed.toFixed(1)} km/h${h.current_direction != null ? ` towards ${degToCompass(h.current_direction)}` : ''}`, `${esc(w.note.charAt(0).toUpperCase() + w.note.slice(1))}.<br>Forecast on an 8 km grid — the drift further out to sea, not rips at the beach.`))(currentWords(h.current_speed)) : ''}
         ${dlRow('Underwater visibility', vis ? esc(vis.label) : 'Unknown', vis?.sat ? 'From satellite.' : 'Estimate from swell, wind and rain — not measured.')}
         ${dlRow('Moon', `${moonName(moon.phase)}, ${Math.round(moon.fraction * 100)}% lit`)}
         ${buoy && !loc.estuary ? dlRow('Measured waves', `${fmtHeight(buoy.b.hs)}${buoy.b.tp != null ? ` every ${Math.round(buoy.b.tp)} s` : ''}`, `${esc(buoy.b.site)} wave buoy, ${buoy.d.toFixed(0)} km away — reading ${fmtAge(Date.parse(buoy.b.time))}.`) : ''}
+        ${loc.estuary ? '' : dlRow('Water faces', esc(degToCompass(loc.facing) || '—'), 'The direction you look out to sea from here.')}
       </dl>
-      <p class="dl-foot">${exact ? (loc.estuary ? 'Wind forecast for this exact point; tide from the nearest ocean point.' : 'Forecast for this exact point.') : 'Loading the forecast for this exact point — showing the nearest coast area for now.'}</p>` : '<p class="dl-foot">Forecast loading…</p>'}
-      <h4 class="dl-h">Rules</h4>
-      <div style="margin:4px 0">${legalHTML(legal)}</div>
-      <h4 class="dl-h">Nearby</h4>
-      <div class="small" id="pop-nearby">Loading…</div>
-      <h3 class="sheet-h3">Nearest fishing spots</h3>${spotsListHTML(spotsNear(lat, lng, 15, 4))}
-      <p class="small muted" style="margin:6px 0 0">Not a checked fishing spot — check access, cliffs and private land before you go.</p>
-    </details>`;
+      <p class="dl-foot">${exact ? (loc.estuary ? 'Wind forecast for this exact point; tide from the nearest ocean point.' : 'Forecast for this exact point.') : 'Loading the forecast for this exact point — showing the nearest coast area for now.'}</p>` : '<p class="dl-foot">Forecast loading…</p>';
+  return `
+    ${bomInVerdict ? '' : warningHTML(state.bomWarn, lat, lng, t)}
+    ${cardMeta([where || 'This point'], t, ev?.best)}
+    ${verdictBlock(v, hr && !hr.blocked ? hr.score : null)}
+    ${factsRow(h, loc, tideTurns(ev, t), t)}
+    ${cardActions([
+      actBtn('route', 'Directions', `data-route-ll="${lat.toFixed(6)},${lng.toFixed(6)}" data-route-name="${esc(loc.name || where || 'this spot')}"`, true),
+      `<a class="cd-btn" href="#/diary" data-log-here="1">${icon('notebook')}<span>Log</span></a>`,
+      `<a class="cd-btn" href="#/live/${encodeURIComponent(loc.id)}">${icon('list')}<span>Live</span></a>`,
+      bomInVerdict ? `<a class="cd-btn" href="${esc(state.bomWarn?.link || 'https://www.bom.gov.au/wa/warnings/')}" target="_blank" rel="noopener">${icon('alert')}<span>BOM</span></a>` : ''])}
+    ${sec}
+    ${cardSection('clock', 'When to go', `${hourStrip(ev, t)}<p class="small">${bestTimeText(ev, t) || ''}</p>`)}
+    ${cardSection('waves', 'All conditions', glanceHTML(loc, h, vis, legal, ev, t, rs, rp, pillFor) + numbers)}
+    ${cardSection('depth', 'Depth &amp; tide', '<div id="pop-depth"><p class="dl-foot">Checking the depth…</p></div>')}
+    ${cardSection('scale', 'Rules', legalHTML(legal))}
+    ${cardSection('pin', 'Where this is &amp; nearby', `${coordsLine(lat, lng)}<div class="small" id="pop-nearby">Loading…</div>
+      <h4 class="dl-h">Nearest fishing spots</h4>${spotsListHTML(spotsNear(lat, lng, 15, 4))}
+      <p class="small muted" style="margin:6px 0 0">Not a checked fishing spot — check access, cliffs and private land before you go.</p>`)}`;
 }
 
 // High and low tides in the next 24 h from the hourly model tide (already shifted to the official tables' timing),
 // with a parabola through the 3 hours around each turn for a time between the hours.
-function tideTurns(ev, t) {
+export function tideTurns(ev, t) {
   const hs = (ev?.hourly || []).filter(x => x.hour?.sea_level != null && x.t >= t - 3600e3 && x.t <= t + 26 * 3600e3);
   const out = [];
   for (let i = 1; i < hs.length - 1; i++) {
@@ -782,9 +776,6 @@ const dayWordShort = (x, t) => new Date(x + 8 * 3600e3).getUTCDate() === new Dat
 function glanceHTML(loc, h, vis, legal, ev, t, rs, rp, pillFor) {
   const rows = [];
   const nowH = Math.floor(Date.now() / HOUR) * HOUR;
-  rows.push(['🕐', 'Showing', `<strong>${t === nowH ? 'Now' : esc(fmtDateTime(t))}</strong>
-    <span class="t-step" role="group" aria-label="Change the time"><button class="t-btn" data-tstep="-1" ${t <= nowH ? 'disabled' : ''} aria-label="One hour earlier">‹ 1 h</button>${t !== nowH ? '<button class="t-btn" data-tstep="now">Now</button>' : ''}<button class="t-btn" data-tstep="1" aria-label="One hour later">1 h ›</button>${ev?.best && !(t >= ev.best.start && t < ev.best.end) ? `<button class="t-btn best" data-tjump="${ev.best.start}">Best time</button>` : ''}</span>
-    <br><span class="small muted">The whole card is for this time.</span>`]);
   rows.push(['🎣', 'Scores', `<span class="glance-pills">Shore ${pillFor(rs)} Spear ${pillFor(rp)}</span>`]);
   if (h) {
     const exp = exposureOf(h.wind_direction, loc.exposure);
@@ -816,7 +807,8 @@ function glanceHTML(loc, h, vis, legal, ev, t, rs, rp, pillFor) {
   const extra = legal.zones?.filter(z => z.active && /✗/.test((z.details || []).join(' ')) || z.type === 'species' && z.active).length || 0;
   rows.push(['⚖️', 'Rules', legal.state === 'blocked' ? `<strong>Not allowed here</strong>` : legal.state === 'unchecked' ? 'Not checked — see the official rules'
     : `${legal.allow.shore ? 'Fishing ✓' : 'Fishing ✗'} · ${legal.allow.spear ? 'Spear ✓' : 'Spear ✗'}${extra ? ` · ${extra} extra rule${extra > 1 ? 's' : ''} (see More detail)` : ''}${legal.unverified ? ' · <strong>check the zone map</strong>' : ''}`]);
-  return `<ul class="glance">${rows.map(([ic, k, v]) => `<li><span class="g-ic" aria-hidden="true">${ic}</span><span class="g-k">${k}</span><span class="g-v">${v}</span></li>`).join('')}</ul>`;
+  const IC = { '🎣': 'fish', '💨': 'wind', '🌊': 'waves', '🧭': 'current', '🌗': 'tide', '📏': 'depth', '👁': 'eye', '⭐': 'star', '⚖️': 'scale', '🕐': 'clock' };
+  return `<ul class="glance">${rows.map(([ic, k, v]) => `<li><span class="g-ic" aria-hidden="true">${IC[ic] ? icon(IC[ic]) : ic}</span><span class="g-k">${k}</span><span class="g-v">${v}</span></li>`).join('')}</ul>`;
 }
 
 async function fillNearby(root, coords) {
@@ -867,7 +859,9 @@ function updateTimeLabel() {
   if (!el) return;
   const dark = autoJumped && offset;
   el.textContent = (dark ? '🌙 Dark now — showing spearfishing from ' : '') + (offset === 0 ? 'Now' : fmtDateTime(selectedTime())) + (state.coast.fetchedAt ? '' : ' · loading coast…');
-  el.classList.toggle('long', el.textContent.length > 16);   // long text gets its own line so the slider keeps its width
+  el.classList.toggle('long', el.textContent.length > 16);
+  const tbtn = document.getElementById('time-btn-label');
+  if (tbtn) { tbtn.textContent = offset === 0 ? 'Now' : fmtDateTime(selectedTime()).replace(/:00(?= ?[ap]m)/, ''); document.getElementById('time-btn')?.classList.toggle('moved', offset !== 0); }   // long text gets its own line so the slider keeps its width
   // the slider ends at the last hour the coast forecast covers (7 days ahead minus the hours since local midnight)
   const range = document.getElementById('tb-range'), s = state.coast?.byId && Object.values(state.coast.byId).find(a => a?.length);
   if (range && s) {

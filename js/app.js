@@ -182,8 +182,8 @@ const ROUTES = {
 function route() {
   const [, name = 'map', arg] = (location.hash || '#/map').split('/');
   const view = document.getElementById('view');
-  // 5 tabs: Map · Forecast (spots, live, spot pages) · Species (fish, ID, rules) · Learn (key) · My Fishing (more)
-  const tab = ({ loc: 'spots', live: 'spots', fishid: 'fish', rules: 'fish', pipis: 'fish', measure: 'more', diary: 'more' }[name] || name);
+  // 4 tabs: Map · Spots (forecast list, live, spot pages) · Fish (library, ID, rules, pipis) · Me (diary, saved, measure, map key & help, settings)
+  const tab = ({ loc: 'spots', live: 'spots', fishid: 'fish', rules: 'fish', pipis: 'fish', measure: 'more', diary: 'more', key: 'more' }[name] || name);
   if (name !== 'loc') try { sessionStorage.setItem('lastTab', name); } catch { /* ignore */ }
   document.querySelectorAll('#tabbar a').forEach(a => { if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
 
