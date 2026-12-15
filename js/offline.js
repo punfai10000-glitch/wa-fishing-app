@@ -20,7 +20,7 @@ export const APP_FILES = [
   'js/flow.js', 'js/icons.js', 'js/lakes.js', 'js/map.js', 'js/ocean.js', 'js/osm.js',
   'js/osmspots.js', 'js/pins.js', 'js/pipis.js', 'js/places.js', 'js/plain.js', 'js/routeutil.js',
   'js/scoring/blocks.js', 'js/scoring/confidence.js', 'js/scoring/geo.js', 'js/scoring/score.js', 'js/scoring/window.js', 'js/search.js',
-  'js/sfx.js', 'js/sheet.js', 'js/shore.js', 'js/sightings.js', 'js/storage.js', 'js/streetview.js',
+  'js/sfx.js', 'sounds/spear.mp3', 'js/sheet.js', 'js/shore.js', 'js/sightings.js', 'js/storage.js', 'js/streetview.js',
   'js/tabbar.js', 'js/targets.js', 'js/ui.js', 'js/units.js', 'js/vendor/leaflet-rotate.js', 'js/vendor/leaflet.css',
   'js/vendor/leaflet.js', 'js/vendor/suncalc.js', 'js/verdict.js', 'js/views/community.js', 'js/views/diary.js', 'js/views/fish.js',
   'js/views/fishid.js', 'js/views/guides.js', 'js/views/key.js', 'js/views/live.js', 'js/views/location.js', 'js/views/measure.js',

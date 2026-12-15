@@ -27,7 +27,22 @@ export function tap(c = ac()) {
 
 // Spear: darker, "assassin" feel (Chloe, 15 Dec): a fast low whoosh, the speargun's sharp release with a deep hit,
 // then a cold blade "shing" ringing out (metal partials) over a low rumble.
+// The speargun sound is the second half of Chloe's free "ARROW SOUND EFFECT" clip (Sound FX), cut to 0.78 s
+// (sounds/spear.mp3, 15 Dec). It's decoded once; until it's ready, or if it can't load, the synth below plays.
+let clip = null, clipLoading = null;
+function loadClip(c) {
+  if (clip || clipLoading || !c) return clipLoading;
+  clipLoading = fetch('sounds/spear.mp3').then(r => r.arrayBuffer())
+    .then(b => new Promise((ok, no) => { const p = c.decodeAudioData(b, ok, no); if (p?.then) p.then(ok, no); }))
+    .then(buf => { clip = buf; }).catch(() => { clipLoading = null; });
+  return clipLoading;
+}
 export function shoot(c = ac()) {
+  if (!c) return;
+  if (clip) { const s = c.createBufferSource(), g = c.createGain(); g.gain.value = 0.9; s.buffer = clip; s.connect(g).connect(c.destination); s.start(); return; }
+  loadClip(c); shootSynth(c);
+}
+function shootSynth(c) {
   // Arrow-style shot (Chloe, 15 Dec, after an "arrow sound effect" video): a quick fly-by whoosh, then a hard
   // thwack into the target with the shaft quivering. Low and punchy, no shrill highs.
   if (!c) return; const t = c.currentTime;
@@ -76,4 +91,4 @@ export function reel(c = ac()) {
 }
 
 // get the audio engine ready on the first touch anywhere, so the first switch doesn't pay for starting it
-document.addEventListener('pointerdown', () => ac(), { once: true, capture: true, passive: true });
+document.addEventListener('pointerdown', () => loadClip(ac()), { once: true, capture: true, passive: true });
