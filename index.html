@@ -25,6 +25,7 @@
 
   <main id="main">
     <section id="map-wrap" aria-label="Map">
+      <div id="map-loading" class="map-loading" role="status" aria-live="polite"><span class="ml-spin" aria-hidden="true"></span><span class="ml-text">Loading the map…</span></div>
       <div id="map"></div>
       <div class="mx-top">
         <button id="top-chip" class="mx-chip top-chip" aria-haspopup="dialog" hidden></button>
@@ -57,7 +58,7 @@
       <div class="mx-bottom" role="group" aria-label="Map controls">
           <div class="act-switch" role="group" aria-label="What are you doing?" data-activity-toggle data-active="shore">
           <span class="act-ind" aria-hidden="true"></span>
-          <button data-activity="shore" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3v9.5a4.5 4.5 0 0 1-9 0V10l-2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15" cy="3" r="1.4" fill="currentColor"/></svg>Fishing</button>
+          <button data-activity="shore" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3v9.5a4.5 4.5 0 0 1-9 0V10l-2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15" cy="3" r="1.4" fill="currentColor"/></svg><span>Fishing</span></button>
           <button data-activity="spear" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5C3 7.6 4.6 6 6.5 6h11C19.4 6 21 7.6 21 9.5v1c0 2.5-2 4.5-4.5 4.5-1.5 0-2.5-.8-3.2-2h-2.6c-.7 1.2-1.7 2-3.2 2C5 15 3 13 3 10.5v-1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M21 9h1.5v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="long">Spearfishing</span><span class="short">Spear</span></button>
         </div>
           <button id="time-btn" class="time-btn" aria-expanded="false" aria-controls="timebar" aria-label="Change the time shown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="time-btn-label">Now</span></button>

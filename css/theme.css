@@ -863,3 +863,132 @@ h1 { font-size: 1.35rem; } h2 { font-size: 1.02rem; }
 /* North-up button: only shown once the map is turned */
 #north-btn svg { transition: transform .15s; transform-origin: 50% 50%; }
 #north-btn[hidden] { display: none !important; }
+
+/* ===== ONE SWIPEABLE FISHING / SPEAR SWITCH (map bottom row) =====
+   Look from Chloe's reference (15 Dec): the chosen mode is a big soft white circle with a glow; the other mode
+   waits small and faded at the side it slides in from, so it reads as "swipe me". Dots underneath show 1 of 2. */
+.mx-bottom .act-switch.swipe { display: block; overflow: hidden; padding: 0 6px; touch-action: pan-y; cursor: grab; user-select: none; }
+.act-switch.swipe .act-ind, .act-switch.swipe .as-arrow { display: none; }
+.act-switch.swipe .as-track { display: flex; align-items: center; height: 100%; gap: 4px; transform: translateX(var(--drag, 0px)); transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+.act-switch.swipe.dragging .as-track { transition: none; }
+.act-switch.swipe .as-track button { flex: 0 0 32px; min-width: 0; height: 100%; padding: 0 0 7px; gap: 8px; border-radius: 0; color: var(--glass-text) !important; font-weight: 700; font-size: .9rem;
+  transition: flex-grow .3s cubic-bezier(.2,.8,.2,1), opacity .25s; opacity: .5; overflow: hidden; white-space: nowrap; }
+.act-switch.swipe .as-track button[aria-pressed="true"] { flex-grow: 1; opacity: 1; }
+.act-switch.swipe[data-active="spear"] .as-track button[data-activity="shore"] { order: -1; }
+.act-switch.swipe .as-track button svg { display: block !important; flex: none; box-sizing: content-box; width: 14px !important; height: 14px !important; padding: 5px; border-radius: 50%;
+  background: var(--glass); box-shadow: 0 1px 3px rgba(0,0,0,.12); transition: width .3s, height .3s, padding .3s, box-shadow .3s; animation: none; }
+.act-switch.swipe .as-track button[aria-pressed="true"] svg { width: 18px !important; height: 18px !important; padding: 6px; color: var(--accent);
+  background: radial-gradient(circle at 50% 35%, #fff, #f1f2f0); box-shadow: 0 4px 14px rgba(0,0,0,.18), 0 0 0 6px rgba(255,255,255,.35); }
+.act-switch.swipe .as-track button span { transition: opacity .2s; }
+.act-switch.swipe .as-track button:not([aria-pressed="true"]) span { display: none !important; }
+.act-switch.swipe .long { display: inline !important; } .act-switch.swipe .short { display: none !important; }
+@media (max-width: 370px) { .act-switch.swipe .long { display: none !important; } .act-switch.swipe .short { display: inline !important; } }
+.act-switch.swipe .as-dots { position: absolute; left: 0; right: 0; bottom: 3px; display: flex; justify-content: center; gap: 4px; pointer-events: none; }
+.act-switch.swipe .as-dots i { width: 4px; height: 4px; border-radius: 2px; background: currentColor; color: var(--glass-text); opacity: .3; transition: opacity .2s, width .2s; }
+.act-switch.swipe[data-active="shore"] .as-dots i:first-child, .act-switch.swipe[data-active="spear"] .as-dots i:last-child { opacity: .9; width: 12px; color: var(--accent); }
+.act-switch.swipe[data-active="weather"] .as-track button { opacity: .6; }
+@media (prefers-color-scheme: dark) {
+  .act-switch.swipe .as-track button[aria-pressed="true"] svg { background: radial-gradient(circle at 50% 35%, #3a423d, #262c28); box-shadow: 0 4px 14px rgba(0,0,0,.5), 0 0 0 6px rgba(255,255,255,.06); color: #7ee2a8; }
+}
+/* first visits: the switch nudges sideways and a bubble says you can swipe */
+.act-switch.swipe.as-hint .as-track { animation: as-nudge 1.5s ease-in-out 2; }
+.act-switch.swipe[data-active="spear"].as-hint .as-track { animation-name: as-nudge-back; }
+@keyframes as-nudge { 0%, 100% { transform: translateX(0); } 40%, 60% { transform: translateX(-26px); } }
+@keyframes as-nudge-back { 0%, 100% { transform: translateX(0); } 40%, 60% { transform: translateX(26px); } }
+.mx-bottom:has(.act-switch.as-hint)::before { content: "\2039  Swipe to switch Fishing / Spearfishing  \203A"; position: absolute; left: 0; bottom: calc(100% + 8px); padding: 7px 11px; border-radius: 8px; background: #1f2521; color: #fff; font-size: .8rem; font-weight: 600; white-space: nowrap; pointer-events: none; animation: fade-in .2s; z-index: 5; }
+@media (prefers-reduced-motion: reduce) { .act-switch.swipe.as-hint .as-track { animation: none; } }
+/* same soft-circle look on the round map buttons */
+.map-ctrl .ctl { box-shadow: 0 6px 18px rgba(0,0,0,.14), 0 1px 3px rgba(0,0,0,.1) !important; }
+
+/* ===== BEST SPOTS: GROUPED BY AREA ===== */
+.spots2 h1 { font-size: 1.35rem; margin: 4px 0 10px; }
+.spots2 .sp-bar { display: flex; gap: 8px; align-items: center; margin: 10px 0 6px; }
+.spots2 .sp-bar .seg { flex: 1; margin: 0; }
+.spots2 .sp-filter { flex: none; min-height: 40px; padding: 0 14px; white-space: nowrap; }
+.spots2 .sp-filters { margin: 4px 0 8px; animation: fade-in .2s; }
+.spots2 .fc-hint { margin-top: 14px; }
+.area { border: 1px solid var(--line); border-radius: 12px; background: var(--surface, var(--card)); margin: 8px 0; overflow: hidden; transition: box-shadow .2s; }
+.area.open { box-shadow: 0 6px 20px rgba(0,0,0,.08); }
+.area-h { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 12px; border: 0; background: none; text-align: left; color: inherit; font: inherit; cursor: pointer; }
+.area-tw { width: 16px; color: var(--muted); transition: transform .2s; font-size: .9rem; }
+.area.open .area-tw { transform: rotate(90deg); }
+.area-name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.area-name b { font-size: 1rem; }
+.area-name small, .ar-main small { color: var(--muted); font-size: .78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.area-body { border-top: 1px solid var(--line); animation: area-in .25s ease-out; }
+@keyframes area-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.ar-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; color: inherit; font: inherit; cursor: pointer; }
+.ar-row:last-child { border-bottom: 0; }
+.ar-row:active, .area-h:active { background: rgba(127,127,127,.08); }
+.ar-rank { width: 22px; height: 22px; flex: none; display: grid; place-items: center; border-radius: 50%; background: rgba(127,127,127,.12); font-size: .75rem; font-weight: 700; }
+.ar-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ar-main b { font-size: .93rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ar-main i { font-style: normal; color: #b4690e; }
+.ar-score { flex: none; min-width: 38px; height: 28px; padding: 0 7px; display: grid; place-items: center; border-radius: 8px; font-weight: 800; font-size: .9rem; color: #fff; background: #8a8f8c; }
+.ar-score.good { background: #1f9d55; } .ar-score.fair { background: #e8a317; color: #1d1d1d; } .ar-score.poor { background: #d9622b; }
+.ar-score.blocked { background: rgba(127,127,127,.18); color: inherit; } .ar-score.unknown { background: rgba(127,127,127,.25); color: inherit; }
+.ar-chev { color: var(--muted); font-size: 1.2rem; }
+.area-more { display: block; width: 100%; padding: 11px; border: 0; border-top: 1px solid var(--line); background: none; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+
+/* ===== LOADING ON FIRST OPEN ===== */
+.map-loading { pointer-events: none; position: absolute; z-index: 1200; left: 50%; top: 42%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 10px; padding: 12px 18px;
+  border-radius: 999px; background: var(--glass, #fff); color: var(--glass-text, #1d1d1d); box-shadow: 0 8px 28px rgba(0,0,0,.22); font-weight: 600; font-size: .95rem; white-space: nowrap;
+  transition: opacity .3s, top .3s, transform .3s; }
+.map-loading.small { top: calc(var(--top-gap, 16px) + 104px); transform: translateX(-50%); padding: 7px 13px; font-size: .8rem; font-weight: 500; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+.map-loading.done { opacity: 0; }
+.ml-spin { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid rgba(127,127,127,.3); border-top-color: var(--accent, #1f6b45); animation: ml-spin .8s linear infinite; flex: none; }
+.map-loading.small .ml-spin { width: 13px; height: 13px; border-width: 2px; }
+@keyframes ml-spin { to { transform: rotate(360deg); } }
+#map-wrap { background: #4a6470; }
+@media (prefers-color-scheme: dark) { #map-wrap { background: #1b2a30; } }
+
+/* ===== SPEARFISHING "HUNTER" THEME =====
+   Dark, cold steel and a teal glow, in light or dark phone mode. Applied to the whole app while Spear is chosen. */
+html.mode-spear {
+  --bg: #0a1013; --surface: #10181c; --surface-2: #172227; --surface-3: #1f2d33; --line: #233238;
+  --text: #e4ecee; --muted: #8b9ea4; --accent: #2fd3c0; --accent-ink: #03130f; --accent-soft: rgba(47,211,192,.14);
+  --ocean: #5cc8f0; --glass: rgba(11,18,22,.94); --glass-line: rgba(47,211,192,.22); --glass-text: #e4ecee;
+  --shadow-1: 0 1px 2px rgba(0,0,0,.5), 0 2px 10px rgba(0,0,0,.45); --shadow-2: 0 10px 30px rgba(0,0,0,.6);
+  --warn-bg: #2d240f; --danger-bg: #351513; --warn-ink: #f3c26b; --danger-ink: #ff9c8a; --ok-ink: #6fe0b9;
+  color-scheme: dark;
+}
+html.mode-spear body { background: var(--bg); color: var(--text); }
+html.mode-spear .leaflet-tile-pane { filter: brightness(.7) contrast(1.18) saturate(.7) hue-rotate(-6deg); transition: filter .4s; }
+html.mode-spear #map-wrap::after { content: ""; position: absolute; inset: 0; z-index: 450; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(0,8,10,.55) 100%); }
+html.mode-spear .mx-glass, html.mode-spear .map-top .search input, html.mode-spear .layers-btn, html.mode-spear .ctl, html.mode-spear .act-switch,
+html.mode-spear .time-btn, html.mode-spear .mx-chip, html.mode-spear #tabbar, html.mode-spear .sheet { border-color: var(--glass-line) !important; }
+html.mode-spear #tabbar { background: rgba(8,13,16,.96) !important; }
+html.mode-spear #tabbar a[aria-current="page"] { color: var(--accent) !important; }
+html.mode-spear .act-switch.swipe .as-track button[aria-pressed="true"] svg { background: radial-gradient(circle at 50% 35%, #1d2c31, #0c1417);
+  color: var(--accent); box-shadow: 0 0 0 1px rgba(47,211,192,.45), 0 0 16px rgba(47,211,192,.45), 0 4px 14px rgba(0,0,0,.6); }
+html.mode-spear h1, html.mode-spear .cd-title { letter-spacing: .01em; }
+/* the wipe */
+.mode-wipe { position: fixed; inset: 0; z-index: 5000; pointer-events: none; overflow: hidden; }
+.mode-wipe.to-spear { background: linear-gradient(90deg, rgba(3,10,12,.55), rgba(3,10,12,.35)); backdrop-filter: saturate(.6) brightness(.8); }
+.mode-wipe.to-fish { background: linear-gradient(90deg, rgba(255,250,236,.4), rgba(255,250,236,.25)); backdrop-filter: saturate(1.2) brightness(1.08); }
+.mw-line { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #fff;
+  box-shadow: 0 0 8px 2px rgba(47,211,192,.9), 0 0 24px 6px rgba(47,211,192,.45); }
+.mode-wipe.to-fish .mw-line { box-shadow: 0 0 8px 2px rgba(255,214,120,.9), 0 0 24px 6px rgba(255,190,80,.45); }
+.mw-dot { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #9ff5ea; box-shadow: 0 0 6px #2fd3c0; }
+.mode-wipe.to-fish .mw-dot { background: #ffe3a0; box-shadow: 0 0 6px #ffbe50; }
+.sp-filters[hidden] { display: none !important; }
+
+/* ===== FISH LIBRARY, TIDIER ===== */
+.fx-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 12px 0 8px; }
+.fx-head h1 { margin: 0; font-size: 1.35rem; }
+.fish-filters2 { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 8px; margin-bottom: 8px; }
+.fish-filters2 select { height: 44px; width: 100%; padding: 0 10px; font-weight: 550; }
+.fish-filters2 input { height: 44px; }
+.fx-special { outline: 2px solid var(--accent); outline-offset: -2px; }
+.fx-live { position: absolute; top: 6px; left: 6px; padding: 2px 6px; border-radius: 6px; background: #e5484d; color: #fff; font-size: .62rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+
+/* ===== IDENTIFY: PICTURE ANSWERS ===== */
+.id-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.id-opt { display: flex; flex-direction: column; align-items: stretch; gap: 3px; padding: 0 0 8px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); color: inherit; font: inherit; text-align: center; overflow: hidden; cursor: pointer; transition: border-color .15s, transform .1s, box-shadow .15s; }
+.id-opt:active { transform: scale(.97); }
+.id-opt[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft), 0 4px 14px rgba(0,0,0,.12); }
+.id-ph { display: grid; place-items: center; aspect-ratio: 4 / 3; background: var(--surface-2) center / cover no-repeat; color: var(--muted); font-size: 1.4rem; font-weight: 700; }
+.id-opt[aria-pressed="true"] .id-ph { box-shadow: inset 0 -3px 0 var(--accent); }
+.id-l { padding: 0 6px; font-size: .82rem; font-weight: 650; line-height: 1.2; }
+.id-ex { padding: 0 6px; font-size: .7rem; color: var(--muted); line-height: 1.2; }

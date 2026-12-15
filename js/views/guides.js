@@ -56,7 +56,7 @@ export function renderGuides(el) {
       'Health: in the Swan–Canning and Cockburn Sound remove the top shell, mustard (guts) and gills before cooking or freezing — an algal toxin (Alexandrium) can build up and cooking doesn\'t destroy it. Keep crabs whole until you get home unless eating them straight away.'
     ])}
 
-    ${card('flathead', '🐊 Which flathead is it? Look at the tail', 'WA has about 36 kinds of flathead. The tail fin is usually the giveaway. All flathead have sharp gill-cover spines.', [
+    ${card('flathead', '🔍 Which flathead is it? Look at the tail', 'WA has about 36 kinds of flathead. The tail fin is usually the giveaway. All flathead have sharp gill-cover spines.', [
       '<strong>Yellowtail flathead</strong> (the Swan–Canning "bartail"): whitish tail, bright yellow stripe along the top edge, 3–4 dark horizontal bars below.',
       '<strong>Southern bluespotted</strong>: scattered blue spots on the back; 3–5 big round black spots ringed in white along the tail\'s rear edge.',
       '<strong>Rock flathead</strong>: dense dark spots on a yellow tail; upper gill spine longer than the lower.',

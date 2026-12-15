@@ -100,7 +100,7 @@ export async function renderPipis(view) {
   const counts = [4, 3, 2, 1].map(t => data.beaches.filter(b => tierOf(b, checks[b.id]) === t).length);
 
   view.innerHTML = `
-    <p class="small"><a href="#/fish">← Species</a></p>
+    <p class="small"><a href="#/fish">← All fish</a></p>
     <h1>🐚 Pipis (surf clams)</h1>
     <p class="small muted">${data.beaches.length} sandy beaches from Bunbury to Esperance, with when the swash zone is workable (tide and swell) and how well each beach is verified. Built ${esc(data.built)}.</p>
     <div class="pp-sticky">

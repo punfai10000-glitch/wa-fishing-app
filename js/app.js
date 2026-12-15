@@ -5,6 +5,7 @@ import * as store from './storage.js';
 import { fmtAge } from './units.js';
 import { esc } from './ui.js';
 import { initMap, refreshMap, showMap } from './map.js';
+import { initActSwipe } from './actswipe.js';
 import { initSheet, closeSheet } from './sheet.js';
 import { renderLocation } from './views/location.js';
 import { loadCoastPoints, loadCoastConditions, nearestCoastPoint } from './coast.js';
@@ -110,6 +111,34 @@ export function syncToggles() {
   // the sliding highlight follows the activity; it hides in the Weather view (a Layers choice)
   document.querySelectorAll('[data-activity-toggle]').forEach(g => { g.dataset.active = state.mapView === 'weather' ? 'weather' : state.activity; });
   const wc = document.getElementById('weather-chip'); if (wc) wc.hidden = state.mapView !== 'weather';
+  setMode(state.activity === 'spear' && state.mapView !== 'weather' ? 'spear' : 'fish');
+}
+
+// Spearfishing has its own darker "hunter" look (Chloe, 15 Dec). Switching wipes the new look across the screen
+// behind a glowing line, like a before/after compare slider: Fishing -> Spear sweeps right to left, back again left to right.
+let modeNow = null;
+function setMode(m) {
+  const root = document.documentElement;
+  if (modeNow === m) return;
+  const first = modeNow == null; modeNow = m;
+  const apply = () => root.classList.toggle('mode-spear', m === 'spear');
+  if (first || matchMedia('(prefers-reduced-motion: reduce)').matches || !document.body.animate) return apply();
+  const toSpear = m === 'spear';
+  const w = document.createElement('div'); w.className = 'mode-wipe ' + (toSpear ? 'to-spear' : 'to-fish');
+  w.innerHTML = '<i class="mw-line"></i>' + Array.from({ length: 14 }, () => '<b class="mw-dot"></b>').join('');
+  document.body.append(w);
+  const D = 620, from = toSpear ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)';
+  w.animate([{ clipPath: from }, { clipPath: 'inset(0 0 0 0)' }], { duration: D, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' });
+  const line = w.querySelector('.mw-line');
+  line.animate([{ left: toSpear ? '100%' : '0%' }, { left: toSpear ? '0%' : '100%' }], { duration: D, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' });
+  w.querySelectorAll('.mw-dot').forEach((d, i) => {
+    const y = Math.random() * 100, dx = (toSpear ? 1 : -1) * (30 + Math.random() * 90), dy = (Math.random() - .5) * 60, delay = Math.random() * D * .8;
+    const x0 = toSpear ? 100 - delay / D * 100 : delay / D * 100;
+    d.style.top = y + '%'; d.style.left = x0 + '%';
+    d.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${dx}px,${dy}px) scale(.3)`, opacity: 0 }], { duration: 520, delay, easing: 'ease-out', fill: 'both' });
+  });
+  setTimeout(apply, D * 0.55);
+  setTimeout(() => w.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }).finished.then(() => w.remove()), D);
 }
 document.getElementById('weather-chip')?.addEventListener('click', () => { state.mapView = 'spots'; syncToggles(); rerender(); });
 
@@ -219,6 +248,7 @@ async function refreshConditions(force = false) {
   state.cond = await loadConditions(state.data.locations, { force, coastPoints: state.coast.points });
   state.loading = false;
   rerender();
+  if (!force) { loadingMsg('Loading coast colours and live readings…', true); setTimeout(() => loadingMsg(null), 20000); }
   // Coastline + measured buoys load after the main spots so the app is usable sooner
   const [coast, buoys, bom, tides, clarity, bomWarn, liveStatus, bomCwf] = await Promise.all([loadCoastConditions(force), loadBuoys(force), loadBomObs(force), loadTides(), loadClarity(), loadBomWarnings(), loadLiveStatus(), loadBomCwf()]);
   state.coast = { points: state.coast.points, ...coast };
@@ -231,6 +261,15 @@ async function refreshConditions(force = false) {
   state.liveStatus = liveStatus;
   banners();
   rerender();
+  loadingMsg(null);
+}
+
+// "Loading…" on the map while the app starts (Chloe, 15 Dec: the first open was just empty)
+function loadingMsg(text, small = false) {
+  const el = document.getElementById('map-loading'); if (!el) return;
+  if (!text) { el.classList.add('done'); setTimeout(() => { el.hidden = true; }, 300); return; }
+  el.hidden = false; el.classList.remove('done'); el.classList.toggle('small', small);
+  el.querySelector('.ml-text').textContent = text;
 }
 
 async function boot() {
@@ -242,9 +281,11 @@ async function boot() {
     ack.showModal?.();
     document.getElementById('ack-ok').addEventListener('click', () => { store.set('ack', Date.now()); store.set('ackVersion', ACK_VERSION); ack.close(); });
   }
+  initActSwipe(setActivity);
   syncToggles();
   try {
     // independent downloads in parallel
+    loadingMsg('Loading fishing spots…');
     const shoreP = loadShore();
     [state.data, , state.coast.points] = await Promise.all([loadStatic(), loadTargets(), loadCoastPoints()]);
     setCoastPoints(state.coast.points);
@@ -253,6 +294,7 @@ async function boot() {
     state.osmSpots = [...evSpots, ...osm.filter(o => !evSpots.some(e => Math.hypot((e.geometry.coordinates[0] - o.geometry.coordinates[0]) * 0.85, e.geometry.coordinates[1] - o.geometry.coordinates[1]) * 111 < 0.15))];
     snapPinsToShore([...state.data.locations, ...state.osmSpots]);
   } catch (e) {
+    loadingMsg(null);
     document.getElementById('banners').innerHTML = `<div class="banner danger"><span>Could not load app data (${esc(e.message)}). Check your connection.</span><button onclick="location.reload()">Retry</button></div>`;
     return;
   }
@@ -264,6 +306,7 @@ async function boot() {
   }
   route();
   banners();
+  loadingMsg('Loading wind, waves and tides…');
   await refreshConditions();
   setInterval(() => refreshConditions(), 15 * 60 * 1000);
   window.addEventListener('online', () => refreshConditions(true));

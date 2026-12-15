@@ -1336,8 +1336,8 @@ export function openGuide() {
   const b = openSheet(`
     <ol class="guide">
       <li><b>1 · Where?</b> Type your town, campsite or beach in the search box — or just move the map and tap the water or a numbered pin.
-        <span>Pick <b>Fishing</b> (rod and line from shore) or <b>Spearfishing</b> under the search box first. <b>LAYERS</b> (next to search) chooses what the map shows.</span></li>
-      <li><b>2 · When?</b> Drag the time bar at the bottom, tap a day under it, or press ▶ — every pin and the open card change to that hour.
+        <span>Pick <b>Fishing</b> (rod and line from shore) or <b>Spearfishing</b> with the switch at the bottom left — swipe it or tap it. <b>Layers</b> (bottom right) chooses what the map shows.</span></li>
+      <li><b>2 · When?</b> Tap <b>Now</b> at the bottom to open the time bar, then drag it, tap a day, or press ▶ — every pin and the open card change to that hour.
         <span>In a spot card, the coloured bar shows the next 48 hours: green good · orange fair · striped take care · grey not safe · dark = night. Tap an hour to jump there.</span></li>
       <li><b>3 · Go or not?</b> The top of every card gives one answer:
         <span>✅ <b>Good time to go</b> · 👌 OK · ⚠ <b>Take care</b> (allowed, but close to a safety limit — experienced people only) · 🚫 <b>Not safe</b> (with the next safer time) · ⛔ <b>Not allowed</b> (no-fishing area or banned activity).</span>

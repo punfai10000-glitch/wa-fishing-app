@@ -14,6 +14,9 @@ import * as store from '../storage.js';
 const ORDER = { good: 0, fair: 1, poor: 2, unknown: 3, blocked: 4 };
 const HOUR = 3600e3;
 let mini = null;
+let openAreas = null;   // areas opened on the Best spots list (first visit: the best area)
+const shown = new Map();   // area -> how many spots are showing
+let filtersOpen = false;
 
 // "Now" line for a card: what it's like now and when it's best / next safe — in plain words
 function nowLine(ev) {
@@ -60,60 +63,88 @@ export function renderSpots(view) {
   unchecked.sort(near ? (a, b) => a.d - b.d : (a, b) => (regionIdx.indexOf(a.l.region) - regionIdx.indexOf(b.l.region)) || a.l.name.localeCompare(b.l.name));
   const act = state.activity === 'spear' ? 'spearfishing' : 'shore fishing';
   const speciesOpts = guideSpecies(state.activity);
-  const cardHTML = ({ l, ev, d, sp }) => `
-          <div class="card spot" data-id="${esc(l.id)}" role="button" tabindex="0">
-            <div class="row">
-              <div>
-                <h3>${esc(l.name)} ${favs.has(l.id) ? '<span aria-label="favourite">★</span>' : ''}</h3>
-                <div class="muted small">${[d != null ? `${d.toFixed(1)} km away` : '', esc(REGIONS[l.region]?.name ?? l.region ?? ''), esc(TYPE_LABELS[l.type] ?? l.type ?? '')].filter(Boolean).join(' · ')}${l.osm ? ' · <span class="tag">OpenStreetMap — not yet checked</span>' : l.status === 'demo' ? ' · <span class="tag demo">starter spot — not yet checked</span>' : ''}</div>
-              </div>
-              <span class="spacer"></span><div class="spot-score">${scoreBadge(ev)}${ev.blocked ? '' : '<div class="spot-score-l">best in 24 h</div>'}</div>
-            </div>
-            ${sp ? `<div class="small sp-line">🎯 <strong>${esc(sp.t.name)}: ${esc(LEVEL_LABEL[sp.t.level])}</strong> — best ${Math.abs(sp.at - Date.now()) < HOUR ? 'now' : esc(fmtDateTime(sp.at))}${sp.t.reasons?.length ? ` <span class="muted">(${esc(sp.t.reasons.slice(0, 2).join(', '))})</span>` : ''}</div>` : ''}
-            ${nowLine(ev)}
-            ${ev.explanation && !ev.blocked ? `<p class="why">${plainify(esc(ev.explanation))}</p>` : ''}
-            <div class="row" style="gap:8px;margin-top:6px"><button class="btn primary" data-map="${esc(l.id)}">Show on map</button><a class="btn ghost" href="#/loc/${encodeURIComponent(l.id)}">Details &amp; forecast</a></div>
-            <div class="small muted">${confText(ev.confidence)}</div>
-          </div>`;   // only species with a seasonal guide; the others had no evidence and emptied the list
+  // Grouped by area (Chloe, 15 Dec: "Best spots looks very crowded … slowly expand"): one line per area with its best
+  // spot; tap the area to see its spots, a few at a time. Scores shown are NOW; the best time is the small line.
+  const now = Math.floor(Date.now() / HOUR) * HOUR;
+  const nowOf = ev => ev.hourly?.find(h => h.t === now);
+  const nowScore = x => { const h = nowOf(x.ev); return !h || h.blocked || h.score == null ? -1 : h.score; };
+  const rank = (a, b) => (isChecked(b.l) - isChecked(a.l)) || (near ? 0 : nowScore(b) - nowScore(a)) || (near ? a.d - b.d : 0) || (spFirst(a, b));
+  const pillOf = x => {
+    const h = nowOf(x.ev);
+    if (!h) return '<span class="ar-score unknown">?</span>';
+    if (h.blocked) return `<span class="ar-score blocked" title="${h.blockKind === 'legal' ? 'Not allowed' : h.blockKind === 'dark' ? 'Too dark' : 'Not safe'}">${{ legal: '⛔', dark: '🌙' }[h.blockKind] || '⚠'}</span>`;
+    return `<span class="ar-score ${h.score == null ? 'unknown' : band(h.score)}">${h.score ?? '?'}</span>`;
+  };
+  const subOf = x => {
+    const h = nowOf(x.ev), bits = [];
+    if (x.d != null) bits.push(`${x.d.toFixed(1)} km`);
+    bits.push(esc(TYPE_LABELS[x.l.type] ?? x.l.type ?? 'Spot'));
+    if (x.sp) bits.push(`🎯 ${esc(x.sp.t.name)}`);
+    if (h?.blocked) { const ns = h.blockKind === 'legal' ? null : nextSafe(x.ev, now); bits.push(h.blockKind === 'legal' ? 'Not allowed' : ns ? `OK ${whenText(ns.start, ns.end)}` : 'Not safe today'); }
+    else if (x.ev.best && !(now >= x.ev.best.start && now < x.ev.best.end)) bits.push(`best ${fmtDateTime(x.ev.best.start).replace(/^\w+ \d+ \w+,? /, '')} (${x.ev.best.score})`);
+    else if (x.ev.best) bits.push('best now');
+    return bits.join(' · ');
+  };
+  const rowHTML = (x, i) => `<button class="ar-row" data-id="${esc(x.l.id)}">
+      <span class="ar-rank">${i + 1}</span>
+      <span class="ar-main"><b>${esc(x.l.name)}${favs.has(x.l.id) ? ' ★' : ''}</b><small>${subOf(x)}${isChecked(x.l) ? '' : ' · <i>not checked</i>'}</small></span>
+      ${pillOf(x)}<span class="ar-chev" aria-hidden="true">›</span></button>`;
+  const groups = new Map();
+  for (const x of rows) { const k = near ? 'near' : (x.l.region || 'other'); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); }
+  const gl = [...groups.entries()].map(([k, xs]) => { xs.sort(rank); return { k, xs, name: near ? `Within 40 km of ${near.name}` : (REGIONS[k]?.name || 'Other places'), best: xs[0] }; })
+    .sort((a, b) => nowScore(b.best) - nowScore(a.best));
+  if (!openAreas) openAreas = new Set(gl[0] ? [gl[0].k] : []);
+  if (near) openAreas.add('near');
+  const groupHTML = g => {
+    const open = openAreas.has(g.k), n = shown.get(g.k) || 3;
+    return `<section class="area${open ? ' open' : ''}" data-area="${esc(g.k)}">
+      <button class="area-h" aria-expanded="${open}"><span class="area-tw" aria-hidden="true">▸</span>
+        <span class="area-name"><b>${esc(g.name)}</b><small>${g.xs.length} spot${g.xs.length === 1 ? '' : 's'} · best: ${esc(g.best.l.name)}</small></span>${pillOf(g.best)}</button>
+      ${open ? `<div class="area-body">${g.xs.slice(0, n).map(rowHTML).join('')}
+        ${g.xs.length > n ? `<button class="area-more" data-more="${esc(g.k)}">+ ${Math.min(5, g.xs.length - n)} more <span class="muted">(${g.xs.length - n} left)</span></button>` : ''}</div>` : ''}
+    </section>`;
+  };
+  const nFilters = [state.region && !near, state.species, state.favOnly, state.showOsm].filter(Boolean).length;
 
   view.innerHTML = `
-    <div>
-      <p class="eyebrow">Next 24 hours · ${state.activity === 'spear' ? 'Spearfishing' : 'Fishing'}</p>
-      <h1>Forecast</h1>
-      <p class="lede">Where's good for ${act} in the next 24 hours. Type where you're staying or going to see the closest spots.</p>
+    <div class="spots2">
+      <h1>Best ${state.activity === 'spear' ? 'spearfishing' : 'fishing'} now</h1>
       <div class="fc-search search-field">
-        <input id="fc-q" type="search" placeholder="Town, campsite or beach — e.g. Mason Bay" autocomplete="off" value="${esc(near?.name ?? '')}" aria-label="Search a place">
+        <input id="fc-q" type="search" placeholder="Near a town, campsite or beach…" autocomplete="off" value="${esc(near?.name ?? '')}" aria-label="Search a place">
         <ul id="fc-res" class="search-results" hidden></ul>
       </div>
-      ${near ? `<div class="near-bar"><span>📍 Spots within 40 km of <strong>${esc(near.name)}</strong> — best first, then closest</span> <button class="btn ghost" id="fc-clear">✕ Clear</button></div>
-        <div id="fc-map" class="fc-map" aria-label="Map of ${esc(near.name)} and nearby spots"></div>
-        <button class="btn ghost" id="fc-place">Open this place on the big map</button>` : ''}
-      <div class="filters">
+      <div class="sp-bar">
         ${activityToggle(state.activity)}
+        <button class="btn ghost sp-filter" id="sp-filter" aria-expanded="${filtersOpen}">Filter${nFilters ? ` · ${nFilters}` : ''} ▾</button>
+      </div>
+      <div class="filters sp-filters" ${filtersOpen ? '' : 'hidden'}>
         ${near ? '' : `<label class="sr" for="f-region">Area</label>
         <select id="f-region"><option value="">All areas</option>${Object.entries(REGIONS).map(([id, r]) => `<option value="${id}" ${state.region === id ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select>`}
         <label class="sr" for="f-species">Target species</label>
         <select id="f-species"><option value="">Any species</option>${speciesOpts.map(s => `<option value="${s.id}" ${state.species === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select>
         <label class="check"><input type="checkbox" id="f-fav" ${state.favOnly ? 'checked' : ''}> ★ Favourites only</label>
-        <label class="check" title="Spots from OpenStreetMap — not checked on site"><input type="checkbox" id="f-osm" ${state.showOsm ? 'checked' : ''}> + ${state.osmSpots.length} more spots</label>
+        <label class="check" title="Spots from OpenStreetMap — not checked on site"><input type="checkbox" id="f-osm" ${state.showOsm ? 'checked' : ''}> Include ${state.osmSpots.length} unchecked spots</label>
       </div>
-      <p class="small muted fc-hint">Tap a spot to see it on the map. Score = conditions (wind, waves, tide, light), 0–100 — not a fish count.</p>
+      ${near ? `<div class="near-bar"><span>📍 Near <strong>${esc(near.name)}</strong></span> <button class="btn ghost" id="fc-clear">✕ Clear</button></div>
+        <div id="fc-map" class="fc-map" aria-label="Map of ${esc(near.name)} and nearby spots"></div>` : ''}
       <div id="list">
-        <h2 class="list-h">Checked spots — best conditions first</h2>
-        ${checked.length ? checked.slice(0, 60).map(cardHTML).join('') : `<div class="card muted small">No checked spots ${near ? 'here' : 'in this area'} yet. A spot is listed here only after its position, exposure, access and safety notes have been verified on site (see the curating guide in the README). Until then, use the spots below as places to look at, not recommendations.</div>`}
-        ${unchecked.length ? `<h2 class="list-h">Not yet checked — conditions only, not recommendations</h2>
-        <p class="small muted">Listed ${near ? 'by distance' : 'by area and name'}, not ranked. Their pins, exposure and access may be wrong — look at the spot yourself.</p>
-        ${unchecked.slice(0, 60).map(cardHTML).join('')}` : ''}
+        ${gl.map(groupHTML).join('')}
         ${!rows.length ? `<div class="card muted">No spots ${near ? `within 40 km of ${esc(near.name)} for ${act}` : 'match these filters'}.</div>` : ''}
       </div>
+      <p class="small muted fc-hint">Score = conditions right now (wind, waves, tide, light), 0–100 — not a fish count. "Not checked" spots come from OpenStreetMap: their position and access haven't been verified.</p>
     </div>`;
-
+  view.querySelector('#sp-filter').addEventListener('click', () => { filtersOpen = !filtersOpen; rerender(); });
+  view.querySelector('#list').addEventListener('click', e => {
+    const h = e.target.closest('.area-h');
+    if (h) { const k = h.parentElement.dataset.area; openAreas.has(k) ? openAreas.delete(k) : openAreas.add(k); rerender(); return; }
+    const m = e.target.closest('[data-more]');
+    if (m) { const k = m.dataset.more; shown.set(k, (shown.get(k) || 3) + 5); rerender(); return; }
+  });
   view.querySelector('#f-region')?.addEventListener('change', e => { state.region = e.target.value; rerender(); });
   view.querySelector('#f-species').addEventListener('change', e => { setTargetSpecies(e.target.value || null); rerender(); });
   view.querySelector('#f-fav').addEventListener('change', e => { state.favOnly = e.target.checked; rerender(); });
   view.querySelector('#f-osm').addEventListener('change', e => { state.showOsm = e.target.checked; store.set('showOsm', e.target.checked); rerender(); });
   view.querySelector('#fc-clear')?.addEventListener('click', () => { state.near = null; rerender(); });
-  view.querySelector('#fc-place')?.addEventListener('click', () => showPlaceOnMap(near));
   view.querySelector('#list').addEventListener('click', e => {
     if (e.target.closest('a')) return;
     const c = e.target.closest('[data-id]'); if (c) showSpotOnMap(c.dataset.id);

@@ -2,6 +2,15 @@
 // app shortlists likely species from the curated list. It does NOT claim an identification.
 import { state } from '../app.js';
 import { esc } from '../ui.js';
+import { hydrateThumb } from './fish.js';
+
+// A real example photo on each answer (Chloe, 15 Dec: "provide img reference so it's easier to choose").
+// Each example is a common WA species that has that trait in our data.
+const EXAMPLE = {
+  shape: { slender: 'southern_garfish', torpedo: 'australian_salmon', deep_oval: 'pink_snapper', flat: 'greenback_flounder', squid: 'southern_calamari', ray: 'southern_eagle_ray', seadragon: 'leafy_seadragon', shark: 'bronze_whaler' },
+  marks: { plain_silver: 'tailor', spots: 'king_george_whiting', stripes: 'tarwhine', colourful: 'western_blue_groper', dark: 'black_bream' },
+  feature: { beak: 'southern_garfish', teeth: 'tailor', gill_spot: 'skipjack_trevally', big_head: 'wa_dhufish', squid_fins: 'giant_cuttlefish' },
+};
 
 const answers = { shape: null, marks: null, feature: null };
 let photoUrl = null;
@@ -35,8 +44,11 @@ export function renderFishId(view) {
     ${id_questions.map(q => `
       <div class="card">
         <h3>${esc(q.text)}</h3>
-        <div class="chips" role="group" aria-label="${esc(q.text)}">
-          ${q.options.map(o => `<button class="chip" data-q="${q.id}" data-v="${o.id}" aria-pressed="${answers[q.id] === o.id}">${esc(o.label)}</button>`).join('')}
+        <div class="id-grid" role="group" aria-label="${esc(q.text)}">
+          ${q.options.map(o => { const ex = species.find(x => x.id === EXAMPLE[q.id]?.[o.id]);
+            return `<button class="id-opt" data-q="${q.id}" data-v="${o.id}" aria-pressed="${answers[q.id] === o.id}"${ex ? ` data-wiki="${esc(ex.wiki || '')}" data-sci="${esc(ex.scientific || '')}" data-name="${esc(ex.name)}"` : ''}>
+              <span class="id-ph" ${ex ? 'data-thumb' : ''} aria-hidden="true">${ex ? '' : '?'}</span>
+              <span class="id-l">${esc(o.label)}</span>${ex ? `<span class="id-ex">e.g. ${esc(ex.name)}</span>` : ''}</button>`; }).join('')}
         </div>
       </div>`).join('')}
 
@@ -64,7 +76,8 @@ export function renderFishId(view) {
     photoUrl = URL.createObjectURL(f);
     renderFishId(view);
   });
-  view.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
+  view.querySelectorAll('.id-opt[data-wiki]').forEach(b => hydrateThumb(b));
+  view.querySelectorAll('.id-opt').forEach(b => b.addEventListener('click', () => {
     answers[b.dataset.q] = answers[b.dataset.q] === b.dataset.v ? null : b.dataset.v;
     renderFishId(view);
   }));

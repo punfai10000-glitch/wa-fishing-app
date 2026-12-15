@@ -122,6 +122,7 @@ async function loadCaught() {
   return caughtIds;
 }
 let mineOnly = false;
+const SOURCES_NOTE = `Extra names, groups and ID tips come from DPIRD's 2026 identification guides. Photos from iNaturalist and Wikimedia Commons (credit under each photo). Size and bag limits are from DPIRD's Recreational fishing guide 2026 (June 2026 edition), checked 27 Nov 2026 against the guide and DPIRD's 1 June 2026 statewide limits sheet. Kalbarri → Augusta is the West Coast bioregion (the Abrolhos Islands have their own, lower demersal limits); east of Augusta (Black Point) → Esperance is the South Coast. If DPIRD changes a rule, the official rule applies.`;
 
 export function card(s, open) {
   return `<details class="fish" id="sp-${esc(s.id)}" ${open ? 'open' : ''} data-wiki="${esc(s.wiki || '')}" data-sci="${esc(s.scientific || '')}" data-name="${esc(s.name)}">
@@ -244,36 +245,34 @@ export function renderFish(view, sub) {
   const nCaught = local.filter(x => caught.has(x.id)).length;
 
   if (focus && !list.some(s => s.id === focus)) { const f = all.find(s => s.id === focus); if (f) list.unshift(f); }   // a link to one species always shows it, whatever the filter
+  // Tidier library (Chloe, 15 Dec): pipis are a tile at the top of the grid, not a separate banner; short header;
+  // search + show-menu on one row; where the info comes from moves to the bottom.
+  const pipiTile = filter === 'all' && !query && !mineOnly ? `<a class="fx-tile fx-eat fx-special" href="#/pipis" data-wiki="Donax deltoides" data-sci="Donax deltoides" data-name="Pipi">
+    <span class="fx-photo" data-thumb aria-hidden="true"></span><span class="fx-live">Live</span>
+    <span class="fx-name">Pipis (surf clams)</span><span class="fx-tag">Where &amp; when</span></a>` : '';
   view.innerHTML = `${subnav('')}
-    <a class="card pipi-pin" href="#/pipis">
-      <span class="pipi-pin-ic" aria-hidden="true">🐚</span>
-      <span><b>Pipis (surf clams)</b> — where and when to look, Bunbury → Esperance<br><span class="small muted">Live low-tide &amp; swell windows · verified beaches · rules &amp; toxin warnings</span></span>
-      <span class="pipi-pin-go" aria-hidden="true">›</span>
-    </a>
-    <p class="eyebrow">Species</p>
-    <h1>Fish library</h1>
-    <p class="lede">${local.length} species you can meet from Geraldton to Esperance, plus ${all.length - local.length} mostly northern ones (pick "All of WA" or search).</p>
-    <details class="ly-more"><summary>Where the names, limits and photos come from</summary><div class="body small">Extra names, groups and ID tips come from DPIRD's 2026 identification guides. Photos from iNaturalist and Wikimedia Commons (credit under each photo). Size and bag limits are from DPIRD's Recreational fishing guide 2026 (June 2026 edition), checked 27 Nov 2026 against the guide and DPIRD's 1 June 2026 statewide limits sheet. Kalbarri → Augusta is the West Coast bioregion (the Abrolhos Islands have their own, lower demersal limits); east of Augusta (Black Point) → Esperance is the South Coast. If DPIRD changes a rule, the official rule applies.</div></details>
-    <div class="filters fish-filters">
-      <div class="search-field"><input type="search" id="fq" placeholder="Search fish, crabs, lobster, urchins…" value="${esc(query)}" aria-label="Search fish"></div>
+    <div class="fx-head"><h1>Fish library</h1><span class="muted small">${local.length} species · Geraldton → Esperance</span></div>
+    <div class="fish-filters2">
+      <div class="search-field"><input type="search" id="fq" placeholder="Search fish, crabs, urchins…" value="${esc(query)}" aria-label="Search fish"></div>
       <select id="ff" aria-label="Show">
-        <option value="all" ${filter === 'all' ? 'selected' : ''}>Geraldton → Esperance (${local.length})</option>
-        <option value="north" ${filter === 'north' ? 'selected' : ''}>All of WA, incl. the north (${all.length})</option>
-        <option value="keep" ${filter === 'keep' ? 'selected' : ''}>Can keep within limits</option>
-        <option value="protected" ${filter === 'protected' ? 'selected' : ''}>Protected or dangerous</option>
-        <option value="spear" ${filter === 'spear' ? 'selected' : ''}>Seen when spearfishing / diving</option>
-        <option value="mapguide" ${filter === 'mapguide' ? 'selected' : ''}>📍 Has a "Where to catch" map</option>
+        <option value="all" ${filter === 'all' ? 'selected' : ''}>All (${local.length})</option>
+        <option value="north" ${filter === 'north' ? 'selected' : ''}>All of WA, incl. north (${all.length})</option>
+        <option value="keep" ${filter === 'keep' ? 'selected' : ''}>Can keep</option>
+        <option value="eat" ${filter === 'eat' ? 'selected' : ''}>🍽 Good to eat</option>
+        <option value="noeat" ${filter === 'noeat' ? 'selected' : ''}>☠ Poisonous / care</option>
+        <option value="protected" ${filter === 'protected' ? 'selected' : ''}>Protected / dangerous</option>
+        <option value="spear" ${filter === 'spear' ? 'selected' : ''}>Spearfishing</option>
         <option value="urchin" ${filter === 'urchin' ? 'selected' : ''}>Sea urchins</option>
-        <option value="eat" ${filter === 'eat' ? 'selected' : ''}>🍽 Good to eat (sourced)</option>
-        <option value="noeat" ${filter === 'noeat' ? 'selected' : ''}>☠ Poisonous or eat with care</option>
+        <option value="mapguide" ${filter === 'mapguide' ? 'selected' : ''}>📍 Has a catch map</option>
       </select>
     </div>
     ${filter === 'urchin' ? urchinBar(all) : ''}
     ${filter === 'urchin' ? `<button class="btn ghost" id="pin-group" data-group="Sea urchins" style="margin:6px 0">${isPinned({ kind: 'group', group: 'Sea urchins' }) ? '📌 "Sea urchins" is a map tab — tap to remove' : '📌 Add "Sea urchins" as a map tab'}</button>` : ''}
     <div class="fx-bar"><span class="fx-count"><b>${nCaught}</b> / ${local.length} caught</span>
       <label class="fx-mine"><input type="checkbox" id="fx-mine" ${mineOnly ? 'checked' : ''}> My catches</label></div>
-    <div id="fish-list" class="fx-grid">${list.map(x => tile(x, caught.has(x.id), mineOnly)).join('') || '<p class="muted">No fish match.</p>'}</div>
-    <p class="muted small">Not sure what you caught? Try the <a href="#/fish/id">ID helper</a>. If you can't identify it, release it.</p>`;
+    <div id="fish-list" class="fx-grid">${pipiTile}${list.map(x => tile(x, caught.has(x.id), mineOnly)).join('') || '<p class="muted">No fish match.</p>'}</div>
+    <p class="muted small">Not sure what you caught? Try <a href="#/fish/id">Identify</a>. If you can't identify it, release it.</p>
+    <details class="ly-more"><summary>Where the names, limits and photos come from</summary><div class="body small">${SOURCES_NOTE}</div></details>`;
 
   // load thumbnails only as cards scroll into view (100+ species)
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); hydrateThumb(e.target); } }), { rootMargin: '200px' }) : null;
