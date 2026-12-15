@@ -39,6 +39,8 @@ export function renderMore(view) {
       <p class="small muted">Saved on this phone only: map position, layers, species, units and saved spots. Your location is never stored.</p>
     </div>
 
+    <div class="card off-card" id="off-card"></div>
+
     <div class="card">
       <h2>Units</h2>
       <div class="filters">
@@ -103,4 +105,64 @@ export function renderMore(view) {
     rerender();
   });
   view.querySelector('#show-ack').addEventListener('click', () => document.getElementById('ack').showModal?.());
+  offlineCard(view.querySelector('#off-card'));
+}
+
+// ---- Offline for road trips ---------------------------------------------------------------------------------
+let busy = null;   // { done, total, label } while downloading (survives the page being redrawn)
+async function offlineCard(el) {
+  if (!el) return;
+  const off = await import('../offline.js');
+  const { getMap } = await import('../map.js');
+  const m = getMap();
+  let b = null;
+  try {
+    // the map is hidden on this page, so work the area out from its centre and zoom and the screen size
+    const c = m?.getCenter(), z = m?.getZoom();
+    if (c && z != null) {
+      const half = [innerWidth / 2, Math.max(300, innerHeight - 150) / 2];
+      const p0 = m.project(c, z), nw = m.unproject([p0.x - half[0], p0.y - half[1]], z), se = m.unproject([p0.x + half[0], p0.y + half[1]], z);
+      b = { north: nw.lat, south: se.lat, west: nw.lng, east: se.lng };
+    }
+  } catch { /* map not ready */ }
+  const mt = b ? off.mapTiles(b) : [], nTiles = mt.length;
+  const pk = off.packInfo(), on = off.isOffline();
+  const when = t => new Date(t).toLocaleString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  const mb = x => x == null ? '' : `${Math.round(x / 1e6)} MB`;
+  const draw = () => {
+    el.innerHTML = `
+      <h2>Offline for road trips</h2>
+      <p class="small muted">Download before you lose signal. Forecasts cover the next 7 days from the moment you download — the further ahead, the rougher.</p>
+      <label class="tog off-mode"><input type="checkbox" id="off-mode" ${on ? 'checked' : ''} ${pk ? '' : 'disabled'}><span><span class="tog-l">${on ? '📴 Offline mode is ON' : 'Offline mode'}</span>
+        <small>${pk ? 'Use only what\'s downloaded — fast, and no waiting for signal. The map shows the saved satellite picture.' : 'Download first, then you can switch this on.'}</small></span></label>
+      <div class="off-status">${pk ? `✅ Downloaded <b>${when(pk.at)}</b>${pk.size ? ` · ${mb(pk.size)} on this phone` : ''}${pk.failed ? ` · <span class="warn-ink">${pk.failed} items didn't download</span>` : ''}
+        <br><span class="small muted">${['app, spots, rules & forecasts', pk.photos && 'fish photos', pk.depth && 'depth & seabed maps', pk.map && 'satellite map of your area'].filter(Boolean).join(' · ')}</span>` : '<span class="muted">Nothing downloaded yet.</span>'}</div>
+      <fieldset class="off-opts" ${busy ? 'disabled' : ''}>
+        <label class="check"><input type="checkbox" checked disabled> App, all spots, rules, zones &amp; 7-day forecasts <span class="muted">(~15 MB)</span></label>
+        <label class="check"><input type="checkbox" id="off-photos" ${pk?.photos !== false ? 'checked' : ''}> Fish photos for the library <span class="muted">(~15 MB)</span></label>
+        <label class="check"><input type="checkbox" id="off-depth" ${pk?.depth ? 'checked' : ''}> Depth &amp; seabed maps <span class="muted">(~115 MB)</span></label>
+        <label class="check"><input type="checkbox" id="off-map" ${b && (pk?.map || !pk) ? 'checked' : ''} ${b ? '' : 'disabled'}> Satellite map of the area last on your Map screen <span class="muted">${b ? `(${nTiles} squares up to zoom ${mt.maxZ}, ~${Math.max(1, Math.round(nTiles * 0.025))} MB)` : '(open the Map tab first)'}</span></label>
+        <p class="small muted">Tip: zoom the Map out to show your whole trip before downloading the satellite map. Satellite HD can't be saved (Esri doesn't allow it), so offline you get the 10 m Sentinel-2 picture.</p>
+      </fieldset>
+      ${busy ? `<div class="off-prog"><div class="off-bar"><span style="width:${Math.round(busy.done / busy.total * 100)}%"></span></div>
+        <span class="small">${esc(busy.label || '')} · ${busy.done} / ${busy.total}</span></div>` : ''}
+      <div class="row" style="gap:8px;flex-wrap:wrap">
+        <button class="btn primary" id="off-dl" ${busy ? 'disabled' : ''}>${busy ? 'Downloading…' : pk ? '⟳ Update download' : '⬇ Download for offline'}</button>
+        ${pk && !busy ? '<button class="btn ghost" id="off-clear">Delete download</button>' : ''}
+      </div>`;
+    el.querySelector('#off-mode')?.addEventListener('change', e => { off.setOffline(e.target.checked); rerender(); });
+    el.querySelector('#off-clear')?.addEventListener('click', async () => { if (!confirm('Delete the offline download from this phone?')) return; await off.clearPack(); rerender(); });
+    el.querySelector('#off-dl')?.addEventListener('click', async () => {
+      if (!navigator.onLine) { alert('No internet right now — download when you have signal.'); return; }
+      const opts = { photos: el.querySelector('#off-photos').checked, depth: el.querySelector('#off-depth').checked, map: el.querySelector('#off-map').checked ? b : null };
+      const wasOff = off.isOffline(); if (wasOff) off.setOffline(false);   // download needs the network
+      busy = { done: 0, total: 1, label: 'Starting' }; draw();
+      let last = 0;
+      try {
+        await off.download({ ...opts, refresh: () => actions.refresh(), onProgress: (d, t, l) => { busy = { done: d, total: t, label: l }; if (Date.now() - last > 250) { last = Date.now(); if (document.body.contains(el)) draw(); } } });
+      } finally { busy = null; if (wasOff) off.setOffline(true); }
+      if (document.body.contains(el)) rerender();
+    });
+  };
+  draw();
 }

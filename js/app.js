@@ -154,7 +154,8 @@ document.addEventListener('click', e => {
 function banners() {
   const out = [];
   const d = state.data;
-  if (!navigator.onLine) out.push(['warn', 'You are offline. Showing the last data saved on this device.']);
+  if (store.get('offlineMode')) { const pk = store.get('offlinePack'); out.push(['warn', `Offline mode: using what you downloaded${pk?.at ? ` on ${new Date(pk.at).toLocaleString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}` : ''}. Switch it off in Me when you have signal.`]); }
+  else if (!navigator.onLine) out.push(['warn', 'You are offline. Showing the last data saved on this device.']);
   if (state.cond.fetchedAt && state.cond.stale) out.push(['warn', `Forecast data is out of date (updated ${fmtAge(state.cond.fetchedAt)}). Scores have lower confidence.`]);
   if (!state.loading && !state.cond.fetchedAt && !state.coast?.fetchedAt) out.push(['danger', 'Forecast data could not be loaded. Conditions and scores are Unknown.', null, 'retry']);
   if (state.cond.fetchedAt) for (const err of state.cond.errors || []) out.push(['warn', `${err}. Affected values show as Unknown.`]);
@@ -301,6 +302,7 @@ async function boot() {
     document.getElementById('ack-ok').addEventListener('click', () => { store.set('ack', Date.now()); store.set('ackVersion', ACK_VERSION); ack.close(); });
   }
   initActSwipe(setActivity);
+  import('./offline.js').then(m => { m.tellWorker(); navigator.serviceWorker?.addEventListener?.('controllerchange', m.tellWorker); });
   initTabbar({ onRetap: tab => { if (tab === 'map') closeSheet(); else { const v = document.getElementById('view'); v?.scrollTo?.({ top: 0, behavior: 'smooth' }); window.scrollTo({ top: 0, behavior: 'smooth' }); } } });
   syncToggles();
   try {
@@ -335,7 +337,7 @@ async function boot() {
 
 export const actions = { refresh: () => refreshConditions(true) };
 
-if ('serviceWorker' in navigator && location.protocol === 'https:') {
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || localStorage.getItem('wafi.devSW'))) {   // devSW: test the worker on localhost
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 

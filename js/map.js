@@ -917,7 +917,8 @@ function spearDot({ loc, ev, st, dim, rank }) {
 function applyLayers() {
   const on = viewOn();
   // Satellite = Sentinel-2, plus Landgate aerial photos from zoom 12 when "Sharp aerial photos" is on
-  const base = baseLayers[on.base] ? on.base : 'satellite';
+  // Offline mode: Satellite HD (Esri) and Street can't be saved, so the saved Sentinel-2 satellite map is used
+  const base = store.get('offlineMode') ? 'satellite' : baseLayers[on.base] ? on.base : 'satellite';
   for (const [id, layer] of Object.entries(baseLayers)) {
     if (id === base) { if (!map.hasLayer(layer)) layer.addTo(map); } else map.removeLayer(layer);
   }

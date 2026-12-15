@@ -1033,3 +1033,14 @@ html.mode-spear h1, html.mode-spear .cd-title { letter-spacing: .01em; }
 .act-switch.swipe.pressed { transform: scale(.95); transition: transform .08s; }
 .act-switch.swipe { transition: transform .15s; }
 @media (max-width: 370px) { .mx-bottom .act-switch.swipe { width: 118px; } }
+
+/* ===== OFFLINE CARD (Me) ===== */
+.off-card .off-status { margin: 10px 0; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); font-size: .9rem; }
+.off-card .off-opts { border: 0; padding: 0; margin: 6px 0 10px; display: grid; gap: 8px; }
+.off-card .off-opts label.check { display: flex; align-items: flex-start; gap: 8px; font-size: .88rem; }
+.off-card .off-opts label.check input { margin-top: 3px; }
+.off-card .off-mode { padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--line); }
+.off-card .off-mode:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.off-prog { margin: 6px 0 12px; display: grid; gap: 6px; }
+.off-bar { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+.off-bar span { display: block; height: 100%; background: var(--accent); transition: width .25s; }
