@@ -174,11 +174,20 @@ export function initMap() {
   map = L.map('map', {
     zoomControl: false, attributionControl: true, preferCanvas: true, minZoom: 5, maxZoom: 21, zoomSnap: 1, zoomDelta: 1,   /* whole zoom levels only: at 12.5 every photo is stretched 1.4x and looks soft */
     bounceAtZoomLimits: false, tapTolerance: 15, wheelPxPerZoomLevel: 90,
-    maxBounds: [[-40, 106], [-26, 130]], maxBoundsViscosity: 0.7
+    // Rotate (Chloe, 15 Dec): two-finger twist on phones, Shift + drag on a computer; compass button resets to north
+    rotate: true, touchRotate: true, shiftKeyRotate: true, rotateControl: false, bearing: 0,
+    maxBoundsViscosity: 0.7   // maxBounds set after the first view: the rotate plugin checks it before the map has a centre
   });
   const saved = store.get('mapView');
   if (saved && Number.isFinite(saved.lat)) map.setView([saved.lat, saved.lng], saved.z, { animate: false });
   else map.fitBounds(COAST_BOUNDS, { animate: false });
+  map.setMaxBounds([[-40, 106], [-26, 130]]);
+  // Our own layers (coast colours, depth, clarity, wind/current arrows) turn with the map; the wind-flow canvas is drawn
+  // in screen pixels, so it stays in the normal pane.
+  if (map._rotatePane) {
+    const mk = map.createPane.bind(map);
+    map.createPane = (name, container) => mk(name, container || (name === 'flow' ? map._mapPane : map._rotatePane));
+  }
 
   baseLayers.satellite = L.tileLayer('https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg', {
     maxNativeZoom: 14, maxZoom: 21, detectRetina: HIDPI,   // phones: tiles one zoom sharper at half size
@@ -203,7 +212,9 @@ export function initMap() {
     // Zoom 20-21 (Chloe, 14 Dec: "blurry at max zoom"): Esri has sharper photos than zoom 19 in some places. Ask for
     // them with blankTile=false so a missing square comes back as an error (not a grey "no data" picture) and the
     // tile falls back to the stretched zoom-19 photo as before.
-    const ESRI = (z, x, y) => `https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}?token=${CONFIG.ESRI_API_KEY}${z >= 20 ? '&blankTile=false' : ''}`;
+    // blankTile=false from zoom 15: where Esri has no photo it returns an error instead of a grey "Map data not yet
+    // available" picture (those can be over 1.6 KB, so the size check let some through).
+    const ESRI = (z, x, y) => `https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}?token=${CONFIG.ESRI_API_KEY}${z >= 15 ? '&blankTile=false' : ''}`;
     const LANDGATE = (c, px = 256) => {
       const a = L.CRS.EPSG3857.project(map.unproject([c.x * 256, c.y * 256], c.z)), b = L.CRS.EPSG3857.project(map.unproject([(c.x + 1) * 256, (c.y + 1) * 256], c.z));
       return `https://public-services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Locate/MapServer/export?bbox=${a.x.toFixed(1)},${b.y.toFixed(1)},${b.x.toFixed(1)},${a.y.toFixed(1)}&bboxSR=3857&imageSR=3857&size=${px},${px}&format=jpg&transparent=false&f=image`;
@@ -228,6 +239,35 @@ export function initMap() {
     // flight strips with sun glare, blank tiles), so neighbouring squares never matched. A square that is all water and
     // at least OPEN_KM from the shore is drawn from ONE source instead: the 2024 Sentinel-2 cloud-free mosaic (same as
     // the Satellite base, native to zoom 14). Squares near the coast keep the sharp photos for reefs and beaches.
+    // Which photo is sharper close in (Chloe, 15 Dec: "still blurry when zoomed in"). Measured 15 Dec at six coast spots:
+    // around Perth Esri's photos are a little sharper, but at Lancelin, Gracetown and Esperance Esri stops at zoom 17-18
+    // and its last levels are blown-up copies, while Landgate's aerial photos stay sharp to zoom 19-20. So from zoom 16
+    // each ~2.4 km block (a zoom-14 square) compares the two at zoom 17 once and uses the sharper source for the whole
+    // block, so neighbouring squares match.
+    const edge = async b => {
+      try {
+        const bmp = await createImageBitmap(b), cv = document.createElement('canvas'); cv.width = cv.height = 128;
+        const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(bmp, 0, 0, 128, 128);
+        const d = g.getImageData(0, 0, 128, 128).data; let s = 0;
+        for (let y = 0; y < 127; y++) for (let x = 0; x < 127; x++) { const i = (y * 128 + x) * 4, l = d[i] + d[i + 1] + d[i + 2]; s += Math.abs(l - d[i + 4] - d[i + 5] - d[i + 6]) + Math.abs(l - d[i + 512] - d[i + 513] - d[i + 514]); }
+        return s / (127 * 127 * 6);
+      } catch { return 0; }
+    };
+    const pick = new Map();   // zoom-14 block -> Promise<'esri'|'landgate'>
+    const sourceFor = c => {
+      const d = c.z - 14, key = `${c.x >> d}/${c.y >> d}`;
+      if (!pick.has(key)) pick.set(key, (async () => {
+        const d17 = c.z - 17, sx = d17 >= 0 ? c.x >> d17 : (c.x >> d) * 8 + 4, sy = d17 >= 0 ? c.y >> d17 : (c.y >> d) * 8 + 4;   // this tile's zoom-17 square
+        const cx = (c.x >> d) * 8 + 4, cy = (c.y >> d) * 8 + 4;   // and the middle of the block
+        let e = 0, l = 0;
+        for (const [x, y] of sx === cx && sy === cy ? [[cx, cy]] : [[sx, sy], [cx, cy]]) {
+          const [eb, lb] = await Promise.all([getBlob(ESRI(17, x, y)), getBlob(LANDGATE({ x, y, z: 17 }, 256))]);
+          e += eb && eb.size >= EMPTY ? await edge(eb) : 0; l += lb && lb.size >= EMPTY ? await edge(lb) : 0;
+        }
+        return l > e * 1.1 ? 'landgate' : 'esri';   // Esri unless Landgate is clearly sharper
+      })());
+      return pick.get(key);
+    };
     const EsriHD = L.TileLayer.extend({
       createTile(c, done) {
         // Phones have 2-3 screen pixels per CSS pixel, so a 256 px photo tile looked soft close in. From zoom 14 on
@@ -238,6 +278,10 @@ export function initMap() {
         const tile = document.createElement('canvas'); tile.width = tile.height = W;
         const draw = async (b, sx = 0, sy = 0, w = 256) => { const bmp = await createImageBitmap(b); tile.getContext('2d').drawImage(bmp, sx, sy, w, w, 0, 0, W, W); done(null, tile); };
         (async () => {
+          if (c.z >= 16 && inWA(c) && !openWater(c) && await sourceFor(c) === 'landgate') {
+            const lg = await getBlob(LANDGATE(c, W));
+            if (lg && lg.size >= EMPTY) { tile.dataset.src = 'landgate-sharper'; return draw(lg, 0, 0, W); }
+          }
           if (R === 2 && c.z < 21 && !openWater(c)) {
             const kids = await Promise.all([0, 1, 2, 3].map(i => getBlob(ESRI(c.z + 1, c.x * 2 + (i & 1), c.y * 2 + (i >> 1)))));
             if (kids.every(k => k && k.size >= EMPTY) && (c.z < 19 || (await Promise.all(kids.map(real))).every(Boolean))) {
@@ -396,6 +440,12 @@ export function toast(msg, ms = 3500) {
 function buildControls() {
   const L = window.L;
   document.getElementById('zoom-in').addEventListener('click', () => map.zoomIn(1));
+  const north = document.getElementById('north-btn');
+  if (north && map.setBearing) {
+    const showNorth = () => { const b = map.getBearing(); north.hidden = Math.abs(b) < 0.5; north.firstElementChild.style.transform = `rotate(${b}deg)`; };
+    map.on('rotate', showNorth); showNorth();
+    north.addEventListener('click', () => map.setBearing(0));
+  }
   document.getElementById('zoom-out').addEventListener('click', () => map.zoomOut(1));
   document.getElementById('home-btn').addEventListener('click', () => { rememberView(); map.flyToBounds(COAST_BOUNDS, { duration: 0.8 }); });
   document.getElementById('back-view').addEventListener('click', e => {

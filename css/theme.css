@@ -860,3 +860,6 @@ h1 { font-size: 1.35rem; } h2 { font-size: 1.02rem; }
 .search-field > input[type=search] { height: 44px; }
 .ly-tile { padding: 8px; } .ly-tile .ly-ic { width: 24px; height: 24px; } .ly-tile .ly-ic svg { width: 16px; height: 16px; } .ly-tile .ly-name { font-size: .78rem; } .ly-tile .ly-sub { font-size: .64rem; }
 .ly-base .ly-swatch { height: 36px; }
+/* North-up button: only shown once the map is turned */
+#north-btn svg { transition: transform .15s; transform-origin: 50% 50%; }
+#north-btn[hidden] { display: none !important; }
