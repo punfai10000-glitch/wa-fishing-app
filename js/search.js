@@ -95,6 +95,14 @@ export function search(items, q, limit = 8) {
     seen.add(key); res.push({ ...it, fuzzy: s >= 4 });
     if (res.length >= limit) break;
   }
+  // a fishing app: "cottesloe" should land on Cottesloe Beach, not the suburb 450 m inland. When a town/suburb comes
+  // first and a beach, bay, point or jetty of the same name is also in the list, put that one first.
+  const COAST = new Set(['Beach', 'Bay', 'Point / cape', 'Jetty / groyne', 'Boat ramp', 'Reef', 'Marina / harbour']);
+  if (res.length > 1 && ['Town', 'Suburb', 'Locality'].includes(res[0].sub)) {
+    const base = res[0].name.toLowerCase();
+    const i = res.findIndex((r, k) => k > 0 && COAST.has(r.sub) && r.name.toLowerCase().startsWith(base + ' ') && Math.abs((r.lat ?? 0) - (res[0].lat ?? 0)) < 0.1);
+    if (i > 0) res.unshift(...res.splice(i, 1));
+  }
   return res;
 }
 

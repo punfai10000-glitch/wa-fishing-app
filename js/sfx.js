@@ -25,21 +25,40 @@ export function tap(c = ac()) {
   env(c, g, t, 0.12, 0.004, 0.06); o.connect(g).connect(c.destination); o.start(t); o.stop(t + 0.08);
 }
 
-// speargun: rubber band "thwack" + the shaft hissing away + a little metal ring
+// Spear: darker, "assassin" feel (Chloe, 15 Dec): a fast low whoosh, the speargun's sharp release with a deep hit,
+// then a cold blade "shing" ringing out (metal partials) over a low rumble.
 export function shoot(c = ac()) {
   if (!c) return; const t = c.currentTime;
-  const thump = c.createOscillator(), tg = c.createGain();
-  thump.type = 'sine'; thump.frequency.setValueAtTime(180, t); thump.frequency.exponentialRampToValueAtTime(45, t + 0.12);
-  env(c, tg, t, 0.55, 0.003, 0.14); thump.connect(tg).connect(c.destination); thump.start(t); thump.stop(t + 0.2);
-  const snap = noise(c, 0.08), sf = c.createBiquadFilter(), sg = c.createGain();
-  sf.type = 'bandpass'; sf.frequency.value = 2200; sf.Q.value = 0.8;
-  env(c, sg, t, 0.5, 0.001, 0.05); snap.connect(sf).connect(sg).connect(c.destination); snap.start(t);
-  const hiss = noise(c, 0.45), hf = c.createBiquadFilter(), hg = c.createGain();
-  hf.type = 'bandpass'; hf.Q.value = 1.4; hf.frequency.setValueAtTime(3500, t + 0.02); hf.frequency.exponentialRampToValueAtTime(700, t + 0.4);
-  env(c, hg, t + 0.02, 0.22, 0.02, 0.36); hiss.connect(hf).connect(hg).connect(c.destination); hiss.start(t + 0.02);
-  const ring = c.createOscillator(), rg = c.createGain();
-  ring.type = 'triangle'; ring.frequency.setValueAtTime(1850, t + 0.01);
-  env(c, rg, t + 0.01, 0.05, 0.002, 0.25); ring.connect(rg).connect(c.destination); ring.start(t + 0.01); ring.stop(t + 0.3);
+  const out = c.createGain(); out.gain.value = 0.9; out.connect(c.destination);
+  // whoosh in
+  const w = noise(c, 0.3), wf = c.createBiquadFilter(), wg = c.createGain();
+  wf.type = 'bandpass'; wf.Q.value = 2.2; wf.frequency.setValueAtTime(600, t); wf.frequency.exponentialRampToValueAtTime(3200, t + 0.16);
+  env(c, wg, t, 0.18, 0.12, 0.08); w.connect(wf).connect(wg).connect(out); w.start(t);
+  const r = t + 0.16;   // release
+  // sharp snap
+  const sn = noise(c, 0.05), sf = c.createBiquadFilter(), sg = c.createGain();
+  sf.type = 'highpass'; sf.frequency.value = 2500;
+  env(c, sg, r, 0.55, 0.001, 0.035); sn.connect(sf).connect(sg).connect(out); sn.start(r);
+  // deep hit
+  const hit = c.createOscillator(), hg = c.createGain();
+  hit.type = 'sine'; hit.frequency.setValueAtTime(140, r); hit.frequency.exponentialRampToValueAtTime(38, r + 0.25);
+  env(c, hg, r, 0.7, 0.002, 0.3); hit.connect(hg).connect(out); hit.start(r); hit.stop(r + 0.4);
+  // blade "shing": inharmonic metal partials with a little shimmer
+  [1870, 2993, 4410, 6125].forEach((f, i) => {
+    const o = c.createOscillator(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(f * 1.03, r + 0.02); o.frequency.exponentialRampToValueAtTime(f, r + 0.12);
+    lfo.frequency.value = 7 + i * 2; lg.gain.value = f * 0.004; lfo.connect(lg).connect(o.frequency);
+    env(c, g, r + 0.02, 0.07 / (i + 1) + 0.02, 0.004, 0.9 - i * 0.15);
+    o.connect(g).connect(out); o.start(r + 0.02); lfo.start(r + 0.02); o.stop(r + 1.1); lfo.stop(r + 1.1);
+  });
+  // edge scrape on the blade
+  const sc = noise(c, 0.35), scf = c.createBiquadFilter(), scg = c.createGain();
+  scf.type = 'bandpass'; scf.Q.value = 8; scf.frequency.setValueAtTime(5200, r + 0.02); scf.frequency.exponentialRampToValueAtTime(8000, r + 0.3);
+  env(c, scg, r + 0.02, 0.1, 0.01, 0.3); sc.connect(scf).connect(scg).connect(out); sc.start(r + 0.02);
+  // low rumble tail
+  const rb = c.createOscillator(), rg = c.createGain();
+  rb.type = 'triangle'; rb.frequency.value = 55;
+  env(c, rg, r, 0.12, 0.05, 0.8); rb.connect(rg).connect(out); rb.start(r); rb.stop(r + 1);
 }
 
 // fishing reel: a fast line "zzzt" from the spool, then the ratchet clicks slowing down
