@@ -266,7 +266,8 @@ export function refreshCoastMap() {
   for (const [la, ln, d, sub] of state.pinsPlaced || []) { const q = cp(la, ln); room.add(q.x, q.y, d, d); if (sub) room.add(q.x, q.y + d / 2 + 9, 52, 16); }
   if (on.coast && pts.length) {
     const sh = shoreData();
-    const rows = pts.map(p => hasData ? hourAt(evalFor(p), t) : null);
+    // scored only when a coast vertex on screen needs it (faster start: off-screen points wait until you pan there)
+    const rowMemo = new Map(), rowAt = i => { if (!rowMemo.has(i)) rowMemo.set(i, hasData ? hourAt(evalFor(pts[i]), t) : null); return rowMemo.get(i); };
     const bandOf = r => r?.blocked ? `blk-${r.blockKind || 'safety'}` : r?.score != null ? band(r.score) : 'unknown';
     const spearMap = state.activity === 'spear' && state.mapView !== 'weather';   // Spear map is kept clean: thinner coast line
     const weight = spearMap ? (map.getZoom() >= 10 ? 4 : 3) : map.getZoom() >= 10 ? 8 : 5;
@@ -299,7 +300,7 @@ export function refreshCoastMap() {
         L.forEach(([x, y], vi) => {
           if (x < W || x > E || y < S || y > N) { if (runBand !== null) { flush(); runBand = null; } return; }
           const idx = shoreIdx[li][vi];
-          let b = typeof idx === 'object' ? (hasData ? bandOf(hourAt(evalFor(idx), t)) : null) : idx < 0 ? null : bandOf(rows[idx]);
+          let b = typeof idx === 'object' ? (hasData ? bandOf(hourAt(evalFor(idx), t)) : null) : idx < 0 ? null : bandOf(rowAt(idx));
           if (b && legalOK && shoreLegal[li][vi]) b = 'blk-legal';
           if (b !== runBand) { const last = run[run.length - 1]; flush(); if (last && b) run.push(last); runBand = b; }
           if (b) run.push([y, x]);
@@ -309,7 +310,7 @@ export function refreshCoastMap() {
     } else {
       let prev = null, prevRow = null;
       pts.forEach((p, i) => {
-        const row = rows[i];
+        const row = rowAt(i);
         if (prev) {
           const [x1, y1] = prev.geometry.coordinates, [x2, y2] = p.geometry.coordinates;
           const km = Math.hypot((x2 - x1) * Math.cos(y1 * Math.PI / 180), y2 - y1) * 111;
@@ -328,10 +329,12 @@ export function refreshCoastMap() {
   // Animated wind particles + swell lines (canvas, see flow.js)
   if (hasData && pts.length) {
     const wind = [], swell = [], currents = [];
+    const fb = map.getBounds().pad(1);   // only points on or near the screen (the particles are drawn over the view)
     for (const p of pts) {
+      const [lng, lat] = p.geometry.coordinates;
+      if (!fb.contains([lat, lng])) continue;
       const h = hourAt(evalFor(p), t)?.hour;
       if (!h) continue;
-      const [lng, lat] = p.geometry.coordinates;
       if (h.wind_speed != null && h.wind_direction != null) wind.push({ lat, lng, speed: h.wind_speed, from: h.wind_direction });
       const sh = h.swell_height ?? h.wave_height, sd = h.swell_direction ?? h.wave_direction;
       if (p.sea && sh != null && sd != null) swell.push({ lat: p.sea[0], lng: p.sea[1], height: sh, from: sd, period: h.swell_period ?? h.wave_period });
@@ -369,10 +372,10 @@ export function refreshCoastMap() {
     const spaced = (kind, q) => { if (seen[kind].some(o => Math.hypot(o.x - q.x, o.y - q.y) < gap)) return false; seen[kind].push(q); return true; };
     pts.forEach((p, i) => {
       if (i % every) return;
-      const h = hourAt(evalFor(p), t)?.hour;
-      if (!h) return;
       const [lng, lat] = p.geometry.coordinates;
       if (!bounds.contains([lat, lng])) return;
+      const h = hourAt(evalFor(p), t)?.hour;
+      if (!h) return;
       const wh = h.wave_height ?? h.swell_height, wd = h.wave_direction ?? h.swell_direction;
       if (on.waves && z < WIND_GRID_ZOOM && wh != null && wd != null && p.sea) {
         const q = cp(p.sea[0], p.sea[1]);
@@ -424,9 +427,9 @@ export function refreshCoastMap() {
     const z = map.getZoom(), every = z >= 11 ? 1 : z >= 9 ? 2 : z >= 8 ? 3 : 5;
     const bounds = map.getBounds().pad(0.1);
     pts.forEach((p, i) => {
-      if (i % every || !p.sea) return;
+      if (i % every || !p.sea || !bounds.contains(p.sea)) return;
       const h = hourAt(evalFor(p), t)?.hour;
-      if (h?.sst == null || !bounds.contains(p.sea)) return;
+      if (h?.sst == null) return;
       const off = [p.sea[0] + (p.sea[0] - p.geometry.coordinates[1]) * 0.8, p.sea[1] + (p.sea[1] - p.geometry.coordinates[0]) * 0.8];
       const q = cp(off[0], off[1]);
       const o = room.place(q.x, q.y, 36, 20, [[0, 0], [0, 22], [0, -22], [38, 0], [-38, 0]]);
@@ -441,7 +444,8 @@ export function refreshCoastMap() {
   bestStretchList = [];
   if (on.coast && hasData && pts.length && map.getZoom() < 11) {
     const act = state.activity;
-    const ranked = pts.map(p => ({ p, r: hourAt(evalFor(p), t) }))
+    const vis = map.getBounds();
+    const ranked = pts.filter(p => vis.contains([p.geometry.coordinates[1], p.geometry.coordinates[0]])).map(p => ({ p, r: hourAt(evalFor(p), t) }))
       .filter(x => x.r && !x.r.blocked && x.r.score != null && x.r.score >= 70)
       // only where this activity is actually allowed (no spearfishing in estuaries, sanctuaries, Rottnest…)
       .filter(x => !(act === 'spear' && (x.p.estuary || riverWaterAt(x.p.geometry.coordinates[1], x.p.geometry.coordinates[0], 0.3)))

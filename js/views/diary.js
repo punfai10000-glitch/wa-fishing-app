@@ -14,8 +14,9 @@ const localInput = t => new Date(t + 8 * HOUR).toISOString().slice(0, 16);
 function predicted(locId, t, activity, pointLoc = null) {
   const loc = pointLoc || [...state.data.locations, ...(state.osmSpots || [])].find(l => l.id === locId);
   if (!loc) return null;
-  const ev = evalFor(loc, activity);
-  const h = ev?.hourly?.find(x => x.t === Math.floor(t / HOUR) * HOUR);
+  const tt = Math.floor(t / HOUR) * HOUR;
+  let h = evalFor(loc, activity)?.hourly?.find(x => x.t === tt);
+  if (h?.old) h = evalFor(loc, activity, { fullHistory: true })?.hourly?.find(x => x.t === tt);   // a trip from 2 days ago: score that day too
   if (!h) return null;
   return { score: h.score, blocked: h.blocked, blockKind: h.blockKind || null, caution: !!h.cautions?.length, wave: h.hour?.wave_height, period: h.hour?.wave_period, wind: h.hour?.wind_speed, gust: h.hour?.wind_gust, current: h.hour?.current_speed };
 }

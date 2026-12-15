@@ -1,8 +1,9 @@
-// Offline support: cache the app shell; network-first for data and forecasts.
+// Offline support: the app shell and its data are served from the phone (checked in the background); live
+// forecasts are network-first unless the saved copy is under 20 minutes old.
 // Map tiles are NOT cached on the fly (Esri terms prohibit offline tile export). The road-trip download
 // (js/offline.js, Me tab) saves the app, data, forecasts, fish photos, depth/seabed tiles and Sentinel-2 (EOX)
 // satellite tiles for an area into PACK; data copies live in DATA, which survives app updates.
-const VERSION = 'wafi-v145';
+const VERSION = 'wafi-v146';
 // depth and seabed tiles never change between monthly data updates: serve them from the phone instantly
 const TILES = 'wafi-tiles-' + new Date().toISOString().slice(0, 7);
 const DATA = 'wafi-data', PACK = 'wafi-offline', FLAGS = 'wafi-flags';
@@ -27,7 +28,8 @@ const SHELL = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  // cache: 'reload' skips the browser's own HTTP cache, so every file saved is from this version
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -43,10 +45,16 @@ self.addEventListener('fetch', e => {
   // hourly live data (coast forecasts, buoys, tides, clarity): network first, last copy kept for offline use
   if (url.hostname === 'raw.githubusercontent.com' && url.pathname.includes('/live-data/')) {
     const key = url.origin + url.pathname;
-    e.respondWith(isOfflineMode().then(off => off ? anyCache(key).then(hit => hit || fetch(e.request)) : fetch(e.request).then(res => {
-      if (res.ok) { const copy = res.clone(); caches.open(DATA).then(c => c.put(key, copy)); }
+    const net = () => fetch(e.request).then(res => {
+      if (res.ok) { const h = new Headers(res.headers); h.set('x-saved-at', String(Date.now())); res.clone().blob().then(b => caches.open(DATA).then(c => c.put(key, new Response(b, { status: 200, headers: h })))); }
       return res;
-    }).catch(() => anyCache(key))));
+    });
+    // Faster start (Chloe, 15 Dec): a copy saved in the last 20 minutes is used straight away (the job only runs
+    // hourly); anything older goes to the network first, as before
+    e.respondWith(isOfflineMode().then(off => off ? anyCache(key).then(hit => hit || net()) : anyCache(key).then(hit => {
+      const age = hit ? Date.now() - Number(hit.headers.get('x-saved-at') || 0) : Infinity;
+      return age < 20 * 60 * 1000 ? hit : net().catch(() => hit || anyCache(key));
+    })));
     return;
   }
   // map tiles and photos: only ever served from the road-trip download (saved on purpose), otherwise straight to the network
@@ -58,6 +66,21 @@ self.addEventListener('fetch', e => {
     e.respondWith(anyCache(e.request).then(hit => hit || caches.open(TILES).then(c => fetch(e.request).then(res => { if (res.ok) c.put(e.request, res.clone()); return res; }))));
     return;
   }
+  // The app's own data files (spots, zones, coastline, species): straight from the phone, then checked with the
+  // server in the background so the next start has any update. The copy saved with this app version comes first,
+  // so new code always gets the data it was built with. (Faster start, Chloe 15 Dec: this used to wait on the
+  // network for every file, every time.)
+  if (url.origin === location.origin && url.pathname.includes('/data/')) {
+    const plain = new Request(url.origin + url.pathname);
+    const refresh = c => fetch(new Request(plain, { cache: 'no-cache' })).then(res => { if (res.ok) c.put(plain, res.clone()); return res; });
+    e.respondWith(isOfflineMode().then(async off => {
+      const v = await caches.open(VERSION), d = await caches.open(DATA);
+      const inV = await v.match(plain), hit = inV || await d.match(plain);
+      if (hit) { if (!off) e.waitUntil(refresh(inV ? v : d).catch(() => {})); return hit; }
+      return refresh(d).catch(() => anyCache(plain));
+    }));
+    return;
+  }
   if (isNetworkFirst(url)) {
     const net = () => fetch(url.origin === location.origin ? new Request(e.request, { cache: 'no-cache' }) : e.request).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(DATA).then(c => c.put(e.request, copy)); }
@@ -66,8 +89,16 @@ self.addEventListener('fetch', e => {
     e.respondWith(isOfflineMode().then(off => off ? anyCache(e.request).then(hit => hit || net()) : net().catch(() => anyCache(e.request))));
     return;
   }
-  // App files: network first, and always re-check with the server (cache: 'no-cache') so the page and
-  // its scripts can never be a mix of an old and a new version; cached copy only when offline
+  // App files (same origin): from the copy saved when this version installed, so a start needs no network at all
+  // and the page and its scripts always come from the same version. A new version arrives with a new sw.js
+  // (the browser checks it on every start); the page then reloads itself once (js/app.js).
+  if (url.origin === location.origin) {
+    e.respondWith(caches.open(VERSION).then(c => c.match(e.request, { ignoreSearch: true })).then(hit => hit || fetch(e.request).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)); }
+      return res;
+    }).catch(() => anyCache(e.request))));
+    return;
+  }
   const req = url.origin === location.origin ? new Request(e.request, { cache: 'no-cache' }) : e.request;
   const net = () => fetch(req).then(res => {
     if (res.ok && url.origin === location.origin) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)); }

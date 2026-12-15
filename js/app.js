@@ -43,7 +43,7 @@ export function getLoc(id) {
   return state.data.locations.find(l => l.id === id) || state.osmSpots.find(p => p.id === id) || state.coast.points.find(p => p.id === id) || null;
 }
 
-export function evalFor(loc, activity = state.activity) {
+export function evalFor(loc, activity = state.activity, { fullHistory = false } = {}) {
   let src = loc.tap && state.tapCond ? state.tapCond : loc.virtual || loc.condFrom ? state.coast : state.cond;
   let id = loc.condFrom || loc.id;
   // a spot's own forecast didn't load (e.g. Open-Meteo limiting this device): use the nearest coast point's hourly file
@@ -56,7 +56,7 @@ export function evalFor(loc, activity = state.activity) {
     const n = nearestCoastPoint(loc.geometry.coordinates[1], loc.geometry.coordinates[0], 20, p => state.coast.byId[p.id]?.length);
     if (n) id = n.p.id;
   }
-  const key = `${loc.id}|${activity}|${src.fetchedAt}|${id}|${state.bomWarn?.fetched_at || ''}|${state.bomCwf?.fetched_at || ''}|${state.bom?.generated_at || ''}|${state.buoys?.generated_at || ''}`;
+  const key = `${loc.id}|${activity}|${fullHistory ? 'all|' : ''}${src.fetchedAt}|${id}|${state.bomWarn?.fetched_at || ''}|${state.bomCwf?.fetched_at || ''}|${state.bom?.generated_at || ''}|${state.buoys?.generated_at || ''}`;
   if (!state.evalCache.has(key)) {
     // satellite water clarity for this spot (used by the spearfishing visibility estimate)
     if (state.clarity && loc._satFor !== (state.clarity.fine?.newest || state.clarity.date)) {
@@ -64,7 +64,7 @@ export function evalFor(loc, activity = state.activity) {
       loc.sat = loc.estuary ? null : clarityAt(state.clarity, loc.sea?.[0] ?? lat, loc.sea?.[1] ?? lng); loc._satFor = state.clarity.fine?.newest || state.clarity.date;
     }
     state.evalCache.set(key, evaluate(loc, src.byId[id], activity, {
-      thresholds: state.data.thresholds, rules: state.data.rules, zones: state.data.zones,
+      thresholds: state.data.thresholds, rules: state.data.rules, zones: state.data.zones, fullHistory,
       staleSources: ((src === state.cond ? state.cond.stale : !src.fetchedAt || Date.now() - src.fetchedAt > 4 * 3600e3) ? 1 : 0) + (Object.values(state.liveStatus?.sources || {}).some(v => v.critical && v.state !== 'ok') ? 1 : 0), sunFn, species: state.species || null,
       seasonFn: (l, m, sp) => seasonGuide(l, m, sp, activity),
       warningsFn: (l, t) => warningsAt(state.bomWarn, l.geometry.coordinates[1], l.geometry.coordinates[0], t),
@@ -272,7 +272,7 @@ async function refreshConditions(force = false) {
   banners();
   rerender();
   loadingMsg(null);
-  warmOther();
+  setTimeout(warmOther, 4000);
 }
 
 // In spare moments, work out the other activity (Spear if you're on Fishing) for the coast and spots, a little at a
@@ -280,7 +280,8 @@ async function refreshConditions(force = false) {
 function warmOther() {
   const other = state.activity === 'spear' ? 'shore' : 'spear';
   const items = [...(state.data.locations || []), ...(state.osmSpots || []), ...(state.coast.points || [])];
-  const idle = window.requestIdleCallback || (f => setTimeout(() => f({ timeRemaining: () => 8 }), 50));
+  const idle0 = window.requestIdleCallback || (f => setTimeout(() => f({ timeRemaining: () => 8 }), 50));
+  const idle = f => idle0(f, { timeout: 4000 });
   let i = 0;
   const step = dl => {
     while (i < items.length && dl.timeRemaining() > 2) { try { evalFor(items[i], other); } catch { /* skip */ } i++; }
@@ -343,6 +344,15 @@ async function boot() {
 export const actions = { refresh: () => refreshConditions(true) };
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || localStorage.getItem('wafi.devSW'))) {   // devSW: test the worker on localhost
+  // The worker serves the app from the phone, so when a new version takes over, reload once to use it:
+  // straight away in the first few seconds, otherwise the next time the app comes back to the screen
+  const hadController = !!navigator.serviceWorker.controller, started = Date.now();
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || window.__wafiReloading) return;
+    const go = () => { if (window.__wafiReloading) return; window.__wafiReloading = true; location.reload(); };
+    if (Date.now() - started < 8000) go();
+    else document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') go(); });
+  });
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 

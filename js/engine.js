@@ -135,7 +135,11 @@ export function evaluate(loc, hours, activity, ctx = {}) {
   }
   addVisibilityContext(hours, loc);   // spear score + species targets (squid needs clear water)
   const sunCache = new Map();
+  // Faster start (Chloe, 15 Dec): hours before the start of yesterday (Perth) are kept for the tide and live-vs-
+  // forecast charts but not scored: nothing shows a score that old, and the forecast holds 2 past days
+  const oldBefore = Math.floor((now + 8 * HOUR) / (24 * HOUR)) * 24 * HOUR - 8 * HOUR - 24 * HOUR;
   const hourly = hours.map(h => {
+    if (h.t < oldBefore && !ctx.fullHistory) return { t: h.t, hour: h, result: null, score: null, blocks: [], cautions: [], blocked: false, blockKind: null, old: true };
     const dk = dayKey(h.t);
     if (!sunCache.has(dk)) sunCache.set(dk, sunFor(loc, h.t, ctx.sunFn));
     const sun = sunCache.get(dk);
