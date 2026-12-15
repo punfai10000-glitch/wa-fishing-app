@@ -51,6 +51,11 @@ export function evalFor(loc, activity = state.activity) {
     const n = nearestCoastPoint(loc.geometry.coordinates[1], loc.geometry.coordinates[0], 15);
     if (n && state.coast.byId[n.p.id]?.length) { src = state.coast; id = n.p.id; }
   }
+  // a forecast point that the hourly job hasn't fetched yet (newly added): use the nearest point that has data
+  if (src === state.coast && !state.coast.byId?.[id]?.length && state.coast?.byId) {
+    const n = nearestCoastPoint(loc.geometry.coordinates[1], loc.geometry.coordinates[0], 20, p => state.coast.byId[p.id]?.length);
+    if (n) id = n.p.id;
+  }
   const key = `${loc.id}|${activity}|${state.species}|${src.fetchedAt}|${id}|${state.bomWarn?.fetched_at || ''}|${state.bomCwf?.fetched_at || ''}|${state.bom?.generated_at || ''}|${state.buoys?.generated_at || ''}`;
   if (!state.evalCache.has(key)) {
     // satellite water clarity for this spot (used by the spearfishing visibility estimate)

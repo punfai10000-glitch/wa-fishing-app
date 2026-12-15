@@ -116,10 +116,11 @@ export async function loadCoastConditions(force = false) {
   return cache;
 }
 
-export function nearestCoastPoint(lat, lng, maxKm = 15) {
+export function nearestCoastPoint(lat, lng, maxKm = 15, ok = null) {
   if (!points) return null;
   let best = null;
   for (const p of points) {
+    if (ok && !ok(p)) continue;
     const [x, y] = p.geometry.coordinates;
     const d = Math.hypot((x - lng) * Math.cos(lat * Math.PI / 180), y - lat) * 111;
     if (!best || d < best.d) best = { d, p };

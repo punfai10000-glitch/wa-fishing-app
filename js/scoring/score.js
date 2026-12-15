@@ -48,7 +48,9 @@ export function effectiveWave(hour, loc) {
   const exp = exposureOf(dir, loc.exposure);
   const dirFactor = exp === 'onshore' ? 1 : exp === 'sheltered' ? 0.3 : exp === 'cross' ? 0.6 : 1;
   const period = hour.wave_period ?? hour.swell_period;
-  const periodFactor = period != null && period >= 12 ? 1.2 : 1;
+  // longer gaps between waves = more water per wave = harder surge. 12-14 s counts 10 % more, 14 s+ 20 % (was 20 % from
+  // 12 s: too harsh at reef-sheltered spots like Point Peron, Chloe's field check 15 Dec 2026)
+  const periodFactor = period == null ? 1 : period >= 14 ? 1.2 : period >= 12 ? 1.1 : 1;
   return { height: h * dirFactor * periodFactor, raw: h, exposure: exp, dir, period };
 }
 
