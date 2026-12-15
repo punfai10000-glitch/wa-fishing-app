@@ -897,7 +897,7 @@ function drawDays() {
   const key = days[0] + '|' + selDay;
   if (box.dataset.key === key) return;
   box.dataset.key = key;
-  box.innerHTML = days.map((d, i) => `<button type="button" data-day="${d}" aria-pressed="${d === selDay}"${i >= 3 ? ' class="tb-far" title="3+ days ahead: a rough guide, check again closer to the day"' : ''}>${i === 0 ? 'Today' : wd.format(new Date(d + 12 * HOUR))}</button>`).join('');
+  box.innerHTML = days.map((d, i) => `<button type="button" data-day="${d}" aria-pressed="${d === selDay}"${i >= 4 ? ' class="tb-far" title="4+ days ahead: a rough guide, check again closer to the day"' : ''}>${i === 0 ? 'Today' : wd.format(new Date(d + 12 * HOUR))}</button>`).join('');
 }
 
 // ---- Windy animated view (official embed, free with logo visible) -----------
