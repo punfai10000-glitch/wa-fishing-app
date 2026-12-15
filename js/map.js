@@ -14,6 +14,7 @@ import { tideCheckText, clarityImage, CLARITY_BANDS, clarityBand } from './ocean
 import { verdict, verdictHTML, hourStrip } from './verdict.js';
 import { icon } from './icons.js';
 import { whereHTML } from './where.js';
+import { tideScrubHTML, setTideBed } from './tidescrub.js';
 import { verdictBlock, factsRow, cardMeta, cardActions, actBtn, cardSection } from './card.js';
 import { plainify } from './plain.js';
 import { setDraft } from './diary.js';
@@ -51,7 +52,7 @@ const BASES = [
 const LAYERS = [
   { group: 'Background', id: 'aerial', label: 'Sharp aerial photos when zoomed in', note: 'WA Government (Landgate) aerial photos on top of the satellite map once you zoom in a little — reefs, rocks and tracks in detail. Photos are at least about a year old. Turn off to save data.' },
   { group: 'Fishing', id: 'spots', label: 'Fishing spots & scores', note: 'Checked spots plus OpenStreetMap spots (zoom in for more)' },
-  { group: 'Fishing', id: 'pools', label: '🦶 Rock pools & reef walks', note: 'Places a source says have rock pools or a reef platform you can walk at low tide (zoom in to see them). Tap one for who says so and when the tide is lowest. Collecting rules still apply — the card checks them.' },
+  { group: 'Fishing', id: 'pools', label: '🪨 Rock pools & reef walks', note: 'Places a source says have rock pools or a reef platform you can walk at low tide (zoom in to see them). Tap one for who says so and when the tide is lowest. Collecting rules still apply — the card checks them.' },
   { group: 'Fishing', id: 'coast', label: 'Coast colour (conditions)', note: 'Conditions every ~8 km of coast at the chosen time — tap the coast for details' },
   { group: 'Rules & hazards', id: 'zones', label: 'Marine parks, sanctuaries & closures', note: 'Red striped = not allowed for what you picked (Fishing or Spear), with a yellow band ~100 m either side of the line — stay clear of it. Orange dashed = special rules (or the other activity is banned), green = spearfishing area, purple dashed = special purpose zone (fishing allowed, extra care), purple dotted = gear or species rules (official DPIRD orders and DBCA zoning maps). Tap inside any zone for exactly what is allowed.' },
   { group: 'Rules & hazards', id: 'incidents', label: 'Past shark incidents', note: 'Australian Shark-Incident Database (Taronga). Skull = fatal, ! = injury, grey = no injury.' },
@@ -817,7 +818,7 @@ function poolBox(loc, ev) {
   const tp = loc.tidepool; if (!tp) return '';
   const t = selectedTime(), day = tideDay(ev, t);
   const clock = x => new Date(x).toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Perth' });
-  const head = tp.access === 'snorkel_high' ? '🤿 Reef for snorkelling at high tide' : tp.access === 'swim' ? '🌊 Wave-filled rock pool' : '🦶 Rock pools / reef walk at low tide';
+  const head = tp.access === 'snorkel_high' ? '🤿 Reef for snorkelling at high tide' : tp.access === 'swim' ? '🌊 Wave-filled rock pool' : '🪨 Rock pools / reef walk at low tide';
   return `<div class="about-box small"><div class="about-h">${head}</div><p>${esc(tp.note)}</p>
     ${day && tp.access === 'walk' ? `<p><b>Lowest that day:</b> about ${esc(clock(day.minT))} (forecast sea level ${day.min.toFixed(2)} m; high ${day.max.toFixed(2)} m about ${esc(clock(day.maxT))}). WA tides are small, so pools don't drain every day.</p>` : ''}
     ${tp.swell_warning ? '<p class="dl-warn">⚠ Waves surge through these rocks — stay off them in any real swell.</p>' : ''}
@@ -856,6 +857,7 @@ export function openSpotSheet(loc, { back = null } = {}) {
     ${cardSection('clock', 'When to go', `<div data-when>${p0.when}</div>`)}
     ${cardSection('fish', 'Fish likely here', `<div data-fish>${p0.fish}</div>`)}
     ${cardSection('check', 'Why this answer', `<div data-half>${p0.half}</div>`)}
+    ${loc.estuary ? '' : cardSection('tide', 'Tide — slide to any time', tideScrubHTML(evalFor(loc), loc.id, selectedTime()) || '<p class="small muted">No tide forecast for this spot.</p>')}
     ${cardSection('depth', 'Depth &amp; tide', '<div id="spot-depth"><p class="dl-foot">Checking the depth…</p></div>')}
     ${cardSection('scale', 'Rules', `<div data-rules>${p0.rules}</div>`)}
     ${cardSection('list', 'Full forecast &amp; spot details', '<div data-full><p class="dl-foot">Loading…</p></div>', { id: 'sec-full' })}
@@ -886,6 +888,7 @@ export function openSpotSheet(loc, { back = null } = {}) {
   const depthP = depthAt(off.lat, off.lng);
   // redrawn when the time slider moves, so the depth follows the tide
   const fillDepth = () => depthP.then(d => {
+    if (d && !d.coarse && Number.isFinite(d.value)) setTideBed(body, d.value);
     const el = body.querySelector('#spot-depth'); if (!el) return;
     const ev = evalFor(loc), t = selectedTime();
     const tc = measuredTide(lat, lng), sl = hourRow(ev)?.hour?.sea_level;
@@ -1156,7 +1159,7 @@ function renderPools(on = viewOn()) {
   for (const loc of pools) {
     const [lng, lat] = loc.geometry.coordinates;
     L.marker([lat, lng], { zIndexOffset: 4000, keyboard: false, title: `Rock pools: ${loc.name} — tap for details`,
-      icon: L.divIcon({ className: 'pool-pin', html: '<span aria-hidden="true">🦶</span>', iconSize: [28, 28], iconAnchor: [-10, 38] }) })
+      icon: L.divIcon({ className: 'pool-pin', html: '<span aria-hidden="true">🪨</span>', iconSize: [28, 28], iconAnchor: [-10, 38] }) })
       .on('click', () => openSpotSheet(loc)).addTo(poolLayer);
   }
 }

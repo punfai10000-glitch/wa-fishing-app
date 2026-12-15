@@ -23,6 +23,7 @@ import { loadShore, shoreData, offshorePoint, nearestShore, riverWaterAt, estuar
 import { band, BAND_LABEL, visibilityEstimate } from './scoring/score.js';
 import { degToCompass, exposureOf } from './scoring/geo.js';
 import { whereHTML } from './where.js';
+import { tideScrubHTML, setTideBed } from './tidescrub.js';
 import { esc, typeTag, chanceIcon, blockPill, currentLine, bestTimeText, coordsLine } from './ui.js';
 import { fmtWind, fmtHeight, fmtTemp, fmtDateTime, fmtAge , freshness, waveWords, fmtClock, currentWords } from './units.js';
 
@@ -630,6 +631,7 @@ async function onMapClick(latlng, title = 'Exact point') {
       let lab = pin.querySelector('.tap-depth'); if (!lab) { lab = document.createElement('div'); lab.className = 'tap-depth'; pin.appendChild(lab); }
       lab.textContent = short.label;
     }
+    if (d && !d.coarse && Number.isFinite(d.value)) setTideBed(body, d.value);
     const el = body.querySelector('#pop-depth'); if (!el) return;
     el.innerHTML = depthRows(d, sl, tc, 'Depth', spread, day);
   });
@@ -791,6 +793,7 @@ function tapHTML(loc, where, sh, exact) {
     ${sec}
     ${cardSection('clock', 'When to go', `${hourStrip(ev, t)}<p class="small">${bestTimeText(ev, t) || ''}</p>`)}
     ${cardSection('waves', 'All conditions', glanceHTML(loc, h, vis, legal, ev, t, rs, rp, pillFor) + numbers)}
+    ${loc.estuary ? '' : cardSection('tide', 'Tide — slide to any time', tideScrubHTML(ev, loc.id, t) || '<p class="small muted">No tide forecast for this point.</p>', { open: true })}
     ${cardSection('depth', 'Depth &amp; tide', '<div id="pop-depth"><p class="dl-foot">Checking the depth…</p></div>')}
     ${cardSection('scale', 'Rules', legalHTML(legal))}
     ${cardSection('pin', 'Nearby spots &amp; services', `<div class="small" id="pop-nearby">Loading…</div>

@@ -13,7 +13,7 @@ import * as store from './storage.js';
 export const PACK = 'wafi-offline';
 // tests/offline.test.js checks these lists still cover every app and data file
 export const APP_FILES = [
-  './', 'js/offline.js', 'js/where.js', 'assets/icon-180.png', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/icon.svg', 'css/app.css', 'css/theme.css',
+  './', 'js/offline.js', 'js/where.js', 'js/tidescrub.js', 'assets/icon-180.png', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/icon.svg', 'css/app.css', 'css/theme.css',
   'index.html', 'js/actswipe.js', 'js/amenities.js', 'js/app.js', 'js/bomwarn.js', 'js/buoys.js',
   'js/card.js', 'js/checks.js', 'js/clarity-forecast.js', 'js/coast.js', 'js/coastmap.js', 'js/config.js',
   'js/data.js', 'js/declutter.js', 'js/depth.js', 'js/diary.js', 'js/directions.js', 'js/engine.js',
