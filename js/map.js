@@ -171,6 +171,43 @@ export function initMap() {
   L.Popup.mergeOptions({ autoPanPaddingTopLeft: L.point(10, 215), autoPanPaddingBottomRight: L.point(70, 160), maxWidth: 300 });
   // Gestures: Leaflet handles pinch, drag and double-tap on the map itself; the overlays get
   // touch-action rules in CSS so a pinch on a button can't zoom the whole web page.
+  // Rotation was too touchy and made pinching laggy (Chloe, 15 Dec). Two-finger twist now only starts turning the map
+  // after a deliberate 25° twist (so a normal pinch-zoom never tilts it), moves are drawn at most once per frame,
+  // and a map left within 8° of north snaps back to north.
+  const TG = L.Map.TouchGestures?.prototype;
+  if (TG && !TG._wafiPatched) {
+    TG._wafiPatched = true;
+    const TH = 25 * Math.PI / 180, start = TG._onTouchStart, move = TG._onTouchMove, end = TG._onTouchEnd;
+    TG._onTouchStart = function (e) {
+      this._rotUnlocked = false; cancelAnimationFrame(this._wafiRaf);
+      if (e.touches?.length === 2) this._wafiNeg = e.touches[0].clientY - e.touches[1].clientY < 0;
+      return start.call(this, e);
+    };
+    TG._onTouchMove = function (e) {
+      if (!e.touches || e.touches.length !== 2) return move.call(this, e);
+      if (e.cancelable) e.preventDefault();
+      const t = [...e.touches].map(x => ({ clientX: x.clientX, clientY: x.clientY }));
+      cancelAnimationFrame(this._wafiRaf);
+      this._wafiRaf = requestAnimationFrame(() => {
+        const ev = { touches: t, cancelable: false, preventDefault() {}, stopPropagation() {} };
+        if (this._rotating && !this._rotUnlocked && this._startTheta != null) {
+          const a = t[0], b = t[1], dx = a.clientX - b.clientX, dy = a.clientY - b.clientY;
+          let d = Math.atan(dx / dy) - this._startTheta + Math.PI * ((dy < 0) - (this._wafiNeg ? 1 : 0));
+          d = Math.atan2(Math.sin(d), Math.cos(d));
+          if (Math.abs(d) < TH) { this._rotating = false; move.call(this, ev); this._rotating = true; return; }
+          this._rotUnlocked = true; this._startTheta += Math.sign(d) * TH;   // start turning from here, no jump
+        }
+        move.call(this, ev);
+      });
+    };
+    TG._onTouchEnd = function (e) {
+      cancelAnimationFrame(this._wafiRaf);
+      const r = end.call(this, e);
+      const m = this._map, b = m.getBearing?.();
+      if (b != null && Math.abs(((b + 540) % 360) - 180) > 172) setTimeout(() => m.setBearing(0), 0);
+      return r;
+    };
+  }
   map = L.map('map', {
     zoomControl: false, attributionControl: true, preferCanvas: true, minZoom: 5, maxZoom: 21, zoomSnap: 1, zoomDelta: 1,   /* whole zoom levels only: at 12.5 every photo is stretched 1.4x and looks soft */
     bounceAtZoomLimits: false, tapTolerance: 15, wheelPxPerZoomLevel: 90,
@@ -182,6 +219,9 @@ export function initMap() {
   if (saved && Number.isFinite(saved.lat)) map.setView([saved.lat, saved.lng], saved.z, { animate: false });
   else map.fitBounds(COAST_BOUNDS, { animate: false });
   map.setMaxBounds([[-40, 106], [-26, 130]]);
+  // Credits line (Leaflet · Open-Meteo · Esri…) hidden on the map (Chloe: "hide the white bar"); it is shown at the
+  // bottom of the Layers panel instead, so the licences' credit is still there.
+  map.attributionControl?.getContainer()?.classList.add('attr-hidden');
   // Our own layers (coast colours, depth, clarity, wind/current arrows) turn with the map; the wind-flow canvas is drawn
   // in screen pixels, so it stays in the normal pane.
   if (map._rotatePane) {
@@ -589,7 +629,8 @@ function openLayersSheet() {
         <button class="btn ghost" data-act="mytabs">📌 My species tabs</button>
         <button class="btn ghost" data-act="guide">How to use</button>
         <button class="btn ghost" data-act="reset">Reset layers</button>
-      </div></div>`;
+      </div>
+      <p class="ly-credits small muted">Map &amp; data: ${map.attributionControl?.getContainer()?.innerHTML || ''}</p></div>`;
   };
   const body = openSheet(draw(), { title: 'Layers', state: 'half', onClose: () => btn?.setAttribute('aria-expanded', 'false') });
   btn?.setAttribute('aria-expanded', 'true');

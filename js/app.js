@@ -6,6 +6,7 @@ import { fmtAge } from './units.js';
 import { esc } from './ui.js';
 import { initMap, refreshMap, showMap } from './map.js';
 import { initActSwipe } from './actswipe.js';
+import { initTabbar } from './tabbar.js';
 import { initSheet, closeSheet } from './sheet.js';
 import { renderLocation } from './views/location.js';
 import { loadCoastPoints, loadCoastConditions, nearestCoastPoint } from './coast.js';
@@ -282,6 +283,7 @@ async function boot() {
     document.getElementById('ack-ok').addEventListener('click', () => { store.set('ack', Date.now()); store.set('ackVersion', ACK_VERSION); ack.close(); });
   }
   initActSwipe(setActivity);
+  initTabbar({ onRetap: tab => { if (tab === 'map') closeSheet(); else { const v = document.getElementById('view'); v?.scrollTo?.({ top: 0, behavior: 'smooth' }); window.scrollTo({ top: 0, behavior: 'smooth' }); } } });
   syncToggles();
   try {
     // independent downloads in parallel

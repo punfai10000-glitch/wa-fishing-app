@@ -992,3 +992,24 @@ html.mode-spear h1, html.mode-spear .cd-title { letter-spacing: .01em; }
 .id-opt[aria-pressed="true"] .id-ph { box-shadow: inset 0 -3px 0 var(--accent); }
 .id-l { padding: 0 6px; font-size: .82rem; font-weight: 650; line-height: 1.2; }
 .id-ex { padding: 0 6px; font-size: .7rem; color: var(--muted); line-height: 1.2; }
+
+/* ===== LIVELIER TABS ===== */
+#tabbar { position: relative; }
+#tabbar .tb-ind { position: absolute; left: 0; top: 6px; height: 30px; border-radius: 15px; pointer-events: none; z-index: 0;
+  background: transparent; transition: transform .38s cubic-bezier(.3,1.35,.45,1), width .3s, opacity .2s; display: flex; justify-content: center; }
+#tabbar .tb-ind::before { content: ""; width: 58px; height: 100%; border-radius: 15px; background: var(--accent-soft); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent); }
+#tabbar a { z-index: 1; overflow: hidden; }
+#tabbar a[aria-current="page"] svg { background: transparent !important; color: var(--accent); }
+#tabbar a svg { transition: transform .3s cubic-bezier(.3,1.6,.5,1), color .2s; }
+#tabbar a[aria-current="page"] svg { transform: translateY(-1px) scale(1.08); }
+#tabbar a[aria-current="page"] span { color: var(--accent); }
+#tabbar a.tb-bounce svg { animation: tb-bounce .45s cubic-bezier(.3,1.6,.5,1); }
+@keyframes tb-bounce { 0% { transform: scale(1); } 35% { transform: translateY(-3px) scale(1.18); } 100% { transform: translateY(-1px) scale(1.08); } }
+.tb-ripple { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--accent); opacity: .25; pointer-events: none; animation: tb-ripple .5s ease-out forwards; }
+@keyframes tb-ripple { to { transform: scale(18); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #tabbar .tb-ind, #tabbar a svg { transition: none; } #tabbar a.tb-bounce svg, .tb-ripple { animation: none; } }
+
+/* ===== CREDITS: off the map, shown at the bottom of Layers ===== */
+.leaflet-control-attribution.attr-hidden { display: none !important; }
+.ly-credits { margin: 14px 2px 4px; font-size: .72rem; line-height: 1.4; }
+.ly-credits a { color: inherit; text-decoration: underline; }
