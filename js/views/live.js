@@ -64,7 +64,7 @@ export function renderLive(view, rawId) {
       ${tile('Wind', h.wind_speed == null ? 'Unknown' : `${arrow(h.wind_direction)} ${degToCompass(h.wind_direction) ?? ''} ${fmtWind(h.wind_speed)}`, h.wind_gust != null ? `gusts ${fmtWind(h.wind_gust)}` : '', t.wind_speed)}
       ${tile('Waves', fmtHeight(h.wave_height), h.wave_period != null ? `${Math.round(h.wave_period)} s from ${degToCompass(h.wave_direction) ?? '?'}` : '', t.wave_height)}
       ${tile('Swell', fmtHeight(h.swell_height), h.swell_period != null ? `${Math.round(h.swell_period)} s from ${degToCompass(h.swell_direction) ?? '?'}` : '', t.swell_height)}
-      ${tile('Tide', h.tide_rate == null ? 'Unknown' : h.tide_rate > 0.005 ? 'Rising' : h.tide_rate < -0.005 ? 'Falling' : 'Slack', '', h.tide_rate == null ? 'unknown' : 'modelled')}
+      ${tile('Tide', h.tide_rate == null ? 'Unknown' : h.tide_rate > 0.012 ? 'Rising' : h.tide_rate < -0.012 ? 'Falling' : 'Slack', '', h.tide_rate == null ? 'unknown' : 'modelled')}
       ${tile('Sea temp', fmtTemp(h.sst), '', t.sst)}
       ${activity === 'spear' ? tile('Visibility', vis ? vis.label[0].toUpperCase() + vis.label.slice(1) : 'Unknown', vis?.sat ? 'satellite + forecast' : 'from swell, wind & rain', vis ? 'estimated' : 'unknown') : tile('Rain', h.precipitation == null ? 'Unknown' : `${h.precipitation.toFixed(1)} mm`, 'this hour', t.precipitation)}
     </div>

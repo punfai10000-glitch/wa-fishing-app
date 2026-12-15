@@ -1,3 +1,4 @@
+import { tideExtrema } from './tideturns.js';
 // Pipis (surf clams): when the swash zone is workable, hour by hour, from the app's tide and wave forecast.
 // Pure functions (no DOM) so they can be unit-tested.
 //
@@ -20,15 +21,8 @@ export const STATUS = {
 
 // Low tides from an hourly series [{t, sea_level}] (parabola through the 3 hours around each low for a time between hours)
 export function lowTides(series) {
-  const hs = series.filter(x => x.sea_level != null);
-  const out = [];
-  for (let i = 1; i < hs.length - 1; i++) {
-    const a = hs[i - 1].sea_level, b = hs[i].sea_level, c = hs[i + 1].sea_level;
-    if (!(b < a && b <= c)) continue;
-    const den = a - 2 * b + c, off = den ? 0.5 * (a - c) / den : 0;
-    const k = Math.max(-0.5, Math.min(0.5, off));
-    out.push({ t: hs[i].t + k * 3600e3, level: b - (den ? (a - c) * (a - c) / (8 * den) : 0) });
-  }
+  // same robust turns as the cards (ignores the model's 1–2 cm wobbles while the tide stands)
+  const out = tideExtrema(series.filter(x => x.sea_level != null).map(x => [x.t, x.sea_level])).filter(x => !x.high).map(x => ({ t: x.t, level: x.v }));
   // a "bigger low": among the lowest third of the lows in this forecast (uncovers more of the lower beach)
   const lv = out.map(l => l.level).sort((x, y) => x - y), cut = lv[Math.floor((lv.length - 1) / 3)];
   for (const l of out) l.bigger = out.length >= 3 && l.level <= cut;

@@ -1180,3 +1180,19 @@ html.mode-spear .as2-knob { color: var(--accent); background: radial-gradient(ci
   .as2-chev i:nth-child(3) { display: none; }
 }
 .as2-mid { z-index: 3; }   /* the label stays readable over the knob's pulse ring and glow */
+
+/* which hour a card is showing (Chloe, 15 Dec) */
+.cd-timebar { display: flex; align-items: center; gap: 8px; margin: -2px 0 6px; padding: 8px 10px; border-radius: 8px; background: var(--accent-soft, rgba(0,120,80,.1)); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); font-size: .86rem; line-height: 1.3; }
+.cd-timebar .ic { width: 17px; height: 17px; flex: none; color: var(--accent); }
+.cd-timebar b { font-weight: 750; }
+.cd-timebar.later { background: color-mix(in srgb, #f2b233 18%, transparent); border-color: color-mix(in srgb, #f2b233 55%, transparent); }
+.cd-timebar.later .ic { color: #c98a0b; }
+.cd-tb-not { font-weight: 700; color: #b37400; }
+html.mode-spear .cd-tb-not, html.mode-spear .cd-timebar.later .ic { color: #f3c26b; }
+@media (prefers-color-scheme: dark) { .cd-tb-not, .cd-timebar.later .ic { color: #f3c26b; } }
+.cd-meta-t { justify-content: flex-end; margin-top: -2px; }
+.cd-meta-t .cd-when { margin-left: 0; }
+/* tide curve: H / L marks so the labels and the curve agree */
+.ts-turn { fill: var(--accent); }
+.ts-tl { font-size: 8px; font-weight: 700; fill: var(--muted); }
+.ts-at { display: block; }

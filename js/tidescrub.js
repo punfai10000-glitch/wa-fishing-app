@@ -2,7 +2,8 @@
 // that exact point"). A small tide curve for every hour the forecast has (2 days back, 7 ahead) with its own slider —
 // it doesn't move the map's time. Shows the water level, rising/falling, the next high or low and, when the depth
 // survey covers the point, how much water there is.
-const picked = new Map();   // card id -> chosen time (kept while the card redraws)
+import { tideExtrema, tideTrend } from './tideturns.js';
+const picked = new Map(), lastT0 = new Map();   // card id -> chosen time (kept while the card redraws)
 const W = 320, H = 92, PAD = 6;
 const fmtT = t => new Date(t).toLocaleString('en-AU', { timeZone: 'Australia/Perth', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 const fmtHM = t => new Date(t).toLocaleTimeString('en-AU', { timeZone: 'Australia/Perth', hour: 'numeric', minute: '2-digit' });
@@ -13,23 +14,17 @@ function levelAt(s, t) {
   for (let i = 1; i < s.length; i++) if (t <= s[i][0]) { const [t0, a] = s[i - 1], [t1, b] = s[i]; const f = (t - t0) / (t1 - t0); return a + (b - a) * (0.5 - Math.cos(Math.PI * f) / 2); }
   return s[s.length - 1][1];
 }
-function turns(s) {   // highs and lows
-  const out = [];
-  for (let i = 1; i < s.length - 1; i++) {
-    const [p, c, n] = [s[i - 1][1], s[i][1], s[i + 1][1]];
-    if ((c > p && c >= n) || (c < p && c <= n)) out.push({ t: s[i][0], v: c, high: c > p });
-  }
-  return out;
-}
+const turns = s => tideExtrema(s);   // highs and lows, ignoring the model's 1–2 cm wobbles while the tide stands (js/tideturns.js)
 function readout(s, t, bed, label = 'Water here') {
-  const v = levelAt(s, t), next = turns(s).find(x => x.t > t + 20 * 60e3), prev = [...turns(s)].reverse().find(x => x.t <= t);
-  const dir = next ? (next.high ? 'rising' : 'falling') : '';
-  const near = prev && t - prev.t < 75 * 60e3 ? (prev.high ? 'high tide' : 'low tide') : '';
+  const v = levelAt(s, t), tt = turns(s), next = tt.find(x => x.t > t + 20 * 60e3), prev = [...tt].reverse().find(x => x.t <= t + 20 * 60e3);
+  const dir = tideTrend(s, t, levelAt);
+  const near = prev && Math.abs(t - prev.t) < 60 * 60e3 ? (prev.high ? 'high tide' : 'low tide') : next && next.t - t < 45 * 60e3 ? (next.high ? 'high tide' : 'low tide') : '';
   const depth = Number.isFinite(bed) ? v - bed : null;
-  return `<b>${fmtT(t)}</b>
-    <span class="ts-lvl">Water level <b>${cm(v)}</b> <span class="muted">(vs average sea level)</span>${near ? ` · around <b>${near}</b>` : dir ? ` · <b>${dir}</b>` : ''}</span>
+  const when = (x, ref) => `${fmtHM(x)}${new Date(x + 8 * 3600e3).getUTCDate() !== new Date(ref + 8 * 3600e3).getUTCDate() ? ` ${new Date(x).toLocaleDateString('en-AU', { timeZone: 'Australia/Perth', weekday: 'short' })}` : ''}`;
+  return `<span class="ts-at">Tide at <b>${fmtT(t)}</b></span>
+    <span class="ts-lvl">Water level <b>${cm(v)}</b> <span class="muted">(vs average sea level)</span>${near ? ` · <b>around ${near}</b>` : ` · <b>${dir}</b>`}</span>
     ${depth != null ? `<span>${label}: <b>${depth > 0.05 ? `about ${depth < 10 ? depth.toFixed(1) : Math.round(depth)} m` : 'dry or a few cm'}</b></span>` : ''}
-    ${next ? `<span class="muted">Next ${next.high ? 'high' : 'low'}: ${fmtHM(next.t)}${new Date(next.t).toDateString() !== new Date(t).toDateString() ? ` ${new Date(next.t).toLocaleDateString('en-AU', { timeZone: 'Australia/Perth', weekday: 'short' })}` : ''} (${cm(next.v)})</span>` : ''}`;
+    ${prev || next ? `<span class="muted">${prev ? `Last ${prev.high ? 'high' : 'low'}: ${when(prev.t, t)} (${cm(prev.v)})` : ''}${prev && next ? ' · ' : ''}${next ? `Next ${next.high ? 'high' : 'low'}: ${when(next.t, t)} (${cm(next.v)})` : ''}</span>` : ''}`;
 }
 
 export function tideScrubHTML(ev, id, t0) {
@@ -44,6 +39,8 @@ export function tideScrubHTML(ev, id, t0) {
   const days = [];
   for (let t = Math.ceil((a + 8 * 3600e3) / 86400e3) * 86400e3 - 8 * 3600e3; t < b; t += 86400e3)
     days.push(`<line x1="${X(t)}" x2="${X(t)}" y1="4" y2="${H - 14}" class="ts-day"/><text x="${X(t) + 3}" y="${H - 3}" class="ts-dl">${new Date(t + 12 * 3600e3).toLocaleDateString('en-AU', { timeZone: 'Australia/Perth', weekday: 'short' })}</text>`);
+  // follow the card: when the card's hour changes (‹ › Now Best or the map's time), the slider jumps to it
+  if (t0 != null && lastT0.get(id) !== t0) { picked.delete(id); lastT0.set(id, t0); }
   const t = Math.min(b, Math.max(a, picked.get(id) ?? t0 ?? now));
   const step = 15 * 60e3, max = Math.round((b - a) / step);
   return `<div class="tide-scrub" data-id="${id}" data-a="${a}" data-b="${b}" data-s='${JSON.stringify(s.map(([tt, v]) => [Math.round((tt - a) / 3600e3), +v.toFixed(3)]))}'>
@@ -51,6 +48,7 @@ export function tideScrubHTML(ev, id, t0) {
       <path d="${d} L${X(b)},${H - 14} L${X(a)},${H - 14} Z" class="ts-area"/><path d="${d}" class="ts-line"/>
       ${days.join('')}
       ${now > a && now < b ? `<line x1="${X(now)}" x2="${X(now)}" y1="4" y2="${H - 14}" class="ts-now"/><text x="${X(now) + 2}" y="11" class="ts-nl">now</text>` : ''}
+      ${turns(s).map(x => `<circle class="ts-turn" cx="${X(x.t).toFixed(1)}" cy="${Y(x.v).toFixed(1)}" r="2.6"/><text class="ts-tl" x="${X(x.t).toFixed(1)}" y="${(x.high ? Y(x.v) - 5 : Math.min(H - 16, Y(x.v) + 10)).toFixed(1)}" text-anchor="middle">${x.high ? 'H' : 'L'}</text>`).join('')}
       <line class="ts-cur" x1="${X(t)}" x2="${X(t)}" y1="2" y2="${H - 14}"/><circle class="ts-dot" cx="${X(t)}" cy="${Y(levelAt(s, t))}" r="5"/>
     </svg>
     <input class="ts-range" type="range" min="0" max="${max}" step="1" value="${Math.round((t - a) / step)}" aria-label="Pick a time to see the tide">

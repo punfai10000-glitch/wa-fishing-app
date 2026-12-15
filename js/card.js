@@ -26,7 +26,7 @@ export function factsRow(h, loc, turns, t) {
   const wSub = sp == null ? 'No forecast' : `${Math.round(sp)} km/h ${degToCompass(h.wind_direction) || ''}${exp === 'sheltered' ? ' · off the land' : exp === 'onshore' ? ' · onshore' : ''}`;
   const wh = h.wave_height ?? h.swell_height, per = h.wave_period ?? h.swell_period;
   const waves = loc.estuary ? ['Sheltered', 'No ocean swell'] : wh == null ? ['—', 'No forecast'] : [fmtHeight(wh), per != null ? `every ${Math.round(per)} s` : 'height'];
-  const rate = h.tide_rate, dir = rate == null ? '—' : rate > 0.005 ? 'Rising' : rate < -0.005 ? 'Falling' : 'Turning';
+  const rate = h.tide_rate, dir = rate == null ? '—' : rate > 0.012 ? 'Rising' : rate < -0.012 ? 'Falling' : 'Slack';
   const nx = (turns || [])[0], day = x => new Date(x + 8 * HOUR).getUTCDate() === new Date(t + 8 * HOUR).getUTCDate() ? '' : 'tmrw ';
   const tide = [dir, nx ? `${nx.high ? 'High' : 'Low'} ${day(nx.t)}${fmtClock(nx.t)}` : 'Tide model'];
   const f = (ic, k, v, s) => `<div class="cd-fact"><span class="cd-fk">${icon(ic)}${k}</span><b>${v}</b><span class="cd-fs">${s}</span></div>`;
@@ -36,9 +36,14 @@ export function factsRow(h, loc, turns, t) {
 /** small line above the answer: where · what · when, with hour steps */
 export function cardMeta(parts, t, best) {
   const now = Math.floor(Date.now() / HOUR) * HOUR;
-  const when = t === now ? 'Now' : fmtDateTime(t);
-  return `<div class="cd-meta"><span class="cd-where">${parts.filter(Boolean).map(esc).join(' · ')}</span>
-    <span class="cd-when">${icon('clock')}<b>${esc(when)}</b>
+  // Chloe, 15 Dec: make it obvious which hour everything on the card is for. A clear strip: "Right now" or, for any
+  // other time, the day and hour in full with "not now" so a later forecast isn't read as the current conditions.
+  const full = new Date(t).toLocaleString('en-AU', { timeZone: 'Australia/Perth', weekday: 'long', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  const when = t === now ? `Right now · ${fmtClock(Date.now())}` : full;
+  return `<div class="cd-meta"><span class="cd-where">${parts.filter(Boolean).map(esc).join(' · ')}</span></div>
+    <div class="cd-timebar${t === now ? '' : ' later'}" role="note">${icon('clock')}<span class="cd-tb-txt">Everything below is for <b>${esc(when)}</b>${t === now ? '' : ' <span class="cd-tb-not">(not now)</span>'}</span></div>
+    <div class="cd-meta cd-meta-t">
+    <span class="cd-when">
       <button class="t-btn" data-tstep="-1" ${t <= now ? 'disabled' : ''} aria-label="One hour earlier">‹</button><button class="t-btn" data-tstep="1" aria-label="One hour later">›</button>${t !== now ? '<button class="t-btn" data-tstep="now">Now</button>' : ''}${best && !(t >= best.start && t < best.end) ? `<button class="t-btn best" data-tjump="${best.start}">${icon('star')}Best</button>` : ''}</span></div>`;
 }
 

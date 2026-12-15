@@ -1033,6 +1033,7 @@ export function refreshMap() {
     if (spear) {   // compact status dot: green allowed · amber rules to check (marinas, councils) · red banned; faded = not safe / dark now
       const ls = legalStatus(state.data.zones, loc, 'spear', { t: selectedTime() });
       const st = ls.state === 'blocked' || hr?.blockKind === 'legal' ? 'ban' : ls.state === 'caution' ? 'care' : 'ok';
+      if (st === 'ban') continue;   // Chloe, 15 Dec: in Spear mode, places you can't spear aren't shown at all (the red zones still are)
       const dim = !!hr && hr.blocked && hr.blockKind !== 'legal';
       const item = { loc, ev, hr, st, dim, pt };
       if (zoom < 12) {   // zoomed out: group pins within ~56 px into one bubble with a count (tap to zoom in)
@@ -1075,6 +1076,7 @@ export function refreshMap() {
       const k = `${loc.id}|${day}`;
       let st = spearStatusCache.get(k);
       if (!st) { const ls = legalStatus(state.data.zones, loc, 'spear', { t: selectedTime() }); st = ls.state === 'blocked' ? 'ban' : ls.state === 'caution' ? 'care' : 'ok'; spearStatusCache.set(k, st); }
+      if (st === 'ban') continue;   // not allowed: no pin and not counted in the bubbles
       const pt = map.latLngToContainerPoint([lat, lng]), item = { loc, st, dim: false, pt };
       const c = clusters.find(c => Math.abs(c.pt.x - pt.x) < 56 && Math.abs(c.pt.y - pt.y) < 56);
       if (c) c.items.push(item); else clusters.push({ pt, items: [item] });

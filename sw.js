@@ -3,7 +3,7 @@
 // Map tiles are NOT cached on the fly (Esri terms prohibit offline tile export). The road-trip download
 // (js/offline.js, Me tab) saves the app, data, forecasts, fish photos, depth/seabed tiles and Sentinel-2 (EOX)
 // satellite tiles for an area into PACK; data copies live in DATA, which survives app updates.
-const VERSION = 'wafi-v148';
+const VERSION = 'wafi-v149';
 // depth and seabed tiles never change between monthly data updates: serve them from the phone instantly
 const TILES = 'wafi-tiles-' + new Date().toISOString().slice(0, 7);
 const DATA = 'wafi-data', PACK = 'wafi-offline', FLAGS = 'wafi-flags';
@@ -23,7 +23,7 @@ const SHELL = [
   'js/amenities.js', 'js/coast.js', 'js/coastmap.js', 'js/directions.js', 'js/routeutil.js', 'js/streetview.js', 'js/declutter.js', 'js/flow.js', 'js/shore.js', 'js/views/key.js', 'data/coastline.json', 'js/buoys.js', 'js/zones.js', 'js/osm.js', 'js/osmspots.js', 'js/views/community.js', 'data/coast.json', 'data/incidents.json', 'js/wiki.js', 'js/views/live.js', 'js/views/fish.js', 'js/views/spots.js', 'js/views/location.js', 'js/views/rules.js', 'js/views/fishid.js', 'js/views/more.js',
   'js/vendor/leaflet.js', 'js/vendor/leaflet-rotate.js', 'js/vendor/leaflet.css', 'js/vendor/suncalc.js',
   'js/sheet.js', 'js/depth.js', 'js/checks.js', 'js/targets.js', 'data/targets.json', 'data/zones/closures.geojson', 'data/zones/south-coast.geojson', 'data/zones/access.geojson', 'data/zones/councils.geojson', 'js/bomwarn.js', 'js/lakes.js',
-  'js/verdict.js', 'js/card.js', 'js/actswipe.js', 'js/tabbar.js', 'js/sfx.js', 'sounds/spear.mp3', 'js/offline.js', 'js/where.js', 'js/tidescrub.js', 'js/search.js', 'js/clarity-forecast.js', 'js/icons.js', 'js/plain.js', 'js/places.js', 'js/views/measure.js', 'js/ocean.js', 'js/diary.js', 'js/views/diary.js', 'js/sightings.js', 'js/wheretocatch.js', 'js/pins.js', 'data/species-spots.json', 'data/zones/shellfish.geojson', 'js/views/guides.js', 'js/pipis.js', 'js/views/pipis.js', 'data/pipis.json',
+  'js/verdict.js', 'js/card.js', 'js/actswipe.js', 'js/tabbar.js', 'js/sfx.js', 'sounds/spear.mp3', 'js/offline.js', 'js/where.js', 'js/tidescrub.js', 'js/tideturns.js', 'js/search.js', 'js/clarity-forecast.js', 'js/icons.js', 'js/plain.js', 'js/places.js', 'js/views/measure.js', 'js/ocean.js', 'js/diary.js', 'js/views/diary.js', 'js/sightings.js', 'js/wheretocatch.js', 'js/pins.js', 'data/species-spots.json', 'data/zones/shellfish.geojson', 'js/views/guides.js', 'js/pipis.js', 'js/views/pipis.js', 'data/pipis.json',
   'data/locations.json', 'data/species.json', 'data/rules.json', 'data/thresholds.json', 'data/sources.json', 'data/zones/marine-parks.geojson'
 ];
 
