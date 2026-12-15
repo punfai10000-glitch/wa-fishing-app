@@ -743,7 +743,7 @@ function syncSpeciesChip() {
   const sp = id && speciesList().find(s => s.id === id);
   document.getElementById('species-label').textContent = sp ? sp.name : 'All species';
   document.getElementById('species-btn').classList.toggle('on', !!sp);
-  document.getElementById('species-btn').hidden = !sp;   // the picker lives in LAYERS; the chip only shows an active filter
+  document.getElementById('species-wrap').hidden = !sp;   // the picker lives in LAYERS; the chip only shows an active filter, with ✕ to clear it
 }
 export function setTargetSpecies(id) {
   if (id !== state.targetSpecies) import('./wheretocatch.js').then(m => m.clearLayer(state.targetSpecies));
@@ -764,6 +764,7 @@ function buildSpeciesPicker() {
   state.targetSpecies = store.get('targetSpecies', null);
   state.species = state.targetSpecies || '';
   syncSpeciesChip();
+  document.getElementById('species-clear').addEventListener('click', () => { setTargetSpecies(null); toast('Showing all species.'); });
   document.getElementById('species-btn').addEventListener('click', () => {
     let cat = 'all', q = '';
     const favs = new Set(store.get('favSpecies', []));

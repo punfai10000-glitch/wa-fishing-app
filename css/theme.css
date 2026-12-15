@@ -1122,3 +1122,10 @@ html.mode-spear .leaflet-control-attribution a { color: var(--accent) !important
 .fx-fam-tell summary { padding: 0 !important; font-size: 13px; font-weight: 600; min-height: 30px !important; height: auto !important; line-height: 30px; }
 .fx-fam-tell summary::after { display: none !important; }
 .fx-fam-tell summary::before { content: '▸ '; } .fx-fam-tell[open] summary::before { content: '▾ '; }
+
+/* species filter on the map: chip + its own ✕ to clear it (Chloe, 15 Dec: it stayed stuck on screen) */
+.species-wrap { display: inline-flex; gap: 4px; align-self: flex-start; max-width: 100%; }
+.species-wrap[hidden] { display: none !important; }
+.species-wrap .species-chip { max-width: none; min-width: 0; }
+.species-clear { min-width: 44px; min-height: 44px; height: 44px; justify-content: center; padding: 0 !important; font-size: 1rem; flex: none; }
+.sp-pill-x { padding: 7px 11px; }

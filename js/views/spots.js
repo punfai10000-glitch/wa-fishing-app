@@ -137,7 +137,7 @@ export function renderSpots(view) {
       <!-- one slim row of pills; each opens its own small panel (Chloe, 15 Dec: the page was too bulky) -->
       <div class="sp-pills" role="toolbar" aria-label="When, what and filters">
         <button class="sp-pill${panel === 'time' ? ' open' : ''}" data-panel="time" aria-expanded="${panel === 'time'}">🕒 ${esc(whenLabel(now, realNow))} ▾</button>
-        <button class="sp-pill${panel === 'fish' ? ' open' : ''}${state.species ? ' set' : ''}" data-panel="fish" aria-expanded="${panel === 'fish'}">🐟 ${esc(speciesOpts.find(o => o.id === state.species)?.name || 'Any fish')} ▾</button>
+        <button class="sp-pill${panel === 'fish' ? ' open' : ''}${state.species ? ' set' : ''}" data-panel="fish" aria-expanded="${panel === 'fish'}">🐟 ${esc(speciesOpts.find(o => o.id === state.species)?.name || 'Any fish')} ▾</button>${state.species ? '<button class="sp-pill sp-pill-x" data-sp-clear aria-label="Clear the species">✕</button>' : ''}
         <button class="sp-pill${panel === 'filter' ? ' open' : ''}${nFilters ? ' set' : ''}" data-panel="filter" aria-expanded="${panel === 'filter'}">⚙ Filter${nFilters ? ` · ${nFilters}` : ''} ▾</button>
       </div>
       ${panel === 'time' ? `<div class="sp-panel">${timeBarHTML(now, realNow)}</div>` : ''}
@@ -278,5 +278,6 @@ function wireTimeAndSpecies(view, realNow) {
   view.querySelectorAll('[data-sp-day]').forEach(b => b.addEventListener('click', () => go(+b.dataset.spDay)));
   view.querySelector('[data-sp-now]')?.addEventListener('click', () => go(realNow));
   view.querySelectorAll('[data-sp-sp]').forEach(b => b.addEventListener('click', () => { setTargetSpecies(b.dataset.spSp || null); panel = null; redraw(view, { mapToo: true }); }));
+  view.querySelector('[data-sp-clear]')?.addEventListener('click', () => { setTargetSpecies(null); redraw(view, { mapToo: true }); });
   view.querySelector('[data-sp-more]')?.addEventListener('click', () => { showAllSpecies = !showAllSpecies; redraw(view); });
 }
