@@ -1,3 +1,4 @@
+import { tap } from './sfx.js';
 // Livelier bottom tabs (Chloe, 15 Dec): a pill slides to the chosen tab, the icon springs up, a ripple shows the tap,
 // phones give a tiny buzz, and tapping the tab you're already on takes you back to the top (or closes the map card).
 export function initTabbar({ onRetap } = {}) {
@@ -18,6 +19,7 @@ export function initTabbar({ onRetap } = {}) {
     rp.className = 'tb-ripple'; rp.style.left = (e.clientX - r.left) + 'px'; rp.style.top = (e.clientY - r.top) + 'px';
     a.append(rp); setTimeout(() => rp.remove(), 520);
     try { navigator.vibrate?.(8); } catch { /* not supported */ }
+    tap();
   });
   bar.addEventListener('click', e => {
     const a = e.target.closest('a[data-tab]'); if (!a) return;

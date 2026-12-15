@@ -2,6 +2,7 @@
 // and make it clear you can swipe"). Shows one mode at a time; swipe it, tap it, or tap the arrows to change.
 // The two buttons stay in the page (screen readers and app.js's click handler still use them).
 import * as store from './storage.js';
+import { shoot, reel } from './sfx.js';
 
 export function initActSwipe(setActivity) {
   const sw = document.querySelector('.mx-bottom .act-switch');
@@ -20,7 +21,8 @@ export function initActSwipe(setActivity) {
     if (a === cur() && sw.dataset.active !== 'weather') return;
     sw.dataset.active = a;
     sw.querySelectorAll('button[data-activity]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.activity === a)));
-    try { navigator.vibrate?.(10); } catch { /* not supported */ }
+    try { navigator.vibrate?.(a === 'spear' ? [12, 30, 8] : 10); } catch { /* not supported */ }
+    (a === 'spear' ? shoot : reel)();
     requestAnimationFrame(() => setTimeout(() => setActivity(a), 0));
   };
   let x0 = null, dx = 0, moved = false, eatClick = false;

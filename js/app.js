@@ -148,7 +148,7 @@ document.addEventListener('click', e => {
   const btn = e.target.closest('[data-activity-toggle] button');
   if (!btn) return;
   if (btn.dataset.view) { state.mapView = btn.dataset.view; syncToggles(); rerender(); }
-  else setActivity(btn.dataset.activity);
+  else { if (btn.dataset.activity !== state.activity) import('./sfx.js').then(m => (btn.dataset.activity === 'spear' ? m.shoot : m.reel)()); setActivity(btn.dataset.activity); }
 });
 
 function banners() {
