@@ -120,7 +120,10 @@ def main():
                     dst = np.full((TS, TS), np.nan, dtype=np.float32)
                     reproject(source=rasterio.band(src, 1), destination=dst, src_nodata=src.nodata, dst_nodata=np.nan,
                               dst_transform=from_bounds(*tile_bounds_3857(x, y, Z), TS, TS), dst_crs="EPSG:3857",
-                              resampling=Resampling.average)
+                              # max = the SHALLOWEST 5 m cell in each ~8 m pixel (heights: higher = shallower). Averaging
+                              # made ledges, platforms and bars read too deep (Chloe's field checks, Dec 2026) — the
+                              # dangerous direction for anyone wading or jumping in.
+                              resampling=Resampling.max)
                     if not np.isfinite(dst).any(): continue
                     if (x, y) in tiles:
                         cur = tiles[(x, y)]; m = ~np.isfinite(cur); cur[m] = dst[m]

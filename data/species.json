@@ -18891,8 +18891,8 @@
    "scientific": "Carcharhinus brevipinna",
    "aka": [],
    "group": "Sharks & rays",
-   "status": "protected",
-   "protection": "Totally protected in WA — release it immediately and carefully.",
+   "status": "unverified",
+   "protection": "Rules not clear: DPIRD's marine protected species guide lists it, but DPIRD's shark fishing page names spinner sharks among the whalers recreational fishers take. Check rules.fish.wa.gov.au before keeping one — if in doubt, release it.",
    "limits": [],
    "activities": [
     "shore",
@@ -18903,6 +18903,10 @@
     {
      "name": "DPIRD Marine protected species identification guide (Feb 2025)",
      "url": "https://library.dpird.wa.gov.au/fr_fop/"
+    },
+    {
+     "name": "DPIRD: Shark recreational fishing (whalers taken by recreational fishers include spinner shark)",
+     "url": "https://fish.wa.gov.au/Species/sharks/Pages/Shark-recreational-fishing.aspx"
     }
    ],
    "rule_ids": [],
@@ -18913,10 +18917,10 @@
    },
    "wiki": "Carcharhinus_brevipinna",
    "region": "north",
-   "last_checked": "2026-11-26",
+   "last_checked": "2026-12-15",
    "eating": {
-    "verdict": "protected",
-    "text": "Protected: it must be released, so it isn't for eating.",
+    "verdict": "unknown",
+    "text": "Check the rules before keeping one (see above). If you can keep it, whaler sharks are commonly eaten.",
     "sources": []
    }
   },
@@ -18926,8 +18930,8 @@
    "scientific": "Carcharhinus tilstoni",
    "aka": [],
    "group": "Sharks & rays",
-   "status": "protected",
-   "protection": "Totally protected in WA — release it immediately and carefully.",
+   "status": "unverified",
+   "protection": "Rules not clear: DPIRD's marine protected species guide lists it, but DPIRD's shark fishing page names spinner sharks among the whalers recreational fishers take. Check rules.fish.wa.gov.au before keeping one — if in doubt, release it.",
    "limits": [],
    "activities": [
     "shore",
@@ -18938,6 +18942,10 @@
     {
      "name": "DPIRD Marine protected species identification guide (Feb 2025)",
      "url": "https://library.dpird.wa.gov.au/fr_fop/"
+    },
+    {
+     "name": "DPIRD: Shark recreational fishing (whalers taken by recreational fishers include spinner shark)",
+     "url": "https://fish.wa.gov.au/Species/sharks/Pages/Shark-recreational-fishing.aspx"
     }
    ],
    "rule_ids": [],
@@ -18948,10 +18956,10 @@
    },
    "wiki": "Carcharhinus_tilstoni",
    "region": "north",
-   "last_checked": "2026-11-26",
+   "last_checked": "2026-12-15",
    "eating": {
-    "verdict": "protected",
-    "text": "Protected: it must be released, so it isn't for eating.",
+    "verdict": "unknown",
+    "text": "Check the rules before keeping one (see above). If you can keep it, whaler sharks are commonly eaten.",
     "sources": []
    }
   },

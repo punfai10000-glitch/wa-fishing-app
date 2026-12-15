@@ -755,7 +755,10 @@ export function setTargetSpecies(id) {
   store.set('targetSpecies', state.targetSpecies);
   if (id) store.set('recentSpecies', [id, ...store.get('recentSpecies', []).filter(x => x !== id)].slice(0, 4));
   syncSpeciesChip();
-  refreshMap();   // filter only — the map view is left exactly where it is
+  // filter only — the map view is left exactly where it is. When the map is hidden (picked on Best spots or the Fish
+  // tab) it catches up in a spare moment instead of holding up the page.
+  const onMap = (location.hash || '#/map').startsWith('#/map');
+  if (onMap) refreshMap(); else (window.requestIdleCallback || (f => setTimeout(f, 300)))(() => refreshMap());
 }
 function buildSpeciesPicker() {
   state.targetSpecies = store.get('targetSpecies', null);

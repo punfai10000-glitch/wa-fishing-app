@@ -56,7 +56,7 @@ export function evalFor(loc, activity = state.activity) {
     const n = nearestCoastPoint(loc.geometry.coordinates[1], loc.geometry.coordinates[0], 20, p => state.coast.byId[p.id]?.length);
     if (n) id = n.p.id;
   }
-  const key = `${loc.id}|${activity}|${state.species}|${src.fetchedAt}|${id}|${state.bomWarn?.fetched_at || ''}|${state.bomCwf?.fetched_at || ''}|${state.bom?.generated_at || ''}|${state.buoys?.generated_at || ''}`;
+  const key = `${loc.id}|${activity}|${src.fetchedAt}|${id}|${state.bomWarn?.fetched_at || ''}|${state.bomCwf?.fetched_at || ''}|${state.bom?.generated_at || ''}|${state.buoys?.generated_at || ''}`;
   if (!state.evalCache.has(key)) {
     // satellite water clarity for this spot (used by the spearfishing visibility estimate)
     if (state.clarity && loc._satFor !== (state.clarity.fine?.newest || state.clarity.date)) {

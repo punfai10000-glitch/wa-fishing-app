@@ -89,15 +89,14 @@ export async function depthAt(lat, lng) {
     let v = a[py * 256 + px];
     const x0 = Math.max(0, Math.floor(fx)), y0 = Math.max(0, Math.floor(fy)), x1 = Math.min(255, x0 + 1), y1 = Math.min(255, y0 + 1);
     const q = [a[y0 * 256 + x0], a[y0 * 256 + x1], a[y1 * 256 + x0], a[y1 * 256 + x1]];
-    if (q.every(Number.isFinite)) {
-      const wx = Math.min(1, Math.max(0, fx - x0)), wy = Math.min(1, Math.max(0, fy - y0));
-      v = q[0] * (1 - wx) * (1 - wy) + q[1] * wx * (1 - wy) + q[2] * (1 - wx) * wy + q[3] * wx * wy;
-    }
+    // the shallowest of the four surrounding squares, not a blend: blending a ledge with the hole next to it read too
+    // deep (Chloe, 15 Dec: "many spots overestimate the water"). Erring shallow is the safe side.
+    if (q.every(Number.isFinite)) v = Math.max(...q);
     if (!Number.isFinite(v)) for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]) {
       const q = a[Math.min(255, Math.max(0, py + dy)) * 256 + Math.min(255, Math.max(0, px + dx))];
       if (Number.isFinite(q)) { v = q; break; }
     }
-    if (Number.isFinite(v)) return { value: v, source: 'Transport WA survey (LiDAR / multibeam)', detail: `averaged over ~${Z >= 14 ? '8' : '16'} m squares, so right at the shore it smooths out the first few metres`, coarse: false };
+    if (Number.isFinite(v)) return { value: v, source: 'Transport WA survey (LiDAR / multibeam)', detail: `shallowest point in ~${Z >= 14 ? '8' : '16'} m squares — narrow ledges and holes can still differ, and sand moves`, coarse: false };
   }
   // coarse fallback: Geoscience Australia national grid (250 m) — fine offshore, often wrong right at the shore,
   // because a 250 m square there is part land and part sea and its value is pulled towards 0

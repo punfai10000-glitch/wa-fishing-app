@@ -28,37 +28,41 @@ export function tap(c = ac()) {
 // Spear: darker, "assassin" feel (Chloe, 15 Dec): a fast low whoosh, the speargun's sharp release with a deep hit,
 // then a cold blade "shing" ringing out (metal partials) over a low rumble.
 export function shoot(c = ac()) {
+  // Lower and heavier (Chloe, 15 Dec: "pitch too high, want more impactful"): a low whoosh, a dull
+  // thud with a clipped body, a sub drop 60→28 Hz, one dark metal ring, and a long low tail.
   if (!c) return; const t = c.currentTime;
-  const out = c.createGain(); out.gain.value = 0.9; out.connect(c.destination);
-  // whoosh in
+  const comp = c.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 6; comp.attack.value = 0.002; comp.release.value = 0.25;
+  const out = c.createGain(); out.gain.value = 0.45; out.connect(comp).connect(c.destination);
+  const sat = c.createWaveShaper(); const k = 4, n = 1024, cv = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; cv[i] = Math.tanh(k * x) / Math.tanh(k); }
+  sat.curve = cv; sat.connect(out);
+  // low whoosh in
   const w = noise(c, 0.3), wf = c.createBiquadFilter(), wg = c.createGain();
-  wf.type = 'bandpass'; wf.Q.value = 2.2; wf.frequency.setValueAtTime(600, t); wf.frequency.exponentialRampToValueAtTime(3200, t + 0.16);
-  env(c, wg, t, 0.18, 0.12, 0.08); w.connect(wf).connect(wg).connect(out); w.start(t);
-  const r = t + 0.16;   // release
-  // sharp snap
-  const sn = noise(c, 0.05), sf = c.createBiquadFilter(), sg = c.createGain();
-  sf.type = 'highpass'; sf.frequency.value = 2500;
-  env(c, sg, r, 0.55, 0.001, 0.035); sn.connect(sf).connect(sg).connect(out); sn.start(r);
-  // deep hit
-  const hit = c.createOscillator(), hg = c.createGain();
-  hit.type = 'sine'; hit.frequency.setValueAtTime(140, r); hit.frequency.exponentialRampToValueAtTime(38, r + 0.25);
-  env(c, hg, r, 0.7, 0.002, 0.3); hit.connect(hg).connect(out); hit.start(r); hit.stop(r + 0.4);
-  // blade "shing": inharmonic metal partials with a little shimmer
-  [1870, 2993, 4410, 6125].forEach((f, i) => {
-    const o = c.createOscillator(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
-    o.type = 'sine'; o.frequency.setValueAtTime(f * 1.03, r + 0.02); o.frequency.exponentialRampToValueAtTime(f, r + 0.12);
-    lfo.frequency.value = 7 + i * 2; lg.gain.value = f * 0.004; lfo.connect(lg).connect(o.frequency);
-    env(c, g, r + 0.02, 0.07 / (i + 1) + 0.02, 0.004, 0.9 - i * 0.15);
-    o.connect(g).connect(out); o.start(r + 0.02); lfo.start(r + 0.02); o.stop(r + 1.1); lfo.stop(r + 1.1);
+  wf.type = 'bandpass'; wf.Q.value = 1.4; wf.frequency.setValueAtTime(250, t); wf.frequency.exponentialRampToValueAtTime(900, t + 0.15);
+  env(c, wg, t, 0.22, 0.1, 0.07); w.connect(wf).connect(wg).connect(out); w.start(t);
+  const r = t + 0.15;   // release
+  // dull thump (low-passed click, no hiss)
+  const sn = noise(c, 0.06), sf = c.createBiquadFilter(), sg = c.createGain();
+  sf.type = 'lowpass'; sf.frequency.value = 1400;
+  env(c, sg, r, 0.9, 0.001, 0.05); sn.connect(sf).connect(sg).connect(sat); sn.start(r);
+  // body punch through the saturator
+  const pu = c.createOscillator(), pg = c.createGain();
+  pu.type = 'sine'; pu.frequency.setValueAtTime(110, r); pu.frequency.exponentialRampToValueAtTime(45, r + 0.12);
+  env(c, pg, r, 0.95, 0.001, 0.18); pu.connect(pg).connect(sat); pu.start(r); pu.stop(r + 0.3);
+  // sub drop
+  const sub = c.createOscillator(), sbg = c.createGain();
+  sub.type = 'sine'; sub.frequency.setValueAtTime(60, r); sub.frequency.exponentialRampToValueAtTime(28, r + 0.5);
+  env(c, sbg, r, 0.9, 0.004, 0.55); sub.connect(sbg).connect(out); sub.start(r); sub.stop(r + 0.7);
+  // one dark metal ring, low and short
+  [520, 787].forEach((f, i) => {
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(f * 1.02, r + 0.01); o.frequency.exponentialRampToValueAtTime(f, r + 0.1);
+    env(c, g, r + 0.01, i ? 0.03 : 0.05, 0.003, 0.45); o.connect(g).connect(out); o.start(r + 0.01); o.stop(r + 0.6);
   });
-  // edge scrape on the blade
-  const sc = noise(c, 0.35), scf = c.createBiquadFilter(), scg = c.createGain();
-  scf.type = 'bandpass'; scf.Q.value = 8; scf.frequency.setValueAtTime(5200, r + 0.02); scf.frequency.exponentialRampToValueAtTime(8000, r + 0.3);
-  env(c, scg, r + 0.02, 0.1, 0.01, 0.3); sc.connect(scf).connect(scg).connect(out); sc.start(r + 0.02);
   // low rumble tail
-  const rb = c.createOscillator(), rg = c.createGain();
-  rb.type = 'triangle'; rb.frequency.value = 55;
-  env(c, rg, r, 0.12, 0.05, 0.8); rb.connect(rg).connect(out); rb.start(r); rb.stop(r + 1);
+  const rb = c.createOscillator(), rf = c.createBiquadFilter(), rg = c.createGain();
+  rb.type = 'sawtooth'; rb.frequency.value = 41; rf.type = 'lowpass'; rf.frequency.value = 160;
+  env(c, rg, r + 0.03, 0.22, 0.06, 0.9); rb.connect(rf).connect(rg).connect(out); rb.start(r + 0.03); rb.stop(r + 1.1);
 }
 
 // fishing reel: a fast line "zzzt" from the spool, then the ratchet clicks slowing down

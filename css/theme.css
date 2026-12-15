@@ -1092,3 +1092,14 @@ html.mode-spear .leaflet-control-attribution a { color: var(--accent) !important
 .sp-chip.sp-more { border-style: dashed; color: var(--accent); }
 .sp-time-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .88rem; min-height: 26px; }
 .spots2 .sp-bar { margin-bottom: 4px; }
+/* Best spots: slim pill row + one panel at a time */
+.spots2 h1 { font-size: 1.2rem !important; margin: 2px 0 8px !important; }
+.spots2 .sp-bar .seg { max-width: 260px; }
+.sp-pills { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 6px 0 6px; padding-bottom: 2px; }
+.sp-pill { flex: none; max-width: 52vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 7px 12px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); color: inherit; font: inherit; font-size: .84rem; font-weight: 650; cursor: pointer; }
+.sp-pill.set { border-color: var(--accent); color: var(--accent); }
+.sp-pill.open { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.sp-panel { margin: 0 0 8px; animation: area-in .2s ease-out; }
+.sp-panel .sp-time { margin: 0; }
+.sp-panel.sp-filters { padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.spots2 .fc-search input { height: 42px; }

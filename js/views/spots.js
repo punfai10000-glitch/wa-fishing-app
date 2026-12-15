@@ -6,7 +6,7 @@ import { nextSafe, whenText } from '../verdict.js';
 import { findPlaces, kmBetween } from '../places.js';
 import { search as searchNames, loadPlaceIndex, placeIndex } from '../search.js';
 import { plainify } from '../plain.js';
-import { showSpotOnMap, showPlaceOnMap, setTargetSpecies } from '../map.js';
+import { showSpotOnMap, showPlaceOnMap, setTargetSpecies, refreshMap } from '../map.js';
 import { selectedTime, setSelectedTime, MAX_H } from '../coastmap.js';
 import { guideSpecies, likelyTargets, LEVEL_LABEL } from '../targets.js';
 import { fmtDateTime } from '../units.js';
@@ -17,7 +17,8 @@ const HOUR = 3600e3;
 let mini = null;
 let openAreas = null;   // areas opened on the Best spots list (first visit: the best area)
 const shown = new Map();   // area -> how many spots are showing
-let filtersOpen = false;
+const spCache = new Map();   // spot|species|activity|hour -> best time for that species
+let panel = null;   // which pill panel is open on Best spots: 'time' | 'fish' | 'filter' | null
 
 // "Now" line for a card: what it's like now and when it's best / next safe — in plain words
 function nowLine(ev) {
@@ -34,6 +35,13 @@ function nowLine(ev) {
 
 const isChecked = l => l.status === 'active' && !l.osm && !l.virtual;
 
+// Redraw just this page (fast), and let the hidden map catch up in a spare moment. A full rerender() also rebuilt the
+// map every tap, which made the filters feel stuck (Chloe, 15 Dec).
+let mapLater = 0;
+function redraw(view, { mapToo = false } = {}) {
+  renderSpots(view);
+  if (mapToo) { clearTimeout(mapLater); mapLater = setTimeout(() => (window.requestIdleCallback || (f => f()))(() => refreshMap()), 400); }
+}
 export function renderSpots(view) {
   const favs = store.favourites();
   const near = state.near;   // { name, lat, lng } chosen in the search box
@@ -44,15 +52,22 @@ export function renderSpots(view) {
   // species picked: keep only spots where the seasonal guide gives it a good or possible chance in the next 24 h,
   // and say when (the habitat-only check kept almost every spot, so picking a species seemed to do nothing)
   if (state.species) {
+    // which spots give the picked species a good/possible chance in the next 24 h, and when. Checked every 3 h and cached
+    // (every hour for ~1,000 spots froze the page for seconds when a species was tapped — Chloe, 15 Dec)
     const now = Math.floor(Date.now() / HOUR) * HOUR;
     rows = rows.map(x => {
-      let best = null;
-      for (const h of x.ev.hourly || []) {
-        if (h.t < now || h.t > now + 24 * HOUR || h.blocked) continue;
-        const t = likelyTargets(x.l, h, state.activity, { max: 20, zones: state.data.zones }).find(s => s.id === state.species);
-        if (t && (t.level === 'good' || t.level === 'possible') && (!best || t.score > best.t.score)) best = { t, at: h.t };
+      const ck = `${x.l.id}|${state.species}|${state.activity}|${now}|${x.ev.hourly?.length || 0}`;
+      if (!spCache.has(ck)) {
+        let best = null;
+        for (const h of x.ev.hourly || []) {
+          if (h.t < now || h.t > now + 24 * HOUR || h.blocked || ((h.t - now) / HOUR) % 3) continue;
+          const t = likelyTargets(x.l, h, state.activity, { max: 20, zones: state.data.zones }).find(s => s.id === state.species);
+          if (t && (t.level === 'good' || t.level === 'possible') && (!best || t.score > best.t.score)) { best = { t, at: h.t }; if (t.level === 'good') break; }
+        }
+        spCache.set(ck, best);
+        if (spCache.size > 20000) spCache.clear();
       }
-      return { ...x, sp: best };
+      return { ...x, sp: spCache.get(ck) };
     }).filter(x => x.sp);
   }
   // Only CHECKED spots are ranked by conditions. Unchecked ones (starter 'demo' spots, OpenStreetMap) are listed by
@@ -118,16 +133,21 @@ export function renderSpots(view) {
       </div>
       <div class="sp-bar">
         ${activityToggle(state.activity)}
-        <button class="btn ghost sp-filter" id="sp-filter" aria-expanded="${filtersOpen}">Filter${nFilters ? ` · ${nFilters}` : ''} ▾</button>
       </div>
-      <div class="filters sp-filters" ${filtersOpen ? '' : 'hidden'}>
+      <!-- one slim row of pills; each opens its own small panel (Chloe, 15 Dec: the page was too bulky) -->
+      <div class="sp-pills" role="toolbar" aria-label="When, what and filters">
+        <button class="sp-pill${panel === 'time' ? ' open' : ''}" data-panel="time" aria-expanded="${panel === 'time'}">🕒 ${esc(whenLabel(now, realNow))} ▾</button>
+        <button class="sp-pill${panel === 'fish' ? ' open' : ''}${state.species ? ' set' : ''}" data-panel="fish" aria-expanded="${panel === 'fish'}">🐟 ${esc(speciesOpts.find(o => o.id === state.species)?.name || 'Any fish')} ▾</button>
+        <button class="sp-pill${panel === 'filter' ? ' open' : ''}${nFilters ? ' set' : ''}" data-panel="filter" aria-expanded="${panel === 'filter'}">⚙ Filter${nFilters ? ` · ${nFilters}` : ''} ▾</button>
+      </div>
+      ${panel === 'time' ? `<div class="sp-panel">${timeBarHTML(now, realNow)}</div>` : ''}
+      ${panel === 'fish' ? `<div class="sp-panel">${speciesChipsHTML(speciesOpts)}</div>` : ''}
+      <div class="filters sp-filters sp-panel" ${panel === 'filter' ? '' : 'hidden'}>
         ${near ? '' : `<label class="sr" for="f-region">Area</label>
         <select id="f-region"><option value="">All areas</option>${Object.entries(REGIONS).map(([id, r]) => `<option value="${id}" ${state.region === id ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select>`}
         <label class="check"><input type="checkbox" id="f-fav" ${state.favOnly ? 'checked' : ''}> ★ Favourites only</label>
         <label class="check" title="Spots from OpenStreetMap — not checked on site"><input type="checkbox" id="f-osm" ${state.showOsm ? 'checked' : ''}> Include ${state.osmSpots.length} unchecked spots</label>
       </div>
-      ${timeBarHTML(now, realNow)}
-      ${speciesChipsHTML(speciesOpts)}
       ${near ? `<div class="near-bar"><span>📍 Near <strong>${esc(near.name)}</strong></span> <button class="btn ghost" id="fc-clear">✕ Clear</button></div>
         <div id="fc-map" class="fc-map" aria-label="Map of ${esc(near.name)} and nearby spots"></div>` : ''}
       <div id="list">
@@ -136,17 +156,17 @@ export function renderSpots(view) {
       </div>
       <p class="small muted fc-hint">Score = conditions right now (wind, waves, tide, light), 0–100 — not a fish count. "Not checked" spots come from OpenStreetMap: their position and access haven't been verified.</p>
     </div>`;
-  view.querySelector('#sp-filter').addEventListener('click', () => { filtersOpen = !filtersOpen; rerender(); });
+  view.querySelectorAll('[data-panel]').forEach(b => b.addEventListener('click', () => { panel = panel === b.dataset.panel ? null : b.dataset.panel; redraw(view); }));
   view.querySelector('#list').addEventListener('click', e => {
     const h = e.target.closest('.area-h');
-    if (h) { const k = h.parentElement.dataset.area; openAreas.has(k) ? openAreas.delete(k) : openAreas.add(k); rerender(); return; }
+    if (h) { const k = h.parentElement.dataset.area; openAreas.has(k) ? openAreas.delete(k) : openAreas.add(k); redraw(view); return; }
     const m = e.target.closest('[data-more]');
-    if (m) { const k = m.dataset.more; shown.set(k, (shown.get(k) || 3) + 5); rerender(); return; }
+    if (m) { const k = m.dataset.more; shown.set(k, (shown.get(k) || 3) + 5); redraw(view); return; }
   });
-  view.querySelector('#f-region')?.addEventListener('change', e => { state.region = e.target.value; rerender(); });
+  view.querySelector('#f-region')?.addEventListener('change', e => { state.region = e.target.value; redraw(view, { mapToo: true }); });
   wireTimeAndSpecies(view, realNow);
-  view.querySelector('#f-fav').addEventListener('change', e => { state.favOnly = e.target.checked; rerender(); });
-  view.querySelector('#f-osm').addEventListener('change', e => { state.showOsm = e.target.checked; store.set('showOsm', e.target.checked); rerender(); });
+  view.querySelector('#f-fav').addEventListener('change', e => { state.favOnly = e.target.checked; redraw(view, { mapToo: true }); });
+  view.querySelector('#f-osm').addEventListener('change', e => { state.showOsm = e.target.checked; store.set('showOsm', e.target.checked); redraw(view, { mapToo: true }); });
   view.querySelector('#fc-clear')?.addEventListener('click', () => { state.near = null; rerender(); });
   view.querySelector('#list').addEventListener('click', e => {
     if (e.target.closest('a')) return;
@@ -251,12 +271,12 @@ function speciesChipsHTML(opts) {
 }
 function wireTimeAndSpecies(view, realNow) {
   const r = view.querySelector('#sp-t'), lab = view.querySelector('#sp-tl');
-  const go = t => { setSelectedTime(t); rerender(); };
+  const go = t => { setSelectedTime(t); redraw(view); };
   r?.addEventListener('input', () => { lab.textContent = whenLabel(realNow + +r.value * HOUR, realNow); });
   r?.addEventListener('change', () => go(realNow + +r.value * HOUR));
   view.querySelectorAll('[data-sp-step]').forEach(b => b.addEventListener('click', () => go(realNow + Math.max(0, Math.min(MAX_H, +r.value + +b.dataset.spStep)) * HOUR)));
   view.querySelectorAll('[data-sp-day]').forEach(b => b.addEventListener('click', () => go(+b.dataset.spDay)));
   view.querySelector('[data-sp-now]')?.addEventListener('click', () => go(realNow));
-  view.querySelectorAll('[data-sp-sp]').forEach(b => b.addEventListener('click', () => { setTargetSpecies(b.dataset.spSp || null); rerender(); }));
-  view.querySelector('[data-sp-more]')?.addEventListener('click', () => { showAllSpecies = !showAllSpecies; rerender(); });
+  view.querySelectorAll('[data-sp-sp]').forEach(b => b.addEventListener('click', () => { setTargetSpecies(b.dataset.spSp || null); panel = null; redraw(view, { mapToo: true }); }));
+  view.querySelector('[data-sp-more]')?.addEventListener('click', () => { showAllSpecies = !showAllSpecies; redraw(view); });
 }

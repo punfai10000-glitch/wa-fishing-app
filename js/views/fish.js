@@ -31,6 +31,7 @@ function statusBadge(s) {
 
 function limitsTable(s) {
   if (s.status === 'protected' || s.status === 'danger') return `<p class="notice danger small">${esc(s.protection)}</p>`;
+  if (s.status === 'unverified' && s.protection) return `<p class="notice warn small">${esc(s.protection)}</p>`;
   if (!s.limits?.length) return '<p class="small notice">This fish\'s size and bag limit isn\'t in the app yet — check <a href="https://rules.fish.wa.gov.au" target="_blank" rel="noopener">rules.fish.wa.gov.au</a> or the Recfishwest app before you keep one. If unsure, release it.</p>';
   const pending = s.limits_verified === false
     ? `<p class="notice small">This fish isn't named in DPIRD's bag and size tables, so the limit below is our best reading. Check <a href="https://rules.fish.wa.gov.au" target="_blank" rel="noopener">rules.fish.wa.gov.au</a> before you keep one.</p>` : '';
@@ -111,9 +112,9 @@ function tagOf(s) {
 }
 function tile(s, caught, mine) {
   const [k, t] = tagOf(s);
-  return `<a class="fx-tile fx-${k}${mine && !caught ? ' fx-locked' : ''}" href="#/fish/${encodeURIComponent(s.id)}" data-wiki="${esc(s.wiki || '')}" data-sci="${esc(s.scientific || '')}" data-name="${esc(s.name)}">
+  return `<a class="fx-tile${mine && !caught ? ' fx-locked' : ''}" href="#/fish/${encodeURIComponent(s.id)}" data-wiki="${esc(s.wiki || '')}" data-sci="${esc(s.scientific || '')}" data-name="${esc(s.name)}">
     <span class="fx-photo" data-thumb aria-hidden="true"></span>${caught ? '<span class="fx-caught" title="In your diary">✓</span>' : ''}
-    <span class="fx-name">${esc(s.name)}</span><span class="fx-tag">${esc(t)}</span></a>`;
+    <span class="fx-name">${esc(s.name)}</span></a>`;   // no label on the tile (Chloe, 15 Dec): the species card says it, with its sources
 }
 let caughtIds = null;
 async function loadCaught() {
@@ -249,7 +250,7 @@ export function renderFish(view, sub) {
   // search + show-menu on one row; where the info comes from moves to the bottom.
   const pipiTile = filter === 'all' && !query && !mineOnly ? `<a class="fx-tile fx-eat fx-special" href="#/pipis" data-wiki="Donax deltoides" data-sci="Donax deltoides" data-name="Pipi">
     <span class="fx-photo" data-thumb aria-hidden="true"></span><span class="fx-live">Live</span>
-    <span class="fx-name">Pipis (surf clams)</span><span class="fx-tag">Where &amp; when</span></a>` : '';
+    <span class="fx-name">Pipis (surf clams)</span></a>` : '';
   view.innerHTML = `${subnav('')}
     <div class="fx-head"><h1>Fish library</h1><span class="muted small">${local.length} species · Geraldton → Esperance</span></div>
     <div class="fish-filters2">
