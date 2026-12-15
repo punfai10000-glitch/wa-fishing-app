@@ -1196,3 +1196,5 @@ html.mode-spear .cd-tb-not, html.mode-spear .cd-timebar.later .ic { color: #f3c2
 .ts-turn { fill: var(--accent); }
 .ts-tl { font-size: 8px; font-weight: 700; fill: var(--muted); }
 .ts-at { display: block; }
+
+.fx-tile.fx-was { outline: 3px solid var(--accent); outline-offset: 1px; transition: outline-color .8s; }

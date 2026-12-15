@@ -123,7 +123,8 @@ async function loadCaught() {
   return caughtIds;
 }
 let mineOnly = false;
-let jumpTo = null;   // a group to scroll to when the library opens (from a card's "See the whole group")
+let jumpTo = null;
+let backTo = null;   // { id, top }: the tile you opened and how far down the list you were   // a group to scroll to when the library opens (from a card's "See the whole group")
 const SOURCES_NOTE = `Extra names, groups and ID tips come from DPIRD's 2026 identification guides. Photos from iNaturalist and Wikimedia Commons (credit under each photo). Size and bag limits are from DPIRD's Recreational fishing guide 2026 (June 2026 edition), checked 27 Nov 2026 against the guide and DPIRD's 1 June 2026 statewide limits sheet. Kalbarri → Augusta is the West Coast bioregion (the Abrolhos Islands have their own, lower demersal limits); east of Augusta (Black Point) → Esperance is the South Coast. If DPIRD changes a rule, the official rule applies.`;
 
 // Look-alike groups with a "how to tell them apart" line and a fun fact (Chloe, 15 Dec)
@@ -301,6 +302,13 @@ export function renderFish(view, sub) {
   // load thumbnails only as cards scroll into view (100+ species)
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); hydrateThumb(e.target); } }), { rootMargin: '200px' }) : null;
   view.querySelectorAll('.fx-tile').forEach(el => { if (io) io.observe(el); else hydrateThumb(el); });
+  // back from a species card: return to where you were in the list, not the top (Chloe, 15 Dec)
+  if (!jumpTo && backTo && !query) {
+    const { id, top } = backTo; backTo = null;
+    requestAnimationFrame(() => { const el = view.querySelector(`.fx-tile[href="#/fish/${CSS.escape(encodeURIComponent(id))}"]`); view.scrollTop = top;
+      if (el) { const r = el.getBoundingClientRect(), vr = view.getBoundingClientRect(); if (r.top < vr.top + 60 || r.bottom > vr.bottom - 80) el.scrollIntoView({ block: 'center' }); el.classList.add('fx-was'); setTimeout(() => el.classList.remove('fx-was'), 1200); } });
+  }
+  view.querySelector('#fish-list')?.addEventListener('click', e => { const a = e.target.closest('.fx-tile[href^="#/fish/"]'); if (a) backTo = { id: decodeURIComponent(a.getAttribute('href').slice(7)), top: view.scrollTop }; }, true);
   if (jumpTo) { const j = jumpTo; jumpTo = null; requestAnimationFrame(() => view.querySelector('#fam-' + j)?.scrollIntoView({ block: 'start' })); }
   view.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => view.querySelector('#fam-' + b.dataset.jump)?.scrollIntoView({ behavior: 'smooth', block: 'start' })));
   view.querySelector('#fx-mine')?.addEventListener('change', e => { mineOnly = e.target.checked; renderFish(view); });
