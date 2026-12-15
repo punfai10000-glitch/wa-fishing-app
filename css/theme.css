@@ -1129,3 +1129,54 @@ html.mode-spear .leaflet-control-attribution a { color: var(--accent) !important
 .species-wrap .species-chip { max-width: none; min-width: 0; }
 .species-clear { min-width: 44px; min-height: 44px; height: 44px; justify-content: center; padding: 0 !important; font-size: 1rem; flex: none; }
 .sp-pill-x { padding: 7px 11px; }
+
+/* ===== Fishing / Spear slide switch v2 (Chloe, 15 Dec): round knob + dashed target circle + rippling chevrons ===== */
+.act-switch.swipe .as-track { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.act-switch.swipe .as-dots { display: none !important; }
+.act-switch.swipe .as2 { position: absolute; inset: 0; --k: calc(var(--row-h) - 8px); --g: calc(var(--row-h) - 18px); pointer-events: none; }
+.as2-knob { position: absolute; top: 4px; left: 4px; width: var(--k); height: var(--k); border-radius: 50%; display: grid; place-items: center; color: #fff; z-index: 2;
+  background: radial-gradient(circle at 34% 28%, #8ef0c0 0%, var(--accent) 45%, #0a5a3c 100%);
+  box-shadow: 0 3px 10px rgba(0,0,0,.28), inset 0 1px 1px rgba(255,255,255,.45), inset 0 -2px 4px rgba(0,0,0,.2);
+  transform: translateX(var(--drag, 0px)); transition: left .3s cubic-bezier(.2,.9,.25,1.15), transform .3s cubic-bezier(.2,.9,.25,1.15); }
+.act-switch.swipe.dragging .as2-knob { transition: none; }
+.act-switch.swipe[data-active="spear"] .as2-knob { left: calc(100% - 4px - var(--k)); }
+.as2-knob svg { position: relative; width: 52% !important; height: 52% !important; display: block !important; filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
+.as2-ring { position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--accent); opacity: 0; animation: as2-pulse 3.2s ease-out infinite; }
+@keyframes as2-pulse { 0% { transform: scale(.9); opacity: .7; } 45%, 100% { transform: scale(1.45); opacity: 0; } }
+.as2-ghost { position: absolute; top: 50%; right: 7px; width: var(--g); height: var(--g); margin-top: calc(var(--g) / -2); border-radius: 50%; display: grid; place-items: center;
+  border: 1.5px dashed currentColor; color: var(--glass-text); opacity: .45; transition: opacity .2s; }
+.act-switch.swipe[data-active="spear"] .as2-ghost { right: auto; left: 7px; }
+.as2-ghost svg { width: 58% !important; height: 58% !important; display: block !important; }
+.as2-mid { position: absolute; top: 0; bottom: 0; left: calc(var(--k) + 10px); right: calc(var(--g) + 10px); display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; color: var(--glass-text); }
+.act-switch.swipe[data-active="spear"] .as2-mid { left: calc(var(--g) + 10px); right: calc(var(--k) + 10px); flex-direction: row-reverse; }
+.as2-label { font-weight: 750; font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; letter-spacing: .01em; }
+.as2-chev { display: inline-flex; flex: none; font-weight: 800; font-size: 1rem; line-height: 1; color: var(--accent); }
+.act-switch.swipe[data-active="spear"] .as2-chev { flex-direction: row-reverse; }
+.as2-chev i { font-style: normal; margin: 0 -1px; opacity: .15; animation: as2-chev 1.6s ease-in-out infinite; }
+.as2-chev i:nth-child(2) { animation-delay: .18s; } .as2-chev i:nth-child(3) { animation-delay: .36s; }
+@keyframes as2-chev { 0%, 70%, 100% { opacity: .15; } 30% { opacity: 1; } }
+.act-switch.swipe.dragging .as2-ghost { opacity: .9; }
+.act-switch.swipe.dragging .as2-mid { opacity: .35; }
+.act-switch.swipe[data-active="weather"] .as2-knob { filter: grayscale(.8); opacity: .7; }
+/* first visits: the knob nudges towards the other circle */
+.act-switch.swipe.as-hint .as-track { animation: none !important; }
+.act-switch.swipe.as-hint .as2-knob { animation: as2-nudge 1.4s ease-in-out 2; }
+.act-switch.swipe[data-active="spear"].as-hint .as2-knob { animation-name: as2-nudge-back; }
+@keyframes as2-nudge { 0%, 100% { transform: translateX(0); } 45%, 60% { transform: translateX(34px); } }
+@keyframes as2-nudge-back { 0%, 100% { transform: translateX(0); } 45%, 60% { transform: translateX(-34px); } }
+.mx-bottom:has(.act-switch.as-hint)::before { content: "Slide the circle to switch Fishing \2194  Spear" !important; }
+html.mode-spear .as2-knob { color: var(--accent); background: radial-gradient(circle at 34% 28%, #2a3d44 0%, #12201f 55%, #050a0c 100%);
+  box-shadow: 0 0 0 1.5px rgba(47,211,192,.6), 0 0 14px rgba(47,211,192,.5), 0 3px 10px rgba(0,0,0,.6), inset 0 1px 1px rgba(255,255,255,.15); }
+@media (prefers-reduced-motion: reduce) { .as2-ring, .as2-chev i, .act-switch.swipe.as-hint .as2-knob { animation: none !important; } .as2-chev i { opacity: .7; } }
+/* room for the round switch's label on narrow phones */
+.mx-bottom .act-switch.swipe { width: clamp(150px, 44vw, 180px) !important; }
+@media (max-width: 370px) {
+  .mx-bottom .act-switch.swipe { width: 152px !important; }
+  .time-btn, .mx-bottom .layers-btn { padding: 0 9px !important; }
+  .act-switch.swipe .as2 { --g: calc(var(--row-h) - 20px); }
+  .as2-mid { left: calc(var(--k) + 7px); right: calc(var(--g) + 8px); }
+  .act-switch.swipe[data-active="spear"] .as2-mid { left: calc(var(--g) + 8px); right: calc(var(--k) + 7px); }
+  .as2-label { font-size: .82rem; }
+  .as2-chev i:nth-child(3) { display: none; }
+}
+.as2-mid { z-index: 3; }   /* the label stays readable over the knob's pulse ring and glow */
