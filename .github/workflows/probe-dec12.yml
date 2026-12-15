@@ -1,0 +1,9 @@
+name: probe-dec12
+on: workflow_dispatch
+jobs:
+  x:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for P in "-32.305,115.697" "-32.269,115.684"; do echo "== $P"; LAT=${P%,*}; LNG=${P#*,}
+          curl -s "https://marine-api.open-meteo.com/v1/marine?latitude=$LAT&longitude=$LNG&hourly=sea_level_height_msl,sea_surface_temperature,wave_height,swell_wave_height,swell_wave_period,ocean_current_velocity,ocean_current_direction&start_date=2026-12-12&end_date=2026-12-12&timezone=Australia%2FPerth&cell_selection=nearest" | python3 -c "import json,sys;d=json.load(sys.stdin)['hourly'];print(list(d));[print(*[d[k][i] for k in d]) for i in range(4,12)]"; done
