@@ -618,20 +618,23 @@ async function onMapClick(latlng, title = 'Exact point') {
     onClose: () => { open = false; setSheetRefresher(null); if (tapMarker && tapMarker === myPin) { tapMarker.remove(); tapMarker = null; } } });
   fillNearby(body, [lng, lat]);
   wireSpotLinks(body);
-  const depthP = Promise.all([depthAt(lat, lng), depthSpread(lat, lng).catch(() => null)]);
-  const fillDepth = () => depthP.then(([d, spread]) => {
+  const depthP = Promise.all([depthAt(lat, lng), depthSpread(lat, lng).catch(() => null), depthSpread(lat, lng, 16).catch(() => null)]);
+  const fillDepth = () => depthP.then(([d, spread, near]) => {
     const evS = evalFor(loc, 'shore'), t = selectedTime();
     const tc = measuredTide(lat, lng), sl0 = hourAt(evS, t)?.hour?.sea_level;
     const sl = sl0 != null && tc && tc.ageH < 6 && Math.abs(tc.offset) >= 0.05 ? sl0 + tc.offset : sl0;
     const day = tideDay(evS, t);
-    const short = depthShort(d, sl, spread, day, t === Math.floor(Date.now() / 3600e3) * 3600e3 ? 'now' : fmtDateTime(t));
+    const short = depthShort(d, sl, spread, day, t === Math.floor(Date.now() / 3600e3) * 3600e3 ? 'now' : fmtDateTime(t), near);
     const g = body.querySelector('.glance-depth'); if (g) g.innerHTML = short.line;
     // depth label on the tapped pin itself
     const pin = tapMarker?.getElement?.(); if (pin && short.label) {
       let lab = pin.querySelector('.tap-depth'); if (!lab) { lab = document.createElement('div'); lab.className = 'tap-depth'; pin.appendChild(lab); }
       lab.textContent = short.label;
     }
-    if (d && !d.coarse && Number.isFinite(d.value)) setTideBed(body, d.value);
+    if (d && !d.coarse && Number.isFinite(d.value)) {
+      // on a rock platform the slider reads the water over the platform top, not the averaged square
+      if (near && near.shallow > -0.35 && near.deep < -1) setTideBed(body, near.shallow, 'Water over the platform top'); else setTideBed(body, d.value);
+    }
     const el = body.querySelector('#pop-depth'); if (!el) return;
     el.innerHTML = depthRows(d, sl, tc, 'Depth', spread, day);
   });

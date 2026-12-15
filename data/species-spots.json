@@ -618,6 +618,40 @@
        "says": "Purple sea urchins were \"quite common\" on the Shoalwater Islands intertidal reefs (photo: Cape Peron at low tide). The authors think the sheltered reefs suit them."
       }
      ]
+    },
+    {
+     "species": "western_rock_lobster",
+     "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "evidence": [
+      {
+       "source": "DBCA Explore Parks: Shoalwater Islands Marine Park (Point Peron, Point John Reef)",
+       "url": "https://exploreparks.dbca.wa.gov.au/node/3878",
+       "date": "2026-12",
+       "kind": "indirect",
+       "says": "Limestone carved into overhangs, small caves and swim-throughs very close to shore in up to 5 m — the ledge-and-cave reef rock lobster shelter in. It doesn't mention lobster."
+      },
+      {
+       "source": "City of Rockingham: swimming, snorkelling and diving",
+       "url": "https://rockingham.wa.gov.au/Community/At-the-beach/Swimming,-snorkelling-and-diving",
+       "date": "2026-12",
+       "kind": "indirect",
+       "says": "Point Peron has some of the best shore diving in the region: limestone headland with caves and swim-throughs. It doesn't mention lobster."
+      }
+     ],
+     "note": "Added 15 Dec 2026 from Chloe's field knowledge (Point Peron / John Point more likely than beach reefs) plus the habitat descriptions."
     }
    ],
    "tidepool": {
@@ -1637,6 +1671,46 @@
      }
     ]
    }
+  },
+  {
+   "id": "ev-john-point",
+   "name": "John Point reef (Point John Reef)",
+   "lat": -32.2645,
+   "lng": 115.6858,
+   "type": "shore_reef",
+   "terrain": [
+    "reef",
+    "limestone"
+   ],
+   "species": [
+    {
+     "species": "western_rock_lobster",
+     "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "evidence": [
+      {
+       "source": "DBCA Explore Parks: Shoalwater Islands Marine Park (Point Peron, Point John Reef)",
+       "url": "https://exploreparks.dbca.wa.gov.au/node/3878",
+       "date": "2026-12",
+       "kind": "indirect",
+       "says": "Limestone carved into overhangs, small caves and swim-throughs very close to shore in up to 5 m — the ledge-and-cave reef rock lobster shelter in. It doesn't mention lobster."
+      }
+     ],
+     "note": "Added 15 Dec 2026 from Chloe's field knowledge (Point Peron / John Point more likely than beach reefs) plus the habitat descriptions."
+    }
+   ]
   }
  ],
  "species_notes": {

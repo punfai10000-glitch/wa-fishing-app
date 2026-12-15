@@ -65,7 +65,10 @@ export function rankFor(id, { pools = false } = {}) {
     const area = AREA_OF(loc.region); if (!area || !tg.areas.includes(area)) { if (!e && !pools) continue; }
     const hab = Math.max(0, ...[loc.type, ...(loc.terrain || []), ...(loc.estuary ? ['estuary'] : [])].map(h => tg.habitat[h] ?? 0));
     const named = loc.name && !GENERIC.test(loc.name) ? 0.08 : 0;
-    cand.push({ loc, e, stat: hab * 0.6 + evWeight(e) * 0.5 + named + (loc.tags_fishing ? 0.04 : 0) });
+    // lobster live in ledges and caves on proper reef: a "beach reef" or "rock pools" spot with no source for lobster is a
+    // weaker bet than a limestone headland (Chloe, 15 Dec: the list showed small beach platforms, Point Peron was missing)
+    const beachy = tg.group === 'lobster' && !e && /beach|pool/i.test(loc.name || '') ? 0.75 : 1;
+    cand.push({ loc, e, stat: (hab * 0.6 + evWeight(e) * 0.5 + named + (loc.tags_fishing ? 0.04 : 0)) * beachy });
   }
   // 2) spread along the coast: the best few in each region, no two within 1 km (evidence spots always kept)
   cand.sort((a, b) => b.stat - a.stat);

@@ -248,7 +248,28 @@ function paint(d, o, v) {
 }
 
 /** short form for the summary line and the label on the tapped pin: { line, label } */
-export function depthShort(d, seaLevel = null, spread = null, day = null, when = null) {
+// Rock platforms and reef edges (Chloe, 15 Dec: Point Peron ledges showed 1.5 m — "it's a little rock platform, can't be
+// that deep"). The survey averages ~8 m squares, so a ledge a few metres wide next to gutters reads too deep, and a few
+// metres of GPS error can land you in a hole. When the squares within ~16 m reach the water line but also drop away,
+// say it as a range: platform top -> holes.
+export function edgeRange(d, near, seaLevel = null) {
+  if (!d || d.coarse || !near) return null;
+  if (!(near.shallow > -0.35 && near.deep < -1)) return null;
+  const sl = Number.isFinite(seaLevel) ? seaLevel : 0;
+  const top = Math.max(0, sl - near.shallow), hole = sl - near.deep;
+  return { top, hole };
+}
+export function depthShort(d, seaLevel = null, spread = null, day = null, when = null, near = null) {
+  const er = edgeRange(d, near, seaLevel);
+  if (er) {
+    const topTxt = er.top < 0.1 ? 'awash' : fmtTide(er.top);
+    return {
+      line: `<strong>Rock platform / reef edge: about ${topTxt} on top, down to ${fmtTide(er.hole)}</strong> in the holes and gutters ${when === 'now' ? 'now' : `at ${esc(when || 'this time')}`}
+        <br><span class="small">Ledges, holes and sudden drops within a few steps. The survey averages ~8 m squares, so the platform itself can be shallower than any single number here — look before you step.</span>
+        <br><span class="small muted">Transport WA survey · tide ${signCm(Number.isFinite(seaLevel) ? seaLevel : 0)} · not for navigation</span>`,
+      label: `${er.top < 0.1 ? '0' : fmtTide(er.top)} – ${fmtTide(er.hole)}`
+    };
+  }
   const fastTxt = depthCaveats(d, spread).fast ? '<br><span class="small"><strong>Changes fast here</strong> (bar or channel) — and sand moves, so check by eye</span>' : '';
   if (!d) return { line: 'Not available here', label: null };
   if (d.coarse && d.range) return {

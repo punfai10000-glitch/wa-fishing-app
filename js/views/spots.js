@@ -7,6 +7,7 @@ import { findPlaces, kmBetween } from '../places.js';
 import { search as searchNames, loadPlaceIndex, placeIndex } from '../search.js';
 import { plainify } from '../plain.js';
 import { showSpotOnMap, showPlaceOnMap, setTargetSpecies } from '../map.js';
+import { selectedTime, setSelectedTime, MAX_H } from '../coastmap.js';
 import { guideSpecies, likelyTargets, LEVEL_LABEL } from '../targets.js';
 import { fmtDateTime } from '../units.js';
 import * as store from '../storage.js';
@@ -65,7 +66,9 @@ export function renderSpots(view) {
   const speciesOpts = guideSpecies(state.activity);
   // Grouped by area (Chloe, 15 Dec: "Best spots looks very crowded … slowly expand"): one line per area with its best
   // spot; tap the area to see its spots, a few at a time. Scores shown are NOW; the best time is the small line.
-  const now = Math.floor(Date.now() / HOUR) * HOUR;
+  // the time picked on this page (or on the map) — the same time everywhere in the app
+  const realNow = Math.floor(Date.now() / HOUR) * HOUR;
+  const now = Math.floor(selectedTime() / HOUR) * HOUR;
   const nowOf = ev => ev.hourly?.find(h => h.t === now);
   const nowScore = x => { const h = nowOf(x.ev); return !h || h.blocked || h.score == null ? -1 : h.score; };
   const rank = (a, b) => (isChecked(b.l) - isChecked(a.l)) || (near ? 0 : nowScore(b) - nowScore(a)) || (near ? a.d - b.d : 0) || (spFirst(a, b));
@@ -104,11 +107,11 @@ export function renderSpots(view) {
         ${g.xs.length > n ? `<button class="area-more" data-more="${esc(g.k)}">+ ${Math.min(5, g.xs.length - n)} more <span class="muted">(${g.xs.length - n} left)</span></button>` : ''}</div>` : ''}
     </section>`;
   };
-  const nFilters = [state.region && !near, state.species, state.favOnly, state.showOsm].filter(Boolean).length;
+  const nFilters = [state.region && !near, state.favOnly, state.showOsm].filter(Boolean).length;
 
   view.innerHTML = `
     <div class="spots2">
-      <h1>Best ${state.activity === 'spear' ? 'spearfishing' : 'fishing'} now</h1>
+      <h1>Best ${state.activity === 'spear' ? 'spearfishing' : 'fishing'} ${now === realNow ? 'now' : esc(whenLabel(now, realNow))}</h1>
       <div class="fc-search search-field">
         <input id="fc-q" type="search" placeholder="Near a town, campsite or beach…" autocomplete="off" value="${esc(near?.name ?? '')}" aria-label="Search a place">
         <ul id="fc-res" class="search-results" hidden></ul>
@@ -120,11 +123,11 @@ export function renderSpots(view) {
       <div class="filters sp-filters" ${filtersOpen ? '' : 'hidden'}>
         ${near ? '' : `<label class="sr" for="f-region">Area</label>
         <select id="f-region"><option value="">All areas</option>${Object.entries(REGIONS).map(([id, r]) => `<option value="${id}" ${state.region === id ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select>`}
-        <label class="sr" for="f-species">Target species</label>
-        <select id="f-species"><option value="">Any species</option>${speciesOpts.map(s => `<option value="${s.id}" ${state.species === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select>
         <label class="check"><input type="checkbox" id="f-fav" ${state.favOnly ? 'checked' : ''}> ★ Favourites only</label>
         <label class="check" title="Spots from OpenStreetMap — not checked on site"><input type="checkbox" id="f-osm" ${state.showOsm ? 'checked' : ''}> Include ${state.osmSpots.length} unchecked spots</label>
       </div>
+      ${timeBarHTML(now, realNow)}
+      ${speciesChipsHTML(speciesOpts)}
       ${near ? `<div class="near-bar"><span>📍 Near <strong>${esc(near.name)}</strong></span> <button class="btn ghost" id="fc-clear">✕ Clear</button></div>
         <div id="fc-map" class="fc-map" aria-label="Map of ${esc(near.name)} and nearby spots"></div>` : ''}
       <div id="list">
@@ -141,7 +144,7 @@ export function renderSpots(view) {
     if (m) { const k = m.dataset.more; shown.set(k, (shown.get(k) || 3) + 5); rerender(); return; }
   });
   view.querySelector('#f-region')?.addEventListener('change', e => { state.region = e.target.value; rerender(); });
-  view.querySelector('#f-species').addEventListener('change', e => { setTargetSpecies(e.target.value || null); rerender(); });
+  wireTimeAndSpecies(view, realNow);
   view.querySelector('#f-fav').addEventListener('change', e => { state.favOnly = e.target.checked; rerender(); });
   view.querySelector('#f-osm').addEventListener('change', e => { state.showOsm = e.target.checked; store.set('showOsm', e.target.checked); rerender(); });
   view.querySelector('#fc-clear')?.addEventListener('click', () => { state.near = null; rerender(); });
@@ -204,4 +207,56 @@ function drawMini(el, near, rows) {
   }
   const fit = () => { mini.invalidateSize(); mini.fitBounds(L.latLngBounds(pts).pad(0.15), { maxZoom: 13 }); };
   fit(); requestAnimationFrame(() => setTimeout(fit, 50));
+}
+
+// ---- When? (the same time as the map's time bar) and What? (common species first) -----------------------------
+const COMMON = {
+  shore: ['australian_herring', 'southern_calamari', 'tailor', 'king_george_whiting', 'australian_salmon', 'blue_swimmer_crab'],
+  spear: ['western_buffalo_bream', 'sea_sweep', 'silver_drummer', 'king_george_whiting', 'western_rock_lobster', 'purple_urchin']
+};
+let showAllSpecies = false;
+const dayName = t => new Date(t).toLocaleDateString('en-AU', { timeZone: 'Australia/Perth', weekday: 'short' });
+const hourName = t => new Date(t).toLocaleTimeString('en-AU', { timeZone: 'Australia/Perth', hour: 'numeric' }).replace(' ', '').toLowerCase();
+function whenLabel(t, realNow) {
+  if (t === realNow) return 'now';
+  const d = Math.floor((t + 8 * HOUR) / 86400e3) - Math.floor((realNow + 8 * HOUR) / 86400e3);
+  return `${d === 0 ? 'today' : d === 1 ? 'tomorrow' : dayName(t)} ${hourName(t)}`;
+}
+function timeBarHTML(t, realNow) {
+  const off = Math.round((t - realNow) / HOUR), days = [];
+  for (let i = 0; i < 7; i++) {
+    const midnight = Math.floor((realNow + 8 * HOUR) / 86400e3 + i) * 86400e3 - 8 * HOUR;
+    const start = i === 0 ? realNow : midnight + 6 * HOUR;   // later days jump to 6 am
+    const on = t >= (i === 0 ? realNow : midnight) && t < midnight + 86400e3;
+    days.push(`<button type="button" data-sp-day="${start}" aria-pressed="${on}"${i >= 4 ? ' class="tb-far" title="4+ days ahead: a rough guide"' : ''}>${i === 0 ? 'Today' : dayName(start)}</button>`);
+  }
+  return `<div class="sp-time" role="group" aria-label="When">
+    <div class="sp-time-h"><span>When: <b id="sp-tl">${esc(whenLabel(t, realNow))}</b></span>${off ? '<button type="button" class="sp-now" data-sp-now>Back to now</button>' : ''}</div>
+    <div class="sp-time-row"><button type="button" class="sp-step" data-sp-step="-1" aria-label="One hour earlier">‹</button>
+      <input type="range" id="sp-t" min="0" max="${MAX_H}" step="1" value="${off}" aria-label="Time to rank the spots">
+      <button type="button" class="sp-step" data-sp-step="1" aria-label="One hour later">›</button></div>
+    <div class="tb-days sp-days">${days.join('')}</div></div>`;
+}
+function speciesChipsHTML(opts) {
+  const common = (COMMON[state.activity] || []).map(id => opts.find(o => o.id === id)).filter(Boolean);
+  const rest = opts.filter(o => !common.includes(o)).sort((a, b) => a.name.localeCompare(b.name));
+  const chip = o => `<button type="button" class="sp-chip" data-sp-sp="${o.id}" aria-pressed="${state.species === o.id}">${esc(o.name)}</button>`;
+  const picked = state.species && !common.some(o => o.id === state.species) ? rest.find(o => o.id === state.species) : null;
+  return `<div class="sp-species" role="group" aria-label="Target species">
+    <button type="button" class="sp-chip" data-sp-sp="" aria-pressed="${!state.species}">Any fish</button>
+    ${common.map(chip).join('')}${picked && !showAllSpecies ? chip(picked) : ''}
+    ${showAllSpecies ? rest.map(chip).join('') : ''}
+    ${rest.length ? `<button type="button" class="sp-chip sp-more" data-sp-more aria-expanded="${showAllSpecies}">${showAllSpecies ? 'Fewer ▴' : `+${rest.length} more ▾`}</button>` : ''}
+  </div>`;
+}
+function wireTimeAndSpecies(view, realNow) {
+  const r = view.querySelector('#sp-t'), lab = view.querySelector('#sp-tl');
+  const go = t => { setSelectedTime(t); rerender(); };
+  r?.addEventListener('input', () => { lab.textContent = whenLabel(realNow + +r.value * HOUR, realNow); });
+  r?.addEventListener('change', () => go(realNow + +r.value * HOUR));
+  view.querySelectorAll('[data-sp-step]').forEach(b => b.addEventListener('click', () => go(realNow + Math.max(0, Math.min(MAX_H, +r.value + +b.dataset.spStep)) * HOUR)));
+  view.querySelectorAll('[data-sp-day]').forEach(b => b.addEventListener('click', () => go(+b.dataset.spDay)));
+  view.querySelector('[data-sp-now]')?.addEventListener('click', () => go(realNow));
+  view.querySelectorAll('[data-sp-sp]').forEach(b => b.addEventListener('click', () => { setTargetSpecies(b.dataset.spSp || null); rerender(); }));
+  view.querySelector('[data-sp-more]')?.addEventListener('click', () => { showAllSpecies = !showAllSpecies; rerender(); });
 }

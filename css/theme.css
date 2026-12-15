@@ -895,7 +895,7 @@ h1 { font-size: 1.35rem; } h2 { font-size: 1.02rem; }
 .act-switch.swipe[data-active="spear"].as-hint .as-track { animation-name: as-nudge-back; }
 @keyframes as-nudge { 0%, 100% { transform: translateX(0); } 40%, 60% { transform: translateX(-26px); } }
 @keyframes as-nudge-back { 0%, 100% { transform: translateX(0); } 40%, 60% { transform: translateX(26px); } }
-.mx-bottom:has(.act-switch.as-hint)::before { content: "\2039  Swipe to switch Fishing / Spearfishing  \203A"; position: absolute; left: 0; bottom: calc(100% + 8px); padding: 7px 11px; border-radius: 8px; background: #1f2521; color: #fff; font-size: .8rem; font-weight: 600; white-space: nowrap; pointer-events: none; animation: fade-in .2s; z-index: 5; }
+.mx-bottom:has(.act-switch.as-hint)::before { content: "\2039  Swipe to switch Fishing / Spearfishing  \203A"; position: absolute; left: 0; bottom: calc(100% + 8px); max-width: calc(100% - 64px); padding: 7px 11px; border-radius: 8px; background: #1f2521; color: #fff; font-size: .8rem; font-weight: 600; white-space: normal; pointer-events: none; animation: fade-in .2s; z-index: 5; }
 @media (prefers-reduced-motion: reduce) { .act-switch.swipe.as-hint .as-track { animation: none; } }
 /* same soft-circle look on the round map buttons */
 .map-ctrl .ctl { box-shadow: 0 6px 18px rgba(0,0,0,.14), 0 1px 3px rgba(0,0,0,.1) !important; }
@@ -1070,28 +1070,25 @@ html.mode-spear .tag { background: rgba(255,255,255,.1) !important; color: #cfe3
 html.mode-spear .leaflet-control-attribution { background: rgba(10,16,19,.8) !important; color: #b8c7ca !important; }
 html.mode-spear .leaflet-control-attribution a { color: var(--accent) !important; }
 
-/* ===== SPEAR JAWS: sharp teeth in the four corners ===== */
-#jaws { position: fixed; inset: 0; pointer-events: none; z-index: 4000; }
-#jaws .jw { position: absolute; width: clamp(44px, 12vw, 64px); height: clamp(44px, 12vw, 64px); opacity: 0; transition: transform .25s ease-in, opacity .25s; }
-#jaws .jw svg { width: 100%; height: 100%; display: block; overflow: visible; }
-#jaws .jw path:first-child { fill: #0b1417; stroke: rgba(47,211,192,.85); stroke-width: 1.2; stroke-linejoin: miter; filter: drop-shadow(0 0 3px rgba(47,211,192,.45)); }
-#jaws .jw .jw-edge { fill: none; stroke: none; }
-#jaws .jw-tl { top: var(--safe-t, 0px); left: 0; transform: translate(-70%, -70%); }
-#jaws .jw-tr { top: var(--safe-t, 0px); right: 0; transform: translate(70%, -70%) scaleX(-1); }
-#jaws .jw-bl { bottom: var(--safe-b, 0px); left: 0; transform: translate(-70%, 70%) scaleY(-1); }
-#jaws .jw-br { bottom: var(--safe-b, 0px); right: 0; transform: translate(70%, 70%) scale(-1, -1); }
-#jaws.on .jw { opacity: .92; transition: transform .22s cubic-bezier(.2,1.8,.4,1), opacity .12s; }
-#jaws.on .jw-tl { transform: translate(0, 0); }
-#jaws.on .jw-tr { transform: scaleX(-1); }
-#jaws.on .jw-bl { transform: scaleY(-1); }
-#jaws.on .jw-br { transform: scale(-1, -1); }
-/* the bite: snap past the corner, then settle, with a little shake */
-#jaws.bite .jw-tl { animation: jw-tl .42s cubic-bezier(.2,1.6,.4,1); }
-#jaws.bite .jw-tr { animation: jw-tr .42s cubic-bezier(.2,1.6,.4,1); }
-#jaws.bite .jw-bl { animation: jw-bl .42s cubic-bezier(.2,1.6,.4,1); }
-#jaws.bite .jw-br { animation: jw-br .42s cubic-bezier(.2,1.6,.4,1); }
-@keyframes jw-tl { 0% { transform: translate(-70%, -70%); } 55% { transform: translate(12%, 12%); } 75% { transform: translate(-3%, -3%); } 100% { transform: none; } }
-@keyframes jw-tr { 0% { transform: translate(70%, -70%) scaleX(-1); } 55% { transform: translate(-12%, 12%) scaleX(-1); } 75% { transform: translate(3%, -3%) scaleX(-1); } 100% { transform: scaleX(-1); } }
-@keyframes jw-bl { 0% { transform: translate(-70%, 70%) scaleY(-1); } 55% { transform: translate(12%, -12%) scaleY(-1); } 75% { transform: translate(-3%, 3%) scaleY(-1); } 100% { transform: scaleY(-1); } }
-@keyframes jw-br { 0% { transform: translate(70%, 70%) scale(-1, -1); } 55% { transform: translate(-12%, -12%) scale(-1, -1); } 75% { transform: translate(3%, 3%) scale(-1, -1); } 100% { transform: scale(-1, -1); } }
-@media (prefers-reduced-motion: reduce) { #jaws .jw, #jaws.bite .jw { transition: none; animation: none !important; } }
+
+/* tab labels never collide, whatever the phone's text size */
+#tabbar a span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+/* ===== BEST SPOTS: WHEN + WHAT ===== */
+.sp-time { margin: 6px 0 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); display: grid; gap: 6px; }
+.sp-time-row { display: flex; align-items: center; gap: 6px; }
+.sp-time-row input { flex: 1; min-width: 0; accent-color: var(--accent); }
+.sp-step { width: 30px; height: 30px; border-radius: 15px; border: 1px solid var(--line); background: var(--surface-2); color: inherit; font-size: 1.1rem; line-height: 1; cursor: pointer; flex: none; }
+.sp-time-l { min-width: 92px; text-align: right; font-weight: 700; font-size: .86rem; white-space: nowrap; }
+.sp-now { border: 0; background: var(--accent-soft); color: var(--accent); border-radius: 12px; padding: 4px 9px; font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; flex: none; }
+.sp-days { display: flex !important; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.sp-days button { flex: 1 0 auto; min-width: 44px; padding: 5px 6px; font-size: .78rem; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); color: inherit; cursor: pointer; }
+.sp-days button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.sp-days button.tb-far:not([aria-pressed="true"]) { border-style: dashed; opacity: .8; }
+.sp-species { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px; }
+.sp-chip { padding: 6px 11px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); color: inherit; font: inherit; font-size: .82rem; font-weight: 600; cursor: pointer; transition: background .15s, transform .1s; }
+.sp-chip:active { transform: scale(.96); }
+.sp-chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.sp-chip.sp-more { border-style: dashed; color: var(--accent); }
+.sp-time-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .88rem; min-height: 26px; }
+.spots2 .sp-bar { margin-bottom: 4px; }

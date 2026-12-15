@@ -286,7 +286,8 @@ export function legalFor(zones, loc, id, method = 'shore', t = Date.now()) {
   const sanct = hits.find(h => h.zone_type === 'sanctuary');
   if (sanct) return { ok: false, why: `${sanct.name} — ${sanct.note}`, link: sanct.link };
   if (method === 'hand') {
-    const ban = hits.find(h => !allowsHere(h, id) && (HAND_BAN.test(h.note || '') || ((h.prohibits || []).includes('shore') && (h.prohibits || []).includes('spear'))));
+    // species closures (e.g. pink snapper in Cockburn Sound) only close that species — handled above, never a hand ban
+    const ban = hits.find(h => h.zone_type !== 'species' && !allowsHere(h, id) && (HAND_BAN.test(h.note || '') || ((h.prohibits || []).includes('shore') && (h.prohibits || []).includes('spear'))));
     if (ban) return { ok: false, why: `${ban.name} — ${ban.note}`, link: ban.link };
     if (hits.some(h => h.daylight_only || h.closed_md)) {   // seasonal / daylight-only places (Penguin Island, Garden Island)
       const ls = legalStatus(zones, loc, 'shore', { t });

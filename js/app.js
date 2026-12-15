@@ -124,26 +124,11 @@ export function syncToggles() {
 // Spearfishing has its own darker "hunter" look (Chloe, 15 Dec). Switching wipes the new look across the screen
 // behind a glowing line, like a before/after compare slider: Fishing -> Spear sweeps right to left, back again left to right.
 let modeNow = null;
-// Spear "jaws": small sharp teeth in the four screen corners (Chloe, 15 Dec). They snap in when Spear is chosen and
-// pull back for Fishing. Corner pieces only (each ~60 px), see-through to taps.
-function jaws(on, animate) {
-  let j = document.getElementById('jaws');
-  if (!j) {
-    // one corner: a thin plate along two edges with teeth pointing into the screen
-    const T = 'M0 0 H64 V6 L65 6 L60 11 L55 6 L55 6 L50 14 L45 6 L43 6 L38 17 L33 6 L31 6 L26 20 L21 6 L19 6 L14 24 L9 6 H6 L6 9 L24 14 L6 19 L6 21 L20 26 L6 31 L6 33 L17 38 L6 43 L6 45 L14 50 L6 55 L6 55 L11 60 L6 65 V64 H0 Z';
-    const svg = `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="${T}"/><path d="M7 64V7H64" class="jw-edge"/></svg>`;
-    j = document.createElement('div'); j.id = 'jaws'; j.setAttribute('aria-hidden', 'true');
-    j.innerHTML = ['tl', 'tr', 'bl', 'br'].map(k => `<div class="jw jw-${k}">${svg}</div>`).join('');
-    document.body.append(j);
-  }
-  j.classList.toggle('on', on);
-  if (on && animate) { j.classList.remove('bite'); void j.offsetWidth; j.classList.add('bite'); }
-}
 function setMode(m) {
   const root = document.documentElement;
   if (modeNow === m) return;
   const first = modeNow == null; modeNow = m;
-  const apply = () => { root.classList.toggle('mode-spear', m === 'spear'); jaws(m === 'spear', !first); };
+  const apply = () => root.classList.toggle('mode-spear', m === 'spear');
   if (first || matchMedia('(prefers-reduced-motion: reduce)').matches || !document.body.animate) return apply();
   const toSpear = m === 'spear';
   // Only transform and opacity are animated (they run on the phone's graphics chip, so the sweep stays smooth even

@@ -21,14 +21,14 @@ function turns(s) {   // highs and lows
   }
   return out;
 }
-function readout(s, t, bed) {
+function readout(s, t, bed, label = 'Water here') {
   const v = levelAt(s, t), next = turns(s).find(x => x.t > t + 20 * 60e3), prev = [...turns(s)].reverse().find(x => x.t <= t);
   const dir = next ? (next.high ? 'rising' : 'falling') : '';
   const near = prev && t - prev.t < 75 * 60e3 ? (prev.high ? 'high tide' : 'low tide') : '';
   const depth = Number.isFinite(bed) ? v - bed : null;
   return `<b>${fmtT(t)}</b>
     <span class="ts-lvl">Water level <b>${cm(v)}</b> <span class="muted">(vs average sea level)</span>${near ? ` · around <b>${near}</b>` : dir ? ` · <b>${dir}</b>` : ''}</span>
-    ${depth != null ? `<span>Water here: <b>${depth > 0.05 ? `about ${depth < 10 ? depth.toFixed(1) : Math.round(depth)} m` : 'dry or a few cm'}</b></span>` : ''}
+    ${depth != null ? `<span>${label}: <b>${depth > 0.05 ? `about ${depth < 10 ? depth.toFixed(1) : Math.round(depth)} m` : 'dry or a few cm'}</b></span>` : ''}
     ${next ? `<span class="muted">Next ${next.high ? 'high' : 'low'}: ${fmtHM(next.t)}${new Date(next.t).toDateString() !== new Date(t).toDateString() ? ` ${new Date(next.t).toLocaleDateString('en-AU', { timeZone: 'Australia/Perth', weekday: 'short' })}` : ''} (${cm(next.v)})</span>` : ''}`;
 }
 
@@ -66,8 +66,8 @@ function update(w) {
   const x = PAD + (t - a) / (b - a) * (W - 2 * PAD), y = H - 18 - (levelAt(s, t) - lo) / span * (H - 30);
   const cur = w.querySelector('.ts-cur'); cur.setAttribute('x1', x); cur.setAttribute('x2', x);
   const dot = w.querySelector('.ts-dot'); dot.setAttribute('cx', x); dot.setAttribute('cy', y);
-  w.querySelector('.ts-read').innerHTML = readout(s, t, w.dataset.bed != null ? +w.dataset.bed : NaN);
+  w.querySelector('.ts-read').innerHTML = readout(s, t, w.dataset.bed != null ? +w.dataset.bed : NaN, w.dataset.bedLabel || 'Water here');
 }
 /** seabed height (m vs mean sea level, negative = under water) once the depth survey answers */
-export function setTideBed(root, bed) { root?.querySelectorAll('.tide-scrub').forEach(w => { if (Number.isFinite(bed)) { w.dataset.bed = bed; update(w); } }); }
+export function setTideBed(root, bed, label = null) { root?.querySelectorAll('.tide-scrub').forEach(w => { if (Number.isFinite(bed)) { w.dataset.bed = bed; if (label) w.dataset.bedLabel = label; update(w); } }); }
 if (typeof document !== 'undefined') document.addEventListener('input', e => { const w = e.target.closest?.('.tide-scrub'); if (w && e.target.classList.contains('ts-range')) update(w); });
