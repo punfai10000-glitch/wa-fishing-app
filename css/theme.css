@@ -1013,3 +1013,22 @@ html.mode-spear h1, html.mode-spear .cd-title { letter-spacing: .01em; }
 .leaflet-control-attribution.attr-hidden { display: none !important; }
 .ly-credits { margin: 14px 2px 4px; font-size: .72rem; line-height: 1.4; }
 .ly-credits a { color: inherit; text-decoration: underline; }
+
+/* ===== MAP CONTROLS SIT RIGHT ABOVE THE TABS =====
+   The map area already ends at the tab bar, but older rules also added the tab bar's height, so the bottom row,
+   time bar, buttons and cards floated ~54 px too high (Chloe, 15 Dec: "too high up"). Inside the map it's zero. */
+#map-wrap { --tabbar-h: 0px; --safe-b: 0px; }
+.mx-bottom { bottom: 8px !important; }
+
+/* ===== SMALLER, SNAPPIER FISHING / SPEAR SWITCH ===== */
+.mx-bottom { grid-template-columns: auto auto auto !important; justify-content: space-between; }
+.mx-bottom .act-switch.swipe { width: clamp(132px, 40vw, 168px); }
+.act-switch.swipe .as-track button { font-size: .8rem !important; gap: 6px; padding-bottom: 6px; }
+.act-switch.swipe .as-track button svg { width: 12px !important; height: 12px !important; padding: 4px; }
+.act-switch.swipe .as-track button[aria-pressed="true"] svg { width: 15px !important; height: 15px !important; padding: 5px; }
+.act-switch.swipe .as-track button { flex-basis: 24px; transition: flex-grow .18s ease-out, opacity .15s; }
+.act-switch.swipe .as-track button svg { transition: width .18s, height .18s, padding .18s, box-shadow .18s; }
+.act-switch.swipe .as-track { transition: transform .16s ease-out; }
+.act-switch.swipe.pressed { transform: scale(.95); transition: transform .08s; }
+.act-switch.swipe { transition: transform .15s; }
+@media (max-width: 370px) { .mx-bottom .act-switch.swipe { width: 118px; } }

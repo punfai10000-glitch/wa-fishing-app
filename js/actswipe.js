@@ -14,18 +14,27 @@ export function initActSwipe(setActivity) {
     <span class="as-dots" aria-hidden="true"><i></i><i></i></span>`);
   sw.setAttribute('aria-label', 'Fishing or spearfishing: swipe or tap to switch');
   const cur = () => sw.dataset.active === 'spear' ? 'spear' : 'shore';
-  const go = a => { if (a !== cur() || sw.dataset.active === 'weather') setActivity(a); seen(); };
+  // React at once (Chloe: "not reactive enough"): flip the switch's look this frame, do the heavy map work after it paints
+  const go = a => {
+    seen();
+    if (a === cur() && sw.dataset.active !== 'weather') return;
+    sw.dataset.active = a;
+    sw.querySelectorAll('button[data-activity]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.activity === a)));
+    try { navigator.vibrate?.(10); } catch { /* not supported */ }
+    requestAnimationFrame(() => setTimeout(() => setActivity(a), 0));
+  };
   let x0 = null, dx = 0, moved = false, eatClick = false;
-  sw.addEventListener('pointerdown', e => { x0 = e.clientX; dx = 0; moved = false; sw.classList.add('dragging'); });
+  sw.addEventListener('pointerdown', e => { x0 = e.clientX; dx = 0; moved = false; sw.classList.add('dragging', 'pressed'); });
   sw.addEventListener('pointermove', e => {
     if (x0 == null) return;
-    dx = e.clientX - x0; if (Math.abs(dx) > 6) moved = true;
+    dx = e.clientX - x0; if (Math.abs(dx) > 6) { moved = true; sw.classList.remove('pressed'); }
+    if (moved && Math.abs(dx) > 40) { const a = dx < 0 ? 'spear' : 'shore'; if (a !== cur()) { x0 = null; sw.classList.remove('dragging'); track.style.removeProperty('--drag'); eatClick = true; setTimeout(() => { eatClick = false; }, 350); go(a); return; } }   // switch as soon as the swipe is clear, no need to lift the finger
     const lim = cur() === 'shore' ? Math.max(-90, Math.min(14, dx)) : Math.min(90, Math.max(-14, dx));   // rubber band at the ends
     track.style.setProperty('--drag', lim + 'px');
   });
   const end = () => {
     if (x0 == null) return;
-    sw.classList.remove('dragging'); track.style.removeProperty('--drag');
+    sw.classList.remove('dragging', 'pressed'); track.style.removeProperty('--drag');
     if (moved) { eatClick = true; setTimeout(() => { eatClick = false; }, 350); if (dx < -28) go('spear'); else if (dx > 28) go('shore'); }
     x0 = null;
   };

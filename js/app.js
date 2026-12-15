@@ -102,7 +102,8 @@ export function setActivity(a) {
   state.mapView = 'spots';
   store.set('activity', a);
   syncToggles();
-  rerender();
+  // let the switch and the wipe start smoothly; redraw the map once the wipe covers the screen
+  setTimeout(rerender, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 300);
 }
 
 // Map views: Fishing / Spear show spots & conditions; Weather shows only wind, swell and buoys.
