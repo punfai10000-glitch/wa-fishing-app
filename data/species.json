@@ -154,7 +154,9 @@
      }
     ],
     "stars": 3.5
-   }
+   },
+   "family": "herring_salmon",
+   "fact": "Also called 'tommy ruff' in South Australia. They often come close to shore in big numbers in autumn."
   },
   {
    "id": "australian_salmon",
@@ -215,7 +217,9 @@
       "url": "https://www.fish.wa.gov.au/Documents/recreational_fishing/rap_newsletters/rap_newsletter_34.pdf"
      }
     ]
-   }
+   },
+   "family": "herring_salmon",
+   "fact": "Each autumn, schools of thousands travel from the south coast up the west coast to spawn, and sharks and dolphins follow them."
   },
   {
    "id": "tailor",
@@ -274,7 +278,9 @@
      }
     ],
     "stars": 3
-   }
+   },
+   "family": "tailor_pelagic",
+   "fact": "Tailor bite through light line easily, so people often use a short wire or heavier trace."
   },
   {
    "id": "king_george_whiting",
@@ -329,7 +335,9 @@
      }
     ],
     "stars": 4.5
-   }
+   },
+   "family": "whiting",
+   "fact": "The biggest whiting. Young ones live in shallow seagrass bays; big adults move out to deeper reefs."
   },
   {
    "id": "southern_garfish",
@@ -388,7 +396,8 @@
       "url": "https://www.sydneyfishmarket.com.au/top-species-for-autumn-at-sydney-fish-market"
      }
     ]
-   }
+   },
+   "family": "garfish"
   },
   {
    "id": "skipjack_trevally",
@@ -444,7 +453,8 @@
      }
     ],
     "stars": 4
-   }
+   },
+   "family": "trevally"
   },
   {
    "id": "pink_snapper",
@@ -563,7 +573,9 @@
      }
     ],
     "stars": 4
-   }
+   },
+   "family": "bream",
+   "fact": "WA pink snapper can live for more than 30 years. Cockburn Sound is one of their big spawning grounds, which is why it has a spawning closure."
   },
   {
    "id": "wa_dhufish",
@@ -649,7 +661,9 @@
      }
     ],
     "stars": 5
-   }
+   },
+   "family": "dhufish",
+   "fact": "WA's state fish emblem, and it's found only in Western Australia."
   },
   {
    "id": "black_bream",
@@ -703,7 +717,9 @@
      }
     ],
     "stars": 2
-   }
+   },
+   "family": "bream",
+   "fact": "Can live for 20+ years and spends its whole life in the same estuary."
   },
   {
    "id": "tarwhine",
@@ -783,7 +799,8 @@
       "url": "https://www.sydneyfishmarket.com.au/species/tarwhine/"
      }
     ]
-   }
+   },
+   "family": "bream"
   },
   {
    "id": "flathead",
@@ -835,7 +852,8 @@
       "url": "https://recfishwest.org.au/news/scotts-species-bartail-flathead-a-shallow-water-sensation/"
      }
     ]
-   }
+   },
+   "family": "flathead"
   },
   {
    "id": "mulloway",
@@ -915,7 +933,9 @@
      }
     ],
     "stars": 3.5
-   }
+   },
+   "family": "jewfish",
+   "fact": "Can grow past 40 kg. They're most often caught at night and around river mouths after rain."
   },
   {
    "id": "western_blue_groper",
@@ -1000,7 +1020,9 @@
       "url": "https://reeflifesurvey.com/species/achoerodus-gouldii/"
      }
     ]
-   }
+   },
+   "family": "wrasse",
+   "fact": "Can live for about 70 years. Big males are bright blue, while females and young fish are greenish-brown."
   },
   {
    "id": "southern_calamari",
@@ -1057,7 +1079,9 @@
      }
     ],
     "stars": 5
-   }
+   },
+   "family": "squid",
+   "fact": "Calamari grow fast and live only about a year, so the population renews quickly."
   },
   {
    "id": "black_stingray",
@@ -1103,7 +1127,8 @@
     "verdict": "protected",
     "text": "Protected: it must be released, so it isn't for eating.",
     "sources": []
-   }
+   },
+   "family": "rays"
   },
   {
    "id": "smooth_stingray",
@@ -1150,7 +1175,8 @@
     "verdict": "protected",
     "text": "Protected: it must be released, so it isn't for eating.",
     "sources": []
-   }
+   },
+   "family": "rays"
   },
   {
    "id": "leafy_seadragon",
@@ -1195,7 +1221,9 @@
     "verdict": "protected",
     "text": "Protected: it must be released, so it isn't for eating.",
     "sources": []
-   }
+   },
+   "family": "seahorses",
+   "fact": "Its leafy skin flaps are for camouflage, not swimming: it drifts like a piece of seaweed."
   },
   {
    "id": "common_seadragon",
@@ -1243,7 +1271,8 @@
     "verdict": "protected",
     "text": "Protected: it must be released, so it isn't for eating.",
     "sources": []
-   }
+   },
+   "family": "seahorses"
   },
   {
    "id": "grey_nurse_shark",
@@ -1301,7 +1330,8 @@
     "verdict": "protected",
     "text": "Protected: it must be released, so it isn't for eating.",
     "sources": []
-   }
+   },
+   "family": "sharks"
   },
   {
    "id": "white_shark",
@@ -1360,7 +1390,9 @@
     "verdict": "protected",
     "text": "Protected: it must be released, so it isn't for eating.",
     "sources": []
-   }
+   },
+   "family": "sharks",
+   "fact": "Totally protected. Young ones often swim along WA beaches."
   },
   {
    "id": "blue_ringed_octopus",
@@ -1399,7 +1431,9 @@
     "verdict": "danger",
     "text": "Deadly venom. Don't pick it up, and don't eat it.",
     "sources": []
-   }
+   },
+   "family": "squid",
+   "fact": "Its bite can stop your breathing and there's no antivenom. The blue rings only flash when it's alarmed."
   },
   {
    "id": "southern_school_whiting",
@@ -1457,7 +1491,8 @@
       "url": "https://recfishwest.org.au/news/scotts-species-sand-whiting-great-fun-and-easily-accessible-for-the-whole-family/"
      }
     ]
-   }
+   },
+   "family": "whiting"
   },
   {
    "id": "yellowfin_whiting",
@@ -1515,7 +1550,8 @@
      }
     ],
     "stars": 4
-   }
+   },
+   "family": "whiting"
   },
   {
    "id": "trumpeter_whiting",
@@ -1566,7 +1602,8 @@
       "url": "https://recfishwest.org.au/news/scotts-species-sand-whiting-great-fun-and-easily-accessible-for-the-whole-family/"
      }
     ]
-   }
+   },
+   "family": "whiting"
   },
   {
    "id": "western_school_whiting",
@@ -1624,7 +1661,8 @@
      }
     ],
     "stars": 4.5
-   }
+   },
+   "family": "whiting"
   },
   {
    "id": "silver_trevally",
@@ -1678,7 +1716,8 @@
      }
     ],
     "stars": 4
-   }
+   },
+   "family": "trevally"
   },
   {
    "id": "sea_mullet",
@@ -1739,7 +1778,9 @@
       "url": "https://www.sydneyfishmarket.com.au/top-species-for-autumn-at-sydney-fish-market"
      }
     ]
-   }
+   },
+   "family": "mullet",
+   "fact": "Big schools travel along the coast to spawn at sea."
   },
   {
    "id": "yellow_eye_mullet",
@@ -1796,7 +1837,8 @@
       "url": "https://sydneyfishmarket.com.au/Home/Seafood/Species-Information/List/category/mullets"
      }
     ]
-   }
+   },
+   "family": "mullet"
   },
   {
    "id": "estuary_cobbler",
@@ -1857,7 +1899,8 @@
      }
     ],
     "warn": "Venomous spines on the back and sides: handle with care, and don't step on one."
-   }
+   },
+   "family": "catfish"
   },
   {
    "id": "bar_tailed_flathead",
@@ -1957,7 +2000,8 @@
      }
     ],
     "stars": 3.5
-   }
+   },
+   "family": "flathead"
   },
   {
    "id": "southern_bluespotted_flathead",
@@ -2025,7 +2069,8 @@
       "url": "https://recfishwest.org.au/news/scotts-species-bartail-flathead-a-shallow-water-sensation/"
      }
     ]
-   }
+   },
+   "family": "flathead"
   },
   {
    "id": "greenback_flounder",
@@ -2075,7 +2120,8 @@
       "url": "https://recfishwest.org.au/news/scotts-species-flounder-an-unusual-looking-yet-fascinating-fish/"
      }
     ]
-   }
+   },
+   "family": "flounder"
   },
   {
    "id": "small_toothed_flounder",
@@ -2129,7 +2175,8 @@
       "url": "https://recfishwest.org.au/news/scotts-species-flounder-an-unusual-looking-yet-fascinating-fish/"
      }
     ]
-   }
+   },
+   "family": "flounder"
   },
   {
    "id": "western_striped_trumpeter",
@@ -2182,7 +2229,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
-   }
+   },
+   "family": "grunters"
   },
   {
    "id": "silver_biddy",
@@ -2226,7 +2274,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
-   }
+   },
+   "family": "small_reef"
   },
   {
    "id": "yellowtail_scad",
@@ -2285,7 +2334,8 @@
       "url": "https://www.sydneyfishmarket.com.au/wp-content/uploads/2026/01/Spring-Review-2024.pdf"
      }
     ]
-   }
+   },
+   "family": "trevally"
   },
   {
    "id": "australian_anchovy",
@@ -2328,7 +2378,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
-   }
+   },
+   "family": "baitfish"
   },
   {
    "id": "pilchard",
@@ -2380,7 +2431,8 @@
       "url": "https://www.sydneyfishmarket.com.au/?p=662"
      }
     ]
-   }
+   },
+   "family": "baitfish"
   },
   {
    "id": "scaly_mackerel",
@@ -2423,7 +2475,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
-   }
+   },
+   "family": "baitfish"
   },
   {
    "id": "blue_mackerel",
@@ -2482,7 +2535,8 @@
       "url": "https://www.sydneyfishmarket.com.au/species-category/mackerels/"
      }
     ]
-   }
+   },
+   "family": "tuna"
   },
   {
    "id": "snook",
@@ -2536,7 +2590,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
-   }
+   },
+   "family": "pike"
   },
   {
    "id": "long_finned_pike",
@@ -2583,7 +2638,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
-   }
+   },
+   "family": "pike"
   },
   {
    "id": "goatfish",
@@ -2641,7 +2697,8 @@
       "url": "https://www.fishbase.se/summary/Upeneichthys-vlamingii.html"
      }
     ]
-   }
+   },
+   "family": "goatfish"
   },
   {
    "id": "baldchin_groper",
@@ -2724,7 +2781,9 @@
      }
     ],
     "stars": 4
-   }
+   },
+   "family": "wrasse",
+   "fact": "Every baldchin starts life as a female, and some turn into males when they're bigger."
   },
   {
    "id": "breaksea_cod",
@@ -2808,7 +2867,8 @@
      }
     ],
     "stars": 4.5
-   }
+   },
+   "family": "cods"
   },
   {
    "id": "harlequin_fish",
@@ -2891,7 +2951,8 @@
      }
     ],
     "stars": 4
-   }
+   },
+   "family": "cods"
   },
   {
    "id": "bight_redfish",
@@ -2973,7 +3034,8 @@
      }
     ],
     "stars": 4
-   }
+   },
+   "family": "redfish_dory"
   },
   {
    "id": "swallowtail",
@@ -3046,7 +3108,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
-   }
+   },
+   "family": "redfish_dory"
   },
   {
    "id": "queen_snapper",
@@ -3127,7 +3190,8 @@
      }
     ],
     "stars": 4
-   }
+   },
+   "family": "morwong"
   },
   {
    "id": "western_foxfish",
@@ -3202,7 +3266,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
-   }
+   },
+   "family": "wrasse"
   },
   {
    "id": "red_lipped_morwong",
@@ -3252,7 +3317,8 @@
       "url": "https://www.sydneyfishmarket.com.au/?p=662"
      }
     ]
-   }
+   },
+   "family": "morwong"
   },
   {
    "id": "magpie_perch",
@@ -3303,7 +3369,8 @@
       "url": "https://www.sydneyfishmarket.com.au/?p=662"
      }
     ]
-   }
+   },
+   "family": "morwong"
   },
   {
    "id": "dusky_morwong",
@@ -3353,7 +3420,8 @@
       "url": "https://www.sydneyfishmarket.com.au/?p=662"
      }
     ]
-   }
+   },
+   "family": "morwong"
   },
   {
    "id": "western_king_wrasse",
@@ -3403,7 +3471,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
-   }
+   },
+   "family": "wrasse"
   },
   {
    "id": "brownspotted_wrasse",
@@ -3456,7 +3525,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
-   }
+   },
+   "family": "wrasse"
   },
   {
    "id": "southern_maori_wrasse",
@@ -3510,7 +3580,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
-   }
+   },
+   "family": "wrasse"
   },
   {
    "id": "sergeant_baker",
@@ -3571,7 +3642,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
-   }
+   },
+   "family": "other"
   },
   {
    "id": "sea_sweep",
@@ -3621,7 +3693,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
-   }
+   },
+   "family": "drummer"
   },
   {
    "id": "banded_sweep",
@@ -3671,7 +3744,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
-   }
+   },
+   "family": "drummer"
   },
   {
    "id": "silver_drummer",
@@ -3723,7 +3797,8 @@
      }
     ],
     "stars": 1
-   }
+   },
+   "family": "drummer"
   },
   {
    "id": "western_buffalo_bream",
@@ -3774,7 +3849,8 @@
      }
     ],
     "stars": 1
-   }
+   },
+   "family": "drummer"
   },
   {
    "id": "black_drummer",
@@ -3821,7 +3897,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
-   }
+   },
+   "family": "drummer"
   },
   {
    "id": "zebrafish",
@@ -3866,7 +3943,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
-   }
+   },
+   "family": "drummer"
   },
   {
    "id": "moonlighter",
@@ -3911,7 +3989,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
-   }
+   },
+   "family": "small_reef"
   },
   {
    "id": "old_wife",
@@ -3957,7 +4036,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
-   }
+   },
+   "family": "small_reef"
   },
   {
    "id": "western_butterfish",
@@ -4010,7 +4090,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
-   }
+   },
+   "family": "emperors"
   },
   {
    "id": "horseshoe_leatherjacket",
@@ -4069,7 +4150,8 @@
       "url": "https://fishing.tas.gov.au/species/leatherjacket"
      }
     ]
-   }
+   },
+   "family": "leatherjacket"
   },
   {
    "id": "six_spine_leatherjacket",
@@ -4131,7 +4213,8 @@
       "url": "https://fishing.tas.gov.au/species/leatherjacket"
      }
     ]
-   }
+   },
+   "family": "leatherjacket"
   },
   {
    "id": "rough_leatherjacket",
@@ -4185,7 +4268,8 @@
       "url": "https://fishing.tas.gov.au/species/leatherjacket"
      }
     ]
-   }
+   },
+   "family": "leatherjacket"
   },
   {
    "id": "velvet_leatherjacket",
@@ -4239,7 +4323,8 @@
       "url": "https://fishing.tas.gov.au/species/leatherjacket"
      }
     ]
-   }
+   },
+   "family": "leatherjacket"
   },
   {
    "id": "longsnout_boarfish",
@@ -4302,7 +4387,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "redfish_dory"
   },
   {
    "id": "samsonfish",
@@ -4358,7 +4444,9 @@
       "url": "https://recfishwest.org.au/news/scotts-species-samson-fish-a-powerful-sportfishing-opponent/"
      }
     ]
-   }
+   },
+   "family": "trevally",
+   "fact": "One of the hardest-fighting fish in WA, and can grow past 50 kg."
   },
   {
    "id": "yellowtail_kingfish",
@@ -4417,7 +4505,8 @@
      }
     ],
     "stars": 4
-   }
+   },
+   "family": "trevally"
   },
   {
    "id": "australian_bonito",
@@ -4470,7 +4559,8 @@
      }
     ],
     "stars": 3
-   }
+   },
+   "family": "tuna"
   },
   {
    "id": "gummy_shark",
@@ -4535,7 +4625,9 @@
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
      }
     ]
-   }
+   },
+   "family": "small_sharks",
+   "fact": "Named for its flat, gum-like teeth, not its texture."
   },
   {
    "id": "whiskery_shark",
@@ -4598,7 +4690,8 @@
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
      }
     ]
-   }
+   },
+   "family": "small_sharks"
   },
   {
    "id": "bronze_whaler",
@@ -4670,7 +4763,8 @@
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
      }
     ]
-   }
+   },
+   "family": "sharks"
   },
   {
    "id": "dusky_whaler",
@@ -4742,7 +4836,8 @@
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
      }
     ]
-   }
+   },
+   "family": "sharks"
   },
   {
    "id": "port_jackson_shark",
@@ -4801,7 +4896,9 @@
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
      }
     ]
-   }
+   },
+   "family": "small_sharks",
+   "fact": "Their spiral egg cases often wash up on beaches. They're harmless, with flat crushing teeth for shellfish."
   },
   {
    "id": "spotted_wobbegong",
@@ -4862,7 +4959,8 @@
      }
     ],
     "warn": "Mercury (shark) and a strong bite."
-   }
+   },
+   "family": "small_sharks"
   },
   {
    "id": "fiddler_ray",
@@ -4923,7 +5021,8 @@
       "url": "https://www.sydneyfishmarket.com.au/species-category/rays/"
      }
     ]
-   }
+   },
+   "family": "rays"
   },
   {
    "id": "southern_eagle_ray",
@@ -4979,7 +5078,8 @@
      }
     ],
     "warn": "Venomous spine on the tail."
-   }
+   },
+   "family": "rays"
   },
   {
    "id": "gould_squid",
@@ -5034,7 +5134,8 @@
       "url": "https://recfishwest.org.au/news/scotts-species-southern-calamari-an-inshore-delicacy/"
      }
     ]
-   }
+   },
+   "family": "squid"
   },
   {
    "id": "giant_cuttlefish",
@@ -5090,7 +5191,9 @@
       "url": "https://recfishwest.org.au/news/scotts-species-southern-calamari-an-inshore-delicacy/"
      }
     ]
-   }
+   },
+   "family": "squid",
+   "fact": "The biggest cuttlefish in the world, and a master of colour change."
   },
   {
    "id": "wa_octopus",
@@ -5141,7 +5244,8 @@
       "url": "https://www.wa.gov.au/government/announcements/commercial-octopus-fishing-wa-leads-the-way"
      }
     ]
-   }
+   },
+   "family": "squid"
   },
   {
    "id": "blue_swimmer_crab",
@@ -5276,7 +5380,9 @@
     ],
     "stars": 5,
     "warn": "Crabs from the Swan-Canning (and anywhere WA Health has a warning): remove the head, guts (mustard) and gills before cooking or freezing."
-   }
+   },
+   "family": "crabs",
+   "fact": "Males are bright blue with long claws; females are brown-green."
   },
   {
    "id": "western_rock_lobster",
@@ -5397,7 +5503,9 @@
       "url": "https://www.marineconservation.org.au/?p=517586"
      }
     ]
-   }
+   },
+   "family": "lobster",
+   "fact": "Australia's most valuable single-species wild fishery."
   },
   {
    "id": "southern_rock_lobster",
@@ -5492,7 +5600,8 @@
       "url": "https://www.marineconservation.org.au/?p=517586"
      }
     ]
-   }
+   },
+   "family": "lobster"
   },
   {
    "id": "roes_abalone",
@@ -5553,7 +5662,9 @@
       "url": "https://www.fish.wa.gov.au/Documents/recreational_fishing/licences/rec_licence_abalone.pdf"
      }
     ]
-   }
+   },
+   "family": "abalone_snails",
+   "fact": "Lives on the edges of rock platforms in the surf zone, which is why the season is so short and closely watched."
   },
   {
    "id": "greenlip_abalone",
@@ -5608,7 +5719,8 @@
       "url": "https://www.fish.wa.gov.au/Documents/recreational_fishing/licences/rec_licence_abalone.pdf"
      }
     ]
-   }
+   },
+   "family": "abalone_snails"
   },
   {
    "id": "brownlip_abalone",
@@ -5663,7 +5775,8 @@
       "url": "https://www.fish.wa.gov.au/Documents/recreational_fishing/licences/rec_licence_abalone.pdf"
      }
     ]
-   }
+   },
+   "family": "abalone_snails"
   },
   {
    "id": "western_king_prawn",
@@ -5712,7 +5825,8 @@
       "url": "https://fish.wa.gov.au/Species/Prawn/Pages/default.aspx"
      }
     ]
-   }
+   },
+   "family": "prawns"
   },
   {
    "id": "fortescue",
@@ -5753,7 +5867,8 @@
     "verdict": "unknown",
     "text": "Venomous spines: handle with care. No eating info found in the sources checked. (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
-   }
+   },
+   "family": "scorpion"
   },
   {
    "id": "gurnard_perch",
@@ -5806,7 +5921,8 @@
     "verdict": "unknown",
     "text": "Venomous spines: handle with care. No eating info found in the sources checked. (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
-   }
+   },
+   "family": "scorpion"
   },
   {
    "id": "common_blowfish",
@@ -5865,7 +5981,8 @@
       "url": "https://mja.com.au/node/3240"
      }
     ]
-   }
+   },
+   "family": "puffers"
   },
   {
    "id": "striped_catfish",
@@ -5908,7 +6025,8 @@
       "url": "https://ascdc.digitalarchives.tw/collection_14430.html"
      }
     ]
-   }
+   },
+   "family": "catfish"
   },
   {
    "id": "sand_trevally",
@@ -5952,7 +6070,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
-   }
+   },
+   "family": "trevally"
   },
   {
    "id": "herring_cale",
@@ -6000,7 +6119,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
-   }
+   },
+   "family": "wrasse"
   },
   {
    "id": "rough_bullseye",
@@ -6045,7 +6165,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "small_reef"
   },
   {
    "id": "mosaic_leatherjacket",
@@ -6100,7 +6221,8 @@
       "url": "https://fishing.tas.gov.au/species/leatherjacket"
      }
     ]
-   }
+   },
+   "family": "leatherjacket"
   },
   {
    "id": "western_smooth_boxfish",
@@ -6156,7 +6278,8 @@
       "url": "https://fishing.tas.gov.au/species/cowfish-shaws"
      }
     ]
-   }
+   },
+   "family": "puffers"
   },
   {
    "id": "shaws_cowfish",
@@ -6211,7 +6334,8 @@
       "url": "https://fishing.tas.gov.au/species/cowfish-shaws"
      }
     ]
-   }
+   },
+   "family": "puffers"
   },
   {
    "id": "globefish",
@@ -6260,7 +6384,8 @@
       "url": "https://fishing.tas.gov.au/species/globefish"
      }
     ]
-   }
+   },
+   "family": "puffers"
   },
   {
    "id": "smooth_toadfish",
@@ -6309,7 +6434,8 @@
       "url": "https://mja.com.au/node/3240"
      }
     ]
-   }
+   },
+   "family": "puffers"
   },
   {
    "id": "southern_conger",
@@ -6357,7 +6483,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
-   }
+   },
+   "family": "eels"
   },
   {
    "id": "western_shovelnose_stingaree",
@@ -6411,7 +6538,8 @@
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
      }
     ]
-   }
+   },
+   "family": "rays"
   },
   {
    "id": "western_wirrah",
@@ -6475,7 +6603,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
-   }
+   },
+   "family": "cods"
   },
   {
    "id": "banded_seaperch",
@@ -6538,7 +6667,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "cods"
   },
   {
    "id": "barber_perch",
@@ -6599,7 +6729,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "cods"
   },
   {
    "id": "butterfly_perch",
@@ -6660,7 +6791,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "cods"
   },
   {
    "id": "giant_boarfish",
@@ -6724,7 +6856,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "redfish_dory"
   },
   {
    "id": "yellowspotted_boarfish",
@@ -6788,7 +6921,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "redfish_dory"
   },
   {
    "id": "john_dory",
@@ -6854,7 +6988,9 @@
       "url": "https://www.sydneyfishmarket.com.au/species-category/dories/"
      }
     ]
-   }
+   },
+   "family": "redfish_dory",
+   "fact": "It's so thin that, head-on, prey hardly sees it coming."
   },
   {
    "id": "mirror_dory",
@@ -6919,7 +7055,8 @@
       "url": "https://www.sydneyfishmarket.com.au/species-category/dories/"
      }
     ]
-   }
+   },
+   "family": "redfish_dory"
   },
   {
    "id": "hapuku",
@@ -6998,7 +7135,8 @@
       "url": "https://fishesofaustralia.net.au/Home/species/3235"
      }
     ]
-   }
+   },
+   "family": "cods"
   },
   {
    "id": "bass_groper",
@@ -7072,7 +7210,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "cods"
   },
   {
    "id": "blue_eye_trevalla",
@@ -7149,7 +7288,8 @@
       "url": "https://www.dpi.nsw.gov.au/content/fisheries/info/nsw-seafood/premium-product/key-species"
      }
     ]
-   }
+   },
+   "family": "other"
   },
   {
    "id": "yelloweye_redfish",
@@ -7222,7 +7362,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "redfish_dory"
   },
   {
    "id": "amberjack",
@@ -7282,7 +7423,8 @@
      }
     ],
     "warn": "Ciguatera risk in tropical/subtropical waters (Queensland Health)."
-   }
+   },
+   "family": "trevally"
   },
   {
    "id": "barracouta",
@@ -7328,7 +7470,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
-   }
+   },
+   "family": "pike"
   },
   {
    "id": "southern_bluefin_tuna",
@@ -7383,7 +7526,8 @@
      }
     ],
     "stars": 4
-   }
+   },
+   "family": "tuna"
   },
   {
    "id": "yellowfin_tuna",
@@ -7438,7 +7582,8 @@
      }
     ],
     "stars": 4
-   }
+   },
+   "family": "tuna"
   },
   {
    "id": "skipjack_tuna",
@@ -7494,7 +7639,8 @@
       "url": "https://issuu.com/sydneyfishmarket/docs/autumn_seasonal_guide_-_009"
      }
     ]
-   }
+   },
+   "family": "tuna"
   },
   {
    "id": "mackerel_tuna",
@@ -7552,7 +7698,8 @@
       "url": "https://www.wikiwand.com/en/articles/Euthynnus_affinis"
      }
     ]
-   }
+   },
+   "family": "tuna"
   },
   {
    "id": "mahi_mahi",
@@ -7604,7 +7751,8 @@
      }
     ],
     "stars": 4
-   }
+   },
+   "family": "tailor_pelagic"
   },
   {
    "id": "spanish_mackerel",
@@ -7664,7 +7812,8 @@
      }
     ],
     "stars": 4
-   }
+   },
+   "family": "tuna"
   },
   {
    "id": "striped_marlin",
@@ -7720,7 +7869,8 @@
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
      }
     ]
-   }
+   },
+   "family": "billfish"
   },
   {
    "id": "sandbar_shark",
@@ -7788,7 +7938,8 @@
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
      }
     ]
-   }
+   },
+   "family": "sharks"
   },
   {
    "id": "bull_shark",
@@ -7852,7 +8003,8 @@
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
      }
     ]
-   }
+   },
+   "family": "sharks"
   },
   {
    "id": "tiger_shark",
@@ -7912,7 +8064,8 @@
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
      }
     ]
-   }
+   },
+   "family": "sharks"
   },
   {
    "id": "shortfin_mako",
@@ -7971,7 +8124,8 @@
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
      }
     ]
-   }
+   },
+   "family": "sharks"
   },
   {
    "id": "blue_shark",
@@ -8030,7 +8184,8 @@
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
      }
     ]
-   }
+   },
+   "family": "sharks"
   },
   {
    "id": "smooth_hammerhead",
@@ -8083,7 +8238,8 @@
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
      }
     ]
-   }
+   },
+   "family": "sharks"
   },
   {
    "id": "thresher_shark",
@@ -8138,7 +8294,8 @@
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
      }
     ]
-   }
+   },
+   "family": "sharks"
   },
   {
    "id": "western_wobbegong",
@@ -8192,7 +8349,8 @@
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
      }
     ]
-   }
+   },
+   "family": "small_sharks"
   },
   {
    "id": "gulf_wobbegong",
@@ -8246,7 +8404,8 @@
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
      }
     ]
-   }
+   },
+   "family": "small_sharks"
   },
   {
    "id": "school_shark",
@@ -8302,7 +8461,8 @@
      }
     ],
     "warn": "Mercury — limit how often you eat shark (FSANZ)."
-   }
+   },
+   "family": "small_sharks"
   },
   {
    "id": "angelshark",
@@ -8357,7 +8517,8 @@
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
      }
     ]
-   }
+   },
+   "family": "small_sharks"
   },
   {
    "id": "common_sawshark",
@@ -8417,7 +8578,8 @@
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
      }
     ]
-   }
+   },
+   "family": "small_sharks"
   },
   {
    "id": "elephantfish",
@@ -8471,7 +8633,8 @@
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
      }
     ]
-   }
+   },
+   "family": "small_sharks"
   },
   {
    "id": "western_shovelnose_ray",
@@ -8530,7 +8693,8 @@
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
      }
     ]
-   }
+   },
+   "family": "rays"
   },
   {
    "id": "sparsely_spotted_stingaree",
@@ -8584,7 +8748,8 @@
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
      }
     ]
-   }
+   },
+   "family": "rays"
   },
   {
    "id": "coffin_ray",
@@ -8639,7 +8804,8 @@
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
      }
     ]
-   }
+   },
+   "family": "rays"
   },
   {
    "id": "whale_shark",
@@ -8685,7 +8851,9 @@
     "verdict": "protected",
     "text": "Protected: it must be released, so it isn't for eating.",
     "sources": []
-   }
+   },
+   "family": "sharks",
+   "fact": "The biggest fish in the world. It eats plankton and is harmless to people."
   },
   {
    "id": "balstons_pygmy_perch",
@@ -8723,7 +8891,8 @@
     "verdict": "protected",
     "text": "Protected: it must be released, so it isn't for eating.",
     "sources": []
-   }
+   },
+   "family": "freshwater"
   },
   {
    "id": "western_trout_minnow",
@@ -8761,7 +8930,8 @@
     "verdict": "protected",
     "text": "Protected: it must be released, so it isn't for eating.",
     "sources": []
-   }
+   },
+   "family": "freshwater"
   },
   {
    "id": "mud_minnow",
@@ -8799,7 +8969,8 @@
     "verdict": "protected",
     "text": "Protected: it must be released, so it isn't for eating.",
     "sources": []
-   }
+   },
+   "family": "freshwater"
   },
   {
    "id": "black_stripe_minnow",
@@ -8837,7 +9008,8 @@
     "verdict": "protected",
     "text": "Protected: it must be released, so it isn't for eating.",
     "sources": []
-   }
+   },
+   "family": "freshwater"
   },
   {
    "id": "pouch_lamprey",
@@ -8875,7 +9047,8 @@
     "verdict": "protected",
     "text": "Protected: it must be released, so it isn't for eating.",
     "sources": []
-   }
+   },
+   "family": "eels"
   },
   {
    "id": "salamanderfish",
@@ -8913,7 +9086,9 @@
     "verdict": "protected",
     "text": "Protected: it must be released, so it isn't for eating.",
     "sources": []
-   }
+   },
+   "family": "freshwater",
+   "fact": "Found only in WA's south-west. It survives summer buried in the sand of a dried-up pool."
   },
   {
    "id": "little_pygmy_perch",
@@ -8951,7 +9126,8 @@
     "verdict": "protected",
     "text": "Protected: it must be released, so it isn't for eating.",
     "sources": []
-   }
+   },
+   "family": "freshwater"
   },
   {
    "id": "striped_barracuda",
@@ -9006,7 +9182,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
-   }
+   },
+   "family": "pike"
   },
   {
    "id": "rock_flathead",
@@ -9066,7 +9243,8 @@
       "url": "https://recfishwest.org.au/news/scotts-species-bartail-flathead-a-shallow-water-sensation/"
      }
     ]
-   }
+   },
+   "family": "flathead"
   },
   {
    "id": "long_spined_flathead",
@@ -9126,7 +9304,8 @@
       "url": "https://recfishwest.org.au/news/scotts-species-bartail-flathead-a-shallow-water-sensation/"
      }
     ]
-   }
+   },
+   "family": "flathead"
   },
   {
    "id": "longsnout_flounder",
@@ -9176,7 +9355,8 @@
       "url": "https://recfishwest.org.au/news/scotts-species-flounder-an-unusual-looking-yet-fascinating-fish/"
      }
     ]
-   }
+   },
+   "family": "flounder"
   },
   {
    "id": "spotted_flounder",
@@ -9226,7 +9406,8 @@
       "url": "https://recfishwest.org.au/news/scotts-species-flounder-an-unusual-looking-yet-fascinating-fish/"
      }
     ]
-   }
+   },
+   "family": "flounder"
   },
   {
    "id": "toothbrush_leatherjacket",
@@ -9280,7 +9461,8 @@
       "url": "https://fishing.tas.gov.au/species/leatherjacket"
      }
     ]
-   }
+   },
+   "family": "leatherjacket"
   },
   {
    "id": "bridled_leatherjacket",
@@ -9334,7 +9516,8 @@
       "url": "https://fishing.tas.gov.au/species/leatherjacket"
      }
     ]
-   }
+   },
+   "family": "leatherjacket"
   },
   {
    "id": "yellowstriped_leatherjacket",
@@ -9388,7 +9571,8 @@
       "url": "https://fishing.tas.gov.au/species/leatherjacket"
      }
     ]
-   }
+   },
+   "family": "leatherjacket"
   },
   {
    "id": "fanbellied_leatherjacket",
@@ -9442,7 +9626,8 @@
       "url": "https://fishing.tas.gov.au/species/leatherjacket"
      }
     ]
-   }
+   },
+   "family": "leatherjacket"
   },
   {
    "id": "ocean_jacket",
@@ -9496,7 +9681,8 @@
       "url": "https://fishing.tas.gov.au/species/leatherjacket"
      }
     ]
-   }
+   },
+   "family": "leatherjacket"
   },
   {
    "id": "senator_wrasse",
@@ -9541,7 +9727,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
-   }
+   },
+   "family": "wrasse"
   },
   {
    "id": "snakeskin_wrasse",
@@ -9586,7 +9773,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "wrasse"
   },
   {
    "id": "brownfields_wrasse",
@@ -9631,7 +9819,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "wrasse"
   },
   {
    "id": "albacore",
@@ -9684,7 +9873,8 @@
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
      }
     ]
-   }
+   },
+   "family": "tuna"
   },
   {
    "id": "western_seacarp",
@@ -9729,7 +9919,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
-   }
+   },
+   "family": "morwong"
   },
   {
    "id": "western_talma",
@@ -9774,7 +9965,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "small_reef"
   },
   {
    "id": "footballer_sweep",
@@ -9819,7 +10011,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "small_reef"
   },
   {
    "id": "mccullochs_scalyfin",
@@ -9864,7 +10057,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "small_reef"
   },
   {
    "id": "stripey",
@@ -9914,7 +10108,8 @@
       "url": "https://tsurihack.com/1292"
      }
     ]
-   }
+   },
+   "family": "small_reef"
   },
   {
    "id": "western_blue_devil",
@@ -9958,7 +10153,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "small_reef"
   },
   {
    "id": "common_stargazer",
@@ -10008,7 +10204,8 @@
       "url": "https://www.sydneyfishmarket.com.au/frequently-asked-questions/"
      }
     ]
-   }
+   },
+   "family": "other"
   },
   {
    "id": "red_gurnard",
@@ -10057,7 +10254,8 @@
       "url": "https://www.sydneyfishmarket.com.au/cheaper-seafood-swaps-from-sydney-fish-market"
      }
     ]
-   }
+   },
+   "family": "scorpion"
   },
   {
    "id": "western_pomfret",
@@ -10102,7 +10300,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "small_reef"
   },
   {
    "id": "yellowtail_grunter",
@@ -10151,7 +10350,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
-   }
+   },
+   "family": "grunters"
   },
   {
    "id": "common_bullseye",
@@ -10196,7 +10396,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "small_reef"
   },
   {
    "id": "green_moray",
@@ -10242,7 +10443,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
-   }
+   },
+   "family": "eels"
   },
   {
    "id": "little_weed_whiting",
@@ -10286,7 +10488,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "wrasse"
   },
   {
    "id": "western_gobbleguts",
@@ -10330,7 +10533,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "small_reef"
   },
   {
    "id": "flat_tail_mullet",
@@ -10379,7 +10583,8 @@
       "url": "https://sydneyfishmarket.com.au/Home/Seafood/Species-Information/List/category/mullets"
      }
     ]
-   }
+   },
+   "family": "mullet"
   },
   {
    "id": "blue_sprat",
@@ -10422,7 +10627,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
-   }
+   },
+   "family": "baitfish"
   },
   {
    "id": "sandy_sprat",
@@ -10470,7 +10676,8 @@
       "url": "https://www.sydneyfishmarket.com.au/our-top-spring-species-picks/"
      }
     ]
-   }
+   },
+   "family": "baitfish"
   },
   {
    "id": "hardyhead",
@@ -10513,7 +10720,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
-   }
+   },
+   "family": "baitfish"
   },
   {
    "id": "rainbow_trout",
@@ -10570,7 +10778,8 @@
      }
     ],
     "stars": 3
-   }
+   },
+   "family": "freshwater"
   },
   {
    "id": "brown_trout",
@@ -10626,7 +10835,8 @@
      }
     ],
     "stars": 3
-   }
+   },
+   "family": "freshwater"
   },
   {
    "id": "freshwater_cobbler",
@@ -10681,7 +10891,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "catfish"
   },
   {
    "id": "redfin_perch",
@@ -10737,7 +10948,8 @@
      }
     ],
     "stars": 4.5
-   }
+   },
+   "family": "freshwater"
   },
   {
    "id": "common_carp",
@@ -10787,7 +10999,8 @@
       "url": "https://Www.Wikipedia.org/wiki/Common_carp"
      }
     ]
-   }
+   },
+   "family": "freshwater"
   },
   {
    "id": "goldfish",
@@ -10832,7 +11045,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "freshwater"
   },
   {
    "id": "mosquitofish",
@@ -10877,7 +11091,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "freshwater"
   },
   {
    "id": "marron",
@@ -10939,7 +11154,9 @@
      }
     ],
     "stars": 5
-   }
+   },
+   "family": "crayfish",
+   "fact": "Found only in WA's south-west, and one of the world's biggest freshwater crayfish."
   },
   {
    "id": "gilgie",
@@ -10987,7 +11204,8 @@
       "url": "https://www.Fish.wa.gov.au/Documents/recreational_fishing/fact_sheets/fact_sheet_freshwater_crayfish.pdf"
      }
     ]
-   }
+   },
+   "family": "crayfish"
   },
   {
    "id": "koonac",
@@ -11035,7 +11253,8 @@
       "url": "https://www.Fish.wa.gov.au/Documents/recreational_fishing/fact_sheets/fact_sheet_freshwater_crayfish.pdf"
      }
     ]
-   }
+   },
+   "family": "crayfish"
   },
   {
    "id": "yabby",
@@ -11089,7 +11308,8 @@
       "url": "https://www.Fish.wa.gov.au/Documents/recreational_fishing/fact_sheets/fact_sheet_freshwater_crayfish.pdf"
      }
     ]
-   }
+   },
+   "family": "crayfish"
   },
   {
    "id": "sand_crab",
@@ -11137,7 +11357,8 @@
       "url": "https://www.sydneyfishmarket.com.au/species-category/crabs/"
      }
     ]
-   }
+   },
+   "family": "crabs"
   },
   {
    "id": "school_prawn",
@@ -11185,7 +11406,8 @@
       "url": "https://fish.wa.gov.au/Species/Prawn/Pages/default.aspx"
      }
     ]
-   }
+   },
+   "family": "prawns"
   },
   {
    "id": "pipi",
@@ -11241,7 +11463,9 @@
       "url": "https://www.health.wa.gov.au/Media-releases/2024/October/Shellfish-warning-for-the-lower-Swan-and-Canning-River-estuary"
      }
     ]
-   }
+   },
+   "family": "shellfish",
+   "fact": "Pipis dig down into wet sand with a muscular foot in a second or two."
   },
   {
    "id": "mud_cockle",
@@ -11297,7 +11521,8 @@
       "url": "https://www.health.wa.gov.au/Media-releases/2024/October/Shellfish-warning-for-the-lower-Swan-and-Canning-River-estuary"
      }
     ]
-   }
+   },
+   "family": "shellfish"
   },
   {
    "id": "blue_mussel",
@@ -11354,7 +11579,8 @@
       "url": "https://www.health.wa.gov.au/Media-releases/2024/October/Shellfish-warning-for-the-lower-Swan-and-Canning-River-estuary"
      }
     ]
-   }
+   },
+   "family": "shellfish"
   },
   {
    "id": "native_oyster",
@@ -11411,7 +11637,8 @@
       "url": "https://www.health.wa.gov.au/Media-releases/2024/October/Shellfish-warning-for-the-lower-Swan-and-Canning-River-estuary"
      }
     ]
-   }
+   },
+   "family": "shellfish"
   },
   {
    "id": "razor_clam",
@@ -11468,7 +11695,8 @@
       "url": "https://www.health.wa.gov.au/Media-releases/2024/October/Shellfish-warning-for-the-lower-Swan-and-Canning-River-estuary"
      }
     ]
-   }
+   },
+   "family": "shellfish"
   },
   {
    "id": "saucer_scallop",
@@ -11524,7 +11752,8 @@
       "url": "https://www.health.wa.gov.au/Media-releases/2024/October/Shellfish-warning-for-the-lower-Swan-and-Canning-River-estuary"
      }
     ]
-   }
+   },
+   "family": "shellfish"
   },
   {
    "id": "purple_urchin",
@@ -11636,7 +11865,8 @@
       "url": "https://goodfish.org.au/?p=1664"
      }
     ]
-   }
+   },
+   "family": "urchins"
   },
   {
    "id": "turban_snail",
@@ -11680,7 +11910,9 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
-   }
+   },
+   "family": "abalone_snails",
+   "fact": "Its shell door (operculum) is the polished 'cat's eye' used in jewellery."
   },
   {
    "id": "mud_whelk",
@@ -11723,7 +11955,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
-   }
+   },
+   "family": "abalone_snails"
   },
   {
    "id": "cowries",
@@ -11766,7 +11999,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "abalone_snails"
   },
   {
    "id": "keeled_octopus",
@@ -11816,7 +12050,8 @@
       "url": "https://www.sydneyfishmarket.com.au/Home/Seafood/Species-Information/List"
      }
     ]
-   }
+   },
+   "family": "squid"
   },
   {
    "id": "sand_octopus",
@@ -11866,7 +12101,8 @@
       "url": "https://www.sydneyfishmarket.com.au/Home/Seafood/Species-Information/List"
      }
     ]
-   }
+   },
+   "family": "squid"
   },
   {
    "id": "cone_shell",
@@ -11904,7 +12140,8 @@
     "verdict": "danger",
     "text": "Deadly venom. Don't pick it up, and don't eat it.",
     "sources": []
-   }
+   },
+   "family": "abalone_snails"
   },
   {
    "id": "prickly_toadfish",
@@ -11953,7 +12190,8 @@
       "url": "https://mja.com.au/node/3240"
      }
     ]
-   }
+   },
+   "family": "puffers"
   },
   {
    "id": "western_red_scorpionfish",
@@ -11995,7 +12233,8 @@
     "verdict": "unknown",
     "text": "Venomous spines: handle with care. No eating info found in the sources checked. (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
-   }
+   },
+   "family": "scorpion"
   },
   {
    "id": "magpie_morwong",
@@ -12044,7 +12283,8 @@
       "url": "https://www.sydneyfishmarket.com.au/?p=662"
      }
     ]
-   }
+   },
+   "family": "morwong"
   },
   {
    "id": "crested_morwong",
@@ -12093,7 +12333,8 @@
       "url": "https://www.sydneyfishmarket.com.au/?p=662"
      }
     ]
-   }
+   },
+   "family": "morwong"
   },
   {
    "id": "northern_sand_flathead",
@@ -12162,7 +12403,8 @@
       "url": "https://recfishwest.org.au/news/scotts-species-bartail-flathead-a-shallow-water-sensation/"
      }
     ]
-   }
+   },
+   "family": "flathead"
   },
   {
    "id": "bigtooth_flathead",
@@ -12223,7 +12465,8 @@
       "url": "https://recfishwest.org.au/news/scotts-species-bartail-flathead-a-shallow-water-sensation/"
      }
     ]
-   }
+   },
+   "family": "flathead"
   },
   {
    "id": "fringe_eye_flathead",
@@ -12284,7 +12527,8 @@
       "url": "https://recfishwest.org.au/news/scotts-species-bartail-flathead-a-shallow-water-sensation/"
      }
     ]
-   }
+   },
+   "family": "flathead"
   },
   {
    "id": "longhead_flathead",
@@ -12350,7 +12594,8 @@
       "url": "https://recfishwest.org.au/news/scotts-species-bartail-flathead-a-shallow-water-sensation/"
      }
     ]
-   }
+   },
+   "family": "flathead"
   },
   {
    "id": "western_australian_flathead",
@@ -12411,7 +12656,8 @@
       "url": "https://recfishwest.org.au/news/scotts-species-bartail-flathead-a-shallow-water-sensation/"
      }
     ]
-   }
+   },
+   "family": "flathead"
   },
   {
    "id": "southern_sand_flathead",
@@ -12472,7 +12718,8 @@
       "url": "https://recfishwest.org.au/news/scotts-species-bartail-flathead-a-shallow-water-sensation/"
      }
     ]
-   }
+   },
+   "family": "flathead"
   },
   {
    "id": "bartail_flathead_southern",
@@ -12533,7 +12780,8 @@
       "url": "https://recfishwest.org.au/news/scotts-species-bartail-flathead-a-shallow-water-sensation/"
      }
     ]
-   }
+   },
+   "family": "flathead"
   },
   {
    "id": "greybanded_grouper",
@@ -12601,7 +12849,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "cods"
   },
   {
    "id": "ruby_snapper",
@@ -12675,7 +12924,8 @@
      }
     ],
     "stars": 4
-   }
+   },
+   "family": "emperors"
   },
   {
    "id": "flame_snapper",
@@ -12743,7 +12993,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "emperors"
   },
   {
    "id": "northern_pearl_perch",
@@ -12811,7 +13062,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "dhufish"
   },
   {
    "id": "sunburnt_pigfish",
@@ -12879,7 +13131,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "wrasse"
   },
   {
    "id": "western_pigfish",
@@ -12947,7 +13200,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "wrasse"
   },
   {
    "id": "blackspot_tuskfish",
@@ -13017,7 +13271,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "wrasse"
   },
   {
    "id": "humphead_maori_wrasse",
@@ -13071,7 +13326,8 @@
     "verdict": "protected",
     "text": "Protected: it must be released, so it isn't for eating.",
     "sources": []
-   }
+   },
+   "family": "wrasse"
   },
   {
    "id": "blue_tuskfish",
@@ -13141,7 +13397,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "wrasse"
   },
   {
    "id": "bluespotted_tuskfish",
@@ -13209,7 +13466,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "wrasse"
   },
   {
    "id": "purple_tuskfish",
@@ -13280,7 +13538,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "wrasse"
   },
   {
    "id": "rankin_cod",
@@ -13356,7 +13615,8 @@
      }
     ],
     "stars": 4.5
-   }
+   },
+   "family": "cods"
   },
   {
    "id": "yellowspotted_rockcod",
@@ -13427,7 +13687,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "cods"
   },
   {
    "id": "blackspotted_rockcod",
@@ -13499,7 +13760,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "cods"
   },
   {
    "id": "goldspotted_rockcod",
@@ -13571,7 +13833,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "cods"
   },
   {
    "id": "duskytail_grouper",
@@ -13642,7 +13905,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "cods"
   },
   {
    "id": "frostback_rockcod",
@@ -13714,7 +13978,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "cods"
   },
   {
    "id": "tomato_rockcod",
@@ -13782,7 +14047,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "cods"
   },
   {
    "id": "potato_rockcod",
@@ -13838,7 +14104,8 @@
     "verdict": "protected",
     "text": "Protected: it must be released, so it isn't for eating.",
     "sources": []
-   }
+   },
+   "family": "cods"
   },
   {
    "id": "queensland_groper",
@@ -13895,7 +14162,8 @@
     "verdict": "protected",
     "text": "Protected: it must be released, so it isn't for eating.",
     "sources": []
-   }
+   },
+   "family": "cods"
   },
   {
    "id": "common_coral_trout",
@@ -13971,7 +14239,8 @@
      }
     ],
     "stars": 4.5
-   }
+   },
+   "family": "cods"
   },
   {
    "id": "barcheek_coral_trout",
@@ -14056,7 +14325,8 @@
     ],
     "stars": 4.5,
     "warn": "Ciguatera: warm-water reef fish can carry it (mostly a Qld/NT problem). Queensland Health advises not eating the head, roe, liver or guts, and keeping to fish under about 6 kg."
-   }
+   },
+   "family": "cods"
   },
   {
    "id": "barramundi_cod",
@@ -14124,7 +14394,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "cods"
   },
   {
    "id": "yellowedge_coronation_trout",
@@ -14195,7 +14466,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "cods"
   },
   {
    "id": "chinamanfish",
@@ -14265,7 +14537,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "emperors"
   },
   {
    "id": "red_emperor",
@@ -14350,7 +14623,8 @@
     ],
     "stars": 4.5,
     "warn": "Ciguatera: warm-water reef fish can carry it (mostly a Qld/NT problem). Queensland Health advises not eating the head, roe, liver or guts, and keeping to fish under about 6 kg."
-   }
+   },
+   "family": "emperors"
   },
   {
    "id": "crimson_snapper",
@@ -14421,7 +14695,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "emperors"
   },
   {
    "id": "saddletail_snapper",
@@ -14492,7 +14767,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "emperors"
   },
   {
    "id": "darktail_snapper",
@@ -14563,7 +14839,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "emperors"
   },
   {
    "id": "moses_snapper",
@@ -14634,7 +14911,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "emperors"
   },
   {
    "id": "maori_snapper",
@@ -14704,7 +14982,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "emperors"
   },
   {
    "id": "brownstripe_snapper",
@@ -14774,7 +15053,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "emperors"
   },
   {
    "id": "grass_emperor",
@@ -14847,7 +15127,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "emperors"
   },
   {
    "id": "bluespotted_emperor",
@@ -14917,7 +15198,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "emperors"
   },
   {
    "id": "longnose_emperor",
@@ -14993,7 +15275,8 @@
      }
     ],
     "stars": 3
-   }
+   },
+   "family": "emperors"
   },
   {
    "id": "spangled_emperor",
@@ -15064,7 +15347,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "emperors"
   },
   {
    "id": "redthroat_emperor",
@@ -15134,7 +15418,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "emperors"
   },
   {
    "id": "yellowtail_emperor",
@@ -15207,7 +15492,8 @@
       "url": "https://ascdc.digitalarchives.tw/collection_15396.html"
      }
     ]
-   }
+   },
+   "family": "emperors"
   },
   {
    "id": "robinson_s_seabream",
@@ -15278,7 +15564,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "bream"
   },
   {
    "id": "redspot_emperor",
@@ -15348,7 +15635,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "emperors"
   },
   {
    "id": "sharptooth_snapper",
@@ -15418,7 +15706,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "emperors"
   },
   {
    "id": "goldband_snapper",
@@ -15486,7 +15775,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "emperors"
   },
   {
    "id": "rosy_snapper",
@@ -15557,7 +15847,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "emperors"
   },
   {
    "id": "rosy_threadfin_bream",
@@ -15613,7 +15904,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "emperors"
   },
   {
    "id": "frypan_bream",
@@ -15669,7 +15961,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "bream"
   },
   {
    "id": "western_trumpeter_whiting",
@@ -15723,7 +16016,8 @@
       "url": "https://recfishwest.org.au/news/scotts-species-sand-whiting-great-fun-and-easily-accessible-for-the-whole-family/"
      }
     ]
-   }
+   },
+   "family": "whiting"
   },
   {
    "id": "goldenline_whiting",
@@ -15779,7 +16073,8 @@
       "url": "https://recfishwest.org.au/news/scotts-species-sand-whiting-great-fun-and-easily-accessible-for-the-whole-family/"
      }
     ]
-   }
+   },
+   "family": "whiting"
   },
   {
    "id": "three_by_two_garfish",
@@ -15836,7 +16131,8 @@
       "url": "https://www.sydneyfishmarket.com.au/top-species-for-autumn-at-sydney-fish-market"
      }
     ]
-   }
+   },
+   "family": "garfish"
   },
   {
    "id": "leaping_bonito",
@@ -15887,7 +16183,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
-   }
+   },
+   "family": "tuna"
   },
   {
    "id": "turrum",
@@ -15938,7 +16235,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "trevally"
   },
   {
    "id": "bludger_trevally",
@@ -16002,7 +16300,8 @@
     ],
     "stars": 2,
     "warn": "Ciguatera: warm-water reef fish can carry it (mostly a Qld/NT problem). Queensland Health advises not eating the head, roe, liver or guts, and keeping to fish under about 6 kg."
-   }
+   },
+   "family": "trevally"
   },
   {
    "id": "common_dart",
@@ -16051,7 +16350,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "trevally"
   },
   {
    "id": "oriental_bonito",
@@ -16106,7 +16406,8 @@
      }
     ],
     "stars": 3
-   }
+   },
+   "family": "tuna"
   },
   {
    "id": "blacksaddle_goatfish",
@@ -16155,7 +16456,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "goatfish"
   },
   {
    "id": "painted_sweetlips",
@@ -16207,7 +16509,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "emperors"
   },
   {
    "id": "greenback_mullet",
@@ -16261,7 +16564,8 @@
       "url": "https://sydneyfishmarket.com.au/Home/Seafood/Species-Information/List/category/mullets"
      }
     ]
-   }
+   },
+   "family": "mullet"
   },
   {
    "id": "bluetail_mullet",
@@ -16315,7 +16619,8 @@
       "url": "https://sydneyfishmarket.com.au/Home/Seafood/Species-Information/List/category/mullets"
      }
     ]
-   }
+   },
+   "family": "mullet"
   },
   {
    "id": "diamondscale_mullet",
@@ -16369,7 +16674,8 @@
       "url": "https://sydneyfishmarket.com.au/Home/Seafood/Species-Information/List/category/mullets"
      }
     ]
-   }
+   },
+   "family": "mullet"
   },
   {
    "id": "mangrove_jack",
@@ -16426,7 +16732,8 @@
      }
     ],
     "stars": 4
-   }
+   },
+   "family": "emperors"
   },
   {
    "id": "golden_snapper",
@@ -16478,7 +16785,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "emperors"
   },
   {
    "id": "stripey_snapper",
@@ -16530,7 +16838,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "emperors"
   },
   {
    "id": "bluebarred_parrotfish",
@@ -16579,7 +16888,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "wrasse"
   },
   {
    "id": "sea_trumpeter",
@@ -16628,7 +16938,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
-   }
+   },
+   "family": "grunters"
   },
   {
    "id": "tripletail",
@@ -16677,7 +16988,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "barra_threadfin"
   },
   {
    "id": "chinaman_rockcod",
@@ -16728,7 +17040,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "cods"
   },
   {
    "id": "barred_javelin",
@@ -16779,7 +17092,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "grunters"
   },
   {
    "id": "barramundi",
@@ -16834,7 +17148,8 @@
      }
     ],
     "stars": 4
-   }
+   },
+   "family": "barra_threadfin"
   },
   {
    "id": "black_jewfish",
@@ -16885,7 +17200,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "jewfish"
   },
   {
    "id": "blue_threadfin",
@@ -16943,7 +17259,8 @@
      }
     ],
     "stars": 4
-   }
+   },
+   "family": "barra_threadfin"
   },
   {
    "id": "king_threadfin",
@@ -17001,7 +17318,8 @@
      }
     ],
     "stars": 4
-   }
+   },
+   "family": "barra_threadfin"
   },
   {
    "id": "giant_sea_catfish",
@@ -17052,7 +17370,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "catfish"
   },
   {
    "id": "blotched_javelin",
@@ -17103,7 +17422,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "grunters"
   },
   {
    "id": "silver_toadfish",
@@ -17163,7 +17483,8 @@
       "url": "https://mja.com.au/node/3240"
      }
     ]
-   }
+   },
+   "family": "puffers"
   },
   {
    "id": "northwest_black_bream",
@@ -17214,7 +17535,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "bream"
   },
   {
    "id": "western_yellowfin_bream",
@@ -17265,7 +17587,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "bream"
   },
   {
    "id": "largetooth_flounder",
@@ -17319,7 +17642,8 @@
       "url": "https://recfishwest.org.au/news/scotts-species-flounder-an-unusual-looking-yet-fascinating-fish/"
      }
     ]
-   }
+   },
+   "family": "flounder"
   },
   {
    "id": "golden_trevally",
@@ -17385,7 +17709,8 @@
     ],
     "stars": 3,
     "warn": "Ciguatera: warm-water reef fish can carry it (mostly a Qld/NT problem). Queensland Health advises not eating the head, roe, liver or guts, and keeping to fish under about 6 kg."
-   }
+   },
+   "family": "trevally"
   },
   {
    "id": "giant_trevally",
@@ -17451,7 +17776,8 @@
     ],
     "stars": 1,
     "warn": "Ciguatera: warm-water reef fish can carry it (mostly a Qld/NT problem). Queensland Health advises not eating the head, roe, liver or guts, and keeping to fish under about 6 kg."
-   }
+   },
+   "family": "trevally"
   },
   {
    "id": "cobia",
@@ -17517,7 +17843,8 @@
     ],
     "stars": 4,
     "warn": "Ciguatera: warm-water reef fish can carry it (mostly a Qld/NT problem). Queensland Health advises not eating the head, roe, liver or guts, and keeping to fish under about 6 kg."
-   }
+   },
+   "family": "tailor_pelagic"
   },
   {
    "id": "great_barracuda",
@@ -17581,7 +17908,8 @@
     ],
     "stars": 3,
     "warn": "Ciguatera: warm-water reef fish can carry it (mostly a Qld/NT problem). Queensland Health advises not eating the head, roe, liver or guts, and keeping to fish under about 6 kg."
-   }
+   },
+   "family": "pike"
   },
   {
    "id": "longtail_tuna",
@@ -17630,7 +17958,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "tuna"
   },
   {
    "id": "dogtooth_tuna",
@@ -17681,7 +18010,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "tuna"
   },
   {
    "id": "spotted_mackerel",
@@ -17732,7 +18062,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "tuna"
   },
   {
    "id": "school_mackerel",
@@ -17784,7 +18115,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "tuna"
   },
   {
    "id": "grey_mackerel",
@@ -17836,7 +18168,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "tuna"
   },
   {
    "id": "shark_mackerel",
@@ -17903,7 +18236,8 @@
     ],
     "stars": 3,
     "warn": "Ciguatera: warm-water reef fish can carry it (mostly a Qld/NT problem). Queensland Health advises not eating the head, roe, liver or guts, and keeping to fish under about 6 kg."
-   }
+   },
+   "family": "tuna"
   },
   {
    "id": "wahoo",
@@ -17958,7 +18292,8 @@
      }
     ],
     "stars": 4
-   }
+   },
+   "family": "tuna"
   },
   {
    "id": "blue_marlin",
@@ -18012,7 +18347,8 @@
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
      }
     ]
-   }
+   },
+   "family": "billfish"
   },
   {
    "id": "black_marlin",
@@ -18072,7 +18408,8 @@
     ],
     "stars": 4,
     "warn": "Billfish are high in mercury: FSANZ advises 1 serve a week for most adults (1 a fortnight if pregnant)."
-   }
+   },
+   "family": "billfish"
   },
   {
    "id": "sailfish",
@@ -18126,7 +18463,8 @@
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
      }
     ]
-   }
+   },
+   "family": "billfish"
   },
   {
    "id": "swordfish",
@@ -18186,7 +18524,8 @@
     ],
     "stars": 4,
     "warn": "Billfish are high in mercury: FSANZ advises 1 serve a week for most adults (1 a fortnight if pregnant)."
-   }
+   },
+   "family": "billfish"
   },
   {
    "id": "whitetip_reef_shark",
@@ -18244,7 +18583,8 @@
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
      }
     ]
-   }
+   },
+   "family": "sharks"
   },
   {
    "id": "common_blacktip_shark",
@@ -18302,7 +18642,8 @@
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
      }
     ]
-   }
+   },
+   "family": "sharks"
   },
   {
    "id": "western_spotted_gummy_shark",
@@ -18360,7 +18701,8 @@
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
      }
     ]
-   }
+   },
+   "family": "small_sharks"
   },
   {
    "id": "painted_rock_lobster",
@@ -18409,7 +18751,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "lobster"
   },
   {
    "id": "ornate_rock_lobster",
@@ -18457,7 +18800,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "lobster"
   },
   {
    "id": "brown_mud_crab",
@@ -18508,7 +18852,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "crabs"
   },
   {
    "id": "green_mud_crab",
@@ -18559,7 +18904,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "crabs"
   },
   {
    "id": "northern_calamari",
@@ -18608,7 +18954,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "squid"
   },
   {
    "id": "silver_cobbler",
@@ -18660,7 +19007,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "catfish"
   },
   {
    "id": "western_sooty_grunter",
@@ -18711,7 +19059,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "grunters"
   },
   {
    "id": "giant_freshwater_prawn_cherabin",
@@ -18760,7 +19109,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "prawns"
   },
   {
    "id": "redclaw",
@@ -18813,7 +19163,8 @@
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
     "sources": []
-   }
+   },
+   "family": "crayfish"
   },
   {
    "id": "speartooth_shark",
@@ -18848,7 +19199,8 @@
     "verdict": "protected",
     "text": "Protected: it must be released, so it isn't for eating.",
     "sources": []
-   }
+   },
+   "family": "sharks"
   },
   {
    "id": "northern_river_shark",
@@ -18883,7 +19235,8 @@
     "verdict": "protected",
     "text": "Protected: it must be released, so it isn't for eating.",
     "sources": []
-   }
+   },
+   "family": "sharks"
   },
   {
    "id": "spinner_shark",
@@ -18922,7 +19275,8 @@
     "verdict": "unknown",
     "text": "Check the rules before keeping one (see above). If you can keep it, whaler sharks are commonly eaten.",
     "sources": []
-   }
+   },
+   "family": "sharks"
   },
   {
    "id": "blacktip_shark",
@@ -18961,7 +19315,8 @@
     "verdict": "unknown",
     "text": "Check the rules before keeping one (see above). If you can keep it, whaler sharks are commonly eaten.",
     "sources": []
-   }
+   },
+   "family": "sharks"
   },
   {
    "id": "seahorses",
@@ -18999,7 +19354,8 @@
     "verdict": "protected",
     "text": "Protected: it must be released, so it isn't for eating.",
     "sources": []
-   }
+   },
+   "family": "seahorses"
   },
   {
    "id": "pipefish",
@@ -19037,7 +19393,8 @@
     "verdict": "protected",
     "text": "Protected: it must be released, so it isn't for eating.",
     "sources": []
-   }
+   },
+   "family": "seahorses"
   },
   {
    "id": "sawfishes",
@@ -19075,7 +19432,8 @@
     "verdict": "protected",
     "text": "Protected: it must be released, so it isn't for eating.",
     "sources": []
-   }
+   },
+   "family": "rays"
   },
   {
    "id": "manta_devil_rays",
@@ -19113,7 +19471,8 @@
     "verdict": "protected",
     "text": "Protected: it must be released, so it isn't for eating.",
     "sources": []
-   }
+   },
+   "family": "rays"
   },
   {
    "id": "western_longspined_urchin",
@@ -19201,7 +19560,8 @@
       "url": "https://biodiversity.org.au/afd/taxa/Centrostephanus_tenuispinus"
      }
     ]
-   }
+   },
+   "family": "urchins"
   },
   {
    "id": "slate_pencil_urchin",
@@ -19266,7 +19626,8 @@
     "verdict": "unknown",
     "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules. (Searched English, Japanese, Chinese, Indonesian, Vietnamese and Filipino/Sama sources.)",
     "sources": []
-   }
+   },
+   "family": "urchins"
   },
   {
    "id": "burrowing_urchin",
@@ -19352,7 +19713,8 @@
       "url": "https://vliz.be/imisdocs/publications/394849.pdf"
      }
     ]
-   }
+   },
+   "family": "urchins"
   },
   {
    "id": "pink_sand_dollar",
@@ -19419,7 +19781,8 @@
     "verdict": "unknown",
     "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules. (Searched English, Japanese, Chinese, Indonesian, Vietnamese and Filipino/Sama sources.)",
     "sources": []
-   }
+   },
+   "family": "urchins"
   },
   {
    "id": "flower_urchin",
@@ -19499,7 +19862,8 @@
       "url": "https://www.wikiwand.com/en/articles/Flower_urchin"
      }
     ]
-   }
+   },
+   "family": "urchins"
   },
   {
    "id": "collector_urchin",
@@ -19597,7 +19961,8 @@
      }
     ],
     "warn": "Ciguatera risk in warm tropical waters (documented in French Polynesia). Around Perth there's no report of it."
-   }
+   },
+   "family": "urchins"
   },
   {
    "id": "diadema_setosum",
@@ -19697,7 +20062,8 @@
      }
     ],
     "warn": "Venomous, brittle spines — gloves and care."
-   }
+   },
+   "family": "urchins"
   },
   {
    "id": "diadema_savignyi",
@@ -19782,7 +20148,8 @@
     ],
     "warn": "Venomous, brittle spines — thick gloves, or leave it."
    },
-   "protection": "Venomous spines — handle with thick gloves."
+   "protection": "Venomous spines — handle with thick gloves.",
+   "family": "urchins"
   },
   {
    "id": "double_spined_urchin",
@@ -19863,7 +20230,8 @@
     ],
     "warn": "Venomous hollow spines — thick gloves, or leave it."
    },
-   "protection": "Venomous spines — handle with thick gloves."
+   "protection": "Venomous spines — handle with thick gloves.",
+   "family": "urchins"
   },
   {
    "id": "fire_urchin",
@@ -19935,7 +20303,8 @@
      }
     ]
    },
-   "protection": "Venomous — handle with thick gloves or not at all."
+   "protection": "Venomous — handle with thick gloves or not at all.",
+   "family": "urchins"
   },
   {
    "id": "mole_urchin",
@@ -19996,7 +20365,8 @@
     "verdict": "unknown",
     "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules. (Searched English, Japanese, Chinese, Indonesian, Vietnamese and Filipino/Sama sources.)",
     "sources": []
-   }
+   },
+   "family": "urchins"
   },
   {
    "id": "nudechinus_urchin",
@@ -20065,7 +20435,8 @@
     "verdict": "unknown",
     "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules. (Searched English, Japanese, Chinese, Indonesian, Vietnamese and Filipino/Sama sources.)",
     "sources": []
-   }
+   },
+   "family": "urchins"
   },
   {
    "id": "holopneustes_urchin",
@@ -20134,7 +20505,8 @@
     "verdict": "unknown",
     "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules. (Searched English, Japanese, Chinese, Indonesian, Vietnamese and Filipino/Sama sources.)",
     "sources": []
-   }
+   },
+   "family": "urchins"
   },
   {
    "id": "pink_sea_urchin",
@@ -20196,7 +20568,8 @@
     "verdict": "unknown",
     "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules. (Searched English, Japanese, Chinese, Indonesian, Vietnamese and Filipino/Sama sources.)",
     "sources": []
-   }
+   },
+   "family": "urchins"
   },
   {
    "id": "amblypneustes_urchin",
@@ -20266,7 +20639,8 @@
     "verdict": "unknown",
     "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules. (Searched English, Japanese, Chinese, Indonesian, Vietnamese and Filipino/Sama sources.)",
     "sources": []
-   }
+   },
+   "family": "urchins"
   },
   {
    "id": "pseudoboletia_urchin",
@@ -20335,7 +20709,8 @@
     "verdict": "unknown",
     "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules. (Searched English, Japanese, Chinese, Indonesian, Vietnamese and Filipino/Sama sources.)",
     "sources": []
-   }
+   },
+   "family": "urchins"
   },
   {
    "id": "prionocidaris_urchin",
@@ -20397,7 +20772,8 @@
     "verdict": "unknown",
     "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules. (Searched English, Japanese, Chinese, Indonesian, Vietnamese and Filipino/Sama sources.)",
     "sources": []
-   }
+   },
+   "family": "urchins"
   },
   {
    "id": "heart_urchin_protenaster",
@@ -20467,7 +20843,8 @@
     "verdict": "unknown",
     "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules. (Searched English, Japanese, Chinese, Indonesian, Vietnamese and Filipino/Sama sources.)",
     "sources": []
-   }
+   },
+   "family": "urchins"
   },
   {
    "id": "heart_urchin_breynia",
@@ -20529,7 +20906,8 @@
     "verdict": "unknown",
     "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules. (Searched English, Japanese, Chinese, Indonesian, Vietnamese and Filipino/Sama sources.)",
     "sources": []
-   }
+   },
+   "family": "urchins"
   },
   {
    "id": "sea_potato",
@@ -20591,7 +20969,8 @@
     "verdict": "unknown",
     "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules. (Searched English, Japanese, Chinese, Indonesian, Vietnamese and Filipino/Sama sources.)",
     "sources": []
-   }
+   },
+   "family": "urchins"
   },
   {
    "id": "keyhole_sand_dollar",
@@ -20653,7 +21032,8 @@
     "verdict": "unknown",
     "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules. (Searched English, Japanese, Chinese, Indonesian, Vietnamese and Filipino/Sama sources.)",
     "sources": []
-   }
+   },
+   "family": "urchins"
   },
   {
    "id": "cake_urchin",
@@ -20723,7 +21103,275 @@
     "verdict": "unknown",
     "text": "We found no record of it being eaten and no evidence that it's harmful to eat. That is not a reason to call it poisonous — just nothing to go on. It's legal to take under the general urchin rules. (Searched English, Japanese, Chinese, Indonesian, Vietnamese and Filipino/Sama sources.)",
     "sources": []
-   }
+   },
+   "family": "urchins"
   }
- ]
+ ],
+ "families": [
+  {
+   "id": "herring_salmon",
+   "name": "Australian herring & salmon",
+   "tell": "Herring are small (under ~40 cm) with a yellowish back and dark tips on the tail; salmon are big (often 3–8 kg), with dark spots on the back when young and a plain grey-green back when grown.",
+   "fact": "Neither is a true herring or salmon. Early settlers named them after fish from home. Salmon gather in huge schools that run along the south coast each autumn."
+  },
+  {
+   "id": "whiting",
+   "name": "Whiting",
+   "tell": "Long, slim, sandy fish with a pointed snout and small mouth. King George whiting has brown spots; school and yellowfin whiting have none. Trumpeter whiting have faint bands.",
+   "fact": "Whiting can bury themselves in the sand when they're scared, and they find worms and small shrimps by feel and smell."
+  },
+  {
+   "id": "bream",
+   "name": "Breams & pink snapper",
+   "tell": "Deep, oval, silver fish with strong teeth. Black bream: dark bronze, lives in estuaries. Tarwhine: gold lines along the side. Pink snapper: pink with blue dots.",
+   "fact": "Old male pink snapper grow a bump on the forehead. Black bream can live their whole life in an estuary, even in water that's almost fresh."
+  },
+  {
+   "id": "tailor_pelagic",
+   "name": "Tailor & other open-water hunters",
+   "tell": "Fast, streamlined fish that chase baitfish. Tailor have a blue-green back and rows of very sharp teeth.",
+   "fact": "Tailor are the same species called bluefish in the USA. They hunt in packs and bite baitfish in half, which is why they're called tailor (they 'tailor' fish into pieces)."
+  },
+  {
+   "id": "trevally",
+   "name": "Trevally, kingfish & samsonfish",
+   "tell": "Silver fish with a forked tail and a row of hard scales (scutes) near the tail on trevally. Kingfish have a yellow tail and a yellow stripe along the side; samsonfish are darker with a dark band through the eye.",
+   "fact": "When hooked, trevally and samsonfish turn their flat side against the pull, which is why they fight so hard for their size. Samsonfish can grow past 50 kg."
+  },
+  {
+   "id": "mullet",
+   "name": "Mullet",
+   "tell": "Torpedo-shaped silver fish with a small mouth, two well-separated dorsal fins and big scales. Yellow-eye mullet has, as the name says, a yellow eye.",
+   "fact": "Mullet graze on algae and mud. They have a thick, gizzard-like stomach to grind it up, and they often leap clear of the water."
+  },
+  {
+   "id": "garfish",
+   "name": "Garfish",
+   "tell": "Long, thin, silver fish where the lower jaw sticks out like a needle and the top jaw is short. The tip of the needle is often red.",
+   "fact": "Garfish are 'halfbeaks': only the lower jaw is long. They feed at the surface, on floating seagrass and tiny animals."
+  },
+  {
+   "id": "baitfish",
+   "name": "Baitfish: pilchards, sprats & anchovies",
+   "tell": "Small, silver, schooling fish. Pilchards have a row of dark spots along the side; blue sprats have a bright blue stripe; hardyheads have a silver stripe and big eyes.",
+   "fact": "They eat plankton and form huge schools that feed almost everything else: tailor, salmon, birds and dolphins."
+  },
+  {
+   "id": "flathead",
+   "name": "Flathead",
+   "tell": "Flat head, both eyes on top, wide mouth. Look at the tail pattern and spots to tell the kinds apart. All have sharp spines on the gill covers.",
+   "fact": "Flathead lie buried in the sand with only their eyes showing and ambush fish that swim past. Mind the gill-cover spines when you handle one."
+  },
+  {
+   "id": "flounder",
+   "name": "Flounders",
+   "tell": "Flat, oval fish lying on one side, with both eyes on the upper side.",
+   "fact": "Flounders hatch looking like a normal fish. As they grow, one eye slowly moves over the top of the head to join the other."
+  },
+  {
+   "id": "squid",
+   "name": "Squid, cuttlefish & octopus",
+   "tell": "Squid: long body with fins along it. Cuttlefish: wide body with a hard 'cuttlebone' inside. Octopus: no fins, eight arms. Never touch an octopus with blue rings.",
+   "fact": "They have three hearts and blue blood, and they can change colour in a fraction of a second. Southern calamari live only about a year."
+  },
+  {
+   "id": "crabs",
+   "name": "Crabs",
+   "tell": "Blue swimmer crabs have long arms and paddle-shaped back legs; males are blue, females browner. Sand crabs have eye-like spots on the shell.",
+   "fact": "Swimming crabs use their flat back legs like paddles and can swim fast through the water, not just walk."
+  },
+  {
+   "id": "lobster",
+   "name": "Rock lobsters",
+   "tell": "Spiny shell, long antennae, no big claws. Western rock lobster is the reddish-brown one on the west coast; southern rock lobster is on the south coast.",
+   "fact": "Young western rock lobsters moult into a pale shell in late spring and walk out into deeper water in big groups. Fishers call them 'whites'."
+  },
+  {
+   "id": "abalone_snails",
+   "name": "Abalone & sea snails",
+   "tell": "Abalone: one ear-shaped shell with a row of holes. Turban snail: round, heavy shell with a hard 'door' (operculum). Cone shells are cone-shaped. Never pick one up: their sting can kill.",
+   "fact": "Abalone breathe through the row of holes in their shell. The turban snail's shell door is the shiny 'cat's eye' sold in souvenir shops."
+  },
+  {
+   "id": "shellfish",
+   "name": "Clams, mussels, oysters & scallops",
+   "tell": "Two-shelled animals (bivalves). Pipis live in the surf zone on beaches; cockles in estuary mud; mussels and oysters on rocks and jetties.",
+   "fact": "They filter their food out of the water. One mussel can filter several litres of water an hour."
+  },
+  {
+   "id": "urchins",
+   "name": "Sea urchins",
+   "tell": "Round, spiny animals. Use the Sea urchins filter to see which ones are eaten and which are dangerous.",
+   "fact": "An urchin's mouth is underneath, with five teeth in a jaw called 'Aristotle's lantern'. The part people eat is the roe (gonads)."
+  },
+  {
+   "id": "wrasse",
+   "name": "Wrasses, gropers & tuskfish",
+   "tell": "Colourful reef fish with thick lips and buck teeth. They swim mainly with their pectoral (side) fins. Males and females are often different colours.",
+   "fact": "Most wrasses start life as females, and the biggest ones turn into males. The western blue groper is a giant wrasse, not a real groper, and can live for decades."
+  },
+  {
+   "id": "leatherjacket",
+   "name": "Leatherjackets",
+   "tell": "Flat-sided fish with rough, sandpaper skin and one big spine on top of the head. Use the colour pattern to tell the kinds apart.",
+   "fact": "They have tough skin instead of normal scales, which you peel off before cooking. The head spine can lock upright so a predator can't swallow them."
+  },
+  {
+   "id": "morwong",
+   "name": "Morwongs & queen snapper",
+   "tell": "Thick lips and a long, thick lower ray on each pectoral fin. Magpie morwong has black and white bands.",
+   "fact": "Morwongs rest on the bottom, propped up on their thickened fin rays. Queen snapper is really a morwong, not a snapper."
+  },
+  {
+   "id": "drummer",
+   "name": "Drummers, sweep & blackfish",
+   "tell": "Oval fish of rocky reefs and surf. Drummers and blackfish are dark; sweep are grey-blue with a forked tail.",
+   "fact": "Drummers and blackfish mainly eat seaweed. They fight very hard close to rocks."
+  },
+  {
+   "id": "small_reef",
+   "name": "Small reef fish",
+   "tell": "Small, often brightly patterned fish of reefs and jetties: talma, old wife, stripey, bullseyes, scalyfin and others.",
+   "fact": "Bullseyes have huge eyes because they come out to feed at night. Old wife has mildly venomous fin spines."
+  },
+  {
+   "id": "cods",
+   "name": "Cods, groupers & coral trout",
+   "tell": "Big mouth, sturdy body, usually spotted or banded, rounded tail.",
+   "fact": "Cods swallow prey by opening their huge mouth fast, sucking it in. Many start life as females and change to males later."
+  },
+  {
+   "id": "dhufish",
+   "name": "Dhufish & pearl perch",
+   "tell": "Deep-bodied silver fish with a dark stripe through the eye. Big males grow long trailing fin rays.",
+   "fact": "WA dhufish live only in Western Australia. They're easily hurt by being pulled up from deep water (barotrauma), so release weights matter."
+  },
+  {
+   "id": "jewfish",
+   "name": "Mulloway & jewfish",
+   "tell": "Long, silver-bronze fish with a big mouth and a line of lights along the side. The tail is cut squarely or slightly rounded.",
+   "fact": "They make drumming or croaking sounds with their swim bladder, and they have very large ear stones (otoliths)."
+  },
+  {
+   "id": "emperors",
+   "name": "Tropical snappers & emperors",
+   "tell": "Mostly north of Geraldton. Snappers have big canine teeth; emperors have a long sloping face and thick lips.",
+   "fact": "Spangled emperor is one of the few of this group common as far south as the Abrolhos."
+  },
+  {
+   "id": "redfish_dory",
+   "name": "Redfish, dories & boarfish",
+   "tell": "Redfish: red with big eyes. Dories: very thin, tall body with a black spot. Boarfish: long snout and tall spiny fins.",
+   "fact": "John dory shoot their jaw out like a tube to suck in small fish. Legend says the black spot is St Peter's thumbprint."
+  },
+  {
+   "id": "scorpion",
+   "name": "Scorpionfish & gurnards",
+   "tell": "Spiny heads and fins, often blotchy and well camouflaged. Gurnards have big, colourful 'wings' (pectoral fins).",
+   "fact": "Scorpionfish, fortescue and gurnard perch have venomous spines: hot water eases the pain. Gurnards 'walk' on the sea floor on finger-like fin rays."
+  },
+  {
+   "id": "grunters",
+   "name": "Grunters, trumpeters & javelins",
+   "tell": "Small to medium fish with stripes along the body.",
+   "fact": "They grunt when caught, using muscles on their swim bladder."
+  },
+  {
+   "id": "catfish",
+   "name": "Catfish & cobbler",
+   "tell": "Whiskers (barbels) around the mouth and no scales. Cobbler have an eel-like tail.",
+   "fact": "Their barbels taste and feel for food in muddy water. All have venomous fin spines, so handle with pliers and a cloth."
+  },
+  {
+   "id": "puffers",
+   "name": "Toadfish, blowfish & boxfish",
+   "tell": "Toadfish and blowfish puff up into a ball; boxfish and cowfish have a hard box-shaped shell.",
+   "fact": "Toadfish carry tetrodotoxin, a nerve poison with no antidote: never eat them, and keep them away from pets. Boxfish ooze a toxin from their skin when stressed."
+  },
+  {
+   "id": "tuna",
+   "name": "Tuna, mackerel & bonito",
+   "tell": "Streamlined, fast fish with a row of small finlets before the tail. Bonito have stripes on the back; mackerel are long with sharp teeth.",
+   "fact": "Tuna can keep their muscles warmer than the water around them, which helps them swim fast in cold water."
+  },
+  {
+   "id": "pike",
+   "name": "Pike, barracuda & barracouta",
+   "tell": "Long, thin fish with a pointed head and long sharp teeth.",
+   "fact": "They hang still and then dart at baitfish in a burst of speed. Mind the teeth when unhooking."
+  },
+  {
+   "id": "goatfish",
+   "name": "Goatfish",
+   "tell": "Two whiskers (barbels) under the chin.",
+   "fact": "They use their barbels to dig through sand for food, and they can change colour quickly."
+  },
+  {
+   "id": "eels",
+   "name": "Eels & lamprey",
+   "tell": "Long, snake-like body.",
+   "fact": "Morays open and close their mouth to breathe, and have a second set of jaws in the throat to drag prey in."
+  },
+  {
+   "id": "barra_threadfin",
+   "name": "Barramundi & threadfin",
+   "tell": "Northern fish of estuaries and muddy coasts. Threadfin have long free threads under the pectoral fins.",
+   "fact": "Barramundi start life as males and become females when they're older and bigger."
+  },
+  {
+   "id": "billfish",
+   "name": "Marlin, sailfish & swordfish",
+   "tell": "Big ocean fish with a spear-like bill.",
+   "fact": "Swordfish warm their eyes and brain with a special heater organ, so they can see well in cold, deep water."
+  },
+  {
+   "id": "sharks",
+   "name": "Whalers & big sharks",
+   "tell": "Use the fin shapes, fin tips and the ridge between the back fins. Several look alike: if you can't tell, release it.",
+   "fact": "Sharks can sense the tiny electric fields of other animals with jelly-filled pores on their snout."
+  },
+  {
+   "id": "small_sharks",
+   "name": "Gummy, wobbegong & other small sharks",
+   "tell": "Bottom-living sharks: gummy sharks are grey with flat teeth; wobbegongs are patterned and flat with a beard of tassels.",
+   "fact": "Port Jackson sharks lay spiral-shaped eggs that the mother screws into rock cracks. Gummy sharks crush crabs with flat, plate-like teeth."
+  },
+  {
+   "id": "rays",
+   "name": "Rays & stingarees",
+   "tell": "Flat bodies with wing-like fins. Stingrays and stingarees have a venomous barb on the tail.",
+   "fact": "The coffin ray can give an electric shock. Shuffle your feet in shallow water so stingrays swim off instead of being stepped on."
+  },
+  {
+   "id": "seahorses",
+   "name": "Seahorses, seadragons & pipefish",
+   "tell": "All protected: look, don't touch.",
+   "fact": "The males carry the eggs: seahorses in a pouch, seadragons stuck under the tail."
+  },
+  {
+   "id": "prawns",
+   "name": "Prawns",
+   "tell": "Western king prawns have a blue tail tip; school prawns are smaller and paler.",
+   "fact": "King prawns spend their young life in estuaries and move out to sea to breed."
+  },
+  {
+   "id": "crayfish",
+   "name": "Freshwater crayfish",
+   "tell": "Marron have ridges ('keels') on the head; gilgies and koonacs are smaller. Yabbies and redclaw are pests here.",
+   "fact": "Marron live only in WA's south-west and are among the biggest freshwater crayfish in the world."
+  },
+  {
+   "id": "freshwater",
+   "name": "Freshwater fish",
+   "tell": "Native minnows and pygmy perch are small and protected; trout, redfin, carp, goldfish and mosquitofish were brought in.",
+   "fact": "The salamanderfish survives the dry summer buried in damp sand under its dried-up pool."
+  },
+  {
+   "id": "other",
+   "name": "Other fish",
+   "tell": "Fish that don't fit a group above.",
+   "fact": "Stargazers sit buried with their eyes and mouth facing straight up, waiting for prey to swim over."
+  }
+ ],
+ "_families_note": "Look-alike groups for the Fish library (Chloe, 15 Dec 2026). 'tell' = how to tell the group apart, 'fact' = a characteristic or fun fact; species 'fact' adds one for common species."
 }

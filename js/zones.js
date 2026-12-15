@@ -136,10 +136,19 @@ export function nearZonesFor(zones, loc) {
 export function bannedAt(zones, pt, act) {
   if (!zones?.loaded || !zones.features?.length) return false;
   let ban = false, permit = false;
-  for (const f of zones.features) {
+  // only the zones that matter for this activity, worked out once (this runs for every coast vertex at start-up)
+  const rk = '_rel_' + act;
+  if (!zones[rk] || zones[rk].n !== zones.features.length) {
+    const rel = zones.features.filter(f => { const p = f.properties || {}; return p.zone_type === 'sanctuary' || (p.prohibits || []).includes(act) || (p.permits || []).includes(act); });
+    rel.forEach(f => contains(f.geometry, [0, 0]));
+    rel.n = zones.features.length; Object.defineProperty(zones, rk, { value: rel, writable: true, configurable: true });
+  }
+  const x = pt[0], y = pt[1];
+  for (const f of zones[rk]) {
+    const bb = f.geometry?._bb;
+    if (!bb || x < bb[0] || x > bb[2] || y < bb[1] || y > bb[3]) continue;
     const p = f.properties || {};
-    const relevant = p.zone_type === 'sanctuary' || (p.prohibits || []).includes(act) || (p.permits || []).includes(act);
-    if (!relevant || !contains(f.geometry, pt)) continue;
+    if (!contains(f.geometry, pt)) continue;
     if (p.zone_type === 'sanctuary') return true;
     if ((p.permits || []).includes(act)) permit = true; else ban = true;
   }

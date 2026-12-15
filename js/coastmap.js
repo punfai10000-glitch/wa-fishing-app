@@ -214,10 +214,10 @@ export function waveGrid(pts, t) {
 function idxFor(sh, pts, spots, key) {
   if (idxCache.has(key)) return idxCache.get(key);
   let shoreIdx;
-        const grid = new Map(), cell = 0.05, put = (x, y, v) => { const k = `${Math.floor(x / cell)},${Math.floor(y / cell)}`; (grid.get(k) || grid.set(k, []).get(k)).push(v); };
+        const grid = new Map(), cell = 0.05, gk = (cx, cy) => cx * 100003 + cy, put = (x, y, v) => { const k = gk(Math.floor(x / cell), Math.floor(y / cell)); (grid.get(k) || grid.set(k, []).get(k)).push(v); };
         pts.forEach((p, i) => put(...p.geometry.coordinates, { i }));
         spots.forEach(l => put(...l.geometry.coordinates, { l }));
-        const near = (x, y, r) => { const cx = Math.floor(x / cell), cy = Math.floor(y / cell), out = []; for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) out.push(...(grid.get(`${cx + a},${cy + b}`) || [])); return out; };
+        const near = (x, y, r) => { const cx = Math.floor(x / cell), cy = Math.floor(y / cell), out = []; for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) { const g = grid.get(gk(cx + a, cy + b)); if (g) for (const v of g) out.push(v); } return out; };
         shoreIdx = sh.lines.map(L => L.map(([x, y]) => {
           const k = Math.cos(y * Math.PI / 180);
           let bi = -1, bd = 6, bl = null, bld = 2.5;

@@ -123,7 +123,17 @@ async function loadCaught() {
   return caughtIds;
 }
 let mineOnly = false;
+let jumpTo = null;   // a group to scroll to when the library opens (from a card's "See the whole group")
 const SOURCES_NOTE = `Extra names, groups and ID tips come from DPIRD's 2026 identification guides. Photos from iNaturalist and Wikimedia Commons (credit under each photo). Size and bag limits are from DPIRD's Recreational fishing guide 2026 (June 2026 edition), checked 27 Nov 2026 against the guide and DPIRD's 1 June 2026 statewide limits sheet. Kalbarri → Augusta is the West Coast bioregion (the Abrolhos Islands have their own, lower demersal limits); east of Augusta (Black Point) → Esperance is the South Coast. If DPIRD changes a rule, the official rule applies.`;
+
+// Look-alike groups with a "how to tell them apart" line and a fun fact (Chloe, 15 Dec)
+const famOf = s => (state.data?.species?.families || []).find(f => f.id === s.family);
+function famBox(s) {
+  const f = famOf(s); if (!f && !s.fact) return '';
+  return `<div class="about-box small fam-box"><div class="about-h">💡 Did you know?</div>
+    ${s.fact ? `<p>${esc(s.fact)}</p>` : ''}${f ? `<p>${esc(f.fact)}</p>
+    <p class="muted"><b>${esc(f.name)}:</b> ${esc(f.tell)} <a href="#/fish" data-famlink="${esc(f.id)}">See the whole group</a></p>` : ''}</div>`;
+}
 
 export function card(s, open) {
   return `<details class="fish" id="sp-${esc(s.id)}" ${open ? 'open' : ''} data-wiki="${esc(s.wiki || '')}" data-sci="${esc(s.scientific || '')}" data-name="${esc(s.name)}">
@@ -144,7 +154,8 @@ export function card(s, open) {
       ${eatBox(s)}
       ${aboutBox(s)}
       ${s.id_tips ? `<p class="small"><strong>How to tell:</strong> ${esc(s.id_tips)}</p>` : ''}
-      ${s.group ? `<p class="small muted">Group: ${esc(s.group)}${s.region === 'north' ? ' · mostly found north of Geraldton' : ''}</p>` : ''}
+      ${famBox(s)}
+      ${s.region === 'north' ? '<p class="small muted">Mostly found north of Geraldton.</p>' : ''}
       ${s.more?.length ? `<ul class="small fish-more">${s.more.map(m => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}
       <p class="small muted">From the shore you don't need a licence for most fish. Fishing from a powered boat (or using one to reach a spot) needs a Recreational Fishing from Boat Licence (RFBL).</p>
       <p class="small muted">Source: ${(s.sources || []).map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>`).join(' · ')} · checked ${esc(s.last_checked ?? '—')}.
@@ -228,6 +239,7 @@ export function renderFish(view, sub) {
     const el = view.querySelector('details.fish'); hydrateThumb(el); hydrateGallery(el);
     el.addEventListener('toggle', () => { if (!el.open) location.hash = '#/fish'; });
     view.querySelector('#fish-list').addEventListener('click', e => {
+      const fl = e.target.closest('[data-famlink]'); if (fl) { jumpTo = fl.dataset.famlink; return; }
       const b = e.target.closest('[data-wtc]'); if (b) { openWhereToCatch(b.dataset.wtc); return; }
       const pn = e.target.closest('[data-pin]'); if (pn) { const on = togglePin({ kind: 'species', id: pn.dataset.pin }); pn.setAttribute('aria-pressed', on); pn.textContent = on ? '📌 In your map tabs — tap to remove' : '📌 Add to my map tabs'; }
     });
@@ -248,6 +260,10 @@ export function renderFish(view, sub) {
   if (focus && !list.some(s => s.id === focus)) { const f = all.find(s => s.id === focus); if (f) list.unshift(f); }   // a link to one species always shows it, whatever the filter
   // Tidier library (Chloe, 15 Dec): pipis are a tile at the top of the grid, not a separate banner; short header;
   // search + show-menu on one row; where the info comes from moves to the bottom.
+  // grouped by look-alike family unless you're searching (then one flat list of matches)
+  const FAMS = state.data.species.families || [];
+  const grouped = !query && FAMS.length > 0;
+  const groups = grouped ? FAMS.map(f => [f, list.filter(x => (x.family || 'other') === f.id)]).filter(([, xs]) => xs.length) : [];
   const pipiTile = filter === 'all' && !query && !mineOnly ? `<a class="fx-tile fx-eat fx-special" href="#/pipis" data-wiki="Donax deltoides" data-sci="Donax deltoides" data-name="Pipi">
     <span class="fx-photo" data-thumb aria-hidden="true"></span><span class="fx-live">Live</span>
     <span class="fx-name">Pipis (surf clams)</span></a>` : '';
@@ -271,13 +287,22 @@ export function renderFish(view, sub) {
     ${filter === 'urchin' ? `<button class="btn ghost" id="pin-group" data-group="Sea urchins" style="margin:6px 0">${isPinned({ kind: 'group', group: 'Sea urchins' }) ? '📌 "Sea urchins" is a map tab — tap to remove' : '📌 Add "Sea urchins" as a map tab'}</button>` : ''}
     <div class="fx-bar"><span class="fx-count"><b>${nCaught}</b> / ${local.length} caught</span>
       <label class="fx-mine"><input type="checkbox" id="fx-mine" ${mineOnly ? 'checked' : ''}> My catches</label></div>
-    <div id="fish-list" class="fx-grid">${pipiTile}${list.map(x => tile(x, caught.has(x.id), mineOnly)).join('') || '<p class="muted">No fish match.</p>'}</div>
+    ${grouped ? `<nav class="fx-jump" aria-label="Jump to a group">${groups.map(([f, xs]) => `<button type="button" data-jump="${esc(f.id)}">${esc(f.name.split(/[:,&]| \(/)[0].trim())} <span>${xs.length}</span></button>`).join('')}</nav>` : ''}
+    <div id="fish-list">${pipiTile ? `<div class="fx-grid fx-top">${pipiTile}</div>` : ''}${!list.length ? '<p class="muted">No fish match.</p>' : grouped
+      ? groups.map(([f, xs]) => `<section class="fx-fam" id="fam-${esc(f.id)}">
+          <div class="fx-fam-h"><h2>${esc(f.name)} <span class="muted">${xs.length}</span></h2>
+            <p class="fx-fam-fact">💡 ${esc(f.fact)}</p>
+            <details class="fx-fam-tell"><summary>How to tell them apart</summary><p>${esc(f.tell)}</p></details></div>
+          <div class="fx-grid">${xs.map(x => tile(x, caught.has(x.id), mineOnly)).join('')}</div></section>`).join('')
+      : `<div class="fx-grid">${list.map(x => tile(x, caught.has(x.id), mineOnly)).join('')}</div>`}</div>
     <p class="muted small">Not sure what you caught? Try <a href="#/fish/id">Identify</a>. If you can't identify it, release it.</p>
     <details class="ly-more"><summary>Where the names, limits and photos come from</summary><div class="body small">${SOURCES_NOTE}</div></details>`;
 
   // load thumbnails only as cards scroll into view (100+ species)
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); hydrateThumb(e.target); } }), { rootMargin: '200px' }) : null;
   view.querySelectorAll('.fx-tile').forEach(el => { if (io) io.observe(el); else hydrateThumb(el); });
+  if (jumpTo) { const j = jumpTo; jumpTo = null; requestAnimationFrame(() => view.querySelector('#fam-' + j)?.scrollIntoView({ block: 'start' })); }
+  view.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => view.querySelector('#fam-' + b.dataset.jump)?.scrollIntoView({ behavior: 'smooth', block: 'start' })));
   view.querySelector('#fx-mine')?.addEventListener('change', e => { mineOnly = e.target.checked; renderFish(view); });
   const fq = view.querySelector('#fq');
   fq.addEventListener('input', () => { query = fq.value; const pos = fq.selectionStart; renderFish(view); const n = view.querySelector('#fq'); n.focus(); n.setSelectionRange(pos, pos); });

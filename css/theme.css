@@ -1103,3 +1103,22 @@ html.mode-spear .leaflet-control-attribution a { color: var(--accent) !important
 .sp-panel .sp-time { margin: 0; }
 .sp-panel.sp-filters { padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .spots2 .fc-search input { height: 42px; }
+
+/* Fish library grouped by look-alike family (Chloe, 15 Dec) */
+.fx-jump { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 2px -4px 8px; padding: 2px 4px; position: sticky; top: 0; z-index: 3; background: var(--bg); }
+.fx-jump::-webkit-scrollbar { display: none; }
+.fx-jump button { flex: 0 0 auto; border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 999px; padding: 6px 11px; font: inherit; font-size: 13px; white-space: nowrap; min-height: 34px; }
+.fx-jump button span { color: var(--muted); font-size: 12px; margin-left: 2px; }
+.fx-top { margin-bottom: 6px; }
+.fx-fam { margin: 14px 0 4px; scroll-margin-top: 48px; }
+.fx-fam-h h2 { font-size: 16px; margin: 0 0 4px; }
+.fx-fam-h h2 .muted { font-size: 13px; font-weight: 500; }
+.fx-fam-fact { font-size: 13px; line-height: 1.4; margin: 0 0 4px; }
+.fx-fam-tell { font-size: 13px; margin: 0 0 8px; }
+.fx-fam-tell summary { color: var(--accent, #0b6bcb); cursor: pointer; min-height: 28px; display: flex; align-items: center; }
+.fx-fam-tell p { margin: 2px 0 0; line-height: 1.4; }
+.fam-box p { margin: 4px 0; }
+.fx-fam-tell, .fx-fam-tell[open] { border: 0 !important; background: none !important; padding: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
+.fx-fam-tell summary { padding: 0 !important; font-size: 13px; font-weight: 600; min-height: 30px !important; height: auto !important; line-height: 30px; }
+.fx-fam-tell summary::after { display: none !important; }
+.fx-fam-tell summary::before { content: '▸ '; } .fx-fam-tell[open] summary::before { content: '▾ '; }

@@ -28,8 +28,8 @@ export function tap(c = ac()) {
 // Spear: darker, "assassin" feel (Chloe, 15 Dec): a fast low whoosh, the speargun's sharp release with a deep hit,
 // then a cold blade "shing" ringing out (metal partials) over a low rumble.
 export function shoot(c = ac()) {
-  // Lower and heavier (Chloe, 15 Dec: "pitch too high, want more impactful"): a low whoosh, a dull
-  // thud with a clipped body, a sub drop 60→28 Hz, one dark metal ring, and a long low tail.
+  // Low and heavy but metal, not wood (Chloe, 15 Dec): low whoosh, crisp click, driven kick, sub drop 58→30 Hz,
+  // a steel-bar ring in the mid range, and a low tail.
   if (!c) return; const t = c.currentTime;
   const comp = c.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 6; comp.attack.value = 0.002; comp.release.value = 0.25;
   const out = c.createGain(); out.gain.value = 0.45; out.connect(comp).connect(c.destination);
@@ -41,23 +41,23 @@ export function shoot(c = ac()) {
   wf.type = 'bandpass'; wf.Q.value = 1.4; wf.frequency.setValueAtTime(250, t); wf.frequency.exponentialRampToValueAtTime(900, t + 0.15);
   env(c, wg, t, 0.22, 0.1, 0.07); w.connect(wf).connect(wg).connect(out); w.start(t);
   const r = t + 0.15;   // release
-  // dull thump (low-passed click, no hiss)
-  const sn = noise(c, 0.06), sf = c.createBiquadFilter(), sg = c.createGain();
-  sf.type = 'lowpass'; sf.frequency.value = 1400;
-  env(c, sg, r, 0.9, 0.001, 0.05); sn.connect(sf).connect(sg).connect(sat); sn.start(r);
-  // body punch through the saturator
+  // crisp transient: a very short bright click so the hit has an edge (no low-passed "knock", that read as wood)
+  const sn = noise(c, 0.03), sf = c.createBiquadFilter(), sg = c.createGain();
+  sf.type = 'bandpass'; sf.frequency.value = 3200; sf.Q.value = 0.9;
+  env(c, sg, r, 0.7, 0.0005, 0.018); sn.connect(sf).connect(sg).connect(out); sn.start(r);
+  // clean kick: fast pitch drop, lightly driven for weight
   const pu = c.createOscillator(), pg = c.createGain();
-  pu.type = 'sine'; pu.frequency.setValueAtTime(110, r); pu.frequency.exponentialRampToValueAtTime(45, r + 0.12);
-  env(c, pg, r, 0.95, 0.001, 0.18); pu.connect(pg).connect(sat); pu.start(r); pu.stop(r + 0.3);
+  pu.type = 'sine'; pu.frequency.setValueAtTime(170, r); pu.frequency.exponentialRampToValueAtTime(42, r + 0.07);
+  env(c, pg, r, 0.75, 0.0008, 0.22); pu.connect(pg).connect(sat); pu.start(r); pu.stop(r + 0.35);
   // sub drop
   const sub = c.createOscillator(), sbg = c.createGain();
-  sub.type = 'sine'; sub.frequency.setValueAtTime(60, r); sub.frequency.exponentialRampToValueAtTime(28, r + 0.5);
-  env(c, sbg, r, 0.9, 0.004, 0.55); sub.connect(sbg).connect(out); sub.start(r); sub.stop(r + 0.7);
-  // one dark metal ring, low and short
-  [520, 787].forEach((f, i) => {
-    const o = c.createOscillator(), g = c.createGain();
-    o.type = 'triangle'; o.frequency.setValueAtTime(f * 1.02, r + 0.01); o.frequency.exponentialRampToValueAtTime(f, r + 0.1);
-    env(c, g, r + 0.01, i ? 0.03 : 0.05, 0.003, 0.45); o.connect(g).connect(out); o.start(r + 0.01); o.stop(r + 0.6);
+  sub.type = 'sine'; sub.frequency.setValueAtTime(58, r); sub.frequency.exponentialRampToValueAtTime(30, r + 0.55);
+  env(c, sbg, r, 0.85, 0.004, 0.6); sub.connect(sbg).connect(out); sub.start(r); sub.stop(r + 0.75);
+  // steel ring: inharmonic partials (a struck bar), mid-range so it's metal, not a wood block, and not shrill
+  [[1130, 0.05], [1712, 0.035], [2465, 0.022], [3390, 0.012]].forEach(([f, g0], i) => {
+    const o = c.createOscillator(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
+    o.type = 'sine'; o.frequency.value = f; lfo.frequency.value = 5 + i * 1.7; lg.gain.value = f * 0.003; lfo.connect(lg).connect(o.frequency);
+    env(c, g, r + 0.004, g0, 0.002, 0.75 - i * 0.12); o.connect(g).connect(out); o.start(r + 0.004); lfo.start(r + 0.004); o.stop(r + 0.9); lfo.stop(r + 0.9);
   });
   // low rumble tail
   const rb = c.createOscillator(), rf = c.createBiquadFilter(), rg = c.createGain();
