@@ -28,41 +28,36 @@ export function tap(c = ac()) {
 // Spear: darker, "assassin" feel (Chloe, 15 Dec): a fast low whoosh, the speargun's sharp release with a deep hit,
 // then a cold blade "shing" ringing out (metal partials) over a low rumble.
 export function shoot(c = ac()) {
-  // Low and heavy but metal, not wood (Chloe, 15 Dec): low whoosh, crisp click, driven kick, sub drop 58→30 Hz,
-  // a steel-bar ring in the mid range, and a low tail.
+  // Arrow-style shot (Chloe, 15 Dec, after an "arrow sound effect" video): a quick fly-by whoosh, then a hard
+  // thwack into the target with the shaft quivering. Low and punchy, no shrill highs.
   if (!c) return; const t = c.currentTime;
-  const comp = c.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 6; comp.attack.value = 0.002; comp.release.value = 0.25;
-  const out = c.createGain(); out.gain.value = 0.45; out.connect(comp).connect(c.destination);
-  const sat = c.createWaveShaper(); const k = 4, n = 1024, cv = new Float32Array(n);
-  for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; cv[i] = Math.tanh(k * x) / Math.tanh(k); }
-  sat.curve = cv; sat.connect(out);
-  // low whoosh in
-  const w = noise(c, 0.3), wf = c.createBiquadFilter(), wg = c.createGain();
-  wf.type = 'bandpass'; wf.Q.value = 1.4; wf.frequency.setValueAtTime(250, t); wf.frequency.exponentialRampToValueAtTime(900, t + 0.15);
-  env(c, wg, t, 0.22, 0.1, 0.07); w.connect(wf).connect(wg).connect(out); w.start(t);
-  const r = t + 0.15;   // release
-  // crisp transient: a very short bright click so the hit has an edge (no low-passed "knock", that read as wood)
-  const sn = noise(c, 0.03), sf = c.createBiquadFilter(), sg = c.createGain();
-  sf.type = 'bandpass'; sf.frequency.value = 3200; sf.Q.value = 0.9;
-  env(c, sg, r, 0.7, 0.0005, 0.018); sn.connect(sf).connect(sg).connect(out); sn.start(r);
-  // clean kick: fast pitch drop, lightly driven for weight
-  const pu = c.createOscillator(), pg = c.createGain();
-  pu.type = 'sine'; pu.frequency.setValueAtTime(170, r); pu.frequency.exponentialRampToValueAtTime(42, r + 0.07);
-  env(c, pg, r, 0.75, 0.0008, 0.22); pu.connect(pg).connect(sat); pu.start(r); pu.stop(r + 0.35);
-  // sub drop
-  const sub = c.createOscillator(), sbg = c.createGain();
-  sub.type = 'sine'; sub.frequency.setValueAtTime(58, r); sub.frequency.exponentialRampToValueAtTime(30, r + 0.55);
-  env(c, sbg, r, 0.85, 0.004, 0.6); sub.connect(sbg).connect(out); sub.start(r); sub.stop(r + 0.75);
-  // steel ring: inharmonic partials (a struck bar), mid-range so it's metal, not a wood block, and not shrill
-  [[1130, 0.05], [1712, 0.035], [2465, 0.022], [3390, 0.012]].forEach(([f, g0], i) => {
-    const o = c.createOscillator(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
-    o.type = 'sine'; o.frequency.value = f; lfo.frequency.value = 5 + i * 1.7; lg.gain.value = f * 0.003; lfo.connect(lg).connect(o.frequency);
-    env(c, g, r + 0.004, g0, 0.002, 0.75 - i * 0.12); o.connect(g).connect(out); o.start(r + 0.004); lfo.start(r + 0.004); o.stop(r + 0.9); lfo.stop(r + 0.9);
-  });
-  // low rumble tail
-  const rb = c.createOscillator(), rf = c.createBiquadFilter(), rg = c.createGain();
-  rb.type = 'sawtooth'; rb.frequency.value = 41; rf.type = 'lowpass'; rf.frequency.value = 160;
-  env(c, rg, r + 0.03, 0.22, 0.06, 0.9); rb.connect(rf).connect(rg).connect(out); rb.start(r + 0.03); rb.stop(r + 1.1);
+  const comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5; comp.attack.value = 0.002; comp.release.value = 0.2;
+  const out = c.createGain(); out.gain.value = 0.5; out.connect(comp).connect(c.destination);
+  // fly-by: band of noise sweeping down (it passes you), fading in then out
+  const w = noise(c, 0.28), wf = c.createBiquadFilter(), wg = c.createGain();
+  wf.type = 'bandpass'; wf.Q.value = 1.6; wf.frequency.setValueAtTime(1800, t); wf.frequency.exponentialRampToValueAtTime(420, t + 0.22);
+  wg.gain.setValueAtTime(0.0001, t); wg.gain.exponentialRampToValueAtTime(0.5, t + 0.12); wg.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+  w.connect(wf).connect(wg).connect(out); w.start(t);
+  const r = t + 0.22;   // impact
+  // thwack: a very short, hard crack
+  const cr = noise(c, 0.04), cf = c.createBiquadFilter(), cg = c.createGain();
+  cf.type = 'bandpass'; cf.frequency.value = 2200; cf.Q.value = 0.8;
+  env(c, cg, r, 0.9, 0.0004, 0.025); cr.connect(cf).connect(cg).connect(out); cr.start(r);
+  // body of the hit: fast pitch drop
+  const k = c.createOscillator(), kg = c.createGain();
+  k.type = 'sine'; k.frequency.setValueAtTime(190, r); k.frequency.exponentialRampToValueAtTime(48, r + 0.08);
+  env(c, kg, r, 0.95, 0.0006, 0.2); k.connect(kg).connect(out); k.start(r); k.stop(r + 0.3);
+  // sub weight
+  const sub = c.createOscillator(), sg = c.createGain();
+  sub.type = 'sine'; sub.frequency.setValueAtTime(62, r); sub.frequency.exponentialRampToValueAtTime(34, r + 0.35);
+  env(c, sg, r, 0.6, 0.003, 0.4); sub.connect(sg).connect(out); sub.start(r); sub.stop(r + 0.5);
+  // shaft quiver: a low buzz wobbling ~28 times a second and dying away
+  const q = c.createOscillator(), qf = c.createBiquadFilter(), qg = c.createGain(), am = c.createOscillator(), amg = c.createGain();
+  q.type = 'sawtooth'; q.frequency.value = 140; qf.type = 'lowpass'; qf.frequency.value = 900;
+  am.frequency.setValueAtTime(30, r); am.frequency.linearRampToValueAtTime(22, r + 0.45); amg.gain.value = 0.5;
+  const base = c.createGain(), wob = c.createGain(); wob.gain.value = 0.5;   // envelope first, then the wobble, so both die away together
+  env(c, base, r + 0.01, 0.22, 0.004, 0.45); am.connect(amg).connect(wob.gain);
+  q.connect(qf).connect(base).connect(wob).connect(out); q.start(r + 0.01); am.start(r + 0.01); q.stop(r + 0.55); am.stop(r + 0.55);
 }
 
 // fishing reel: a fast line "zzzt" from the spool, then the ratchet clicks slowing down
