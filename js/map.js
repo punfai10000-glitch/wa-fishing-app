@@ -13,6 +13,7 @@ import { initCoastMap, refreshCoastMap, selectedTime, setSelectedTime, waveColor
 import { tideCheckText, clarityImage, CLARITY_BANDS, clarityBand } from './ocean.js';
 import { verdict, verdictHTML, hourStrip } from './verdict.js';
 import { icon } from './icons.js';
+import { whereHTML } from './where.js';
 import { verdictBlock, factsRow, cardMeta, cardActions, actBtn, cardSection } from './card.js';
 import { plainify } from './plain.js';
 import { setDraft } from './diary.js';
@@ -837,7 +838,8 @@ export function openSpotSheet(loc, { back = null } = {}) {
     const top = `${warnBox}
       ${cardMeta([REGIONS[loc.region]?.name ?? loc.region ?? '', TYPE_LABELS[loc.type] ?? loc.type, state.activity === 'spear' ? 'Spearfishing' : 'Fishing'], t, ev.applicable === false ? null : ev.best)}
       ${verdictBlock(v, hr && !hr.blocked ? hr.score : null)}
-      ${ev.applicable === false ? '' : factsRow(hr?.hour, loc, tideTurns(ev, t), t)}`;
+      ${ev.applicable === false ? '' : factsRow(hr?.hour, loc, tideTurns(ev, t), t)}
+      ${whereHTML(lat, lng)}`;
     const when = ev.applicable === false ? '<p class="small muted">Not rated for this activity.</p>' : `${hourStrip(ev, t)}
       ${ls.state === 'blocked' ? '' : `<p class="small">${bestTimeText(ev, t)}</p>`}`;
     const fish = tg.length ? `<ul class="cd-list">${tg.map(x => `<li>${icon('fish')}<b>${esc(x.name)}</b><span class="muted small">${esc(x.level === 'good' ? 'good chance' : 'possible')}</span></li>`).join('')}</ul><p class="small muted">From the seasonal guide for this area, habitat and time of day.</p>`
@@ -857,7 +859,7 @@ export function openSpotSheet(loc, { back = null } = {}) {
     ${cardSection('depth', 'Depth &amp; tide', '<div id="spot-depth"><p class="dl-foot">Checking the depth…</p></div>')}
     ${cardSection('scale', 'Rules', `<div data-rules>${p0.rules}</div>`)}
     ${cardSection('list', 'Full forecast &amp; spot details', '<div data-full><p class="dl-foot">Loading…</p></div>', { id: 'sec-full' })}
-    ${cardSection('pin', 'Where this is', coordsLine(lat, lng))}`;
+    `;
   const body = openSheet(html, {
     title: loc.name, state: 'peek', onBack: back?.fn || null,
     onClose: () => { state.selectedId = null; sheetRefresher = null; markSelected(); back?.onClose?.(); }

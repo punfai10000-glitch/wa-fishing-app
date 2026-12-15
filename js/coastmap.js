@@ -22,6 +22,7 @@ import { inlandWaterAt, lakeForecast, lakeHTML } from './lakes.js';
 import { loadShore, shoreData, offshorePoint, nearestShore, riverWaterAt, estuaryNotes, placeIncident } from './shore.js';
 import { band, BAND_LABEL, visibilityEstimate } from './scoring/score.js';
 import { degToCompass, exposureOf } from './scoring/geo.js';
+import { whereHTML } from './where.js';
 import { esc, typeTag, chanceIcon, blockPill, currentLine, bestTimeText, coordsLine } from './ui.js';
 import { fmtWind, fmtHeight, fmtTemp, fmtDateTime, fmtAge , freshness, waveWords, fmtClock, currentWords } from './units.js';
 
@@ -690,7 +691,7 @@ async function lakeReport(lat, lng, lake, title) {
   const legal = legalStatus(state.data.zones, loc, 'shore', { t: selectedTime() });
   const moon = window.SunCalc ? moonName(window.SunCalc.getMoonIllumination(new Date(selectedTime())).phase) : '';
   let hours = null, open = true;
-  const html = () => coordsLine(lat, lng) + plainify(lakeHTML({ lake, lat, lng, hours, t: selectedTime(), legal, moon }))
+  const html = () => whereHTML(lat, lng) + plainify(lakeHTML({ lake, lat, lng, hours, t: selectedTime(), legal, moon }))
     + '<div class="small" id="pop-nearby" style="margin-top:6px">Nearby: loading…</div>';
   const body = openSheet(html() + (hours ? '' : '<p class="small muted">Loading the forecast for this point…</p>'),
     { title: title === 'Exact point' ? `💧 ${name}` : title, state: 'half', onClose: () => { open = false; setSheetRefresher(null); if (tapMarker && tapMarker === myPin) { tapMarker.remove(); tapMarker = null; } } });
@@ -712,12 +713,13 @@ function landReport(lat, lng, name, sh0) {
   const coast = nearestCoastPoint(lat, lng, 300);
   const list = spotsNear(lat, lng);
   const body = openSheet(`
+    ${whereHTML(lat, lng)}
     <div class="cd-verdict cv-na"><span class="cd-mark">${icon('pin')}</span><div class="cd-vt"><span class="cd-word">On dry land</span>
       <span class="cd-why">${sh ? `The sea is about ${fmtDist(sh.km)} away${coast?.p?.near ? `, near ${esc(coast.p.near)}` : ''}. Scores are only given on the shore and in the water.` : 'A long way from the coast.'}</span></div></div>
     ${cardActions([actBtn('route', 'Directions', `data-route-ll="${lat.toFixed(6)},${lng.toFixed(6)}" data-route-name="${esc(name)}"`, true), sh ? actBtn('waves', 'Nearest beach', 'data-act="coast"') : ''])}
     <div id="pop-sv"></div>
     ${cardSection('fish', 'Fishing spots near here', spotsListHTML(list), { open: true })}
-    ${cardSection('pin', 'Where this is &amp; nearby', `${coordsLine(lat, lng)}<div class="small" id="pop-nearby">Loading…</div>`)}`,
+    ${cardSection('pin', 'Shops, servos &amp; toilets nearby', `<div class="small" id="pop-nearby">Loading…</div>`)}`,
     { title: `📍 ${name}`, state: 'half', onClose: () => { placeMarker?.remove(); placeMarker = null; } });
   if (tapMarker) { tapMarker.remove(); tapMarker = null; }
   wireSpotLinks(body, e => {
@@ -765,6 +767,7 @@ function tapHTML(loc, where, sh, exact) {
   return `
     ${bomInVerdict ? '' : warningHTML(state.bomWarn, lat, lng, t)}
     ${cardMeta([where || 'This point'], t, ev?.best)}
+    ${whereHTML(lat, lng)}
     ${verdictBlock(v, hr && !hr.blocked ? hr.score : null)}
     ${factsRow(h, loc, tideTurns(ev, t), t)}
     ${cardActions([
@@ -777,7 +780,7 @@ function tapHTML(loc, where, sh, exact) {
     ${cardSection('waves', 'All conditions', glanceHTML(loc, h, vis, legal, ev, t, rs, rp, pillFor) + numbers)}
     ${cardSection('depth', 'Depth &amp; tide', '<div id="pop-depth"><p class="dl-foot">Checking the depth…</p></div>')}
     ${cardSection('scale', 'Rules', legalHTML(legal))}
-    ${cardSection('pin', 'Where this is &amp; nearby', `${coordsLine(lat, lng)}<div class="small" id="pop-nearby">Loading…</div>
+    ${cardSection('pin', 'Nearby spots &amp; services', `<div class="small" id="pop-nearby">Loading…</div>
       <h4 class="dl-h">Nearest fishing spots</h4>${spotsListHTML(spotsNear(lat, lng, 15, 4))}
       <p class="small muted" style="margin:6px 0 0">Not a checked fishing spot — check access, cliffs and private land before you go.</p>`)}`;
 }

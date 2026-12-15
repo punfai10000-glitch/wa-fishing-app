@@ -1044,3 +1044,11 @@ html.mode-spear h1, html.mode-spear .cd-title { letter-spacing: .01em; }
 .off-prog { margin: 6px 0 12px; display: grid; gap: 6px; }
 .off-bar { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
 .off-bar span { display: block; height: 100%; background: var(--accent); transition: width .25s; }
+
+/* ===== WHERE EXACTLY: coordinates + nearest named place and car park, top of every point card ===== */
+.pt-where { margin: 8px 0 10px; padding: 9px 11px; border-radius: 10px; background: var(--surface-2); font-size: .86rem; }
+.pt-where .cw-ll { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.pt-where .cw-ll b { font-variant-numeric: tabular-nums; letter-spacing: .01em; margin-right: 2px; }
+.pt-where .cw-btn { display: inline-flex; align-items: center; min-height: 28px; padding: 0 9px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--accent); font: inherit; font-size: .78rem; font-weight: 650; text-decoration: none; cursor: pointer; }
+.pt-where .cw-near { margin-top: 5px; line-height: 1.45; }
+.pt-where .cw-near a { color: var(--accent); font-weight: 600; }

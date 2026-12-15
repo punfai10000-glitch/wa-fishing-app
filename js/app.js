@@ -321,7 +321,7 @@ async function boot() {
     return;
   }
   window.addEventListener('hashchange', route);
-  try { initSheet(); initMap(); import('./pins.js').then(m => m.renderRail()); }
+  try { initSheet(); import('./where.js').then(m => m.initWhere()); initMap(); import('./pins.js').then(m => m.renderRail()); }
   catch (e) {
     console.error(e);
     document.getElementById('banners').insertAdjacentHTML('afterbegin', `<div class="banner danger"><span>The map couldn't start (${esc(e.message)}). Pull down to refresh, or close and reopen the app.</span><button onclick="location.reload()">Reload</button></div>`);
