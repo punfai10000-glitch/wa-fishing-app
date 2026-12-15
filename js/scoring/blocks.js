@@ -89,6 +89,16 @@ export function checkBlocks(loc, hour, activity, ctx = {}) {
     }
   }
 
+  // Calm-looking surge on rocks and reefs (Chloe's field reports, Penguin Island west side, 12 Dec 2026): about 1 m of
+  // swell every 10-11 s with a glassy surface knocked sitting people over at the platform edge. The long-period checks
+  // above only start at 13-14 s, so say it here as a "take care".
+  if (['rock_platform', 'headland', 'shore_reef'].includes(loc.type) && !loc.estuary && !hour.sheltered && !out.some(b => /long|surge/i.test(b.reason))) {
+    const sw = hour.swell_height ?? hour.wave_height, per = hour.swell_period ?? hour.wave_period;
+    const calm = hour.wind_wave_height != null ? hour.wind_wave_height <= 0.25 : hour.wind_speed != null && hour.wind_speed <= 15;
+    if (sw != null && per != null && sw >= 0.9 && per >= 9 && calm)
+      out.push({ kind: 'caution', reason: `Looks calm, but ${sw.toFixed(1)} m of swell every ${Math.round(per)} s surges hard at the rock edge — don't sit or lie in the wash` });
+  }
+
   // Thunderstorms forecast
   if (hour.weather_code != null && THUNDER_CODES.has(hour.weather_code)) {
     out.push({ kind: 'safety', reason: 'Thunderstorm forecast in this hour.' });

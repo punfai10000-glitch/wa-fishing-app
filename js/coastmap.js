@@ -14,7 +14,7 @@ import { nearestCoastPoint } from './coast.js';
 import { nearest } from './amenities.js';
 import { nearestBuoy, nearestStation } from './buoys.js';
 import { loadPointConditions } from './data.js';
-import { legalStatus, legalHTML, bannedAt } from './zones.js';
+import { legalStatus, legalHTML, bannedAt, zoneHitsFor } from './zones.js';
 import { boxes } from './declutter.js';
 import { fill as fillStreetView } from './streetview.js';
 import { initFlow, setFlowData, flowPausedByDevice, motionState, setPlayMotion } from './flow.js';
@@ -732,6 +732,18 @@ function landReport(lat, lng, name, sh0) {
   fillStreetView(body, lat, lng);
 }
 
+// Sandbar depth estimate (Penguin Island): the depth one field check measured, moved up or down with the tide
+const BODY = [[0.65, 'thigh deep'], [0.9, 'hip deep'], [1.1, 'waist deep'], [1.35, 'chest deep'], [Infinity, 'over chest deep — you would be swimming']];
+const bodyWord = m => BODY.find(([max]) => m < max)[1];
+function barDepthHTML(loc, h) {
+  const z = zoneHitsFor(state.data.zones, loc).find(x => x.depth_model);
+  if (!z || h?.sea_level == null) return '';
+  const m = z.depth_model, d = h.sea_level - m.ref_sea_level, lo = Math.max(0, m.min + d), hi = m.max + d;
+  const words = bodyWord(lo) === bodyWord(hi) ? bodyWord(hi) : `${bodyWord(lo).replace(' deep', '')} to ${bodyWord(hi)}`;
+  return `<div class="notice warn small bar-depth"><b>Sandbar depth at this time (estimate): about ${words}</b> (${lo.toFixed(1)}–${hi.toFixed(1)} m) for a ${m.person_cm} cm adult.
+    <br><span class="muted">${esc(m.observed)} Moved with the forecast tide; the bar shifts and rips can form. People have drowned here — DBCA says take the ferry.</span></div>`;
+}
+
 function fmtDist(km) { return km < 1 ? `${Math.max(10, Math.round(km * 1000 / 10) * 10)} m` : `${km.toFixed(1)} km`; }
 
 function tapHTML(loc, where, sh, exact) {
@@ -768,6 +780,7 @@ function tapHTML(loc, where, sh, exact) {
     ${bomInVerdict ? '' : warningHTML(state.bomWarn, lat, lng, t)}
     ${cardMeta([where || 'This point'], t, ev?.best)}
     ${whereHTML(lat, lng)}
+    ${barDepthHTML(loc, h)}
     ${verdictBlock(v, hr && !hr.blocked ? hr.score : null)}
     ${factsRow(h, loc, tideTurns(ev, t), t)}
     ${cardActions([
