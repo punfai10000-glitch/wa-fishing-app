@@ -56,3 +56,6 @@ export function reel(c = ac()) {
     at += gap; gap *= 1.11;
   }
 }
+
+// get the audio engine ready on the first touch anywhere, so the first switch doesn't pay for starting it
+document.addEventListener('pointerdown', () => ac(), { once: true, capture: true, passive: true });

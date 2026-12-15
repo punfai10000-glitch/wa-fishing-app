@@ -29,6 +29,9 @@ let map, coastLayer, arrowLayer, buoyLayer, incidentLayer, bestLayer;
 let incidents = null;
 let shoreIdx = null;     // per shoreline vertex: index of nearest coast sample point (or -1)
 let shoreLegal = null;   // per shoreline vertex: inside a zone where the current activity is banned
+// Kept per activity (Chloe, 15 Dec: Fishing -> Spear lagged): rebuilding these for the whole WA coast on every
+// switch was most of the delay, so each activity's copy is built once and reused.
+const idxCache = new Map(), legalCache = new Map();
 let offset = 0;
 let userMovedTime = false;          // hours from now shown on the coast
 let playing = null;
@@ -90,7 +93,7 @@ export function initCoastMap(m) {
   incidentLayer = L.layerGroup().addTo(map);
   fetch('data/incidents.json').then(r => r.json()).then(d => { incidents = d; refreshCoastMap(); }).catch(() => {});
   initFlow(map);
-  loadShore().then(() => { shoreIdx = null; shoreLegal = null; refreshCoastMap(); });
+  loadShore().then(() => { shoreIdx = null; shoreLegal = null; idxCache.clear(); legalCache.clear(); refreshCoastMap(); });
   buildTimeBar();
   buildWindy();
   // Tapping the map first closes whatever is open (time bar, card, search list) — the next tap opens a new report.
@@ -206,6 +209,40 @@ export function waveGrid(pts, t) {
   return out;
 }
 
+function idxFor(sh, pts, spots, key) {
+  if (idxCache.has(key)) return idxCache.get(key);
+  let shoreIdx;
+        const grid = new Map(), cell = 0.05, put = (x, y, v) => { const k = `${Math.floor(x / cell)},${Math.floor(y / cell)}`; (grid.get(k) || grid.set(k, []).get(k)).push(v); };
+        pts.forEach((p, i) => put(...p.geometry.coordinates, { i }));
+        spots.forEach(l => put(...l.geometry.coordinates, { l }));
+        const near = (x, y, r) => { const cx = Math.floor(x / cell), cy = Math.floor(y / cell), out = []; for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) out.push(...(grid.get(`${cx + a},${cy + b}`) || [])); return out; };
+        shoreIdx = sh.lines.map(L => L.map(([x, y]) => {
+          const k = Math.cos(y * Math.PI / 180);
+          let bi = -1, bd = 6, bl = null, bld = 2.5;
+          for (const v of near(x, y, 2)) {
+            const [px, py] = v.i != null ? pts[v.i].geometry.coordinates : v.l.geometry.coordinates;
+            const d = Math.hypot((px - x) * k, py - y) * 111;
+            if (v.i != null) { if (d < bd) { bd = d; bi = v.i; } } else if (d < bld) { bld = d; bl = v.l; }
+          }
+          return bi >= 0 ? bi : bl ? bl : -1;
+        }));
+        shoreIdx.key = key; idxCache.set(key, shoreIdx);
+  return shoreIdx;
+}
+function legalFor(sh, zs, act) {
+  const lkey = `${zs?.features?.length || 0}|${act}|${sh.lines.length}`;
+  if (!legalCache.has(lkey)) { const v = sh.lines.map(L => L.map(([x, y]) => bannedAt(zs, [x, y], act))); v.key = lkey; legalCache.set(lkey, v); }
+  return legalCache.get(lkey);
+}
+// Build the other activity's coast copy in spare moments after loading, so the first switch is quick too
+export function warmCoast(act) {
+  const sh = shoreData(), zs = state.data?.zones, pts = state.coast.points;
+  if (!sh?.lines.length) return;
+  if (zs?.loaded) legalFor(sh, zs, act);
+  const spots = [...state.data.locations, ...(state.osmSpots || [])].filter(l => l.activities?.includes(act));
+  if (pts?.length) idxFor(sh, pts, spots, `${spots.length}|${act}`);
+}
+
 export function refreshCoastMap() {
   if (!map) return;
   autoDaylightForSpear();
@@ -239,29 +276,10 @@ export function refreshCoastMap() {
       // colour of the nearest fishing spot (<= 2.5 km) instead, so the river line shows too
       const spots = [...state.data.locations, ...(state.osmSpots || [])].filter(l => l.activities?.includes(state.activity));
       const key = `${spots.length}|${state.activity}`;
-      if (!shoreIdx || shoreIdx.key !== key) {
-        const grid = new Map(), cell = 0.05, put = (x, y, v) => { const k = `${Math.floor(x / cell)},${Math.floor(y / cell)}`; (grid.get(k) || grid.set(k, []).get(k)).push(v); };
-        pts.forEach((p, i) => put(...p.geometry.coordinates, { i }));
-        spots.forEach(l => put(...l.geometry.coordinates, { l }));
-        const near = (x, y, r) => { const cx = Math.floor(x / cell), cy = Math.floor(y / cell), out = []; for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) out.push(...(grid.get(`${cx + a},${cy + b}`) || [])); return out; };
-        shoreIdx = sh.lines.map(L => L.map(([x, y]) => {
-          const k = Math.cos(y * Math.PI / 180);
-          let bi = -1, bd = 6, bl = null, bld = 2.5;
-          for (const v of near(x, y, 2)) {
-            const [px, py] = v.i != null ? pts[v.i].geometry.coordinates : v.l.geometry.coordinates;
-            const d = Math.hypot((px - x) * k, py - y) * 111;
-            if (v.i != null) { if (d < bd) { bd = d; bi = v.i; } } else if (d < bld) { bld = d; bl = v.l; }
-          }
-          return bi >= 0 ? bi : bl ? bl : -1;
-        }));
-        shoreIdx.key = key;
-      }
+      shoreIdx = idxFor(sh, pts, spots, key);
       // the shoreline inside a sanctuary / no-spearfishing zone is purple even if its nearest conditions point is outside it
       const zs = state.data.zones, lkey = `${zs?.features?.length || 0}|${state.activity}|${sh.lines.length}`;
-      if (zs?.loaded && (!shoreLegal || shoreLegal.key !== lkey)) {
-        shoreLegal = sh.lines.map(L => L.map(([x, y]) => bannedAt(zs, [x, y], state.activity)));
-        shoreLegal.key = lkey;
-      }
+      if (zs?.loaded && (!shoreLegal || shoreLegal.key !== lkey)) shoreLegal = legalFor(sh, zs, state.activity);
       const legalOK = shoreLegal && shoreLegal.key === lkey;
       // only the coastline on screen (plus half a screen around it) — it's redrawn after every pan, and drawing the whole
       // WA coast on every time-bar step was most of the lag

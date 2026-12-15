@@ -103,7 +103,7 @@ export function setActivity(a) {
   store.set('activity', a);
   syncToggles();
   // let the switch and the wipe start smoothly; redraw the map once the wipe covers the screen
-  setTimeout(rerender, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 300);
+  setTimeout(() => rerender({ keepCache: true }), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 300);
 }
 
 // Map views: Fishing / Spear show spots & conditions; Weather shows only wind, swell and buoys.
@@ -126,21 +126,21 @@ function setMode(m) {
   const apply = () => root.classList.toggle('mode-spear', m === 'spear');
   if (first || matchMedia('(prefers-reduced-motion: reduce)').matches || !document.body.animate) return apply();
   const toSpear = m === 'spear';
+  // Only transform and opacity are animated (they run on the phone's graphics chip, so the sweep stays smooth even
+  // while the map is busy); the old clip-path + backdrop blur version stuttered.
   const w = document.createElement('div'); w.className = 'mode-wipe ' + (toSpear ? 'to-spear' : 'to-fish');
-  w.innerHTML = '<i class="mw-line"></i>' + Array.from({ length: 14 }, () => '<b class="mw-dot"></b>').join('');
+  w.innerHTML = '<div class="mw-panel"><i class="mw-line"></i></div>' + Array.from({ length: 12 }, () => '<b class="mw-dot"></b>').join('');
   document.body.append(w);
-  const D = 620, from = toSpear ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)';
-  w.animate([{ clipPath: from }, { clipPath: 'inset(0 0 0 0)' }], { duration: D, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' });
-  const line = w.querySelector('.mw-line');
-  line.animate([{ left: toSpear ? '100%' : '0%' }, { left: toSpear ? '0%' : '100%' }], { duration: D, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' });
-  w.querySelectorAll('.mw-dot').forEach((d, i) => {
-    const y = Math.random() * 100, dx = (toSpear ? 1 : -1) * (30 + Math.random() * 90), dy = (Math.random() - .5) * 60, delay = Math.random() * D * .8;
-    const x0 = toSpear ? 100 - delay / D * 100 : delay / D * 100;
-    d.style.top = y + '%'; d.style.left = x0 + '%';
-    d.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${dx}px,${dy}px) scale(.3)`, opacity: 0 }], { duration: 520, delay, easing: 'ease-out', fill: 'both' });
+  const D = 460, ease = 'cubic-bezier(.65,0,.35,1)';
+  w.querySelector('.mw-panel').animate([{ transform: `translateX(${toSpear ? 100 : -100}%)` }, { transform: 'translateX(0)' }], { duration: D, easing: ease, fill: 'forwards' });
+  w.querySelectorAll('.mw-dot').forEach(d => {
+    const delay = Math.random() * D * .8, x0 = toSpear ? 100 - delay / D * 100 : delay / D * 100;
+    d.style.top = Math.random() * 100 + '%'; d.style.left = x0 + '%';
+    const dx = (toSpear ? 1 : -1) * (30 + Math.random() * 90), dy = (Math.random() - .5) * 60;
+    d.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${dx}px,${dy}px) scale(.3)`, opacity: 0 }], { duration: 480, delay, easing: 'ease-out', fill: 'both' });
   });
-  setTimeout(apply, D * 0.55);
-  setTimeout(() => w.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }).finished.then(() => w.remove()), D);
+  setTimeout(apply, D * 0.6);
+  setTimeout(() => w.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }).finished.then(() => w.remove()), D);
 }
 document.getElementById('weather-chip')?.addEventListener('click', () => { state.mapView = 'spots'; syncToggles(); rerender(); });
 
@@ -238,8 +238,10 @@ function route() {
   Promise.resolve(ROUTES[name](view, arg)).catch(e => { view.innerHTML = `<div class="card">This page couldn't load (${esc(e.message)}). Check your connection and try again.</div>`; });
 }
 
-export function rerender() {
-  state.evalCache.clear();
+export function rerender({ keepCache = false } = {}) {
+  // The cache key already holds the activity, species and data times; switching Fishing/Spear keeps it so going
+  // back and forth doesn't redo every spot (that was the switch lag)
+  if (!keepCache || state.evalCache.size > 40000) state.evalCache.clear();
   banners();
   if (state.data) refreshMap();
   const [, name = 'map'] = (location.hash || '#/map').split('/');
@@ -264,6 +266,21 @@ async function refreshConditions(force = false) {
   banners();
   rerender();
   loadingMsg(null);
+  warmOther();
+}
+
+// In spare moments, work out the other activity (Spear if you're on Fishing) for the coast and spots, a little at a
+// time, so the first switch doesn't stall
+function warmOther() {
+  const other = state.activity === 'spear' ? 'shore' : 'spear';
+  const items = [...(state.data.locations || []), ...(state.osmSpots || []), ...(state.coast.points || [])];
+  const idle = window.requestIdleCallback || (f => setTimeout(() => f({ timeRemaining: () => 8 }), 50));
+  let i = 0;
+  const step = dl => {
+    while (i < items.length && dl.timeRemaining() > 2) { try { evalFor(items[i], other); } catch { /* skip */ } i++; }
+    if (i < items.length) idle(step); else import('./coastmap.js').then(m => m.warmCoast(other));
+  };
+  idle(step);
 }
 
 // "Loading…" on the map while the app starts (Chloe, 15 Dec: the first open was just empty)

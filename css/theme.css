@@ -963,13 +963,14 @@ html.mode-spear #tabbar a[aria-current="page"] { color: var(--accent) !important
 html.mode-spear .act-switch.swipe .as-track button[aria-pressed="true"] svg { background: radial-gradient(circle at 50% 35%, #1d2c31, #0c1417);
   color: var(--accent); box-shadow: 0 0 0 1px rgba(47,211,192,.45), 0 0 16px rgba(47,211,192,.45), 0 4px 14px rgba(0,0,0,.6); }
 html.mode-spear h1, html.mode-spear .cd-title { letter-spacing: .01em; }
-/* the wipe */
+/* the wipe: a tinted panel slides across with a glowing leading edge (transform only, so it stays smooth) */
 .mode-wipe { position: fixed; inset: 0; z-index: 5000; pointer-events: none; overflow: hidden; }
-.mode-wipe.to-spear { background: linear-gradient(90deg, rgba(3,10,12,.55), rgba(3,10,12,.35)); backdrop-filter: saturate(.6) brightness(.8); }
-.mode-wipe.to-fish { background: linear-gradient(90deg, rgba(255,250,236,.4), rgba(255,250,236,.25)); backdrop-filter: saturate(1.2) brightness(1.08); }
-.mw-line { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #fff;
-  box-shadow: 0 0 8px 2px rgba(47,211,192,.9), 0 0 24px 6px rgba(47,211,192,.45); }
-.mode-wipe.to-fish .mw-line { box-shadow: 0 0 8px 2px rgba(255,214,120,.9), 0 0 24px 6px rgba(255,190,80,.45); }
+.mw-panel { position: absolute; inset: 0; will-change: transform; }
+.mode-wipe.to-spear .mw-panel { background: linear-gradient(90deg, rgba(3,10,12,.5), rgba(3,10,12,.3)); }
+.mode-wipe.to-fish .mw-panel { background: linear-gradient(90deg, rgba(255,250,236,.32), rgba(255,250,236,.45)); }
+.mw-line { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; }
+.mode-wipe.to-spear .mw-line { left: -1px; box-shadow: 0 0 8px 2px rgba(47,211,192,.9), 0 0 24px 6px rgba(47,211,192,.45); }
+.mode-wipe.to-fish .mw-line { right: -1px; box-shadow: 0 0 8px 2px rgba(255,214,120,.9), 0 0 24px 6px rgba(255,190,80,.45); }
 .mw-dot { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #9ff5ea; box-shadow: 0 0 6px #2fd3c0; }
 .mode-wipe.to-fish .mw-dot { background: #ffe3a0; box-shadow: 0 0 6px #ffbe50; }
 .sp-filters[hidden] { display: none !important; }
