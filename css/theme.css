@@ -1,3 +1,5 @@
+/* Nunito (Chloe picked it, 16 Dec), served with the app so it works offline. SIL Open Font License: fonts/NUNITO-LICENSE.txt */
+@font-face { font-family: "Nunito"; src: url("../fonts/nunito-latin.woff2") format("woff2"); font-weight: 200 1000; font-style: normal; font-display: swap; }
 /* =====================================================================================================================
    WA Fishing — design system (Dec 2026). Loaded after app.css and wins over it.
    Light by day (warm off-white, charcoal, forest green, ocean blue), dark at night — follows the phone's setting.
@@ -32,7 +34,7 @@
   /* shape, type, motion */
   --r-sm: 10px; --r: 14px; --r-lg: 20px; --r-pill: 999px;
   --radius: var(--r);
-  --font: "Inter", system-ui, -apple-system, "Segoe UI Variable", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font: "Nunito", system-ui, -apple-system, "Segoe UI Variable", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --dur-1: 140ms; --dur-2: 240ms; --dur-3: 380ms;
   --top-gap: calc(max(var(--safe-t, 0px), 8px) + 16px);   /* room above the Fishing/Spearfishing switch (status bar, notch) */
   --ease: cubic-bezier(.2, .7, .2, 1);
@@ -1314,3 +1316,5 @@ html.mode-spear .cd-tb-not, html.mode-spear .cd-timebar.later .ic { color: #f3c2
 .ai-pct { float: right; font-weight: 700; color: var(--accent); margin-left: 8px; }
 .id-q summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; }
 .id-qs h3 { margin: 12px 0 6px; }
+/* every control and the map labels use the app font too */
+input, select, textarea, button, .leaflet-container, .leaflet-container .leaflet-tooltip, .leaflet-popup-content { font-family: var(--font) !important; }
