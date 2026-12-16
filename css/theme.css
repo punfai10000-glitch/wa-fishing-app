@@ -1301,3 +1301,16 @@ html.mode-spear .cd-tb-not, html.mode-spear .cd-timebar.later .ic { color: #f3c2
 
 .jr-chip { margin-top: 6px; } .jr-chip .mx-chip { font-weight: 700; }
 .jr-chip .sure { color: #c0392b; font-weight: 800; min-width: 74px; }
+
+/* automatic fish ID */
+.ai-card h2 { margin-top: 0; }
+.ai-box { border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin: 8px 0; display: grid; gap: 8px; }
+.ai-h { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; font-weight: 700; }
+.ai-steps { margin: 0; padding-left: 20px; display: grid; gap: 3px; }
+.ai-tok { display: flex; gap: 6px; } .ai-tok input { flex: 1; min-width: 0; font: inherit; padding: 8px 10px; min-height: 44px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); }
+.ai-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ai-list li { display: flex; gap: 10px; align-items: flex-start; }
+.ai-list img, .ai-noimg { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; flex: none; background: var(--surface-2); }
+.ai-pct { float: right; font-weight: 700; color: var(--accent); margin-left: 8px; }
+.id-q summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; }
+.id-qs h3 { margin: 12px 0 6px; }
