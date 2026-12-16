@@ -243,7 +243,7 @@ export function openPlanner(existing = null) {
     const i = j.stops.indexOf(s);
     const body = sheet(`<div class="jp">
       <p class="jp-stophead"><span class="js-num" style="background:${colorOf(i)}">${i + 1}</span> <b>${esc(s.name)}</b></p>
-      <label class="jp-f jp-size"><span>Area size: <b id="jp-size-v">${distTxt(s.r * 2 / 1000)} across</b> <small class="muted">· or drag the ⇔ handle on the circle</small></span>
+      <label class="jp-f jp-size"><span>Area size: <b id="jp-size-v">${distTxt(s.r * 2 / 1000)} across</b> <small class="muted">· drag ⇔ on the edge to resize, ✥ in the middle to move</small></span>
         <input id="jp-size" type="range" min="0" max="1000" step="1" value="${rToSlider(s.r)}" aria-label="Area size"></label>
       <div class="jp-row jp-times"><div class="jp-f"><span>Arrive</span>${timePick('jp-from', s.from)}</div>
         <div class="jp-f"><span>Leave</span>${timePick('jp-to', s.to)}</div></div>
@@ -276,7 +276,28 @@ export function openPlanner(existing = null) {
       icon: L.divIcon({ className: 'js-handle-wrap', html: '<div class="js-handle" aria-hidden="true">⇔</div>', iconSize: [34, 34], iconAnchor: [17, 17] }) }).addTo(map);
     handle.on('drag', e => setR(map.distance([s.lat, s.lng], e.target.getLatLng()), 'handle'));
     handle.on('dragend', () => handle.setLatLng(edgeOf(s)));
-    const dropHandle = () => handle.remove();
+    // move: drag the ✥ in the middle (Chloe, 16 Dec: "I want to move the circle")
+    const mover = L.marker([s.lat, s.lng], { draggable: true, zIndexOffset: 5100, keyboard: false, title: 'Drag to move the area',
+      icon: L.divIcon({ className: 'js-handle-wrap', html: '<div class="js-handle js-move" aria-hidden="true">✥</div>', iconSize: [38, 38], iconAnchor: [19, 19] }) }).addTo(map);
+    const pinOf = () => layer && [...layer.getLayers()].find(l => l instanceof L.Marker && l.getLatLng().equals([s.lat, s.lng]));
+    let pin0 = null;
+    mover.on('dragstart', () => { pin0 = pinOf(); });
+    mover.on('drag', e => {
+      const ll = e.target.getLatLng(), c = circ();
+      c?.setLatLng(ll); pin0?.setLatLng(ll);
+      s.lat = ll.lat; s.lng = ll.lng; handle.setLatLng(edgeOf(s));
+    });
+    mover.on('dragend', () => {
+      s.name = nearName(s.lat, s.lng); dirty = true;
+      const nm = body.querySelector('.jp-stophead b'); if (nm) nm.textContent = s.name;
+      drawJourney(j, { active: i });   // redraw so the route line follows
+      body.querySelector('.jp-sum').innerHTML = summaryHTML(summarize(s, j.activity), j.activity);
+    });
+    // a small circle on screen has no room for both handles: hide ⇔ until it's at least ~44 px across the radius (the slider still works)
+    const roomy = () => { const c = map.latLngToContainerPoint([s.lat, s.lng]), e = map.latLngToContainerPoint(edgeOf(s)); const ok = Math.hypot(e.x - c.x, e.y - c.y) >= 44; const el = handle.getElement(); if (el) el.style.display = ok ? '' : 'none'; };
+    roomy(); map.on('zoomend', roomy); mover.on('dragend', roomy); handle.on('dragend', roomy);
+    body.querySelector('#jp-size').addEventListener('change', roomy);
+    const dropHandle = () => { handle.remove(); mover.remove(); map.off('zoomend', roomy); };
     body.querySelector('.jp-ok').addEventListener('click', dropHandle, { capture: true });
     body.querySelector('.jp-undo')?.addEventListener('click', dropHandle, { capture: true });
     onSheetGone = dropHandle;

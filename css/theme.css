@@ -1296,3 +1296,5 @@ html.mode-spear .cd-tb-not, html.mode-spear .cd-timebar.later .ic { color: #f3c2
 .jl-cond summary { cursor: pointer; font-weight: 600; min-height: 36px; display: flex; align-items: center; }
 .jl-list button { background: none; border: 0; font: inherit; color: inherit; display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; padding: 4px 0; min-height: 36px; cursor: pointer; }
 .jl-list li.done { text-decoration: none; } .jl-list li.done button { text-decoration: line-through; }
+
+.js-handle.js-move { width: 38px; height: 38px; font-size: 20px; cursor: move; background: #ffd60a; }
