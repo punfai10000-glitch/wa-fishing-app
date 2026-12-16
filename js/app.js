@@ -343,6 +343,7 @@ async function boot() {
 
 export const actions = { refresh: () => refreshConditions(true) };
 
+import('./hscroll.js').then(m => m.initHScroll()).catch(() => {});   // mouse users: wheel + ‹ › on sideways strips
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || localStorage.getItem('wafi.devSW'))) {   // devSW: test the worker on localhost
   // The worker serves the app from the phone, so when a new version takes over, reload once to use it:
   // straight away in the first few seconds, otherwise the next time the app comes back to the screen

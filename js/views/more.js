@@ -12,6 +12,7 @@ export function renderMore(view) {
     <h1>Me</h1>
     <a class="card" href="#/key" style="display:block;text-decoration:none"><h2>📖 How to use the app &amp; map key</h2><p class="small muted">What the numbers, colours and pins on the map mean, and how to get around.</p></a>
     <a class="card" href="#/diary" style="display:block;text-decoration:none"><h2>📓 Fishing diary</h2><p class="small muted">Log trips and catches (with photos) and how it really was — saved only on this phone.</p></a>
+    <div id="journeys-card"></div>
     <a class="card" href="#/measure" style="display:block;text-decoration:none"><h2>📏 Measure a catch</h2><p class="small muted">Take a photo with a bank card next to the fish — the app works out its length and checks the legal size.</p></a>
 
     <div class="card">
@@ -106,6 +107,8 @@ export function renderMore(view) {
   });
   view.querySelector('#show-ack').addEventListener('click', () => document.getElementById('ack').showModal?.());
   offlineCard(view.querySelector('#off-card'));
+  // Journeys (plan a day of areas on the map): loaded only when Me opens
+  import('../journey.js').then(m => { const box = view.querySelector('#journeys-card'); if (!box) return; const paint = () => { box.innerHTML = m.journeysCardHTML(); m.wireJourneysCard(box, paint); }; paint(); });
 }
 
 // ---- Offline for road trips ---------------------------------------------------------------------------------

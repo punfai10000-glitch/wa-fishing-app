@@ -1,0 +1,336 @@
+// Journeys: plan a day of fishing or spearfishing as a list of areas (Chloe, 16 Dec 2026).
+//  • Draw each area as a circle on the map (press, drag out to size, let go), give it an arrive and leave time.
+//  • Each stop shows a short summary of the WORST conditions inside the circle over that time: wind, swell,
+//    waves, tide, water temperature, rules, and the lowest score.
+//  • Journeys are saved on this phone (Me tab): open, edit, delete, add.
+//  • On the day, "Start" shows a live next-stop view: your GPS dot, the next stop, how far and which way, and its
+//    conditions from the newest forecast.
+import { state, evalFor } from './app.js';
+import * as store from './storage.js';
+import { esc } from './ui.js';
+import { fmtWind, fmtHeight, fmtTemp, fmtClock } from './units.js';
+import { degToCompass } from './scoring/geo.js';
+import { band } from './scoring/score.js';
+import { openSheet, closeSheet, setState as setSheetState } from './sheet.js';
+import { getMap, toast } from './map.js';
+import { legalStatus } from './zones.js';
+import { tideExtrema } from './tideturns.js';
+import { openDirections } from './directions.js';
+
+const HOUR = 3600e3, DAY = 24 * HOUR, PERTH = 8 * HOUR;
+const COLORS = ['#e4572e', '#2e86de', '#d99a1e', '#8e44ad', '#17a589', '#d81b60', '#5d6d7e', '#ca6f1e'];
+const colorOf = i => COLORS[i % COLORS.length];
+const KEY = 'journeys';
+
+// ---------- storage ----------
+export const listJourneys = () => store.get(KEY, []).slice().sort((a, b) => (a.date || '').localeCompare(b.date || '') || (b.updated || 0) - (a.updated || 0));
+const saveAll = list => store.set(KEY, list);
+export function saveJourney(j) {
+  const list = store.get(KEY, []).filter(x => x.id !== j.id);
+  list.push({ ...j, updated: Date.now() }); saveAll(list);
+}
+export function deleteJourney(id) { saveAll(store.get(KEY, []).filter(x => x.id !== id)); }
+export const getJourney = id => store.get(KEY, []).find(x => x.id === id) || null;
+const newId = () => 'j' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+// ---------- Perth dates & times ----------
+const perthDay = t => new Date(t + PERTH).toISOString().slice(0, 10);
+const atPerth = (day, hhmm) => { const [y, m, d] = day.split('-').map(Number), [hh, mm] = hhmm.split(':').map(Number); return Date.UTC(y, m - 1, d, hh, mm) - PERTH; };
+const hhmmOf = t => new Date(t + PERTH).toISOString().slice(11, 16);
+const dayLabel = day => { const t = atPerth(day, '12:00'), today = perthDay(Date.now()); const w = day === today ? 'Today' : day === perthDay(Date.now() + DAY) ? 'Tomorrow' : ''; return `${w ? w + ', ' : ''}${new Date(t).toLocaleDateString('en-AU', { timeZone: 'Australia/Perth', weekday: 'long', day: 'numeric', month: 'short' })}`; };
+const span = s => `${fmtClock(s.from)}–${fmtClock(s.to)}`;
+const kmBetween = (a, b, c, d) => { const R = 6371, r = Math.PI / 180, x = (d - b) * r * Math.cos((a + c) / 2 * r), y = (c - a) * r; return Math.hypot(x, y) * R; };
+const distTxt = km => km < 1 ? `${Math.max(10, Math.round(km * 100) * 10)} m` : `${km < 10 ? km.toFixed(1) : Math.round(km)} km`;
+const bearing = (a, b, c, d) => { const r = Math.PI / 180, y = Math.sin((d - b) * r) * Math.cos(c * r), x = Math.cos(a * r) * Math.sin(c * r) - Math.sin(a * r) * Math.cos(c * r) * Math.cos((d - b) * r); return (Math.atan2(y, x) / r + 360) % 360; };
+
+// ---------- conditions for one stop: the worst inside the circle over its time ----------
+function nearName(lat, lng) {
+  let best = null, bd = Infinity;
+  for (const l of [...(state.data?.locations || []), ...(state.osmSpots || [])]) { const [x, y] = l.geometry.coordinates, d = kmBetween(lat, lng, y, x); if (d < bd) { bd = d; best = l; } }
+  return best && bd < 15 ? (bd < 0.4 ? best.name : `near ${best.name}`) : `Area at ${lat.toFixed(3)}, ${lng.toFixed(3)}`;
+}
+function pointsFor(stop) {
+  const pts = (state.coast?.points || []).filter(p => state.coast.byId[p.id]?.length);
+  const inside = pts.filter(p => kmBetween(stop.lat, stop.lng, p.geometry.coordinates[1], p.geometry.coordinates[0]) * 1000 <= stop.r);
+  if (inside.length) return { pts: inside, nearKm: 0 };
+  let best = null, bd = Infinity;
+  for (const p of pts) { const d = kmBetween(stop.lat, stop.lng, p.geometry.coordinates[1], p.geometry.coordinates[0]); if (d < bd) { bd = d; best = p; } }
+  return best && bd < 20 ? { pts: [best], nearKm: bd } : { pts: [], nearKm: null };
+}
+
+export function summarize(stop, activity) {
+  const { pts, nearKm } = pointsFor(stop);
+  const from = Math.floor(stop.from / HOUR) * HOUR, to = Math.max(from, Math.floor(stop.to / HOUR) * HOUR);
+  const rows = [];   // { p, h (engine hour), t }
+  for (const p of pts) {
+    const ev = evalFor(p, activity);
+    for (const h of ev?.hourly || []) if (h.t >= from && h.t <= to && h.hour) rows.push({ p, h, ev });
+  }
+  const loc = { id: 'jstop', geometry: { type: 'Point', coordinates: [stop.lng, stop.lat] } };
+  const legal = state.data?.zones ? legalStatus(state.data.zones, loc, activity, { t: stop.from }) : null;
+  if (!rows.length) return { none: true, nearKm, legal, reason: pts.length ? 'The forecast doesn’t reach this time yet (it covers about 7 days).' : 'No sea forecast close to this area.' };
+  const max = f => rows.reduce((m, r) => { const v = f(r.h.hour); return v != null && (!m || v > m.v) ? { v, r } : m; }, null);
+  const wind = max(h => h.wind_speed), gust = max(h => h.wind_gust), swell = max(h => h.swell_height), waves = max(h => h.wave_height), cur = max(h => h.current_speed);
+  const firstWind = rows.filter(r => r.h.t === from).reduce((m, r) => Math.max(m, r.h.hour.wind_speed ?? 0), 0);
+  const sst = rows.map(r => r.h.hour.sst).filter(Number.isFinite);
+  const scores = rows.map(r => r.h.score).filter(Number.isFinite);
+  const minScore = scores.length ? Math.min(...scores) : null;
+  const blocked = rows.find(r => r.h.blocked);
+  const night = activity === 'spear' && rows.some(r => r.h.hour.light === 'night');
+  const cautions = [...new Set(rows.flatMap(r => (r.h.cautions || []).map(c => c.text || c)).filter(Boolean))].slice(0, 3);
+  // tide at the point nearest the circle's centre: level at arrive and leave, any high/low in between
+  const tp = pts.slice().sort((a, b) => kmBetween(stop.lat, stop.lng, a.geometry.coordinates[1], a.geometry.coordinates[0]) - kmBetween(stop.lat, stop.lng, b.geometry.coordinates[1], b.geometry.coordinates[0]))[0];
+  const series = (evalFor(tp, activity)?.hourly || []).filter(x => x.hour?.sea_level != null).map(x => [x.t, x.hour.sea_level]);
+  const lvl = t => { const i = series.findIndex(([tt]) => tt > t); if (i <= 0) return series[i < 0 ? series.length - 1 : 0]?.[1]; const [t0, a] = series[i - 1], [t1, b] = series[i]; return a + (b - a) * (t - t0) / (t1 - t0); };
+  const turns = tideExtrema(series).filter(x => x.t >= stop.from - 20 * 60e3 && x.t <= stop.to + 20 * 60e3);
+  const l0 = lvl(stop.from), l1 = lvl(stop.to);
+  const tide = l0 == null ? null : { l0, l1, turns, dir: Math.abs(l1 - l0) < 0.03 && !turns.length ? 'barely moving' : l1 > l0 ? 'rising' : 'falling' };
+  const worse = wind && wind.v - firstWind >= 8 ? `Wind picks up to ${fmtWind(wind.v)} by ${fmtClock(wind.r.h.t)}` : null;
+  return { from, to, nearKm, legal, wind, gust, swell, waves, cur, sst: sst.length ? Math.min(...sst) : null, minScore, blocked, night, cautions, tide, worse, n: pts.length };
+}
+
+const cm = v => `${v >= 0 ? '+' : '−'}${Math.abs(Math.round(v * 100))} cm`;
+function summaryHTML(s, activity) {
+  if (!s) return '';
+  const legalBad = s.legal?.state === 'blocked';
+  const legalLine = legalBad ? `<p class="js-warn">⛔ ${activity === 'spear' ? 'Spearfishing' : 'Fishing'} isn’t allowed in (part of) this area. ${esc(s.legal.text || '')}</p>` : s.legal?.state === 'caution' ? `<p class="js-care">⚠ Rules to check here: ${esc(s.legal.text || '')}</p>` : '';
+  if (s.none) return `${legalLine}<p class="muted small">${esc(s.reason)}</p>`;
+  const b = s.blocked ? 'blocked' : band(s.minScore);
+  const verdict = s.blocked ? `${{ legal: '⛔ Not allowed', safety: '⚠ Not safe', dark: '🌙 Too dark' }[s.blocked.h.blockKind] || '✕ Not OK'} at ${fmtClock(s.blocked.h.t)}` : s.minScore != null ? `Worst hour scores <b>${s.minScore}</b> (${{ good: 'good', fair: 'OK', poor: 'poor' }[b] || '?'})` : '';
+  // a high or low inside the stop is the headline; otherwise which way it's going
+  const tMain = !s.tide ? '–' : s.tide.turns.length ? s.tide.turns.map(x => `${x.high ? 'High' : 'Low'} ${fmtClock(x.t)}`).join(', ') : s.tide.dir === 'barely moving' ? 'Barely moving' : s.tide.dir === 'rising' ? 'Rising' : 'Falling';
+  const tideTxt = s.tide ? `${tMain} · ${cm(s.tide.l0)} → ${cm(s.tide.l1)}` : '–';
+  return `${legalLine}<div class="js-verdict js-${b}">${verdict}</div>
+    <div class="js-grid">
+      <div><span>💨 Wind</span><b>${s.wind ? `up to ${fmtWind(s.wind.v)}` : '–'}</b><small>${s.wind ? `${degToCompass(s.wind.r.h.hour.wind_direction) || ''}${s.gust ? ` · gusts ${fmtWind(s.gust.v)}` : ''}` : ''}</small></div>
+      <div><span>🌊 Swell</span><b>${s.swell ? `up to ${fmtHeight(s.swell.v)}` : '–'}</b><small>${s.swell?.r.h.hour.swell_period ? `every ${Math.round(s.swell.r.h.hour.swell_period)} s` : ''}${s.waves ? ` · waves ${fmtHeight(s.waves.v)}` : ''}</small></div>
+      <div><span>↕ Tide</span><b>${esc(tideTxt.split(' · ')[0])}</b><small>${esc(tideTxt.split(' · ').slice(1).join(' · '))}</small></div>
+      <div><span>🌡 Water</span><b>${s.sst != null ? fmtTemp(s.sst) : '–'}</b><small>${s.cur ? `current up to ${s.cur.v.toFixed(1)} km/h` : ''}</small></div>
+    </div>
+    ${s.worse ? `<p class="js-care small">↗ ${esc(s.worse)}</p>` : ''}
+    ${s.night ? '<p class="js-care small">🌙 Part of this time is in the dark: spearfishing is only rated in daylight.</p>' : ''}
+    ${s.cautions.map(c => `<p class="js-care small">⚠ ${esc(c)}</p>`).join('')}
+    <p class="muted tiny">${s.nearKm ? `No forecast point inside the circle: using the nearest, ${distTxt(s.nearKm)} away.` : `Worst of ${s.n} forecast point${s.n > 1 ? 's' : ''} inside the circle, ${span(s)}.`}</p>`;
+}
+
+// ---------- map layer ----------
+let layer = null;
+function drawJourney(j, { fit = false, active = -1 } = {}) {
+  const map = getMap(); if (!map) return;
+  if (!layer) layer = L.layerGroup().addTo(map); else layer.clearLayers();
+  const ll = j.stops.map(s => [s.lat, s.lng]);
+  if (ll.length > 1) L.polyline(ll, { color: '#111', weight: 3, opacity: 0.55, dashArray: '6 7', interactive: false }).addTo(layer);
+  j.stops.forEach((s, i) => {
+    L.circle([s.lat, s.lng], { radius: s.r, color: colorOf(i), weight: i === active ? 4 : 2.5, fillColor: colorOf(i), fillOpacity: i === active ? 0.28 : 0.18, interactive: false }).addTo(layer);
+    L.marker([s.lat, s.lng], { interactive: false, keyboard: false, zIndexOffset: 3000,
+      icon: L.divIcon({ className: 'js-pin-wrap', html: `<div class="js-pin" style="background:${colorOf(i)}">${i + 1}</div><div class="js-pin-t">${esc(fmtClock(s.from))}</div>`, iconSize: [30, 44], iconAnchor: [15, 15] }) }).addTo(layer);
+  });
+  if (fit && ll.length) map.fitBounds(L.latLngBounds(j.stops.flatMap(s => { const c = L.latLng(s.lat, s.lng).toBounds(s.r * 2); return [c.getSouthWest(), c.getNorthEast()]; })), { padding: [40, 40], maxZoom: 15, paddingBottomRight: [0, Math.round(innerHeight * 0.4)] });
+}
+function clearLayer() { layer?.remove(); layer = null; }
+
+// ---------- drawing a circle ----------
+function drawCircle() {
+  return new Promise(resolve => {
+    const map = getMap(), wrap = map.getContainer();
+    const ov = document.createElement('div'); ov.className = 'js-draw';
+    ov.innerHTML = `<div class="js-draw-tip"><b>Press and drag</b> on the map to draw the area<br><small>Pinch or use + − to zoom first if you need to</small><button class="js-draw-x" type="button">Cancel</button></div>`;
+    wrap.appendChild(ov);
+    let c = null, start = null;
+    const pt = e => { const r = wrap.getBoundingClientRect(); return map.containerPointToLatLng([e.clientX - r.left, e.clientY - r.top]); };
+    const done = v => { ov.remove(); c?.remove(); resolve(v); };
+    ov.querySelector('.js-draw-x').addEventListener('click', e => { e.stopPropagation(); done(null); });
+    ov.addEventListener('pointerdown', e => {
+      if (e.target.closest('.js-draw-tip')) return;
+      e.preventDefault(); ov.setPointerCapture(e.pointerId); start = pt(e);
+      c = L.circle(start, { radius: 20, color: '#111', weight: 2, dashArray: '5 5', fillColor: '#ffd60a', fillOpacity: 0.25, interactive: false }).addTo(map);
+      ov.classList.add('drawing');
+    });
+    ov.addEventListener('pointermove', e => { if (!start) return; c.setRadius(Math.max(20, map.distance(start, pt(e)))); ov.querySelector('.js-draw-tip').innerHTML = `Area ${distTxt(c.getRadius() * 2 / 1000)} across — let go to finish`; });
+    const up = () => { if (!start) return; const r = c.getRadius(); done({ lat: start.lat, lng: start.lng, r: r < 40 ? 200 : Math.round(r) }); };   // a tap makes a 400 m area
+    ov.addEventListener('pointerup', up); ov.addEventListener('pointercancel', () => done(null));
+  });
+}
+
+// ---------- planner ----------
+let swapping = false;
+const sheet = (html, opts) => { swapping = true; const b = openSheet(html, { ...opts, onClose: () => { if (!swapping) { stopLive(); clearLayer(); } } }); swapping = false; return b; };
+
+function dayOptions(cur) {
+  const out = [], today = perthDay(Date.now());
+  for (let i = 0; i < 7; i++) { const d = perthDay(Date.now() + i * DAY); out.push(d); }
+  if (cur && !out.includes(cur)) out.unshift(cur);
+  return out.map(d => `<option value="${d}" ${d === cur ? 'selected' : ''}>${esc(dayLabel(d))}${d < today ? ' (past)' : ''}</option>`).join('');
+}
+const retime = (j, day) => { for (const s of j.stops) { s.from = atPerth(day, hhmmOf(s.from)); s.to = atPerth(day, hhmmOf(s.to)); } j.date = day; };
+
+export function openPlanner(existing = null) {
+  location.hash !== '#/map' && (location.hash = '#/map');
+  const j = existing ? JSON.parse(JSON.stringify(existing)) : { id: newId(), name: '', date: perthDay(Date.now() + (new Date(Date.now() + PERTH).getUTCHours() >= 15 ? DAY : 0)), activity: state.activity === 'spear' ? 'spear' : 'shore', stops: [], created: Date.now() };
+  let dirty = !existing;
+  const render = (state0 = 'half') => {
+    drawJourney(j);
+    const body = sheet(`<div class="jp">
+      <label class="jp-f"><span>Name</span><input id="jp-name" type="text" maxlength="40" placeholder="e.g. Saturday Rockingham dive" value="${esc(j.name)}"></label>
+      <div class="jp-row">
+        <label class="jp-f"><span>Day</span><select id="jp-day">${dayOptions(j.date)}</select></label>
+        <div class="jp-f"><span>For</span><div class="seg jp-act">${[['shore', '🎣 Fishing'], ['spear', '🤿 Spear']].map(([v, l]) => `<button type="button" data-act="${v}" aria-pressed="${j.activity === v}">${l}</button>`).join('')}</div></div>
+      </div>
+      <ol class="jp-stops">${j.stops.map((s, i) => stopHTML(j, s, i, true)).join('') || '<li class="muted small jp-empty">No stops yet. Tap <b>Add an area</b>, then press and drag on the map to draw a circle.</li>'}</ol>
+      <button class="btn primary jp-add" type="button">＋ Add an area${j.stops.length ? ` (stop ${j.stops.length + 1})` : ''}</button>
+      <div class="jp-foot"><button class="btn jp-cancel" type="button">${existing ? 'Close without saving' : 'Discard'}</button><button class="btn primary jp-save" type="button" ${j.stops.length ? '' : 'disabled'}>Save journey</button></div>
+    </div>`, { title: existing ? 'Edit journey' : 'Plan a journey', state: state0 });
+    body.querySelector('#jp-name').addEventListener('input', e => { j.name = e.target.value; dirty = true; });
+    body.querySelector('#jp-day').addEventListener('change', e => { retime(j, e.target.value); dirty = true; render(); });
+    body.querySelectorAll('.jp-act [data-act]').forEach(b => b.addEventListener('click', () => { j.activity = b.dataset.act; dirty = true; render(); }));
+    body.querySelector('.jp-add').addEventListener('click', async () => {
+      setSheetState('peek'); document.getElementById('sheet').classList.add('js-hide');
+      const c = await drawCircle();
+      document.getElementById('sheet').classList.remove('js-hide');
+      if (!c) { render(); return; }
+      const prev = j.stops[j.stops.length - 1];
+      const from = prev ? prev.to + 30 * 60e3 : atPerth(j.date, '07:00');
+      const s = { id: newId(), ...c, from, to: from + 2 * HOUR, name: nearName(c.lat, c.lng) };
+      j.stops.push(s); dirty = true; editTimes(s, true);
+    });
+    body.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => editTimes(j.stops[+b.dataset.edit])));
+    body.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => { j.stops.splice(+b.dataset.del, 1); dirty = true; render(); }));
+    body.querySelectorAll('[data-up]').forEach(b => b.addEventListener('click', () => { const i = +b.dataset.up; [j.stops[i - 1], j.stops[i]] = [j.stops[i], j.stops[i - 1]]; dirty = true; render(); }));
+    body.querySelectorAll('[data-redraw]').forEach(b => b.addEventListener('click', async () => {
+      const s = j.stops[+b.dataset.redraw]; setSheetState('peek'); document.getElementById('sheet').classList.add('js-hide');
+      const c = await drawCircle(); document.getElementById('sheet').classList.remove('js-hide');
+      if (c) { Object.assign(s, c, { name: nearName(c.lat, c.lng) }); dirty = true; } render();
+    }));
+    body.querySelector('.jp-cancel').addEventListener('click', () => { if (dirty && j.stops.length && !body.querySelector('.jp-cancel').dataset.sure) { const b = body.querySelector('.jp-cancel'); b.dataset.sure = '1'; b.textContent = 'Tap again to discard changes'; return; } closeSheet(); });
+    body.querySelector('.jp-save').addEventListener('click', () => {
+      if (!j.name.trim()) j.name = `${dayLabel(j.date).replace(/^(Today|Tomorrow), /, '')} · ${j.stops[0].name.replace(/^near /, '')}`;
+      saveJourney(j); dirty = false; toast('Journey saved — find it in the Me tab.'); viewJourney(j.id);
+    });
+  };
+  const editTimes = (s, isNew = false) => {
+    drawJourney(j, { active: j.stops.indexOf(s) });
+    getMap().fitBounds(L.latLng(s.lat, s.lng).toBounds(s.r * 2.4), { maxZoom: 16, paddingBottomRight: [0, Math.round(innerHeight * 0.45)] });
+    const i = j.stops.indexOf(s);
+    const body = sheet(`<div class="jp">
+      <p class="jp-stophead"><span class="js-num" style="background:${colorOf(i)}">${i + 1}</span> <b>${esc(s.name)}</b> <span class="muted small">· ${distTxt(s.r * 2 / 1000)} across</span></p>
+      <div class="jp-row"><label class="jp-f"><span>Arrive</span><input id="jp-from" type="time" step="900" value="${hhmmOf(s.from)}"></label>
+        <label class="jp-f"><span>Leave</span><input id="jp-to" type="time" step="900" value="${hhmmOf(s.to)}"></label></div>
+      <div class="jp-sum">${summaryHTML(summarize(s, j.activity), j.activity)}</div>
+      <div class="jp-foot">${isNew ? '<button class="btn jp-undo" type="button">Remove this area</button>' : ''}<button class="btn primary jp-ok" type="button">Done</button></div>
+    </div>`, { title: `Stop ${i + 1} — ${dayLabel(j.date)}`, state: 'half' });
+    const upd = () => {
+      const f = body.querySelector('#jp-from').value, t = body.querySelector('#jp-to').value; if (!f || !t) return;
+      s.from = atPerth(j.date, f); s.to = atPerth(j.date, t); if (s.to <= s.from) s.to = s.from + HOUR;
+      dirty = true; body.querySelector('.jp-sum').innerHTML = summaryHTML(summarize(s, j.activity), j.activity); drawJourney(j, { active: i });
+    };
+    body.querySelector('#jp-from').addEventListener('change', upd); body.querySelector('#jp-to').addEventListener('change', upd);
+    body.querySelector('.jp-undo')?.addEventListener('click', () => { j.stops.splice(i, 1); render(); });
+    body.querySelector('.jp-ok').addEventListener('click', () => { upd(); j.stops.sort((a, b) => a.from - b.from); render(); });
+  };
+  render();
+}
+
+function stopHTML(j, s, i, editing) {
+  const sum = summarize(s, j.activity);
+  return `<li class="jp-stop" style="--c:${colorOf(i)}">
+    <div class="jp-stop-h"><span class="js-num" style="background:${colorOf(i)}">${i + 1}</span><span class="grow"><b>${esc(s.name)}</b><small>${esc(span(s))}</small></span>
+      ${editing ? `<span class="jp-btns">${i ? `<button class="ctl-sm" data-up="${i}" aria-label="Move earlier">↑</button>` : ''}<button class="ctl-sm" data-edit="${i}" aria-label="Change times">🕒</button><button class="ctl-sm" data-redraw="${i}" aria-label="Redraw the area">⭕</button><button class="ctl-sm" data-del="${i}" aria-label="Remove stop">✕</button></span>` : ''}</div>
+    <div class="jp-sum">${summaryHTML(sum, j.activity)}</div></li>`;
+}
+
+// ---------- view a saved journey ----------
+export function viewJourney(id) {
+  const j = getJourney(id); if (!j) { toast('That journey was deleted.'); return; }
+  location.hash !== '#/map' && (location.hash = '#/map');
+  setTimeout(() => {
+    drawJourney(j, { fit: true });
+    const today = j.date === perthDay(Date.now());
+    const body = sheet(`<div class="jp">
+      <p class="jp-meta">${esc(dayLabel(j.date))} · ${j.activity === 'spear' ? '🤿 Spearfishing' : '🎣 Fishing'} · ${j.stops.length} stop${j.stops.length > 1 ? 's' : ''}</p>
+      ${today ? '<button class="btn primary jp-start" type="button">▶ Start — follow the journey</button>' : `<button class="btn jp-start" type="button">▶ Start now anyway</button>`}
+      <ol class="jp-stops">${j.stops.map((s, i) => stopHTML(j, s, i, false)).join('')}</ol>
+      <div class="jp-foot"><button class="btn jp-edit" type="button">Edit</button><button class="btn danger-ghost jp-del" type="button">Delete</button></div>
+    </div>`, { title: j.name || 'Journey', state: 'half' });
+    body.querySelector('.jp-start').addEventListener('click', () => startLive(j.id));
+    body.querySelector('.jp-edit').addEventListener('click', () => openPlanner(j));
+    body.querySelector('.jp-del').addEventListener('click', e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Tap again to delete'; return; } deleteJourney(j.id); closeSheet(); toast('Journey deleted.'); });
+  }, 60);
+}
+
+// ---------- live: the next stop ----------
+let watch = null, me = null, meDot = null, liveTimer = null, liveJ = null, pick = null;
+function stopLive() { if (watch != null) navigator.geolocation?.clearWatch(watch); watch = null; meDot?.remove(); meDot = null; clearInterval(liveTimer); liveTimer = null; liveJ = null; pick = null; }
+
+export function startLive(id) {
+  const j = getJourney(id); if (!j) return;
+  stopLive(); liveJ = j;
+  const map = getMap();
+  if (navigator.geolocation) watch = navigator.geolocation.watchPosition(p => {
+    me = [p.coords.latitude, p.coords.longitude, p.coords.accuracy];
+    if (!meDot) meDot = L.circleMarker([me[0], me[1]], { radius: 8, color: '#fff', weight: 3, fillColor: '#1a73e8', fillOpacity: 1, interactive: false }).addTo(map); else meDot.setLatLng([me[0], me[1]]);
+    paintLive();
+  }, () => paintLive(), { enableHighAccuracy: true, maximumAge: 15000, timeout: 20000 });
+  liveTimer = setInterval(paintLive, 30000);
+  paintLive(true);
+}
+
+function nextIndex(j) {
+  if (pick != null) return pick;
+  const now = Date.now();
+  if (me) { const at = j.stops.findIndex(s => kmBetween(me[0], me[1], s.lat, s.lng) * 1000 <= s.r); if (at >= 0) return at; }
+  const i = j.stops.findIndex(s => s.to > now);
+  return i < 0 ? j.stops.length - 1 : i;
+}
+
+function paintLive(first = false) {
+  const j = liveJ; if (!j) return;
+  const i = nextIndex(j), s = j.stops[i], now = Date.now();
+  drawJourney(j, { active: i });
+  const inside = me && kmBetween(me[0], me[1], s.lat, s.lng) * 1000 <= s.r;
+  const d = me ? kmBetween(me[0], me[1], s.lat, s.lng) : null, br = me ? bearing(me[0], me[1], s.lat, s.lng) : null;
+  // conditions: for the next hour if you're there (or it's already that time), else for the planned window — newest forecast either way
+  const win = now >= s.from - HOUR && now <= s.to ? { ...s, from: Math.max(now, s.from), to: Math.max(now, s.from) + HOUR } : s;
+  const sum = summarize(win, j.activity);
+  const when = now < s.from ? `arrive ${fmtClock(s.from)} (in ${Math.round((s.from - now) / 60e3) >= 90 ? `${Math.round((s.from - now) / HOUR * 10) / 10} h` : `${Math.round((s.from - now) / 60e3)} min`})` : now <= s.to ? `until ${fmtClock(s.to)}` : `planned ${span(s)} (past)`;
+  const html = `<div class="jp jl">
+    <div class="jl-head"><span class="js-num big" style="background:${colorOf(i)}">${i + 1}</span>
+      <div class="grow"><b>${inside ? 'You’re here: ' : 'Next: '}${esc(s.name)}</b><small>${esc(when)}</small></div>
+      ${d != null && !inside ? `<div class="jl-dist"><span class="jl-arrow" style="transform:rotate(${br}deg)">↑</span><b>${distTxt(d)}</b></div>` : ''}</div>
+    ${me ? '' : '<p class="muted small">Waiting for your location… (allow location for this site to see distance and direction)</p>'}
+    <div class="jp-sum">${summaryHTML(sum, j.activity)}</div>
+    <div class="jl-btns">
+      <button class="btn" data-go="-1" ${i ? '' : 'disabled'}>‹ Prev</button>
+      <button class="btn primary jl-dir">Directions</button>
+      <button class="btn" data-go="1" ${i < j.stops.length - 1 ? '' : 'disabled'}>Next ›</button></div>
+    <ol class="jl-list">${j.stops.map((x, k) => `<li class="${k === i ? 'on' : ''}${x.to < now ? ' done' : ''}"><span class="js-num" style="background:${colorOf(k)}">${k + 1}</span> ${esc(x.name)} <small>${esc(span(x))}</small></li>`).join('')}</ol>
+    <button class="btn jl-end" type="button">End journey</button></div>`;
+  let body;
+  if (first || !document.querySelector('#sheet .jl')) body = sheet(html, { title: `On the day: ${j.name || 'Journey'}`, state: 'half' });
+  else { body = document.querySelector('#sheet .sheet-body'); body.innerHTML = html; }
+  body.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { pick = Math.max(0, Math.min(j.stops.length - 1, i + +b.dataset.go)); paintLive(); getMap().flyTo([j.stops[pick].lat, j.stops[pick].lng], Math.max(getMap().getZoom(), 13), { duration: 0.6 }); }));
+  body.querySelector('.jl-dir').addEventListener('click', () => openDirections({ name: `stop ${i + 1}: ${s.name}`, lat: s.lat, lng: s.lng }));
+  body.querySelector('.jl-end').addEventListener('click', () => closeSheet());
+  if (first) { const m = getMap(), pts = [[s.lat, s.lng]]; if (me) pts.push([me[0], me[1]]); m.fitBounds(L.latLngBounds(pts).pad(0.4), { maxZoom: 15, paddingBottomRight: [0, Math.round(innerHeight * 0.45)] }); }
+}
+
+// ---------- Me tab card ----------
+export function journeysCardHTML() {
+  const list = listJourneys(), today = perthDay(Date.now());
+  const up = list.filter(j => j.date >= today), past = list.filter(j => j.date < today).reverse();
+  const row = j => `<li class="jr${j.date < today ? ' past' : ''}"><button class="jr-open" data-jopen="${esc(j.id)}"><b>${esc(j.name || 'Journey')}</b><small>${esc(dayLabel(j.date))} · ${j.activity === 'spear' ? '🤿' : '🎣'} ${j.stops.length} stop${j.stops.length > 1 ? 's' : ''}${j.stops[0] ? ` · from ${esc(fmtClock(j.stops[0].from))}` : ''}</small></button>
+    <span class="jr-btns"><button class="ctl-sm" data-jedit="${esc(j.id)}" aria-label="Edit">✎</button><button class="ctl-sm" data-jdel="${esc(j.id)}" aria-label="Delete">🗑</button></span></li>`;
+  return `<section class="card jcard"><h2>🗺 Journeys</h2>
+    <p class="small muted">Plan a day: draw the areas you'll go to on the map, set a time for each, and see the wind, swell and tide there. Saved only on this phone.</p>
+    ${up.length ? `<ul class="plain jr-list">${up.map(row).join('')}</ul>` : ''}
+    ${past.length ? `<details class="jr-past"><summary>Past journeys (${past.length})</summary><ul class="plain jr-list">${past.map(row).join('')}</ul></details>` : ''}
+    <button class="btn primary" data-jnew type="button">＋ Plan a journey</button></section>`;
+}
+export function wireJourneysCard(root, rerender) {
+  root.querySelector('[data-jnew]')?.addEventListener('click', () => openPlanner());
+  root.querySelectorAll('[data-jopen]').forEach(b => b.addEventListener('click', () => viewJourney(b.dataset.jopen)));
+  root.querySelectorAll('[data-jedit]').forEach(b => b.addEventListener('click', () => { const j = getJourney(b.dataset.jedit); if (j) openPlanner(j); }));
+  root.querySelectorAll('[data-jdel]').forEach(b => b.addEventListener('click', () => {
+    if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Delete?'; b.classList.add('sure'); setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = '🗑'; b.classList.remove('sure'); } }, 4000); return; }
+    deleteJourney(b.dataset.jdel); rerender();
+  }));
+}
