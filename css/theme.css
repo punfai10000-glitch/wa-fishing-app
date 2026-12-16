@@ -1278,3 +1278,8 @@ html.mode-spear .cd-tb-not, html.mode-spear .cd-timebar.later .ic { color: #f3c2
 .prof dt { font-weight: 700; font-size: .8rem; }
 .prof dd { margin: 0; line-height: 1.4; }
 .prof-box .tiny a { color: inherit; }
+
+/* journey: resize a stop's circle */
+.js-handle-wrap { background: none; border: 0; }
+.js-handle { width: 34px; height: 34px; border-radius: 50%; background: #fff; color: #111; border: 2.5px solid #111; display: grid; place-items: center; font-weight: 800; font-size: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.4); cursor: ew-resize; touch-action: none; }
+.jp-size input[type=range] { width: 100%; min-height: 36px; accent-color: var(--accent); }

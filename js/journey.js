@@ -143,18 +143,29 @@ function drawCircle() {
     ov.addEventListener('pointerdown', e => {
       if (e.target.closest('.js-draw-tip')) return;
       e.preventDefault(); ov.setPointerCapture(e.pointerId); start = pt(e);
-      c = L.circle(start, { radius: 20, color: '#111', weight: 2, dashArray: '5 5', fillColor: '#ffd60a', fillOpacity: 0.25, interactive: false }).addTo(map);
+      c = L.circle(start, { radius: 5, color: '#111', weight: 2, dashArray: '5 5', fillColor: '#ffd60a', fillOpacity: 0.25, interactive: false }).addTo(map);
       ov.classList.add('drawing');
     });
-    ov.addEventListener('pointermove', e => { if (!start) return; c.setRadius(Math.max(20, map.distance(start, pt(e)))); ov.querySelector('.js-draw-tip').innerHTML = `Area ${distTxt(c.getRadius() * 2 / 1000)} across — let go to finish`; });
-    const up = () => { if (!start) return; const r = c.getRadius(); done({ lat: start.lat, lng: start.lng, r: r < 40 ? 200 : Math.round(r) }); };   // a tap makes a 400 m area
+    // any size (Chloe, 16 Dec: "too big, I want to draw whatever size"): the circle follows the finger exactly; a plain
+    // tap makes a small circle about 25 px across on screen. It can be resized afterwards (edge handle or slider).
+    let moved = false;
+    ov.addEventListener('pointermove', e => { if (!start) return; const d = map.distance(start, pt(e)); if (d > 0) moved = true; c.setRadius(Math.max(5, d)); ov.querySelector('.js-draw-tip').innerHTML = `Area ${distTxt(c.getRadius() * 2 / 1000)} across — let go to finish`; });
+    const tapR = () => { const p0 = map.latLngToContainerPoint(start); return Math.max(5, Math.round(map.distance(start, map.containerPointToLatLng([p0.x + 12, p0.y])))); };
+    const up = () => { if (!start) return; const r = c.getRadius(); done({ lat: start.lat, lng: start.lng, r: !moved || r < 5 ? tapR() : Math.round(r) }); };
     ov.addEventListener('pointerup', up); ov.addEventListener('pointercancel', () => done(null));
   });
 }
 
+// size helpers: slider 0–1000 ↔ radius 5 m – 20 km on a log scale; the resize handle sits on the circle's east edge
+const R0 = 5, R1 = 20000;
+const rToSlider = r => Math.round(1000 * Math.log(Math.max(R0, Math.min(R1, r)) / R0) / Math.log(R1 / R0));
+const sliderToR = v => R0 * Math.pow(R1 / R0, v / 1000);
+const edgeOf = s => [s.lat, s.lng + s.r / (111320 * Math.cos(s.lat * Math.PI / 180))];
+let onSheetGone = null;   // removes a stop's resize handle when its sheet is replaced or closed
+
 // ---------- planner ----------
 let swapping = false;
-const sheet = (html, opts) => { swapping = true; const b = openSheet(html, { ...opts, onClose: () => { if (!swapping) { stopLive(); clearLayer(); } } }); swapping = false; return b; };
+const sheet = (html, opts) => { swapping = true; const b = openSheet(html, { ...opts, onClose: () => { onSheetGone?.(); onSheetGone = null; if (!swapping) { stopLive(); clearLayer(); } } }); swapping = false; return b; };
 
 function dayOptions(cur) {
   const out = [], today = perthDay(Date.now());
@@ -212,7 +223,9 @@ export function openPlanner(existing = null) {
     getMap().fitBounds(L.latLng(s.lat, s.lng).toBounds(s.r * 2.4), { maxZoom: 16, paddingBottomRight: [0, Math.round(innerHeight * 0.45)] });
     const i = j.stops.indexOf(s);
     const body = sheet(`<div class="jp">
-      <p class="jp-stophead"><span class="js-num" style="background:${colorOf(i)}">${i + 1}</span> <b>${esc(s.name)}</b> <span class="muted small">· ${distTxt(s.r * 2 / 1000)} across</span></p>
+      <p class="jp-stophead"><span class="js-num" style="background:${colorOf(i)}">${i + 1}</span> <b>${esc(s.name)}</b></p>
+      <label class="jp-f jp-size"><span>Area size: <b id="jp-size-v">${distTxt(s.r * 2 / 1000)} across</b> <small class="muted">· or drag the ⇔ handle on the circle</small></span>
+        <input id="jp-size" type="range" min="0" max="1000" step="1" value="${rToSlider(s.r)}" aria-label="Area size"></label>
       <div class="jp-row"><label class="jp-f"><span>Arrive</span><input id="jp-from" type="time" step="900" value="${hhmmOf(s.from)}"></label>
         <label class="jp-f"><span>Leave</span><input id="jp-to" type="time" step="900" value="${hhmmOf(s.to)}"></label></div>
       <div class="jp-sum">${summaryHTML(summarize(s, j.activity), j.activity)}</div>
@@ -224,6 +237,26 @@ export function openPlanner(existing = null) {
       dirty = true; body.querySelector('.jp-sum').innerHTML = summaryHTML(summarize(s, j.activity), j.activity); drawJourney(j, { active: i });
     };
     body.querySelector('#jp-from').addEventListener('change', upd); body.querySelector('#jp-to').addEventListener('change', upd);
+    // resizing: slider (10 m – 20 km, log scale) and a handle on the circle's east edge, kept in step
+    let resumT = null;
+    const setR = (r, from) => {
+      s.r = Math.round(Math.max(5, Math.min(20000, r))); dirty = true;
+      body.querySelector('#jp-size-v').textContent = `${distTxt(s.r * 2 / 1000)} across`;
+      if (from !== 'slider') body.querySelector('#jp-size').value = rToSlider(s.r);
+      circ()?.setRadius(s.r); if (from !== 'handle') handle?.setLatLng(edgeOf(s));
+      clearTimeout(resumT); resumT = setTimeout(() => { body.querySelector('.jp-sum').innerHTML = summaryHTML(summarize(s, j.activity), j.activity); }, 250);
+    };
+    body.querySelector('#jp-size').addEventListener('input', e => setR(sliderToR(+e.target.value), 'slider'));
+    const map = getMap();
+    const circ = () => layer && [...layer.getLayers()].find(l => l instanceof L.Circle && l.getLatLng().equals([s.lat, s.lng]));
+    const handle = L.marker(edgeOf(s), { draggable: true, zIndexOffset: 5000, keyboard: false, title: 'Drag to resize the area',
+      icon: L.divIcon({ className: 'js-handle-wrap', html: '<div class="js-handle" aria-hidden="true">⇔</div>', iconSize: [34, 34], iconAnchor: [17, 17] }) }).addTo(map);
+    handle.on('drag', e => setR(map.distance([s.lat, s.lng], e.target.getLatLng()), 'handle'));
+    handle.on('dragend', () => handle.setLatLng(edgeOf(s)));
+    const dropHandle = () => handle.remove();
+    body.querySelector('.jp-ok').addEventListener('click', dropHandle, { capture: true });
+    body.querySelector('.jp-undo')?.addEventListener('click', dropHandle, { capture: true });
+    onSheetGone = dropHandle;
     body.querySelector('.jp-undo')?.addEventListener('click', () => { j.stops.splice(i, 1); render(); });
     body.querySelector('.jp-ok').addEventListener('click', () => { upd(); j.stops.sort((a, b) => a.from - b.from); render(); });
   };
