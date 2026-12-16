@@ -209,6 +209,8 @@ const ROUTES = {
   fishid: lazy('fish', 'renderFish', 'id'),
   rules: lazy('fish', 'renderFish', 'rules'),
   more: lazy('more', 'renderMore'),
+  // Plan tab (Chloe, 16 Dec): journeys — plan a day of areas on the map
+  plan: async v => { const m = await import('./journey.js'); v.innerHTML = '<h1>Plan</h1><div id="journeys-card"></div>'; const box = v.querySelector('#journeys-card'); const paint = () => { box.innerHTML = m.journeysCardHTML(); m.wireJourneysCard(box, paint); }; paint(); },
   measure: lazy('measure', 'renderMeasure'),
   diary: lazy('diary', 'renderDiary'),
   key: lazy('key', 'renderKey'),

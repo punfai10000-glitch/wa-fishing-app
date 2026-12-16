@@ -777,7 +777,7 @@ details[open] > .body, details[open] > div:not(.fish-head) { animation: fade-in 
 @media (max-width: 899px) { #map-wrap.time-open .ly-hint { bottom: calc(var(--tabbar-h) + var(--safe-b) + 28px + var(--row-h) + var(--tb-h, 92px)) !important; } }
 
 /* tab bar: 4 tabs spread evenly (the old rule still said 5 columns, so they leaned left) */
-#tabbar { grid-template-columns: repeat(4, 1fr) !important; }
+#tabbar { grid-template-columns: repeat(5, 1fr) !important; }
 @media (min-width: 900px) { #tabbar { padding-left: max(0px, calc((100% - 720px) / 2)); padding-right: max(0px, calc((100% - 720px) / 2)); } }
 
 /* My tabs: one small button; tap it for small round photo tabs (no labels) */
@@ -1283,3 +1283,5 @@ html.mode-spear .cd-tb-not, html.mode-spear .cd-timebar.later .ic { color: #f3c2
 .js-handle-wrap { background: none; border: 0; }
 .js-handle { width: 34px; height: 34px; border-radius: 50%; background: #fff; color: #111; border: 2.5px solid #111; display: grid; place-items: center; font-weight: 800; font-size: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.4); cursor: ew-resize; touch-action: none; }
 .jp-size input[type=range] { width: 100%; min-height: 36px; accent-color: var(--accent); }
+/* 5 tabs (Plan added, 16 Dec): a little tighter on narrow phones */
+@media (max-width: 380px) { #tabbar a svg { padding: 2px 8px !important; } #tabbar a span { font-size: .68rem; } #tabbar .tb-ind::before { width: 50px; } }

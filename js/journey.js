@@ -220,7 +220,13 @@ export function openPlanner(existing = null) {
   };
   const editTimes = (s, isNew = false) => {
     drawJourney(j, { active: j.stops.indexOf(s) });
-    getMap().fitBounds(L.latLng(s.lat, s.lng).toBounds(s.r * 2.4), { maxZoom: 16, paddingBottomRight: [0, Math.round(innerHeight * 0.45)] });
+    // keep your zoom (Chloe, 16 Dec: zooming in to the new circle made it look huge again): only pan so it's above the
+    // card, and zoom OUT only if the circle doesn't fit
+    { const m = getMap(), cb = L.latLng(s.lat, s.lng).toBounds(s.r * 2.2), sz = m.getSize();
+      const tl = m.latLngToContainerPoint(cb.getNorthWest()), br = m.latLngToContainerPoint(cb.getSouthEast());
+      const usableH = sz.y * 0.5;
+      if (br.x - tl.x > sz.x * 0.9 || br.y - tl.y > usableH) m.fitBounds(cb, { maxZoom: m.getZoom(), paddingBottomRight: [0, Math.round(sz.y * 0.48)] });
+      else { const p = m.latLngToContainerPoint([s.lat, s.lng]); if (p.y > usableH - 20 || p.y < 60 || p.x < 30 || p.x > sz.x - 30) m.panBy([p.x - sz.x / 2, p.y - usableH * 0.55], { animate: true }); } }
     const i = j.stops.indexOf(s);
     const body = sheet(`<div class="jp">
       <p class="jp-stophead"><span class="js-num" style="background:${colorOf(i)}">${i + 1}</span> <b>${esc(s.name)}</b></p>
