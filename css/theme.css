@@ -1271,3 +1271,10 @@ html.mode-spear .cd-tb-not, html.mode-spear .cd-timebar.later .ic { color: #f3c2
 .pool-pin.approx .pp-ic { opacity: .6; border-style: dashed; }
 .pool-pin.approx .pp-tip { display: none; }
 .pool-hide { margin-top: 4px; }
+
+/* researched species profile on the fish card */
+.prof { margin: 4px 0 0; display: grid; gap: 6px; }
+.prof div { display: grid; gap: 1px; }
+.prof dt { font-weight: 700; font-size: .8rem; }
+.prof dd { margin: 0; line-height: 1.4; }
+.prof-box .tiny a { color: inherit; }

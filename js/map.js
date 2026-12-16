@@ -810,8 +810,7 @@ async function hydrateThumbs(root) {
     el.dataset.done = '1';
     const s = sp.find(x => x.id === el.dataset.sci); if (!s) continue;
     (async () => {
-      const ph = await speciesPhoto(s.wiki).catch(() => null);
-      const src = ph?.src || (await speciesGallery(s.scientific, 1, s.name).catch(() => []))[0]?.src;
+      const src = (await speciesGallery(s.scientific, 1, s.name).catch(() => []))[0]?.src || (await speciesPhoto(s.wiki).catch(() => null))?.src;   // the animal first, not a range map
       if (src) el.style.backgroundImage = `url("${src}")`;
     })();
   }

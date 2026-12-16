@@ -3,11 +3,12 @@
 import * as store from './storage.js';
 
 const mem = new Map();
+const MAPLIKE = /(^|[_\-\s.])(map|maps|distribution|distrib|range|rangemap|locator|location|verbreitung|areal|occurrence)([_\-\s.]|$)|\.svg(\.png)?$/i;
 
 export async function speciesPhoto(title) {
   if (!title) return null;
   if (mem.has(title)) return mem.get(title);
-  const cached = store.get('wiki2.' + title);   // v2: also keeps a sharp 640 px copy for the library tiles
+  const cached = store.get('wiki3.' + title);   // v3: range maps are skipped (Chloe, 16 Dec: whiting tiles showed a world map)   // v2: also keeps a sharp 640 px copy for the library tiles
   if (cached && Date.now() - cached.at < 30 * 86400e3) { mem.set(title, cached.v); return cached.v; }
   const p = fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`)
     .then(r => (r.ok ? r.json() : null))
@@ -15,6 +16,9 @@ export async function speciesPhoto(title) {
       if (!j?.thumbnail?.source) return null;
       const orig = j.originalimage?.source || j.thumbnail.source;
       const file = decodeURIComponent(orig.split('/').pop()).replace(/^\d+px-/, '');
+      // some species pages lead with a distribution map, not the fish: no photo from Wikipedia then (the iNaturalist
+      // photos take over)
+      if (MAPLIKE.test(file)) { store.set('wiki3.' + title, { at: Date.now(), v: null }); return null; }
       // tiles are up to ~250 px on screen (x2-3 on phones): the summary's 320 px thumbnail looks soft, so ask for 640 px
       // (or the original when it is smaller than that — Wikimedia won't scale a picture up)
       const ow = j.originalimage?.width || 0;
@@ -25,7 +29,7 @@ export async function speciesPhoto(title) {
         page: j.content_urls?.desktop?.page,
         credit: `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file)}`
       };
-      store.set('wiki2.' + title, { at: Date.now(), v });
+      store.set('wiki3.' + title, { at: Date.now(), v });
       return v;
     })
     .catch(() => null);

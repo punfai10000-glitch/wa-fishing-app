@@ -156,7 +156,21 @@
     "stars": 3.5
    },
    "family": "herring_salmon",
-   "fact": "Also called 'tommy ruff' in South Australia. They often come close to shore in big numbers in autumn."
+   "fact": "Also called 'tommy ruff' in South Australia. They often come close to shore in big numbers in autumn.",
+   "profile": {
+    "lives": "Young ones in sheltered bays and estuaries; adults roam in schools along beaches, bays and estuaries.",
+    "eats": "Mostly small crustaceans and small fish, plus some worms, shellfish and seaweed: they'll try most things.",
+    "when": "Spawn in late May–early June off the south-west; they don't spawn in estuaries.",
+    "habits": "Around age 2 they travel along the south coast to the south-west to spawn. Their eggs and larvae ride the Leeuwin Current back to the nursery bays.",
+    "size": "Up to about 41 cm and 12 years.",
+    "sources": [
+     {
+      "name": "DPIRD Fisheries Research Report 242: biology summaries for 30 south-west WA species (2013)",
+      "url": "https://fish.wa.gov.au/Documents/research_reports/frr242.pdf"
+     }
+    ],
+    "checked": "2026-12-16"
+   }
   },
   {
    "id": "australian_salmon",
@@ -219,7 +233,25 @@
     ]
    },
    "family": "herring_salmon",
-   "fact": "Each autumn, schools of thousands travel from the south coast up the west coast to spawn, and sharks and dolphins follow them."
+   "fact": "Each autumn, schools of thousands travel from the south coast up the west coast to spawn, and sharks and dolphins follow them.",
+   "profile": {
+    "lives": "Young ones over sand in sheltered bays; adults school along exposed coast near reefs and in the surf zone.",
+    "eats": "Mainly small fish (pilchards, anchovies). They hunt better in a school.",
+    "when": "Spawn Feb–June, mostly April–May, between Cape Leeuwin and Busselton, when the Leeuwin Current is strongest.",
+    "habits": "Young fish from SA and Victoria swim west to join the WA schools before they first spawn: that's the autumn run.",
+    "size": "Up to about 96 cm, 9 kg and 9 years.",
+    "sources": [
+     {
+      "name": "DPIRD Fisheries Research Report 242: biology summaries for 30 south-west WA species (2013)",
+      "url": "https://fish.wa.gov.au/Documents/research_reports/frr242.pdf"
+     },
+     {
+      "name": "DPIRD: Western Australian salmon",
+      "url": "https://fish.wa.gov.au/Species/WA-Salmon/Pages/default.aspx"
+     }
+    ],
+    "checked": "2026-12-16"
+   }
   },
   {
    "id": "tailor",
@@ -280,7 +312,29 @@
     "stars": 3
    },
    "family": "tailor_pelagic",
-   "fact": "Tailor bite through light line easily, so people often use a short wire or heavier trace."
+   "fact": "Tailor bite through light line easily, so people often use a short wire or heavier trace.",
+   "profile": {
+    "lives": "Young tailor in estuaries and sheltered shallows (mainly Cervantes to Bunbury); adults move offshore and to reefs, coming inshore to feed.",
+    "eats": "Small schooling fish such as whitebait, blue sardines, anchovies and small whiting, plus squid and crustaceans.",
+    "when": "Spawn in spring and autumn on the west coast.",
+    "habits": "Rest in deeper water by day and run close to shore to feed at dawn and dusk. Small ones ('choppers') bite prey in half, usually tail first.",
+    "size": "Up to about 1.2 m and 14 kg; around 10 years.",
+    "sources": [
+     {
+      "name": "DPIRD Fisheries Research Report 242: biology summaries for 30 south-west WA species (2013)",
+      "url": "https://fish.wa.gov.au/Documents/research_reports/frr242.pdf"
+     },
+     {
+      "name": "DPIRD tailor fact sheet",
+      "url": "https://www.fish.wa.gov.au/Documents/recreational_fishing/fact_sheets/fact_sheet_tailor.pdf"
+     },
+     {
+      "name": "DPIRD: Tailor",
+      "url": "https://fish.wa.gov.au/Species/Tailor/Pages/default.aspx"
+     }
+    ],
+    "checked": "2026-12-16"
+   }
   },
   {
    "id": "king_george_whiting",
@@ -337,7 +391,25 @@
     "stars": 4.5
    },
    "family": "whiting",
-   "fact": "The biggest whiting. Young ones live in shallow seagrass bays; big adults move out to deeper reefs."
+   "fact": "The biggest whiting. Young ones live in shallow seagrass bays; big adults move out to deeper reefs.",
+   "profile": {
+    "lives": "Young ones on sand and seagrass in sheltered shallows and estuaries; adults on weedy or sandy ground around reefs, 6–50 m deep.",
+    "eats": "Crustaceans and worms dug from the bottom; small ones eat tiny copepods, bigger ones more worms and prawns.",
+    "when": "Spawn June–September around west coast reefs; adults don't spawn in estuaries.",
+    "habits": "Move further offshore as they grow. Young ones go out by day and come back inshore at night.",
+    "size": "Up to about 72 cm, 4.8 kg and 14 years.",
+    "sources": [
+     {
+      "name": "DPIRD Fisheries Research Report 242: biology summaries for 30 south-west WA species (2013)",
+      "url": "https://fish.wa.gov.au/Documents/research_reports/frr242.pdf"
+     },
+     {
+      "name": "Recfishwest Scott's Species: King George whiting",
+      "url": "https://recfishwest.org.au/news/scotts-species-king-george-whiting-a-fish-fit-for-royals/"
+     }
+    ],
+    "checked": "2026-12-16"
+   }
   },
   {
    "id": "southern_garfish",
@@ -397,7 +469,20 @@
      }
     ]
    },
-   "family": "garfish"
+   "family": "garfish",
+   "profile": {
+    "lives": "Seagrass beds in shallow water; young ones in estuaries and shallows.",
+    "eats": "Mostly seagrass and green algae, plus diatoms and worms; at night they pick small animals off the surface.",
+    "when": "Spawn September–April near weed and seagrass.",
+    "habits": "Larvae shelter around floating seaweed at the surface.",
+    "sources": [
+     {
+      "name": "DPIRD Fisheries Research Report 242: biology summaries for 30 south-west WA species (2013)",
+      "url": "https://fish.wa.gov.au/Documents/research_reports/frr242.pdf"
+     }
+    ],
+    "checked": "2026-12-16"
+   }
   },
   {
    "id": "skipjack_trevally",
@@ -454,7 +539,21 @@
     ],
     "stars": 4
    },
-   "family": "trevally"
+   "family": "trevally",
+   "profile": {
+    "lives": "Young ones over sand and around jetties, bridges and harbours; adults school over reefs, seagrass and in the surf. The biggest, oldest fish live deeper than 60 m.",
+    "eats": "Whatever's around: small fish, crabs, sea snails, amphipods, urchins and small clams.",
+    "when": "Spawn August–December on the lower west coast, near reefs.",
+    "habits": "Move further offshore as they grow.",
+    "size": "Up to about 94 cm, 10 kg and 18 years.",
+    "sources": [
+     {
+      "name": "DPIRD Fisheries Research Report 242: biology summaries for 30 south-west WA species (2013)",
+      "url": "https://fish.wa.gov.au/Documents/research_reports/frr242.pdf"
+     }
+    ],
+    "checked": "2026-12-16"
+   }
   },
   {
    "id": "pink_snapper",
@@ -575,7 +674,21 @@
     "stars": 4
    },
    "family": "bream",
-   "fact": "WA pink snapper can live for more than 30 years. Cockburn Sound is one of their big spawning grounds, which is why it has a spawning closure."
+   "fact": "WA pink snapper can live for more than 30 years. Cockburn Sound is one of their big spawning grounds, which is why it has a spawning closure.",
+   "profile": {
+    "lives": "Young ones in estuaries and sheltered bays; adults on coastal reefs, in sheltered bays and out on the shelf to 300 m+.",
+    "eats": "Crustaceans, fish, sea urchins and other echinoderms, and shellfish.",
+    "when": "Spring–summer on the west coast; in Cockburn Sound they spawn at night around new and full moon, in water about 19–21 °C.",
+    "habits": "Move inshore to spawn, some travelling over 100 km.",
+    "size": "Up to about 1.3 m, 20 kg and 41 years.",
+    "sources": [
+     {
+      "name": "DPIRD Fisheries Research Report 242: biology summaries for 30 south-west WA species (2013)",
+      "url": "https://fish.wa.gov.au/Documents/research_reports/frr242.pdf"
+     }
+    ],
+    "checked": "2026-12-16"
+   }
   },
   {
    "id": "wa_dhufish",
@@ -663,7 +776,21 @@
     "stars": 5
    },
    "family": "dhufish",
-   "fact": "WA's state fish emblem, and it's found only in Western Australia."
+   "fact": "Found only in Western Australia. Adults stay on their home reef and are more active at night.",
+   "profile": {
+    "lives": "Big ones over prominent reefs; small juveniles over sandy low reef in 2–48 m; bigger juveniles under low rock ledges.",
+    "eats": "Crustaceans, fish and molluscs; the menu changes as they grow.",
+    "when": "Spawn November–April, peaking December–March, over reefs.",
+    "habits": "Adults stay put on their reef and are more active at night. They live in a complex social system and spawn in pairs or small groups.",
+    "size": "Up to about 1.2 m, 26 kg and 41 years.",
+    "sources": [
+     {
+      "name": "DPIRD Fisheries Research Report 242: biology summaries for 30 south-west WA species (2013)",
+      "url": "https://fish.wa.gov.au/Documents/research_reports/frr242.pdf"
+     }
+    ],
+    "checked": "2026-12-16"
+   }
   },
   {
    "id": "black_bream",
@@ -719,7 +846,21 @@
     "stars": 2
    },
    "family": "bream",
-   "fact": "Can live for 20+ years and spends its whole life in the same estuary."
+   "fact": "Can live for 20+ years and spends its whole life in the same estuary.",
+   "profile": {
+    "lives": "Estuaries, rivers and coastal lakes; young ones in the upper and middle reaches.",
+    "eats": "Anything going: shellfish, worms, crustaceans, small fish and algae.",
+    "when": "Spawn spring to early summer in the upper estuary, in water from almost fresh to very salty.",
+    "habits": "Many swim upstream to breed in summer; they come into the shallows at night.",
+    "size": "Up to about 53 cm, 3.5 kg and 31 years.",
+    "sources": [
+     {
+      "name": "DPIRD Fisheries Research Report 242: biology summaries for 30 south-west WA species (2013)",
+      "url": "https://fish.wa.gov.au/Documents/research_reports/frr242.pdf"
+     }
+    ],
+    "checked": "2026-12-16"
+   }
   },
   {
    "id": "tarwhine",
@@ -800,7 +941,21 @@
      }
     ]
    },
-   "family": "bream"
+   "family": "bream",
+   "profile": {
+    "lives": "Young ones in seagrass, sheltered reefs, beaches and estuaries; adults school in estuaries, bays and on exposed reefs.",
+    "eats": "Crustaceans, shellfish and plants; they eat more plants as they grow.",
+    "when": "Spawn early winter and spring off Perth; in the lower Swan they spawn at night as the tide starts to fall.",
+    "habits": "Spawn about 45 times a season, roughly every 2–3 days. Move from sheltered water to exposed reefs as they grow.",
+    "size": "Up to about 50 cm, 2.5 kg and 13 years.",
+    "sources": [
+     {
+      "name": "DPIRD Fisheries Research Report 242: biology summaries for 30 south-west WA species (2013)",
+      "url": "https://fish.wa.gov.au/Documents/research_reports/frr242.pdf"
+     }
+    ],
+    "checked": "2026-12-16"
+   }
   },
   {
    "id": "flathead",
@@ -935,7 +1090,21 @@
     "stars": 3.5
    },
    "family": "jewfish",
-   "fact": "Can grow past 40 kg. They're most often caught at night and around river mouths after rain."
+   "fact": "Can grow past 40 kg. They're most often caught at night and around river mouths after rain.",
+   "profile": {
+    "lives": "Move between estuaries, rivers, beaches, bays and reefs out to 200 m; young ones in sheltered water under 10 m.",
+    "eats": "Fish, plus sand crabs, prawns and worms.",
+    "when": "Spawn November–April at night, around inshore reefs and in the lower Swan as the tide starts to fall.",
+    "habits": "Big fish move into the lower Swan River from October to April, peaking in summer.",
+    "size": "Up to about 2 m, 60 kg and 31 years.",
+    "sources": [
+     {
+      "name": "DPIRD Fisheries Research Report 242: biology summaries for 30 south-west WA species (2013)",
+      "url": "https://fish.wa.gov.au/Documents/research_reports/frr242.pdf"
+     }
+    ],
+    "checked": "2026-12-16"
+   }
   },
   {
    "id": "western_blue_groper",
@@ -1022,7 +1191,21 @@
     ]
    },
    "family": "wrasse",
-   "fact": "Can live for about 70 years. Big males are bright blue, while females and young fish are greenish-brown."
+   "fact": "Can live for about 70 years. Big males are bright blue, while females and young fish are greenish-brown.",
+   "profile": {
+    "lives": "Adults on rocky reefs about 20–100 m deep; young ones in shallow sheltered water, even estuaries.",
+    "eats": "Crustaceans, shellfish and sea urchins.",
+    "when": "Spawn early winter and mid-spring over offshore reefs.",
+    "habits": "All start as females and turn male much later; big blue males guard a territory and stay on their patch.",
+    "size": "Up to about 1.75 m, 40 kg and 70 years.",
+    "sources": [
+     {
+      "name": "DPIRD Fisheries Research Report 242: biology summaries for 30 south-west WA species (2013)",
+      "url": "https://fish.wa.gov.au/Documents/research_reports/frr242.pdf"
+     }
+    ],
+    "checked": "2026-12-16"
+   }
   },
   {
    "id": "southern_calamari",
@@ -1081,7 +1264,25 @@
     "stars": 5
    },
    "family": "squid",
-   "fact": "Calamari grow fast and live only about a year, so the population renews quickly."
+   "fact": "Calamari grow fast and live only about a year, so the population renews quickly.",
+   "profile": {
+    "lives": "Reef, sand and seagrass in shallow inshore water, surface to about 10 m.",
+    "eats": "Small fish and crustaceans, sometimes other squid.",
+    "when": "Breed mostly in summer in shallow water; eggs are laid in finger-like strings at the base of weed and seagrass.",
+    "habits": "Most active at night and drawn to lights (and the small fish around them). They live about a year.",
+    "size": "Body up to about 50 cm.",
+    "sources": [
+     {
+      "name": "Australian Museum: Southern calamari",
+      "url": "https://australian.museum/learn/animals/molluscs/southern-calamari-squid-sepioteuthis-australis-quoy-gaimard-1832/"
+     },
+     {
+      "name": "Great Southern Reef: Southern calamari",
+      "url": "https://greatsouthernreef.com/southern-calamari"
+     }
+    ],
+    "checked": "2026-12-16"
+   }
   },
   {
    "id": "black_stingray",
@@ -1551,7 +1752,21 @@
     ],
     "stars": 4
    },
-   "family": "whiting"
+   "family": "whiting",
+   "profile": {
+    "lives": "Bare sand in sheltered bays and estuaries; young ones in the shallows, adults a bit deeper.",
+    "eats": "Mainly small crustaceans and worms.",
+    "when": "Spawn December–February on the west coast, in shallow water.",
+    "habits": "Head offshore during the day and come back into the shallows at night; adults move closer to shore to spawn.",
+    "size": "Up to about 41 cm and 12 years.",
+    "sources": [
+     {
+      "name": "DPIRD Fisheries Research Report 242: biology summaries for 30 south-west WA species (2013)",
+      "url": "https://fish.wa.gov.au/Documents/research_reports/frr242.pdf"
+     }
+    ],
+    "checked": "2026-12-16"
+   }
   },
   {
    "id": "trumpeter_whiting",
@@ -1780,7 +1995,21 @@
     ]
    },
    "family": "mullet",
-   "fact": "Big schools travel along the coast to spawn at sea."
+   "fact": "Big schools travel along the coast to spawn at sea.",
+   "profile": {
+    "lives": "Shallow coast, bays, estuaries and rivers; young ones like low-salt water.",
+    "eats": "Detritus, diatoms and algae sifted from mud and sand (the sand may help them digest).",
+    "when": "Spawn February–September in nearshore sea water, not in estuaries.",
+    "habits": "Push far up estuaries; on the west coast their coastal migrations usually go north. Handle fresh to very salty water.",
+    "size": "Up to about 79 cm, 4.9 kg and 16 years.",
+    "sources": [
+     {
+      "name": "DPIRD Fisheries Research Report 242: biology summaries for 30 south-west WA species (2013)",
+      "url": "https://fish.wa.gov.au/Documents/research_reports/frr242.pdf"
+     }
+    ],
+    "checked": "2026-12-16"
+   }
   },
   {
    "id": "yellow_eye_mullet",
@@ -1838,7 +2067,21 @@
      }
     ]
    },
-   "family": "mullet"
+   "family": "mullet",
+   "profile": {
+    "lives": "Coastal waters, surf zone, estuaries and rivers, most common near estuary mouths; older fish in deeper channels.",
+    "eats": "Small crustaceans, worms, small shellfish, seaweed, diatoms and detritus.",
+    "when": "Spawn March–August near estuary mouths.",
+    "habits": "Older Swan River fish head out to the coast in the warmer months.",
+    "size": "Up to about 50 cm and 7 years.",
+    "sources": [
+     {
+      "name": "DPIRD Fisheries Research Report 242: biology summaries for 30 south-west WA species (2013)",
+      "url": "https://fish.wa.gov.au/Documents/research_reports/frr242.pdf"
+     }
+    ],
+    "checked": "2026-12-16"
+   }
   },
   {
    "id": "estuary_cobbler",
@@ -1900,7 +2143,20 @@
     ],
     "warn": "Venomous spines on the back and sides: handle with care, and don't step on one."
    },
-   "family": "catfish"
+   "family": "catfish",
+   "profile": {
+    "lives": "Estuaries and nearshore seagrass and reef, hiding under ledges by day; young ones in drifting weed in the surf or sheltered estuaries.",
+    "eats": "Shellfish, worms, crustaceans, detritus and algae, feeding at night.",
+    "when": "Spawn October–January in shallow water and lower estuaries.",
+    "habits": "Pairs nest in burrows and the male guards the eggs. Young ones gather in drifting weed at night.",
+    "sources": [
+     {
+      "name": "DPIRD Fisheries Research Report 242: biology summaries for 30 south-west WA species (2013)",
+      "url": "https://fish.wa.gov.au/Documents/research_reports/frr242.pdf"
+     }
+    ],
+    "checked": "2026-12-16"
+   }
   },
   {
    "id": "bar_tailed_flathead",
@@ -2070,7 +2326,20 @@
      }
     ]
    },
-   "family": "flathead"
+   "family": "flathead",
+   "profile": {
+    "lives": "Sand and sparse weed or seagrass in bays, estuaries, surf zones and near reefs, mostly under 30 m.",
+    "eats": "Crustaceans, fish and sea snails, ambushed from the sand.",
+    "when": "Spawn December–April in south coast estuaries and nearby sea.",
+    "habits": "Lie in wait half-buried in the sand. On the south coast they can live their whole life in one estuary.",
+    "sources": [
+     {
+      "name": "DPIRD Fisheries Research Report 242: biology summaries for 30 south-west WA species (2013)",
+      "url": "https://fish.wa.gov.au/Documents/research_reports/frr242.pdf"
+     }
+    ],
+    "checked": "2026-12-16"
+   }
   },
   {
    "id": "greenback_flounder",
@@ -2868,7 +3137,21 @@
     ],
     "stars": 4.5
    },
-   "family": "cods"
+   "family": "cods",
+   "profile": {
+    "lives": "Limestone and coral reefs, usually under 100 m.",
+    "eats": "Fish, crabs and other crustaceans, rushed and swallowed whole.",
+    "when": "Spawn October–April over coastal reefs.",
+    "habits": "Stay on their reef; unlike many cods they don't change sex.",
+    "size": "Up to about 55 cm and 19 years.",
+    "sources": [
+     {
+      "name": "DPIRD Fisheries Research Report 242: biology summaries for 30 south-west WA species (2013)",
+      "url": "https://fish.wa.gov.au/Documents/research_reports/frr242.pdf"
+     }
+    ],
+    "checked": "2026-12-16"
+   }
   },
   {
    "id": "harlequin_fish",
@@ -2952,7 +3235,20 @@
     ],
     "stars": 4
    },
-   "family": "cods"
+   "family": "cods",
+   "profile": {
+    "lives": "Shallow reefs and caves with drop-offs, about 4–60 m.",
+    "eats": "Abalone and small fish.",
+    "habits": "Stay on their home reef.",
+    "size": "Up to about 76 cm, 4 kg and 42 years.",
+    "sources": [
+     {
+      "name": "DPIRD Fisheries Research Report 242: biology summaries for 30 south-west WA species (2013)",
+      "url": "https://fish.wa.gov.au/Documents/research_reports/frr242.pdf"
+     }
+    ],
+    "checked": "2026-12-16"
+   }
   },
   {
    "id": "bight_redfish",
@@ -3035,7 +3331,19 @@
     ],
     "stars": 4
    },
-   "family": "redfish_dory"
+   "family": "redfish_dory",
+   "profile": {
+    "lives": "Deep reefs at the edge of the continental shelf, in caves and under ledges; more common in cooler water.",
+    "eats": "Fish and crustaceans in the water above the reef.",
+    "when": "Spawn February–April off Cape Naturaliste, gathering over seabed lumps.",
+    "sources": [
+     {
+      "name": "DPIRD Fisheries Research Report 242: biology summaries for 30 south-west WA species (2013)",
+      "url": "https://fish.wa.gov.au/Documents/research_reports/frr242.pdf"
+     }
+    ],
+    "checked": "2026-12-16"
+   }
   },
   {
    "id": "swallowtail",
@@ -3191,7 +3499,21 @@
     ],
     "stars": 4
    },
-   "family": "morwong"
+   "family": "morwong",
+   "profile": {
+    "lives": "Adults on offshore rocky reefs; young ones in shallow water on the south coast.",
+    "eats": "Meat-eaters (other animals).",
+    "when": "Spawn January–April on the lower west coast.",
+    "habits": "Despite the name it's a morwong, not a snapper.",
+    "size": "Up to about 1 m, 12 kg and 21 years.",
+    "sources": [
+     {
+      "name": "DPIRD Fisheries Research Report 242: biology summaries for 30 south-west WA species (2013)",
+      "url": "https://fish.wa.gov.au/Documents/research_reports/frr242.pdf"
+     }
+    ],
+    "checked": "2026-12-16"
+   }
   },
   {
    "id": "western_foxfish",
@@ -3267,7 +3589,21 @@
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
    },
-   "family": "wrasse"
+   "family": "wrasse",
+   "profile": {
+    "lives": "Reefs 5–100 m, including thick kelp; young ones under ledges and in limestone caves (granite boulders on the south coast).",
+    "eats": "Crustaceans and sea urchins, plus worms and small fish, bitten off the reef.",
+    "when": "Spawn October–February over reefs, almost daily.",
+    "habits": "Females turn male at about 29 years old on average.",
+    "size": "Up to about 48 cm and 78 years.",
+    "sources": [
+     {
+      "name": "DPIRD Fisheries Research Report 242: biology summaries for 30 south-west WA species (2013)",
+      "url": "https://fish.wa.gov.au/Documents/research_reports/frr242.pdf"
+     }
+    ],
+    "checked": "2026-12-16"
+   }
   },
   {
    "id": "red_lipped_morwong",
@@ -3526,7 +3862,21 @@
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
     "sources": []
    },
-   "family": "wrasse"
+   "family": "wrasse",
+   "profile": {
+    "lives": "Limestone and granite reefs and seagrass; smaller ones in the seagrass.",
+    "eats": "Shellfish, sea snails, urchins and crustaceans.",
+    "when": "Spawn mid-winter to late spring around Perth.",
+    "habits": "Stay close to home. Females change to males at about 28 cm.",
+    "size": "Up to about 39 cm and 12 years.",
+    "sources": [
+     {
+      "name": "DPIRD Fisheries Research Report 242: biology summaries for 30 south-west WA species (2013)",
+      "url": "https://fish.wa.gov.au/Documents/research_reports/frr242.pdf"
+     }
+    ],
+    "checked": "2026-12-16"
+   }
   },
   {
    "id": "southern_maori_wrasse",
@@ -4446,7 +4796,21 @@
     ]
    },
    "family": "trevally",
-   "fact": "One of the hardest-fighting fish in WA, and can grow past 50 kg."
+   "fact": "One of the hardest-fighting fish in WA, and can grow past 50 kg.",
+   "profile": {
+    "lives": "Young ones near the surface under jellyfish and drifting seagrass; adults on inshore and offshore reefs, wrecks, jetties and channel markers.",
+    "eats": "Mainly fish, especially pilchards, plus squid.",
+    "when": "Spawn October–February, gathering west of Rottnest.",
+    "habits": "Travel long distances from the south coast to the spawning schools off the lower west coast.",
+    "size": "Up to about 1.8 m, 55 kg and 29 years.",
+    "sources": [
+     {
+      "name": "DPIRD Fisheries Research Report 242: biology summaries for 30 south-west WA species (2013)",
+      "url": "https://fish.wa.gov.au/Documents/research_reports/frr242.pdf"
+     }
+    ],
+    "checked": "2026-12-16"
+   }
   },
   {
    "id": "yellowtail_kingfish",
@@ -4626,8 +4990,7 @@
      }
     ]
    },
-   "family": "small_sharks",
-   "fact": "Named for its flat, gum-like teeth, not its texture."
+   "family": "small_sharks"
   },
   {
    "id": "whiskery_shark",
@@ -5382,7 +5745,25 @@
     "warn": "Crabs from the Swan-Canning (and anywhere WA Health has a warning): remove the head, guts (mustard) and gills before cooking or freezing."
    },
    "family": "crabs",
-   "fact": "Males are bright blue with long claws; females are brown-green."
+   "fact": "Males are bright blue with long claws; females are brown-green.",
+   "profile": {
+    "lives": "Sheltered coastal water: estuaries and inshore bays from Karratha to Albany.",
+    "eats": "Small fish, crustaceans, shellfish and worms, sometimes algae and seagrass: a hunter and a scavenger.",
+    "when": "In the south-west they mate February–June; males moult first so their shell is hard.",
+    "habits": "Powerful swimmers using their paddle-shaped back legs.",
+    "size": "Up to about 25 cm across the shell, with a claw span to 80 cm.",
+    "sources": [
+     {
+      "name": "DPIRD: Blue swimmer crab",
+      "url": "https://fish.wa.gov.au/Species/Blue-Swimmer-Crabs/Pages/default.aspx"
+     },
+     {
+      "name": "DPIRD blue swimmer crab fact sheet",
+      "url": "https://marinewaters.fish.wa.gov.au/resource/fact-sheet-blue-swimmer-crab/"
+     }
+    ],
+    "checked": "2026-12-16"
+   }
   },
   {
    "id": "western_rock_lobster",
@@ -5505,7 +5886,29 @@
     ]
    },
    "family": "lobster",
-   "fact": "Australia's most valuable single-species wild fishery."
+   "fact": "Western Australia's largest single-species fishery. Each late spring the young adults moult pale and walk to deeper water: the 'whites run'.",
+   "profile": {
+    "lives": "Young ones on shallow inshore reefs and seagrass for 3–4 years; adults on deeper reefs, mostly Perth to Geraldton.",
+    "eats": "Plants and animals raided from the reef: in shallow water a lot of coralline algae.",
+    "when": "Late spring: a mass moult into pale 'whites', then the walk to deeper water; the red colour returns months later.",
+    "habits": "Whites walk in big groups at night, all heading the same way using the Earth's magnetic field; warmer water makes the run earlier and stronger.",
+    "size": "Mature at 6–7 years.",
+    "sources": [
+     {
+      "name": "DPIRD: Western rock lobster",
+      "url": "https://fish.wa.gov.au/Species/Rock-Lobster/Pages/default.aspx"
+     },
+     {
+      "name": "DPIRD western rock lobster fact sheet",
+      "url": "https://marinewaters.fish.wa.gov.au/resource/fact-sheet-western-rock-lobster/"
+     },
+     {
+      "name": "WA Government: the whites run",
+      "url": "https://www.wa.gov.au/government/announcements/lobster-fishers-enjoy-the-coming-whites-run"
+     }
+    ],
+    "checked": "2026-12-16"
+   }
   },
   {
    "id": "southern_rock_lobster",
@@ -5664,7 +6067,29 @@
     ]
    },
    "family": "abalone_snails",
-   "fact": "Lives on the edges of rock platforms in the surf zone, which is why the season is so short and closely watched."
+   "fact": "Lives on the edges of rock platforms in the surf zone, which is why the season is so short and closely watched.",
+   "profile": {
+    "lives": "Crevices on limestone rock platforms at the surf line, very densely near Perth; to about 5 m deep.",
+    "eats": "Seaweed caught from the drift; they eat most in winter when there's most drift weed.",
+    "when": "Spawn mostly July–August, a little more until December.",
+    "habits": "Stay put in their crevice and grab passing weed with their foot.",
+    "size": "Up to about 12 cm.",
+    "sources": [
+     {
+      "name": "Wells & Keesing 1989, Reproduction and feeding in Haliotis roei (CSIRO)",
+      "url": "https://www.publish.csiro.au/MF/MF9890187"
+     },
+     {
+      "name": "DPIRD abalone fact sheet",
+      "url": "https://www.fish.wa.gov.au/Documents/recreational_fishing/fact_sheets/fact_sheet_abalone.pdf"
+     },
+     {
+      "name": "Reef Life Survey: Haliotis roei",
+      "url": "https://reeflifesurvey.com/species/haliotis-roei/"
+     }
+    ],
+    "checked": "2026-12-16"
+   }
   },
   {
    "id": "greenlip_abalone",
@@ -7136,7 +7561,21 @@
      }
     ]
    },
-   "family": "cods"
+   "family": "cods",
+   "profile": {
+    "lives": "Deep reef and rough ground 100–500 m; young ones near the surface under floating debris until about 50 cm.",
+    "eats": "Squid and fish.",
+    "when": "Spawn May–September on the south coast.",
+    "habits": "Some stay on one spot for years, others travel huge distances.",
+    "size": "Up to about 1.8 m, 70 kg and 50+ years.",
+    "sources": [
+     {
+      "name": "DPIRD Fisheries Research Report 242: biology summaries for 30 south-west WA species (2013)",
+      "url": "https://fish.wa.gov.au/Documents/research_reports/frr242.pdf"
+     }
+    ],
+    "checked": "2026-12-16"
+   }
   },
   {
    "id": "bass_groper",
@@ -21130,7 +21569,7 @@
    "id": "tailor_pelagic",
    "name": "Tailor & other open-water hunters",
    "tell": "Fast, streamlined fish that chase baitfish. Tailor have a blue-green back and rows of very sharp teeth.",
-   "fact": "Tailor are the same species called bluefish in the USA. They hunt in packs and bite baitfish in half, which is why they're called tailor (they 'tailor' fish into pieces)."
+   "fact": "Tailor hunt in packs and slice through schools of baitfish with razor-sharp teeth. Small ones, called 'choppers', bite their prey in half."
   },
   {
    "id": "trevally",

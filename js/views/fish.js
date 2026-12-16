@@ -129,9 +129,17 @@ const SOURCES_NOTE = `Extra names, groups and ID tips come from DPIRD's 2026 ide
 
 // Look-alike groups with a "how to tell them apart" line and a fun fact (Chloe, 15 Dec)
 const famOf = s => (state.data?.species?.families || []).find(f => f.id === s.family);
+// Researched profile (Chloe, 16 Dec: habitat, eating, likes, season): DPIRD biology summaries and fact sheets
+const PROF = [['lives', '🏠', 'Where it lives'], ['eats', '🍽', 'What it eats'], ['when', '📅', 'Spawning & season'], ['habits', '🧭', 'Habits'], ['size', '📏', 'Size & age']];
+function profileBox(s) {
+  const p = s.profile; if (!p) return '';
+  return `<div class="about-box small prof-box"><div class="about-h">About the ${esc(s.name.toLowerCase())}</div>
+    <dl class="prof">${PROF.filter(([k]) => p[k]).map(([k, ic, l]) => `<div><dt><span aria-hidden="true">${ic}</span> ${l}</dt><dd>${esc(p[k])}</dd></div>`).join('')}</dl>
+    <p class="muted tiny">Sources: ${(p.sources || []).map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>`).join(' · ')}</p></div>`;
+}
 function famBox(s) {
-  const f = famOf(s); if (!f && !s.fact) return '';
-  return `<div class="about-box small fam-box"><div class="about-h">💡 Did you know?</div>
+  const f = famOf(s); if (!f && !s.fact) return profileBox(s);
+  return `${profileBox(s)}<div class="about-box small fam-box"><div class="about-h">💡 Did you know?</div>
     ${s.fact ? `<p>${esc(s.fact)}</p>` : ''}${f ? `<p>${esc(f.fact)}</p>
     <p class="muted"><b>${esc(f.name)}:</b> ${esc(f.tell)} <a href="#/fish" data-famlink="${esc(f.id)}">See the whole group</a></p>` : ''}</div>`;
 }
@@ -169,6 +177,10 @@ export async function hydrateThumb(el) {
   if (el.dataset.thumbDone) return;
   el.dataset.thumbDone = '1';
   const thumb = el.querySelector('[data-thumb]');
+  // iNaturalist first: its species photo is the animal itself. Several Wikipedia pages (e.g. southern school whiting)
+  // lead with a range map instead, which showed as a world map on the tile (Chloe, 16 Dec).
+  const g0 = await speciesGallery(el.dataset.sci, 6, el.dataset.name).catch(() => []);
+  if (g0[0]) { thumb.style.backgroundImage = `url("${g0[0].src}")`; return; }
   const ph = await speciesPhoto(el.dataset.wiki);
   if (ph) {
     // library tiles are big: use the sharp copy, and fall back to the small one if it fails to load
@@ -178,8 +190,6 @@ export async function hydrateThumb(el) {
     thumb.style.backgroundImage = `url("${ph.src}")`;   // show the small one straight away, swap in the sharp one when it arrives
     return;
   }
-  const g = await speciesGallery(el.dataset.sci, 6, el.dataset.name);
-  if (g[0]) thumb.style.backgroundImage = `url("${g[0].src}")`;
 }
 
 export async function hydrateGallery(el) {
