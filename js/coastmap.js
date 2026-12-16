@@ -106,7 +106,8 @@ export function initCoastMap(m) {
     if (wrap?.classList.contains('time-open')) { wrap.classList.remove('time-open'); document.getElementById('time-btn')?.setAttribute('aria-expanded', 'false'); return; }
     const res = document.getElementById('search-results');
     if (res && !res.hidden) { res.hidden = true; document.getElementById('search')?.blur(); return; }
-    if (sheetState()) { closeSheet(); return; }
+    // a journey card stays (it pauses behind the tapped spot's card); any other card closes on the first tap as before
+    if (sheetState() && !window.__journeyOpen) { closeSheet(); return; }
     onMapClick(e.latlng);
   });
   map.on('zoomend', () => refreshCoastMap());

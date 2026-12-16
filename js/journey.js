@@ -11,7 +11,7 @@ import { esc } from './ui.js';
 import { fmtWind, fmtHeight, fmtTemp, fmtClock } from './units.js';
 import { degToCompass } from './scoring/geo.js';
 import { band } from './scoring/score.js';
-import { openSheet, closeSheet, setState as setSheetState } from './sheet.js';
+import { openSheet, closeSheet, setState as setSheetState, sheetState } from './sheet.js';
 import { getMap, toast } from './map.js';
 import { legalStatus } from './zones.js';
 import { tideExtrema } from './tideturns.js';
@@ -178,7 +178,43 @@ let onSheetGone = null;   // removes a stop's resize handle when its sheet is re
 
 // ---------- planner ----------
 let swapping = false;
-const sheet = (html, opts) => { swapping = true; const b = openSheet(html, { ...opts, onClose: () => { onSheetGone?.(); onSheetGone = null; if (!swapping) { stopLive(); clearLayer(); } } }); swapping = false; return b; };
+// A journey only ends when you say so (Discard, End, Finish, Delete). If another card covers it — you tapped a spot on
+// the map, searched, opened a place — the journey stays on the map with a "Back to your journey" chip (Chloe, 16 Dec:
+// "tapping a random spot made the whole journey collapse and disappear").
+let active = null;      // { kind: 'plan'|'view'|'live', resume(), drop() }
+let ending = false;     // set just before closing on purpose
+const endJourney = () => { ending = true; closeSheet(); };
+const sheet = (html, opts) => {
+  swapping = true;
+  const b = openSheet(html, { ...opts, onClose: () => {
+    onSheetGone?.(); onSheetGone = null;
+    if (swapping) return;
+    window.__journeyOpen = false;
+    if (ending || !active) { ending = false; stopLive(); clearLayer(); active = null; chip(false); }
+    else { suspended = true; chip(true); }
+  } });
+  swapping = false; suspended = false; window.__journeyOpen = true; chip(false);
+  return b;
+};
+let suspended = false;
+function chip(show) {
+  let el = document.getElementById('jr-chip');
+  if (!show) { if (el) el.hidden = true; return; }
+  if (!el) {
+    el = document.createElement('div'); el.id = 'jr-chip'; el.className = 'species-wrap jr-chip';
+    el.innerHTML = '<button class="mx-chip" type="button" data-jr-back></button><button class="mx-chip species-clear" type="button" data-jr-x aria-label="End this journey">✕</button>';
+    (document.querySelector('#map-wrap .mx-top') || document.getElementById('map-wrap')).appendChild(el);
+    el.querySelector('[data-jr-back]').addEventListener('click', () => { const a = active; if (!a) { chip(false); return; } a.resume(); });
+    el.querySelector('[data-jr-x]').addEventListener('click', e => {
+      const b = e.currentTarget;
+      if (active?.kind === 'plan' && active.unsaved() && !b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Discard?'; b.classList.add('sure'); setTimeout(() => { delete b.dataset.sure; b.textContent = '✕'; b.classList.remove('sure'); }, 4000); return; }
+      delete b.dataset.sure; b.textContent = '✕'; b.classList.remove('sure');
+      stopLive(); clearLayer(); active = null; chip(false);
+    });
+  }
+  el.querySelector('[data-jr-back]').textContent = active?.kind === 'live' ? '🧭 Back to your journey' : active?.kind === 'plan' ? '🗺 Back to your plan' : '🗺 Back to the journey';
+  el.hidden = false;
+}
 
 function dayOptions(cur) {
   const out = [], today = perthDay(Date.now());
@@ -192,7 +228,8 @@ export function openPlanner(existing = null) {
   location.hash !== '#/map' && (location.hash = '#/map');
   const j = existing ? JSON.parse(JSON.stringify(existing)) : { id: newId(), name: '', date: perthDay(Date.now() + (new Date(Date.now() + PERTH).getUTCHours() >= 15 ? DAY : 0)), activity: state.activity === 'spear' ? 'spear' : 'shore', stops: [], created: Date.now() };
   let dirty = !existing;
-  const render = (state0 = 'half') => {
+  active = { kind: 'plan', resume: () => render(), unsaved: () => dirty && j.stops.length > 0 };
+  const render = (state0 = sheetState() || 'half') => {
     drawJourney(j);
     const body = sheet(`<div class="jp">
       <label class="jp-f"><span>Name</span><input id="jp-name" type="text" maxlength="40" placeholder="e.g. Saturday Rockingham dive" value="${esc(j.name)}"></label>
@@ -225,7 +262,7 @@ export function openPlanner(existing = null) {
       const c = await drawCircle(); document.getElementById('sheet').classList.remove('js-hide');
       if (c) { Object.assign(s, c, { name: nearName(c.lat, c.lng) }); dirty = true; } render();
     }));
-    body.querySelector('.jp-cancel').addEventListener('click', () => { if (dirty && j.stops.length && !body.querySelector('.jp-cancel').dataset.sure) { const b = body.querySelector('.jp-cancel'); b.dataset.sure = '1'; b.textContent = 'Tap again to discard changes'; return; } closeSheet(); });
+    body.querySelector('.jp-cancel').addEventListener('click', () => { if (dirty && j.stops.length && !body.querySelector('.jp-cancel').dataset.sure) { const b = body.querySelector('.jp-cancel'); b.dataset.sure = '1'; b.textContent = 'Tap again to discard changes'; return; } endJourney(); });
     body.querySelector('.jp-save').addEventListener('click', () => {
       if (!j.name.trim()) j.name = `${dayLabel(j.date).replace(/^(Today|Tomorrow), /, '')} · ${j.stops[0].name.replace(/^near /, '')}`;
       saveJourney(j); dirty = false; toast('Journey saved — find it in the Me tab.'); viewJourney(j.id);
@@ -319,8 +356,9 @@ function stopHTML(j, s, i, editing) {
 export function viewJourney(id) {
   const j = getJourney(id); if (!j) { toast('That journey was deleted.'); return; }
   location.hash !== '#/map' && (location.hash = '#/map');
+  active = { kind: 'view', resume: () => viewJourney(id), unsaved: () => false };
   setTimeout(() => {
-    drawJourney(j, { fit: true });
+    drawJourney(j, { fit: !suspended });
     const today = j.date === perthDay(Date.now());
     const body = sheet(`<div class="jp">
       <p class="jp-meta">${esc(dayLabel(j.date))} · ${j.activity === 'spear' ? '🤿 Spearfishing' : '🎣 Fishing'} · ${j.stops.length} stop${j.stops.length > 1 ? 's' : ''}</p>
@@ -330,7 +368,7 @@ export function viewJourney(id) {
     </div>`, { title: j.name || 'Journey', state: 'half' });
     body.querySelector('.jp-start').addEventListener('click', () => startLive(j.id));
     body.querySelector('.jp-edit').addEventListener('click', () => openPlanner(j));
-    body.querySelector('.jp-del').addEventListener('click', e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Tap again to delete'; return; } deleteJourney(j.id); closeSheet(); toast('Journey deleted.'); });
+    body.querySelector('.jp-del').addEventListener('click', e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Tap again to delete'; return; } deleteJourney(j.id); endJourney(); toast('Journey deleted.'); });
   }, 60);
 }
 
@@ -349,6 +387,7 @@ const gmapsTo = s => `https://www.google.com/maps/dir/?api=1&destination=${s.lat
 export function startLive(id) {
   const j = getJourney(id); if (!j) return;
   stopLive(); liveJ = j; followMe = true;
+  active = { kind: 'live', resume: () => paintLive(true, { fit: false }), unsaved: () => false };
   const now = Date.now();
   cur = Math.max(0, j.stops.findIndex(s => s.to > now)); if (cur < 0) cur = 0;
   const map = getMap();
@@ -395,8 +434,9 @@ function drawRoute() {
   }
 }
 
-function paintLive(first = false) {
+function paintLive(first = false, { fit = true } = {}) {
   const j = liveJ; if (!j) return;
+  if (suspended && !first) { drawJourney(j, { active: cur }); return; }   // another card is open: keep the map up to date, leave the card alone
   const i = cur, s = j.stops[i], now = Date.now(), last = i === j.stops.length - 1;
   drawJourney(j, { active: i });
   const d = me ? kmBetween(me[0], me[1], s.lat, s.lng) : null, br = me ? bearing(me[0], me[1], s.lat, s.lng) : null;
@@ -426,11 +466,11 @@ function paintLive(first = false) {
   if (first || !document.querySelector('#sheet .jl')) body = sheet(html, { title: `Journey: ${j.name || 'today'}`, state: 'half' });
   else { body = document.querySelector('#sheet .sheet-body'); const y = body.scrollTop, op = body.querySelector('.jl-cond')?.open; body.innerHTML = html; body.scrollTop = y; if (op != null) body.querySelector('.jl-cond').open = op || inside; }
   const go = k => { cur = Math.max(0, Math.min(j.stops.length - 1, k)); route = null; routeLayer?.remove(); routeLayer = null; followMe = true; maybeRoute(true); paintLive(); const t = j.stops[cur], m = getMap(); const pts = [[t.lat, t.lng]]; if (me) pts.push([me[0], me[1]]); m.fitBounds(L.latLngBounds(pts).pad(0.3), { maxZoom: 15, paddingBottomRight: [0, Math.round(innerHeight * 0.45)] }); };
-  body.querySelector('.jl-next').addEventListener('click', () => { if (last) { toast('Journey finished — nice one.'); closeSheet(); return; } go(i + 1); });
+  body.querySelector('.jl-next').addEventListener('click', () => { if (last) { toast('Journey finished — nice one.'); endJourney(); return; } go(i + 1); });
   body.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => go(+b.dataset.goto)));
   body.querySelector('[data-centre]')?.addEventListener('click', () => { followMe = true; if (me) getMap().setView([me[0], me[1]], Math.max(getMap().getZoom(), 14)); });
-  body.querySelector('.jl-end').addEventListener('click', () => closeSheet());
-  if (first) { const m = getMap(), pts = [[s.lat, s.lng]]; if (me) pts.push([me[0], me[1]]); m.fitBounds(L.latLngBounds(pts).pad(0.4), { maxZoom: 15, paddingBottomRight: [0, Math.round(innerHeight * 0.45)] }); }
+  body.querySelector('.jl-end').addEventListener('click', () => endJourney());
+  if (first && fit) { const m = getMap(), pts = [[s.lat, s.lng]]; if (me) pts.push([me[0], me[1]]); m.fitBounds(L.latLngBounds(pts).pad(0.4), { maxZoom: 15, paddingBottomRight: [0, Math.round(innerHeight * 0.45)] }); }
 }
 
 // ---------- Me tab card ----------
