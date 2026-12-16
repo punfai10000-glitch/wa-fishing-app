@@ -52,7 +52,7 @@ const BASES = [
 const LAYERS = [
   { group: 'Background', id: 'aerial', label: 'Sharp aerial photos when zoomed in', note: 'WA Government (Landgate) aerial photos on top of the satellite map once you zoom in a little — reefs, rocks and tracks in detail. Photos are at least about a year old. Turn off to save data.' },
   { group: 'Fishing', id: 'spots', label: 'Fishing spots & scores', note: 'Checked spots plus OpenStreetMap spots (zoom in for more)' },
-  { group: 'Fishing', id: 'pools', label: '🪨 Rock pools & reef walks', note: 'Places a source says have rock pools or a reef platform you can walk at low tide (zoom in to see them). Tap one for who says so and when the tide is lowest. Collecting rules still apply — the card checks them.' },
+  { group: 'Fishing', id: 'pools', label: '🪨 Rock pools & reef walks', note: 'Places a source says have rock pools or a reef platform you can walk at low tide (zoom in to see them). Pins with a point sit on the rock itself (seabed survey or a field visit); faded pins mark the general area. Untick to hide them. Tap one for who says so and when the tide is lowest. Collecting rules still apply — the card checks them.' },
   { group: 'Fishing', id: 'coast', label: 'Coast colour (conditions)', note: 'Conditions every ~8 km of coast at the chosen time — tap the coast for details' },
   { group: 'Rules & hazards', id: 'zones', label: 'Marine parks, sanctuaries & closures', note: 'Red striped = not allowed for what you picked (Fishing or Spear), with a yellow band ~100 m either side of the line — stay clear of it. Orange dashed = special rules (or the other activity is banned), green = spearfishing area, purple dashed = special purpose zone (fishing allowed, extra care), purple dotted = gear or species rules (official DPIRD orders and DBCA zoning maps). Tap inside any zone for exactly what is allowed.' },
   { group: 'Rules & hazards', id: 'incidents', label: 'Past shark incidents', note: 'Australian Shark-Incident Database (Taronga). Skull = fatal, ! = injury, grey = no injury.' },
@@ -826,7 +826,9 @@ function poolBox(loc, ev) {
   return `<div class="about-box small"><div class="about-h">${head}</div><p>${esc(tp.note)}</p>
     ${day && tp.access === 'walk' ? `<p><b>Lowest that day:</b> about ${esc(clock(day.minT))} (forecast sea level ${day.min.toFixed(2)} m; high ${day.max.toFixed(2)} m about ${esc(clock(day.maxT))}). WA tides are small, so pools don't drain every day.</p>` : ''}
     ${tp.swell_warning ? '<p class="dl-warn">⚠ Waves surge through these rocks — stay off them in any real swell.</p>' : ''}
-    <p class="muted">Who says so: ${tp.sources.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.source)}</a>`).join(' · ')}. Wear shoes and don't trample the reef; taking anything still follows the rules below.</p></div>`;
+    ${tp.pins ? `<p>📍 <b>Pin${tp.pins.length > 1 ? 's' : ''} on the rock:</b> ${tp.pins.map(([a, b]) => `<a href="https://www.google.com/maps/search/?api=1&query=${a},${b}" target="_blank" rel="noopener">${a.toFixed(5)}, ${b.toFixed(5)}</a>`).join(' · ')}<br><span class="muted">${esc(tp.pin_source || '')}</span></p>` : tp.pins_approx ? '<p class="muted">📍 The pin marks the general area: there\'s no seabed survey here to find the exact rock, so look for the rock platform when you arrive.</p>' : ''}
+    <p class="muted">Who says so: ${tp.sources.map(x => x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.source)}</a>` : esc(x.source)).join(' · ')}. Wear shoes and don't trample the reef; taking anything still follows the rules below.</p>
+    <button class="btn ghost small pool-hide" type="button" data-pools-off>Hide rock pool pins on the map</button></div>`;
 }
 
 export function openSpotSheet(loc, { back = null } = {}) {
@@ -849,8 +851,8 @@ export function openSpotSheet(loc, { back = null } = {}) {
       ${ls.state === 'blocked' ? '' : `<p class="small">${bestTimeText(ev, t)}</p>`}`;
     const fish = tg.length ? `<ul class="cd-list">${tg.map(x => `<li>${icon('fish')}<b>${esc(x.name)}</b><span class="muted small">${esc(x.level === 'good' ? 'good chance' : 'possible')}</span></li>`).join('')}</ul><p class="small muted">From the seasonal guide for this area, habitat and time of day.</p>`
       : '<p class="small muted">No species stand out for this spot at this time.</p>';
-    const half = plainify(`${poolBox(loc, ev)}${ev.applicable === false ? '' : fourChecks(loc, ev, hr, state.data.zones, state.activity)}`);
-    return { top: plainify(top), when, fish, half, rules: legalHTML(ls), hr };
+    const half = plainify(`${ev.applicable === false ? '' : fourChecks(loc, ev, hr, state.data.zones, state.activity)}`);
+    return { top: plainify(top), when, fish, half, pool: poolBox(loc, ev), rules: legalHTML(ls), hr };
   };
   const p0 = parts();
   const html = `${back ? `<button class="btn ghost back-btn" data-act="back">${esc(back.label)}</button>` : ''}
@@ -858,6 +860,7 @@ export function openSpotSheet(loc, { back = null } = {}) {
       ${cardActions([actBtn('route', 'Directions', 'data-act="route"', true), actBtn('bookmark', fav ? 'Saved' : 'Save', `data-act="fav" aria-pressed="${fav}"`),
         `<a class="cd-btn" href="#/diary" data-act="log">${icon('notebook')}<span>Log</span></a>`, `<a class="cd-btn" href="#/measure">${icon('ruler')}<span>Measure</span></a>`])}
     </div>
+    ${p0.pool ? `<details class="cd-sec" open><summary><span aria-hidden="true" class="pool-sum-ic">🪨</span><span>Rock pools here</span>${icon('chevron', 'cd-chev')}</summary><div class="cd-body" data-pool>${p0.pool}</div></details>` : ''}
     ${cardSection('clock', 'When to go', `<div data-when>${p0.when}</div>`)}
     ${cardSection('fish', 'Fish likely here', `<div data-fish>${p0.fish}</div>`)}
     ${cardSection('check', 'Why this answer', `<div data-half>${p0.half}</div>`)}
@@ -876,7 +879,7 @@ export function openSpotSheet(loc, { back = null } = {}) {
   });
   sheetRefresher = () => {
     const p = parts();
-    for (const [k, v] of [['top', p.top], ['when', p.when], ['fish', p.fish], ['half', p.half], ['rules', p.rules]]) { const el = body.querySelector(`[data-${k}]`); if (el) el.innerHTML = v; }
+    for (const [k, v] of [['top', p.top], ['when', p.when], ['fish', p.fish], ['half', p.half], ['pool', p.pool], ['rules', p.rules]]) { const el = body.querySelector(`[data-${k}]`); if (el) el.innerHTML = v; }
   };
   body.onclick = e => {
     const c = e.target.closest('[data-t]');
@@ -1154,6 +1157,10 @@ async function coastalAmenities() {
 }
 
 // Rock pools / reef walks (Chloe, 13 Dec): every sourced pool on the map, whatever species is picked
+document.addEventListener('click', e => {   // "Hide rock pool pins" on a pool card (Chloe, 16 Dec)
+  if (!e.target.closest('[data-pools-off]')) return;
+  setLayer('pools', false); renderPools(); toast('Rock pool pins hidden. Turn them back on in LAYERS → Rock pools.');
+});
 function renderPools(on = viewOn()) {
   if (!poolLayer) return;
   const pools = (state.osmSpots || []).filter(l => l.tidepool && l.tidepool.access !== 'snorkel_high');
@@ -1163,9 +1170,11 @@ function renderPools(on = viewOn()) {
   if (!key) return;
   const L = window.L;
   for (const loc of pools) {
-    const [lng, lat] = loc.geometry.coordinates;
-    L.marker([lat, lng], { zIndexOffset: 4000, keyboard: false, title: `Rock pools: ${loc.name} — tap for details`,
-      icon: L.divIcon({ className: 'pool-pin', html: '<span aria-hidden="true">🪨</span>', iconSize: [28, 28], iconAnchor: [-10, 38] }) })
+    // exact rock-platform pins where we know them (LiDAR survey or Chloe's own visits), else the spot, marked approximate
+    const tp = loc.tidepool, pins = tp.pins?.length ? tp.pins : [[loc.geometry.coordinates[1], loc.geometry.coordinates[0]]];
+    const approx = !tp.pins?.length;
+    for (const [lat, lng] of pins) L.marker([lat, lng], { zIndexOffset: 4000, keyboard: false, title: `Rock pools: ${loc.name}${approx ? ' (general area)' : ' (on the rock)'} — tap for details`,
+      icon: L.divIcon({ className: `pool-pin${approx ? ' approx' : ''}`, html: `<span class="pp-ic" aria-hidden="true">🪨</span><i class="pp-tip"></i>`, iconSize: [30, 38], iconAnchor: [15, 38] }) })
       .on('click', () => openSpotSheet(loc)).addTo(poolLayer);
   }
 }

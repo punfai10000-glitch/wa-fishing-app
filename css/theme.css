@@ -1262,3 +1262,12 @@ html.mode-spear .cd-tb-not, html.mode-spear .cd-timebar.later .ic { color: #f3c2
   .hs-wrap.can-r > :first-child { mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); }
   .hs-wrap.can-l.can-r > :first-child { mask-image: linear-gradient(90deg, transparent 0, #000 40px, #000 calc(100% - 40px), transparent); }
 }
+
+/* rock pool pins sit ON the rock: a round badge with a point at the exact spot (Chloe, 16 Dec) */
+.pool-pin { background: none !important; border: 0 !important; }
+.pool-pin .pp-ic { position: absolute; left: 1px; top: 0; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: #e8f6f3; border: 2px solid #1f7a68; box-shadow: 0 1px 4px rgba(0,0,0,.4); font-size: 14px; }
+.pool-pin .pp-ic::after { display: none !important; }
+.pool-pin .pp-tip { position: absolute; left: 11px; top: 26px; width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 10px solid #1f7a68; }
+.pool-pin.approx .pp-ic { opacity: .6; border-style: dashed; }
+.pool-pin.approx .pp-tip { display: none; }
+.pool-hide { margin-top: 4px; }

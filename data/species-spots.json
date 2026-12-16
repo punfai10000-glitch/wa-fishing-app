@@ -151,7 +151,8 @@
       "kind": "community",
       "says": "Rocky outcrops along the beach; you can wade through tidal pools."
      }
-    ]
+    ],
+    "pins_approx": true
    }
   },
   {
@@ -342,7 +343,14 @@
       "kind": "official",
       "says": "School excursions walk the reef platform south of Mettams Pool, best at low tide in the morning before the sea breeze."
      }
-    ]
+    ],
+    "pins": [
+     [
+      -31.866442,
+      115.752082
+     ]
+    ],
+    "pin_source": "On the rock platform: flat reef at the waterline in the Transport WA LiDAR survey"
    }
   },
   {
@@ -565,7 +573,8 @@
       "kind": "community",
       "says": "Shallow rock pools; go when the tide is low and before the sea breeze."
      }
-    ]
+    ],
+    "pins_approx": true
    }
   },
   {
@@ -672,7 +681,18 @@
       "kind": "official",
       "says": "Photo of the intertidal reef at Cape Peron at low tide."
      }
-    ]
+    ],
+    "pins": [
+     [
+      -32.26657,
+      115.68494
+     ],
+     [
+      -32.26616,
+      115.68476
+     ]
+    ],
+    "pin_source": "Rock platforms checked on a field visit (12 Dec 2026) and in the LiDAR survey"
    }
   },
   {
@@ -720,7 +740,32 @@
       }
      ]
     }
-   ]
+   ],
+   "tidepool": {
+    "access": "walk",
+    "note": "Limestone platforms on the west side of the island: lots of abalone in the shallows, deep holes where the bottom drops from ~1 m to a few metres. Waves surge hard over the platform edge.",
+    "sources": [
+     {
+      "source": "Field visit by the app's maker (12 Dec 2026)",
+      "url": "",
+      "date": "2026-12-12",
+      "kind": "field",
+      "says": "Rocky platform on the west side: lying down with a mask, lots of abalone; waves hit the edge hard enough to knock over a sitting person."
+     }
+    ],
+    "swell_warning": true,
+    "pins": [
+     [
+      -32.30581,
+      115.686904
+     ],
+     [
+      -32.30424,
+      115.68869
+     ]
+    ],
+    "pin_source": "Rock platforms checked on a field visit (12 Dec 2026)"
+   }
   },
   {
    "id": "ev-halls-head",
@@ -1246,7 +1291,14 @@
       "kind": "community",
       "says": "Seascapes Beach has a shallow onshore reef and rock pool exploration at low tide."
      }
-    ]
+    ],
+    "pins": [
+     [
+      -32.551335,
+      115.678954
+     ]
+    ],
+    "pin_source": "On the rock platform: flat reef at the waterline in the Transport WA LiDAR survey"
    }
   },
   {
@@ -1271,7 +1323,14 @@
       "kind": "community",
       "says": "Blue Bay, Halls Head: when the tide is out, the bay reveals plenty of rock pools."
      }
-    ]
+    ],
+    "pins": [
+     [
+      -32.525069,
+      115.695691
+     ]
+    ],
+    "pin_source": "On the rock platform: flat reef at the waterline in the Transport WA LiDAR survey"
    }
   },
   {
@@ -1296,7 +1355,14 @@
       "kind": "official",
       "says": "The beach ends at low sandy Robert Point, which sits on an intertidal calcarenite reef."
      }
-    ]
+    ],
+    "pins": [
+     [
+      -32.519496,
+      115.703244
+     ]
+    ],
+    "pin_source": "On the rock platform: flat reef at the waterline in the Transport WA LiDAR survey"
    }
   },
   {
@@ -1329,7 +1395,8 @@
       "says": "Rock pools on the lee side of the rocks hold crabs and periwinkles."
      }
     ],
-    "swell_warning": true
+    "swell_warning": true,
+    "pins_approx": true
    }
   },
   {
@@ -1355,7 +1422,8 @@
       "says": "The pool is still affected by the waves and swell of the ocean."
      }
     ],
-    "swell_warning": true
+    "swell_warning": true,
+    "pins_approx": true
    }
   },
   {
@@ -1380,7 +1448,8 @@
       "kind": "community",
       "says": "At low tide you can explore rock pools teeming with marine life."
      }
-    ]
+    ],
+    "pins_approx": true
    }
   },
   {
@@ -1405,7 +1474,8 @@
       "kind": "community",
       "says": "Munglinup headland has several tidal rock pools that are calm at low tide."
      }
-    ]
+    ],
+    "pins_approx": true
    }
   },
   {
@@ -1430,7 +1500,8 @@
       "kind": "community",
       "says": "On low tide you can walk out to the rocks at Twilight Beach."
      }
-    ]
+    ],
+    "pins_approx": true
    }
   },
   {
@@ -1482,7 +1553,14 @@
       "kind": "official",
       "says": "Reef walking: with a low tide and a slight swell you can walk onto the inshore reefs at North Trigg, North Beach, Watermans Beach and Burns Beach and see sea stars, urchins, whelks, crabs and anemones. Wear shoes; don't trample the reef."
      }
-    ]
+    ],
+    "pins": [
+     [
+      -31.87497,
+      115.751052
+     ]
+    ],
+    "pin_source": "On the rock platform: flat reef at the waterline in the Transport WA LiDAR survey"
    }
   },
   {
@@ -1541,7 +1619,14 @@
       "kind": "community",
       "says": "Hamersley Pool is about 600 m north of Mettams Pool."
      }
-    ]
+    ],
+    "pins": [
+     [
+      -31.863745,
+      115.751567
+     ]
+    ],
+    "pin_source": "On the rock platform: flat reef at the waterline in the Transport WA LiDAR survey"
    }
   },
   {
@@ -1593,7 +1678,14 @@
       "kind": "official",
       "says": "Reef walking: with a low tide and a slight swell you can walk onto the inshore reefs at North Trigg, North Beach, Watermans Beach and Burns Beach and see sea stars, urchins, whelks, crabs and anemones. Wear shoes; don't trample the reef."
      }
-    ]
+    ],
+    "pins": [
+     [
+      -31.848217,
+      115.751224
+     ]
+    ],
+    "pin_source": "On the rock platform: flat reef at the waterline in the Transport WA LiDAR survey"
    }
   },
   {
@@ -1619,7 +1711,8 @@
       "says": "Low tide reveals rock pools to the north of Surfers Point, with crabs and fish trapped between the rocks."
      }
     ],
-    "swell_warning": true
+    "swell_warning": true,
+    "pins_approx": true
    }
   },
   {
@@ -1644,7 +1737,8 @@
       "kind": "official",
       "says": "Granite boulders and rocky shelves extend 100 m or more out to sea between Greens Pool and Madfish Bay; sheltered pools, channels and granite terraces inside this reef."
      }
-    ]
+    ],
+    "pins_approx": true
    }
   },
   {
@@ -1669,7 +1763,8 @@
       "kind": "community",
       "says": "At Lights Beach you can float around in the rock pools when it's warm; the waves are rough."
      }
-    ]
+    ],
+    "pins_approx": true
    }
   },
   {
