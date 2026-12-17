@@ -3,7 +3,7 @@
 // Map tiles are NOT cached on the fly (Esri terms prohibit offline tile export). The road-trip download
 // (js/offline.js, Me tab) saves the app, data, forecasts, fish photos, depth/seabed tiles and Sentinel-2 (EOX)
 // satellite tiles for an area into PACK; data copies live in DATA, which survives app updates.
-const VERSION = 'wafi-v164';
+const VERSION = 'wafi-v165';
 // depth and seabed tiles never change between monthly data updates: serve them from the phone instantly
 const TILES = 'wafi-tiles-' + new Date().toISOString().slice(0, 7);
 const DATA = 'wafi-data', PACK = 'wafi-offline', FLAGS = 'wafi-flags';

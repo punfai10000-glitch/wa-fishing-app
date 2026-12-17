@@ -99,14 +99,12 @@ async function loadRefs(url) {
     const r = await fetch(url);
     if (!r.ok) throw new Error(r.status);
     const j = await r.json();
-    const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-    const q = new Int8Array(b64(j.q).buffer), scale = new Float32Array(b64(j.scale).buffer), dim = j.dim;
-    const E = new Float32Array(q.length);
-    for (let r2 = 0; r2 < scale.length; r2++) for (let k = 0; k < dim; k++) E[r2 * dim + k] = q[r2 * dim + k] * scale[r2];
-    const at = new Map(); let o = 0;
-    for (const sp of j.species) { at.set(sp.id, [o, sp.n]); o += sp.n; }
-    refs = { E: normRows(E, scale.length, dim), dim, at };
-  } catch { refs = false; }   // not built yet: names only, as before
+    if (j.v !== 2) throw new Error('old format');
+    const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer;
+    const q = new Int8Array(b64(j.W)), scale = new Float32Array(b64(j.wscale)), bias = new Float32Array(b64(j.b)), dim = j.dim;
+    const at = new Map(j.species.map((sp, i) => [sp.id, i]));
+    refs = { q, scale, bias, dim, at };
+  } catch { refs = false; }   // not built yet: names only
   return refs;
 }
 
@@ -127,19 +125,17 @@ self.onmessage = async ({ data: m }) => {
     // not a fish at all? decided on the descriptions alone (the photo references are all animals)
     const best = textSim.reduce((b, x, i) => x > textSim[b] ? i : b, 0);
     if (m.ids[best] == null) { post('result', { id: m.id, top: [[best, 1]] }); return; }
-    // photo-to-photo: mean of the two closest reference photos of each species
+    // a classifier trained on real photos of each species (pipeline/build_fish_ref.py); the name only breaks ties
     const R = await loadRefs(m.refUrl);
-    const refSim = m.ids.map(id => {
-      const a = R && id != null && R.at.get(id);
-      if (!a) return null;
-      const sims = [];
-      for (let r2 = a[0]; r2 < a[0] + a[1]; r2++) { let s = 0; for (let k = 0; k < R.dim; k++) s += R.E[r2 * R.dim + k] * img[k]; sims.push(s); }
-      sims.sort((x, y) => y - x);
-      return sims.length > 1 ? (sims[0] + sims[1]) / 2 : sims[0];
+    const logit = textSim.map((t, i) => {
+      if (m.ids[i] == null) return -Infinity;
+      if (!R) return 100 * t;
+      const c = R.at.get(m.ids[i]);
+      if (c == null) return -Infinity;   // no photos of it to learn from
+      let s = 0;
+      for (let k = 0; k < R.dim; k++) s += R.q[c * R.dim + k] * img[k];
+      return s * R.scale[c] + R.bias[c] + 5 * t;
     });
-    const have = refSim.filter(x => x != null).sort((x, y) => x - y), mid = have.length ? have[have.length >> 1] : 0;
-    // photos count most; the name still helps. Species with no reference photos get the middle photo score.
-    const logit = textSim.map((t, i) => m.ids[i] == null ? -Infinity : have.length ? 100 * (0.75 * (refSim[i] ?? mid) + 0.25 * t) : 100 * t);
     const mx = Math.max(...logit), ex = logit.map(x => Math.exp(x - mx)), tot = ex.reduce((a, b) => a + b, 0);
     const top = ex.map((e, i) => [i, e / tot]).sort((a, b) => b[1] - a[1]).slice(0, 8);
     post('result', { id: m.id, top });

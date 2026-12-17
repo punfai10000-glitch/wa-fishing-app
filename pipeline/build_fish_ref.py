@@ -6,15 +6,19 @@ are run through the same model the phone uses (CLIP ViT-B/32, openai/clip-vit-ba
 512-number fingerprints are saved (int8) to data/fish-ref.json. No photos are stored or redistributed.
 
 The phone looks at a photo twice (padded to a square = whole fish, and the centre square), so references are made the
-same way. Runs in GitHub Actions (.github/workflows/fish-ref.yml), ~20 min.
+same way. A small classifier (logistic regression) is trained on the fingerprints and its weights are saved too:
+it beat nearest-photo matching in cross-validation (17 Dec: 31% vs 22% top-1 with 8 photos a species).
+Runs in GitHub Actions (.github/workflows/fish-ref.yml), ~1 h.
 """
 import base64, io, json, sys, time
 import numpy as np, requests, torch
+from concurrent.futures import ThreadPoolExecutor
+from sklearn.linear_model import LogisticRegression
 from PIL import Image
 from transformers import CLIPModel, CLIPProcessor
 
 MODEL = "openai/clip-vit-base-patch32"
-PER = 8
+PER = 30
 UA = {"User-Agent": "wa-fishing-app/1.0 (https://github.com/punfai10000-glitch/wa-fishing-app; fish ID reference build)"}
 AUSTRALIA = 6744
 S = requests.Session(); S.headers.update(UA)
@@ -30,12 +34,13 @@ def api(path, **params):
 def taxon(sci):
     res = api("taxa", q=sci, per_page=10, is_active="true")["results"]
     low = sci.lower()
-    return next((t for t in res if t["name"].lower() == low), None)
+    # exact name, else a taxon whose old name (synonym) matched, e.g. a species moved to a new genus
+    return next((t for t in res if t["name"].lower() == low), None) or next((t for t in res if (t.get("matched_term") or "").lower() == low), None)
 
 def photo_urls(tid):
     urls, seen = [], set()
     for place in (AUSTRALIA, None):
-        p = dict(taxon_id=tid, quality_grade="research", photos="true", per_page=40, order_by="votes")
+        p = dict(taxon_id=tid, quality_grade="research", photos="true", per_page=80, order_by="votes")
         if place: p["place_id"] = place
         for o in api("observations", **p)["results"]:
             if o["id"] in seen or not o.get("photos"): continue
@@ -58,28 +63,39 @@ def main():
             urls = photo_urls(t["id"]) if t else []
         except Exception as e:
             print("  iNat failed for", s["id"], e); urls = []
+        def load(u):
+            try: return Image.open(io.BytesIO(S.get(u, timeout=60).content)).convert("RGB")
+            except Exception as e: print("  photo failed", u, e); return None
+        with ThreadPoolExecutor(8) as ex: ims = [im for im in ex.map(load, urls) if im is not None]
         embs = []
-        for u in urls:
-            try:
-                im = Image.open(io.BytesIO(S.get(u, timeout=60).content)).convert("RGB")
-                with torch.no_grad():
-                    px = proc(images=[squared(im), im], return_tensors="pt")["pixel_values"]
-                    # vision tower + projection directly (newer transformers return an output object from get_image_features)
-                    f = model.visual_projection(model.vision_model(pixel_values=px).pooler_output)
-                f = torch.nn.functional.normalize(f, dim=-1).mean(0)
-                embs.append(torch.nn.functional.normalize(f, dim=0).numpy())
-            except Exception as e:
-                print("  photo failed", u, e)
+        if ims:
+            with torch.no_grad():
+                px = proc(images=[x for im in ims for x in (squared(im), im)], return_tensors="pt")["pixel_values"]
+                # vision tower + projection directly (newer transformers return an output object from get_image_features)
+                f = torch.nn.functional.normalize(model.visual_projection(model.vision_model(pixel_values=px).pooler_output), dim=-1)
+                f = torch.nn.functional.normalize(f.view(len(ims), 2, -1).mean(1), dim=-1)
+            embs = list(f.numpy())
         if not embs: missing.append(s["id"]); print(s["id"], "no photos"); continue
         out.append({"id": s["id"], "n": len(embs), "taxon": t["id"]}); rows.extend(embs)
         print(s["id"], len(embs))
     E = np.stack(rows).astype("f4")
-    q = np.clip(np.rint(E * 127 / np.abs(E).max(1, keepdims=True)), -127, 127).astype("i1")
-    scale = (np.abs(E).max(1) / 127).astype("f4")
-    json.dump({"model": MODEL, "dim": int(E.shape[1]), "made": time.strftime("%Y-%m-%d"),
-               "source": "Fingerprints of research-grade iNaturalist photos (Australia first), CLIP ViT-B/32. Photos are not stored.",
-               "species": out, "missing": missing,
-               "q": base64.b64encode(q.tobytes()).decode(), "scale": base64.b64encode(scale.tobytes()).decode()},
+    lab = np.concatenate([[i] * o["n"] for i, o in enumerate(out)])
+    # how well it does on photos it didn't learn from (printed in the job log)
+    from sklearn.model_selection import StratifiedKFold
+    ok = np.isin(lab, [i for i, o in enumerate(out) if o["n"] >= 4]); t1 = t3 = 0
+    for tr, te in StratifiedKFold(4, shuffle=True, random_state=0).split(E[ok], lab[ok]):
+        m = LogisticRegression(C=50, max_iter=3000).fit(E[ok][tr], lab[ok][tr]); o = m.classes_[np.argsort(-m.predict_proba(E[ok][te]), 1)]
+        t1 += (o[:, 0] == lab[ok][te]).sum(); t3 += (o[:, :3] == lab[ok][te][:, None]).any(1).sum()
+    print(f"cross-validated: top-1 {t1 / ok.sum():.0%}, top-3 {t3 / ok.sum():.0%}")
+    clf = LogisticRegression(C=50, max_iter=3000).fit(E, lab)
+    W = np.zeros((len(out), E.shape[1]), "f4"); b = np.zeros(len(out), "f4")
+    W[clf.classes_] = clf.coef_; b[clf.classes_] = clf.intercept_
+    wscale = (np.abs(W).max(1) / 127 + 1e-12).astype("f4")
+    Wq = np.clip(np.rint(W / wscale[:, None]), -127, 127).astype("i1")
+    b64 = lambda a: base64.b64encode(np.ascontiguousarray(a).tobytes()).decode()
+    json.dump({"v": 2, "model": MODEL, "dim": int(E.shape[1]), "made": time.strftime("%Y-%m-%d"),
+               "source": "Classifier trained on research-grade iNaturalist photos (Australia first), CLIP ViT-B/32 fingerprints. Photos are not stored.",
+               "species": out, "missing": missing, "W": b64(Wq), "wscale": b64(wscale), "b": b64(b.astype("f4"))},
               open("data/fish-ref.json", "w"), separators=(",", ":"))
     print("species", len(out), "photos", len(rows), "missing", len(missing))
     if len(out) < len(species) * 0.5: sys.exit("too few species — not saving a thin file")
