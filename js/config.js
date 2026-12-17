@@ -17,6 +17,11 @@ export const CONFIG = {
 
   MAP_START: { lat: -33.6, lng: 117.2, zoom: 6 },
 
+  // Cloud backup with Google sign-in (Supabase). Both values are public by design (the database only lets each
+  // person read and write their own rows). NEVER put the service_role key or the Google client secret here.
+  SUPABASE_URL: '',
+  SUPABASE_ANON_KEY: '',
+
   // owner/repo — used to read measured buoy data from the repo's live-data branch
   GITHUB_REPO: 'punfai10000-glitch/wa-fishing-app'
 };

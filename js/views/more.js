@@ -10,6 +10,7 @@ export function renderMore(view) {
   view.innerHTML = `
   <div>
     <h1>Me</h1>
+    <div class="card" id="acct-card"></div>
     <a class="card" href="#/key" style="display:block;text-decoration:none"><h2>📖 How to use the app &amp; map key</h2><p class="small muted">What the numbers, colours and pins on the map mean, and how to get around.</p></a>
     <a class="card" href="#/diary" style="display:block;text-decoration:none"><h2>📓 Fishing diary</h2><p class="small muted">Log trips and catches (with photos) and how it really was — saved only on this phone.</p></a>
     <div id="journeys-card"></div>
@@ -37,7 +38,7 @@ export function renderMore(view) {
         <button class="btn ghost" id="reset-view">Reset map view</button>
         <button class="btn ghost" id="reset-all">Reset all settings</button>
       </div>
-      <p class="small muted">Saved on this phone only: map position, layers, species, units and saved spots. Your location is never stored.</p>
+      <p class="small muted">Saved on this phone: map position, layers, species, units and saved spots — and in your account too if you're signed in (see Account above). Your location is never stored.</p>
     </div>
 
     <div class="card off-card" id="off-card"></div>
@@ -90,6 +91,7 @@ export function renderMore(view) {
 
   view.querySelectorAll('[data-unit]').forEach(s => s.addEventListener('change', () => { setUnits({ [s.dataset.unit]: s.value }); rerender(); }));
   view.querySelector('#refresh').addEventListener('click', () => actions.refresh());
+  mountAccount(view.querySelector('#acct-card'));
   view.querySelector('#clear-fav').addEventListener('click', () => { store.set('favourites', []); rerender(); });
   view.querySelector('#lite').addEventListener('change', e => { store.set('lite', e.target.checked); rerender(); });
   view.querySelector('#vehicle').addEventListener('change', e => store.set('vehicle', e.target.value));
@@ -168,4 +170,27 @@ async function offlineCard(el) {
     });
   };
   draw();
+}
+
+// Account card: Google sign-in for cloud backup (js/sync.js). Hidden until the app owner switches it on in js/config.js.
+async function mountAccount(el) {
+  if (!el) return;
+  const sync = await import('../sync.js');
+  const ago = t => { if (!t) return 'not yet'; const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : new Date(t).toLocaleDateString(); };
+  const draw = st => {
+    if (!el.isConnected) return off();
+    if (!st.enabled) { el.innerHTML = `<h2>👤 Account</h2><p class="small muted">Cloud backup isn't switched on yet. Until then everything is saved on this phone only — use ⬇ Export in the Fishing diary to keep a copy.</p>`; return; }
+    el.innerHTML = st.user
+      ? `<h2>👤 Account</h2><p class="small">Signed in as <b>${esc(st.user.email || st.user.name)}</b>. Your diary, saved spots, map tabs, journeys and settings are backed up to your account and come back if you reinstall or use another phone.</p>
+         <p class="small muted">${st.busy ? 'Backing up…' : `Last backed up: ${ago(st.lastSync)}`}${st.error ? ` · <span class="danger-text">Problem: ${esc(st.error)}</span>` : ''}</p>
+         <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="acct-sync" ${st.busy ? 'disabled' : ''}>Back up now</button><button class="btn ghost" id="acct-out">Sign out</button></div>`
+      : `<h2>👤 Account</h2><p class="small">Sign in so your diary, saved spots, map tabs, journeys and settings are backed up — nothing is lost if the app is reinstalled or iPhone clears website data, and it all comes back on a new phone.</p>
+         <button class="btn" id="acct-in">Sign in with Google</button>${st.error ? `<p class="small danger-text">Problem: ${esc(st.error)}</p>` : ''}
+         <p class="small muted">Only you can see your data. Your location is never stored.</p>`;
+    el.querySelector('#acct-in')?.addEventListener('click', () => sync.signIn());
+    el.querySelector('#acct-sync')?.addEventListener('click', () => sync.syncNow());
+    el.querySelector('#acct-out')?.addEventListener('click', () => { if (confirm('Sign out? Everything stays on this phone; it just stops backing up.')) sync.signOut(); });
+  };
+  const off = sync.onStatus(draw);
+  draw(sync.status());
 }

@@ -309,6 +309,9 @@ async function boot() {
     ack.showModal?.();
     document.getElementById('ack-ok').addEventListener('click', () => { store.set('ack', Date.now()); store.set('ackVersion', ACK_VERSION); ack.close(); });
   }
+  // ask the browser to keep this app's saved data (diary, spots, settings) instead of clearing it when space is low
+  try { navigator.storage?.persist?.(); } catch { /* not supported */ }
+  import('./sync.js').then(m => m.initSync()).catch(() => {});
   initActSwipe(setActivity);
   import('./offline.js').then(m => { m.tellWorker(); navigator.serviceWorker?.addEventListener?.('controllerchange', m.tellWorker); });
   initTabbar({ onRetap: tab => { if (tab === 'map') closeSheet(); else { const v = document.getElementById('view'); v?.scrollTo?.({ top: 0, behavior: 'smooth' }); window.scrollTo({ top: 0, behavior: 'smooth' }); } } });

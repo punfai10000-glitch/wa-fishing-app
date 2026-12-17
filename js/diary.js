@@ -1,4 +1,5 @@
-// Fishing diary — stored only on this phone (IndexedDB), never uploaded. Export/import as a file.
+// Fishing diary — stored on this phone (IndexedDB). Export/import as a file; if you sign in (Me → Account),
+// js/sync.js also backs it up to your own cloud account.
 const DB = 'wafi-diary', STORE = 'trips';
 let dbp = null;
 const open = () => dbp ??= new Promise((res, rej) => {
@@ -9,8 +10,16 @@ const open = () => dbp ??= new Promise((res, rej) => {
 const tx = async (mode, fn) => { const db = await open(); return new Promise((res, rej) => { const t = db.transaction(STORE, mode); const out = fn(t.objectStore(STORE)); t.oncomplete = () => res(out?.result ?? out); t.onerror = () => rej(t.error); }); };
 
 export const listTrips = async () => (await tx('readonly', s => s.getAll())).sort((a, b) => b.t - a.t);
-export const saveTrip = trip => tx('readwrite', s => s.put({ ...trip, id: trip.id || `trip-${Date.now()}-${Math.random().toString(36).slice(2, 7)}` }));
-export const deleteTrip = id => tx('readwrite', s => s.delete(id));
+const changed = new Set();
+export const onDiaryChange = fn => changed.add(fn);
+const TOMB = 'wafi.diaryDeleted';   // id -> time deleted, so a deletion reaches your other phones too
+export const tombstones = () => { try { return JSON.parse(localStorage.getItem(TOMB) || '{}'); } catch { return {}; } };
+const setTomb = (id, t) => { try { const m = tombstones(); if (t) m[id] = t; else delete m[id]; localStorage.setItem(TOMB, JSON.stringify(m)); } catch { /* ignore */ } };
+export const saveTrip = async trip => { const r = await tx('readwrite', s => s.put({ ...trip, id: trip.id || `trip-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, _m: Date.now() })); changed.forEach(f => f()); return r; };
+export const deleteTrip = async id => { const r = await tx('readwrite', s => s.delete(id)); setTomb(id, Date.now()); changed.forEach(f => f()); return r; };
+// from the cloud: written as-is (keeps its own change time), no upload triggered
+export const putRemoteTrip = trip => { setTomb(trip.id, 0); return tx('readwrite', s => s.put(trip)); };
+export const deleteRemoteTrip = (id, t) => { setTomb(id, t); return tx('readwrite', s => s.delete(id)); };
 
 // photo -> small JPEG data URL (max 1024 px) so the diary stays light
 export function shrinkPhoto(fileOrImg, max = 1024) {
