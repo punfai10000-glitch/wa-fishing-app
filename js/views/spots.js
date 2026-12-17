@@ -1,3 +1,4 @@
+import { legalStatus } from '../zones.js';
 import { state, evalFor, visibleLocations, rerender } from '../app.js';
 import { REGIONS, TYPE_LABELS } from '../config.js';
 import { esc, pill, scoreBadge, confText, activityToggle, bestTimeText } from '../ui.js';
@@ -47,7 +48,9 @@ export function renderSpots(view) {
   const near = state.near;   // { name, lat, lng } chosen in the search box
   let rows = visibleLocations({ ignoreRegion: !!near })
     .map(l => ({ l, ev: evalFor(l), d: near ? kmBetween(near.lat, near.lng, l.geometry.coordinates[1], l.geometry.coordinates[0]) : null }))
-    .filter(x => x.ev.applicable !== false);
+    .filter(x => x.ev.applicable !== false)
+    // Spear: places where spearfishing isn't allowed aren't listed at all (Chloe, 17 Dec)
+    .filter(x => state.activity !== 'spear' || legalStatus(state.data.zones, x.l, 'spear').state !== 'blocked');
   if (near) rows = rows.filter(x => x.d <= 40);
   // species picked: keep only spots where the seasonal guide gives it a good or possible chance in the next 24 h,
   // and say when (the habitat-only check kept almost every spot, so picking a species seemed to do nothing)

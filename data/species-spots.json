@@ -693,7 +693,12 @@
      ]
     ],
     "pin_source": "Rock platforms checked on a field visit (12 Dec 2026) and in the LiDAR survey"
-   }
+   },
+   "sea": [
+    -32.2696,
+    115.6825
+   ],
+   "sea_note": "Water clarity and sea temperature are read 400 m west of the tip (open water between Point Peron and Garden Island). The nearest coast forecast point samples Shoalwater Bay 2.5 km south-east, which is shallow and reads murkier."
   },
   {
    "id": "ev-penguin-island",

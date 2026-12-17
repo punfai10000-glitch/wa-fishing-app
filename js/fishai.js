@@ -1,10 +1,7 @@
 // Automatic fish ID from a photo (Chloe, 16 Dec: "the camera should find the fish, not ask people about its shape").
-// Three ways, all optional and clearly labelled:
-//  • iNaturalist's computer vision (best for Australian marine species): the photo is uploaded to iNaturalist and
-//    needs the person's own iNaturalist API token (they copy it from inaturalist.org/users/api_token; it lasts 24 h).
+// No sign-in for any of them (Chloe, 17 Dec):
 //  • Google Lens: the photo opens in Google Lens in a new tab.
-//  • On-phone AI (js/fishai-local.js): the photo never leaves the phone.
-import * as store from './storage.js';
+//  • Seek by iNaturalist: iNaturalist's free app, no account; you pick the photo from your camera roll there.
 
 // shrink the photo before it goes anywhere: 1024 px on the long side, JPEG
 export async function shrink(file, max = 1024) {
@@ -15,41 +12,12 @@ export async function shrink(file, max = 1024) {
   return await new Promise(res => c.toBlob(b => res(b), 'image/jpeg', 0.88));
 }
 
-// ---------- iNaturalist ----------
-const TOKEN_KEY = 'inatToken';
-export const TOKEN_PAGE = 'https://www.inaturalist.org/users/api_token';
-export function inatToken() {
-  const t = store.get(TOKEN_KEY);
-  return t && Date.now() - t.at < 23.5 * 3600e3 ? t.v : null;   // iNaturalist tokens last 24 h
-}
-export function setInatToken(raw) {
-  // accept the whole page text ({"api_token":"…"}) or just the token
-  const m = String(raw || '').match(/"api_token"\s*:\s*"([^"]+)"/) || String(raw || '').trim().match(/^(eyJ[\w-]+\.[\w-]+\.[\w-]+)$/);
-  if (!m) return false;
-  store.set(TOKEN_KEY, { v: m[1], at: Date.now() });
-  return true;
-}
-export function forgetInatToken() { store.remove(TOKEN_KEY); }
-
-/** Ask iNaturalist's computer vision. Returns [{ name, common, score, photo, url, rank }] best first. */
-export async function inatIdentify(blob, { lat, lng, date } = {}) {
-  const tok = inatToken(); if (!tok) throw Object.assign(new Error('no token'), { code: 'token' });
-  const fd = new FormData();
-  fd.append('image', blob, 'fish.jpg');
-  if (Number.isFinite(lat) && Number.isFinite(lng)) { fd.append('lat', lat.toFixed(3)); fd.append('lng', lng.toFixed(3)); }
-  fd.append('observed_on', new Date(date || Date.now()).toISOString().slice(0, 10));
-  const r = await fetch('https://api.inaturalist.org/v1/computervision/score_image', { method: 'POST', headers: { Authorization: tok }, body: fd });
-  if (r.status === 401 || r.status === 403) { forgetInatToken(); throw Object.assign(new Error('token expired'), { code: 'token' }); }
-  if (!r.ok) throw new Error(`iNaturalist said ${r.status}`);
-  const j = await r.json();
-  const out = (j.results || []).slice(0, 6).map(x => ({
-    name: x.taxon?.name, common: x.taxon?.preferred_common_name || '', rank: x.taxon?.rank,
-    score: x.combined_score ?? x.vision_score ?? null, photo: x.taxon?.default_photo?.square_url || null,
-    url: x.taxon?.id ? `https://www.inaturalist.org/taxa/${x.taxon.id}` : null
-  }));
-  if (j.common_ancestor?.taxon) out.ancestor = { name: j.common_ancestor.taxon.name, common: j.common_ancestor.taxon.preferred_common_name || '', rank: j.common_ancestor.taxon.rank };
-  return out;
-}
+// ---------- Seek by iNaturalist ----------
+// iNaturalist's photo-recognition API isn't open to other apps (iNaturalist staff: "There is no public API for
+// iNaturalist's vision model"), and the earlier key-pasting route was too much trouble (Chloe, 17 Dec). Their free Seek app
+// identifies photos with no account, so the app links to it instead.
+export const SEEK = { ios: 'https://apps.apple.com/app/id1353224144', page: 'https://www.inaturalist.org/pages/seek_app' };
+export const seekLink = () => /iphone|ipad|ipod/i.test(navigator.userAgent) ? SEEK.ios : SEEK.page;
 
 // ---------- Google Lens ----------
 // Posts the photo to Google Lens in a new tab (the same thing lens.google.com's own upload does).

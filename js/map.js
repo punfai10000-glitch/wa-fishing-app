@@ -1163,12 +1163,13 @@ document.addEventListener('click', e => {   // "Hide rock pool pins" on a pool c
 function renderPools(on = viewOn()) {
   if (!poolLayer) return;
   const pools = (state.osmSpots || []).filter(l => l.tidepool && l.tidepool.access !== 'snorkel_high');
-  const key = on.pools && !isWeatherView() ? pools.map(l => l.id).join() : '';
+  const key = on.pools && !isWeatherView() ? state.activity + ':' + pools.map(l => l.id).join() : '';
   if (key === poolsDrawn) return;
   poolsDrawn = key; poolLayer.clearLayers();
   if (!key) return;
   const L = window.L;
   for (const loc of pools) {
+    if (state.activity === 'spear' && legalStatus(state.data.zones, loc, 'spear').state === 'blocked') continue;   // Spear: no pins where spearfishing isn't allowed
     // exact rock-platform pins where we know them (LiDAR survey or Chloe's own visits), else the spot, marked approximate
     const tp = loc.tidepool, pins = tp.pins?.length ? tp.pins : [[loc.geometry.coordinates[1], loc.geometry.coordinates[0]]];
     const approx = !tp.pins?.length;

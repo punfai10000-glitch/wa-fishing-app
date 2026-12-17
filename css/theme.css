@@ -1318,3 +1318,5 @@ html.mode-spear .cd-tb-not, html.mode-spear .cd-timebar.later .ic { color: #f3c2
 .id-qs h3 { margin: 12px 0 6px; }
 /* every control and the map labels use the app font too */
 input, select, textarea, button, .leaflet-container, .leaflet-container .leaflet-tooltip, .leaflet-popup-content { font-family: var(--font) !important; }
+
+.ai-big { width: 100%; min-height: 52px; font-size: 1rem; font-weight: 700; display: flex; align-items: center; justify-content: center; text-decoration: none; margin-top: 4px; }

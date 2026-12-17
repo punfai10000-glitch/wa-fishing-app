@@ -3,7 +3,7 @@
 import { state } from '../app.js';
 import { esc } from '../ui.js';
 import { hydrateThumb } from './fish.js';
-import { shrink, inatToken, setInatToken, forgetInatToken, inatIdentify, openInLens, matchLibrary, TOKEN_PAGE } from '../fishai.js';
+import { shrink, openInLens, seekLink } from '../fishai.js';
 
 // A real example photo on each answer (Chloe, 15 Dec: "provide img reference so it's easier to choose").
 // Each example is a common WA species that has that trait in our data.
@@ -15,8 +15,6 @@ const EXAMPLE = {
 
 const answers = { shape: null, marks: null, feature: null };
 let photoUrl = null, photoBlob = null;
-let inat = null;      // { busy } | { results } | { err }
-let local = null;     // same, for the on-phone AI
 let qOpen = false;
 
 export function rankSpecies(speciesList, a) {
@@ -34,23 +32,10 @@ export function rankSpecies(speciesList, a) {
 export function renderFishId(view) {
   const { id_questions, species } = state.data.species;
   const results = rankSpecies(species, answers);
-  const pct = x => x == null ? '' : `${Math.round(x)}%`;
-  const libLink = (sci, label) => { const m = matchLibrary(sci, species); return m ? `<a class="small" href="#/fish/${esc(m.id)}">${esc(m.name)}: limits, photos &amp; facts →</a>` : ''; };
-  const inatBox = !photoBlob ? '' : !inatToken() ? `
-      <div class="ai-box"><div class="ai-h">🔬 iNaturalist <span class="muted small">· best for Australian sea life · photo is uploaded</span></div>
-        <ol class="small ai-steps"><li>Sign in to iNaturalist (free) and open <a href="${TOKEN_PAGE}" target="_blank" rel="noopener">your iNaturalist key page ↗</a></li>
-          <li>Copy everything on that page</li><li>Paste it here (it lasts 24 hours)</li></ol>
-        <div class="ai-tok"><input id="inat-tok" type="text" placeholder='Paste {"api_token":"…"} here' autocomplete="off"><button class="btn primary" id="inat-save" type="button">Save</button></div></div>`
-    : `<div class="ai-box"><div class="ai-h">🔬 iNaturalist <span class="muted small">· photo uploaded to iNaturalist</span><span class="spacer"></span><button class="linkish small" id="inat-forget" type="button">Disconnect</button></div>
-        ${inat?.busy ? '<p class="muted"><span class="ml-spin"></span> Asking iNaturalist…</p>'
-          : inat?.err ? `<p class="js-care small">${esc(inat.err)}</p><button class="btn" id="inat-go" type="button">Try again</button>`
-          : inat?.results ? `${inat.results.length ? `<ul class="ai-list">${inat.results.map(r => `<li>${r.photo ? `<img src="${esc(r.photo)}" alt="" loading="lazy">` : '<span class="ai-noimg"></span>'}<div><b>${esc(r.common || r.name)}</b> <i class="muted small">${esc(r.name)}</i>${r.score != null ? `<span class="ai-pct">${pct(r.score)}</span>` : ''}<br>${libLink(r.name) || (r.url ? `<a class="small" href="${esc(r.url)}" target="_blank" rel="noopener">See on iNaturalist ↗</a>` : '')}</div></li>`).join('')}</ul>` : '<p class="muted">No suggestions.</p>'}
-              ${inat.results.ancestor ? `<p class="small muted">iNaturalist is fairly sure it's in this group: <b>${esc(inat.results.ancestor.common || inat.results.ancestor.name)}</b> (${esc(inat.results.ancestor.rank)})</p>` : ''}`
-          : '<button class="btn primary" id="inat-go" type="button">Ask iNaturalist</button>'}</div>`;
   view.innerHTML = `
   <div>
     <h1>Fish ID</h1>
-    <p class="muted small">Take or choose a photo, then let iNaturalist or Google Lens suggest what it is. Your photo stays on your phone until you tap one of them.</p>
+    <p class="muted small">Take or choose a photo, then tap Google Lens to find out what it is — no sign-in needed. Your photo stays on your phone until you tap it.</p>
 
     <div class="card photo-drop">
       ${photoUrl ? `<img src="${photoUrl}" alt="Your fish photo">` : '<div class="muted">No photo yet</div>'}
@@ -58,12 +43,12 @@ export function renderFishId(view) {
       <input id="photo" type="file" accept="image/*" capture="environment" hidden>
     </div>
 
-    ${photoBlob ? `<div class="card ai-card" aria-live="polite">
-      <h2>Possible matches</h2>
-      ${inatBox}
-      <div class="ai-box"><div class="ai-h">🔎 Google Lens <span class="muted small">· opens in a new tab · photo goes to Google</span></div>
-        <button class="btn" id="lens-go" type="button">Search this photo with Google Lens ↗</button></div>
-      <p class="small muted">Tip: a side-on photo of the whole fish, in daylight, gives the best matches.</p>
+    ${photoBlob ? `<div class="card ai-card">
+      <h2>What is it?</h2>
+      <button class="btn primary ai-big" id="lens-go" type="button">🔎 Identify with Google Lens</button>
+      <p class="small muted">Opens your photo in Google Lens in a new tab — no sign-in. Tap the fish if Lens asks what to search.</p>
+      <a class="btn ai-big" href="${seekLink()}" target="_blank" rel="noopener">🌿 Or use Seek by iNaturalist (free app, no account)</a>
+      <p class="small muted">In Seek, tap the photo button and pick this picture from your camera roll. Seek works out what it is on your phone and also works offline.</p>
     </div>` : ''}
 
     <details class="card id-q" ${qOpen || !photoBlob ? 'open' : ''}><summary><b>${photoBlob ? 'Still not sure? Narrow it down by shape' : 'No photo? Narrow it down by shape'}</b></summary>
@@ -93,19 +78,13 @@ export function renderFishId(view) {
   </div>`;
 
   view.querySelector('.id-q summary')?.addEventListener('click', () => { qOpen = !view.querySelector('.id-q').open; });   // only your own taps count, not the page opening it
-  view.querySelector('#inat-save')?.addEventListener('click', () => {
-    if (setInatToken(view.querySelector('#inat-tok').value)) { inat = null; renderFishId(view); askInat(view); }
-    else { view.querySelector('#inat-tok').setCustomValidity('That doesn\'t look like the key — copy the whole page text'); view.querySelector('#inat-tok').reportValidity(); }
-  });
-  view.querySelector('#inat-forget')?.addEventListener('click', () => { forgetInatToken(); inat = null; renderFishId(view); });
-  view.querySelector('#inat-go')?.addEventListener('click', () => askInat(view));
   view.querySelector('#lens-go')?.addEventListener('click', () => { if (photoBlob) openInLens(photoBlob); });
   view.querySelector('#photo').addEventListener('change', e => {
     const f = e.target.files?.[0];
     if (!f) return;
     if (photoUrl) URL.revokeObjectURL(photoUrl);
-    photoUrl = URL.createObjectURL(f); photoBlob = null; inat = null; local = null;
-    shrink(f).then(b => { photoBlob = b; renderFishId(view); if (inatToken()) askInat(view); }).catch(() => { photoBlob = f; renderFishId(view); });
+    photoUrl = URL.createObjectURL(f); photoBlob = null;
+    shrink(f).then(b => { photoBlob = b; renderFishId(view); }).catch(() => { photoBlob = f; renderFishId(view); });
     renderFishId(view);
   });
   view.querySelectorAll('.id-opt[data-wiki]').forEach(b => hydrateThumb(b));
@@ -119,12 +98,3 @@ export function renderFishId(view) {
   });
 }
 
-async function askInat(view) {
-  if (!photoBlob || inat?.busy) return;
-  inat = { busy: true }; renderFishId(view);
-  let lat, lng;
-  try { const c = (await import('../map.js')).getMap()?.getCenter(); lat = c?.lat; lng = c?.lng; } catch { /* no map yet */ }
-  try { inat = { results: await inatIdentify(photoBlob, { lat, lng }) }; }
-  catch (e) { inat = e.code === 'token' ? null : { err: `Couldn't reach iNaturalist (${e.message}). Check your connection and try again.` }; }
-  if (view.isConnected) renderFishId(view);
-}

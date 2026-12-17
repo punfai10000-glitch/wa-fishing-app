@@ -237,8 +237,15 @@ export function legalStatus(zones, loc, activity = 'shore', { t } = {}) {
   const danger = zonesHere.find(z => z.danger);
   if (danger) return { ...base, state: 'caution', danger: true, text: `${danger.name} — ${danger.note}`, link: danger.link };
   if (unchecked) return { ...base, state: 'caution', unverified: true, text: unchecked.note, link: unchecked.link };
-  const special = zonesHere.find(z => !z.okFor.includes(activity) && ( z.type === 'restricted' || z.type === 'special_purpose' || z.type === 'general_use' && (z.details || []).some(d => d.startsWith('✗'))));
+  // a zone whose own list says this activity is allowed (✓ Line fishing and spearfishing) isn't a reason to warn
+  const saysOk = z => z.details.some(d => d.startsWith('✓') && (activity === 'spear' ? /spearfishing/i : /line fishing/i).test(d));
+  const special = zonesHere.find(z => !z.okFor.includes(activity) && !saysOk(z) && (z.type === 'restricted' || z.type === 'special_purpose'));
   if (special) return { ...base, state: 'caution', text: `${special.name} — ${special.note}`, link: special.link };
+  // a park's general use area allows this activity; its ✗ lines are about what you may TAKE (e.g. Shoalwater: no urchins
+  // or shellfish), which the card lists — that's not a reason to call the spot "check the rules first" (Chloe, 17 Dec:
+  // Point Peron should show as a good, legal spearfishing spot)
+  const gu = zonesHere.find(z => z.type === 'general_use' || ((z.type === 'restricted' || z.type === 'special_purpose') && saysOk(z)));
+  if (gu && parkCovered) return { ...base, state: 'ok', text: `${gu.name} — ${gu.note}`, link: gu.link };
   if (park && /nature reserve/i.test(park.park_type || '') && !parkCovered)
     return { ...base, state: 'ok', text: `Next to ${park.name} Nature Reserve (islands). Normal fishing rules apply in the water; landing on the islands may be restricted — check DBCA.`, link: 'https://exploreparks.dbca.wa.gov.au/' };
   const pn = park && PARK_NOTES.find(n => n.re.test(park.name || ''));

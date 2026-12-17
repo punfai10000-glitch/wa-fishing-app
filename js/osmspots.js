@@ -112,7 +112,7 @@ export async function loadSpeciesSpots(coastPoints) {
       region: best.p.region, type: s.type,
       activities: ['shore_reef', 'headland', 'rock_platform'].includes(s.type) ? ['shore', 'spear'] : ['shore'],
       confidence: 'supported', status: 'evidence', evidence: true, osm: true, condFrom: best.p.id,
-      geometry: { type: 'Point', coordinates: pt }, sea: best.p.sea,
+      geometry: { type: 'Point', coordinates: pt }, sea: s.sea || best.p.sea,   // a spot may name its own water to sample (Point Peron: the coast point's is 2.5 km away in Shoalwater Bay)
       ...ownFacing(pt, best.p, !!s.estuary),
       terrain: s.terrain || [], access: null, restrictions: [], sources: ['species-spots'],
       species_evidence: (s.species || []).map(x => ({ species: x.species, months: x.months, evidence: x.evidence })),
