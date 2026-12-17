@@ -262,7 +262,7 @@ export function renderFish(view, sub) {
     (query || filter === 'north' || filter === 'urchin' ? true : s.region !== 'north') &&
     (filter === 'all' || filter === 'north' || filter === 'urchin' || filter === 'mapguide' || filter === 'eat' || filter === 'noeat' || (filter === 'protected' ? s.status !== 'limits' : filter === 'spear' ? s.activities?.includes('spear') : s.status === 'limits')) &&
     (filter !== 'urchin' || s.group === 'Sea urchins') && (filter !== 'mapguide' || hasGuide(s.id)) &&
-    (filter !== 'eat' || (s.status === 'limits' && ['great', 'good'].includes(s.eating?.verdict))) && (filter !== 'noeat' || ['toxic', 'danger', 'caution', 'venomous'].includes(s.eating?.verdict)) &&
+    (filter !== 'eat' || (s.status === 'limits' && ['great', 'good', 'ok', 'poor', 'eaten'].includes(s.eating?.verdict)))   /* every sourced 'people eat it', rated or not (bug sweep 17 Dec: 'eaten' species were missing) */ && (filter !== 'noeat' || ['toxic', 'danger', 'caution', 'venomous'].includes(s.eating?.verdict)) &&
     (filter !== 'urchin' || urchinEat === 'all' || (s.eating?.verdict || 'unknown') === urchinEat) &&
     (!query || [s.name, s.scientific, s.group || '', ...(s.aka || [])].join(' ').toLowerCase().includes(query.toLowerCase())));
   const caught = caughtIds || new Set();
@@ -286,7 +286,7 @@ export function renderFish(view, sub) {
         <option value="all" ${filter === 'all' ? 'selected' : ''}>All (${local.length})</option>
         <option value="north" ${filter === 'north' ? 'selected' : ''}>All of WA, incl. north (${all.length})</option>
         <option value="keep" ${filter === 'keep' ? 'selected' : ''}>Can keep</option>
-        <option value="eat" ${filter === 'eat' ? 'selected' : ''}>🍽 Good to eat</option>
+        <option value="eat" ${filter === 'eat' ? 'selected' : ''}>🍽 Edible (sourced)</option>
         <option value="noeat" ${filter === 'noeat' ? 'selected' : ''}>☠ Poisonous / care</option>
         <option value="protected" ${filter === 'protected' ? 'selected' : ''}>Protected / dangerous</option>
         <option value="spear" ${filter === 'spear' ? 'selected' : ''}>Spearfishing</option>

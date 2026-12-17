@@ -1630,8 +1630,17 @@
    "limits_verified": true,
    "eating": {
     "verdict": "danger",
-    "text": "Deadly venom. Don't pick it up, and don't eat it.",
-    "sources": []
+    "text": "Don't pick it up. Its bite injects tetrodotoxin, a paralysing venom, and there have been deaths in Australia (Australian Museum). There's no antidote: hospital care is breathing support until it wears off (NSW Emergency Care Institute). We found no source on eating it either way; the reason to leave it is the bite.",
+    "sources": [
+     {
+      "name": "Australian Museum: blue-ringed octopuses — tetrodotoxin bite, deaths in Australia",
+      "url": "https://australian.museum/learn/animals/molluscs/southern-blue-lined-octopus-hapalochaena-fasciata/"
+     },
+     {
+      "name": "NSW Emergency Care Institute: venomous marine stings — tetrodotoxin, no antidote",
+      "url": "https://aci.health.nsw.gov.au/networks/eci/clinical/tools/venomous-marine-stings"
+     }
+    ]
    },
    "family": "squid",
    "fact": "Its bite can stop your breathing and there's no antivenom. The blue rings only flash when it's alarmed."
@@ -12577,8 +12586,17 @@
    "protection": "Venomous sting can be dangerous. Don't handle live cone shells.",
    "eating": {
     "verdict": "danger",
-    "text": "Deadly venom. Don't pick it up, and don't eat it.",
-    "sources": []
+    "text": "Don't pick one up, even a shell washed up on the beach: the snail inside fires a venomous dart that can stop your breathing, and its tooth can reach every part of the shell (Beachsafe). The WA Museum says never to pick up a cone shell. We found no source on eating them either way; the reason to leave them is the sting.",
+    "sources": [
+     {
+      "name": "Beachsafe (Surf Life Saving Australia): cone shell",
+      "url": "https://beachsafe.org.au/surf-safety/cone-shell"
+     },
+     {
+      "name": "WA Museum: west coast marine molluscs — never pick up a cone shell",
+      "url": "https://museum.wa.gov.au/explore/blogs/katherine-veness/west-coast-marine-molluscs"
+     }
+    ]
    },
    "family": "abalone_snails"
   },
