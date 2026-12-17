@@ -137,7 +137,7 @@ self.onmessage = async ({ data: m }) => {
       return s * R.scale[c] + R.bias[c] + 5 * t;
     });
     const mx = Math.max(...logit), ex = logit.map(x => Math.exp(x - mx)), tot = ex.reduce((a, b) => a + b, 0);
-    const top = ex.map((e, i) => [i, e / tot]).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    const top = ex.map((e, i) => [i, e / tot]).sort((a, b) => b[1] - a[1]).slice(0, 20);   // Chloe, 17 Dec: more possible matches
     post('result', { id: m.id, top });
   } catch (e) {
     post('error', { id: m.id, message: String(e?.message || e) });

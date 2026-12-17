@@ -81,7 +81,8 @@ export function renderFishId(view) {
 
   view.querySelector('.id-q summary')?.addEventListener('click', () => { qOpen = !view.querySelector('.id-q').open; });   // only your own taps count, not the page opening it
   view.querySelector('#ai-go')?.addEventListener('click', () => runAI(view));
-  view.querySelectorAll('.ai-res[data-wiki]').forEach(b => hydrateThumb(b));
+  view.querySelectorAll('.ai-res[data-wiki]').forEach(b => { if (!b.closest('.ai-more')) hydrateThumb(b); });
+  view.querySelector('.ai-more')?.addEventListener('toggle', e => { if (e.target.open) e.target.querySelectorAll('.ai-res[data-wiki]').forEach(b => { if (!b.dataset.h) { b.dataset.h = 1; hydrateThumb(b); } }); });
   view.querySelector('#photo').addEventListener('change', e => {
     const f = e.target.files?.[0];
     if (!f) return;
@@ -111,14 +112,17 @@ function aiHTML() {
   if (ai.err) return `<p class="small"><b>The on-phone AI didn't work on this phone.</b> ${esc(ai.err)}</p><button class="btn ai-big" id="ai-go" type="button">Try again</button>`;
   const top = ai.top;
   if (top[0].notFish) return `<p><b>Can't see a fish clearly.</b> Try a side-on photo of the whole fish, filling most of the picture.</p>`;
-  const fish = top.filter(x => x.s).slice(0, 4);
+  const fish = top.filter(x => x.s).slice(0, 20);   // Chloe, 17 Dec: "needs more possible matches" — 8 shown, up to 12 more folded
   const best = fish[0].p;
   const word = best >= 0.6 ? 'Most likely' : best >= 0.3 ? 'Probably' : 'Best guess';
-  return `<p class="small muted">${best >= 0.3 ? '' : 'The AI isn\'t sure — compare the photos carefully. '}Tap one to see its photo, limits and how to tell look-alikes apart.</p>
-    ${fish.map((x, i) => `<a class="ai-res" href="#/fish/${esc(x.s.id)}" data-wiki="${esc(x.s.wiki || '')}" data-sci="${esc(x.s.scientific || '')}" data-name="${esc(x.s.name)}">
+  const row = (x, i) => `<a class="ai-res" href="#/fish/${esc(x.s.id)}" data-wiki="${esc(x.s.wiki || '')}" data-sci="${esc(x.s.scientific || '')}" data-name="${esc(x.s.name)}">
       <span class="id-ph" data-thumb aria-hidden="true"></span>
-      <span class="ai-t"><span class="small muted">${i ? 'Or maybe' : word}</span><b>${esc(x.s.name)}</b>${x.s.status === 'protected' ? ' <span class="pill poor">Protected</span>' : ''}
-      <span class="match" aria-hidden="true"><span style="width:${Math.max(6, Math.round(x.p / best * 100))}%"></span></span></span></a>`).join('')}`;   // bars compare the matches with each other: raw % look tiny across 353 species
+      <span class="ai-t"><span class="small muted">${i ? `#${i + 1}` : word}</span><b>${esc(x.s.name)}</b>${x.s.status === 'protected' ? ' <span class="pill poor">Protected</span>' : ''}
+      <span class="match" aria-hidden="true"><span style="width:${Math.max(6, Math.round(x.p / best * 100))}%"></span></span></span></a>`;   // bars compare the matches with each other: raw % look tiny across 353 species
+  const more = fish.slice(8);
+  return `<p class="small muted">${best >= 0.3 ? '' : 'The AI isn\'t sure — compare the photos carefully. '}${fish.length} possible matches, best first. Tap one to see its photo, limits and how to tell look-alikes apart.</p>
+    ${fish.slice(0, 8).map(row).join('')}
+    ${more.length ? `<details class="ai-more"><summary>Show ${more.length} more possible matches</summary>${more.map((x, i) => row(x, i + 8)).join('')}</details>` : ''}`;
 }
 
 async function runAI(view) {
