@@ -172,7 +172,7 @@ async function offlineCard(el) {
   draw();
 }
 
-// Account card: Google sign-in for cloud backup (js/sync.js). Hidden until the app owner switches it on in js/config.js.
+// Account card: username + password login for cloud backup (js/sync.js). Hidden until the app owner switches it on in js/config.js.
 async function mountAccount(el) {
   if (!el) return;
   const sync = await import('../sync.js');
@@ -180,16 +180,31 @@ async function mountAccount(el) {
   const draw = st => {
     if (!el.isConnected) return off();
     if (!st.enabled) { el.innerHTML = `<h2>👤 Account</h2><p class="small muted">Cloud backup isn't switched on yet. Until then everything is saved on this phone only — use ⬇ Export in the Fishing diary to keep a copy.</p>`; return; }
+    const keepU = el.querySelector('#acct-user')?.value || '';   // an error redraw keeps what you typed
     el.innerHTML = st.user
-      ? `<h2>👤 Account</h2><p class="small">Signed in as <b>${esc(st.user.email || st.user.name)}</b>. Your diary, saved spots, map tabs, journeys and settings are backed up to your account and come back if you reinstall or use another phone.</p>
+      ? `<h2>👤 Account</h2><p class="small">Logged in as <b>${esc(st.user.name)}</b>. Your diary, saved spots, map tabs, journeys and settings are backed up and come back if you reinstall or use another phone.</p>
          <p class="small muted">${st.busy ? 'Backing up…' : `Last backed up: ${ago(st.lastSync)}`}${st.error ? ` · <span class="danger-text">Problem: ${esc(st.error)}</span>` : ''}</p>
-         <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="acct-sync" ${st.busy ? 'disabled' : ''}>Back up now</button><button class="btn ghost" id="acct-out">Sign out</button></div>`
-      : `<h2>👤 Account</h2><p class="small">Sign in so your diary, saved spots, map tabs, journeys and settings are backed up — nothing is lost if the app is reinstalled or iPhone clears website data, and it all comes back on a new phone.</p>
-         <button class="btn" id="acct-in">Sign in with Google</button>${st.error ? `<p class="small danger-text">Problem: ${esc(st.error)}</p>` : ''}
-         <p class="small muted">Only you can see your data. Your location is never stored.</p>`;
-    el.querySelector('#acct-in')?.addEventListener('click', () => sync.signIn());
+         <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="acct-sync" ${st.busy ? 'disabled' : ''}>Back up now</button><button class="btn ghost" id="acct-out">Log out</button></div>`
+      : `<h2>👤 Account</h2><p class="small">Log in so your diary, saved spots, map tabs, journeys and settings are backed up — nothing is lost if the app is reinstalled or iPhone clears its data, and it all comes back on a new phone.</p>
+         <form id="acct-form" class="acct-form" autocomplete="on">
+           <label>Username<br><input name="username" id="acct-user" autocomplete="username" autocapitalize="none" spellcheck="false" required minlength="3" maxlength="20"></label>
+           <label>Password<br><input name="password" id="acct-pw" type="password" autocomplete="current-password" required minlength="6"></label>
+           <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" type="submit" data-act="login">Log in</button><button class="btn ghost" type="submit" data-act="signup">Create account</button></div>
+         </form>
+         ${st.error ? `<p class="small danger-text">${esc(st.error)}</p>` : ''}
+         <p class="small muted">No email needed. Write your password down or let iPhone save it — if it's lost, the app owner can reset it in Supabase.</p>`;
+    const f = el.querySelector('#acct-form');
+    if (f && keepU) f.username.value = keepU;
+    f?.addEventListener('submit', async e => {
+      e.preventDefault();
+      const act = e.submitter?.dataset.act || 'login', u = f.username.value, pw = f.password.value;
+      if (act === 'signup') f.password.setAttribute('autocomplete', 'new-password');
+      f.querySelectorAll('button').forEach(b => { b.disabled = true; });
+      await (act === 'signup' ? sync.signUp(u, pw) : sync.logIn(u, pw));
+      f.isConnected && f.querySelectorAll('button').forEach(b => { b.disabled = false; });
+    });
     el.querySelector('#acct-sync')?.addEventListener('click', () => sync.syncNow());
-    el.querySelector('#acct-out')?.addEventListener('click', () => { if (confirm('Sign out? Everything stays on this phone; it just stops backing up.')) sync.signOut(); });
+    el.querySelector('#acct-out')?.addEventListener('click', () => { if (confirm('Log out? Everything stays on this phone; it just stops backing up.')) sync.signOut(); });
   };
   const off = sync.onStatus(draw);
   draw(sync.status());

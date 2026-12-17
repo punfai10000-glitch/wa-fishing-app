@@ -836,3 +836,4 @@ details.guide summary { cursor:pointer; list-style:none; } details.guide summary
 
 .urchin-how ul { margin: 6px 0 8px; padding-left: 18px; } .urchin-how li { margin: 4px 0; } .urchin-lede { margin: 8px 0 4px; }
 .danger-text { color: var(--danger-ink, var(--poor)); }
+.acct-form input { width: 100%; }

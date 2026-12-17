@@ -1,4 +1,4 @@
-// Cloud backup: sign in with Google (Supabase Auth) and your diary, saved spots, map tabs and settings are kept in
+// Cloud backup: log in with a username + password (Supabase Auth) and your diary, saved spots, map tabs and settings are kept in
 // your own rows of a Supabase table, so they survive a new phone, a reinstall or iOS clearing website data.
 // Off until CONFIG.SUPABASE_URL and CONFIG.SUPABASE_ANON_KEY are filled in (js/config.js).
 // Table + security rules: docs/cloud-backup.sql. Each row: (user_id, key, value jsonb, updated_at).
@@ -13,6 +13,13 @@ export const SYNC_KEYS = ['favourites', 'favSpecies', 'targetSpecies', 'recentSp
   'sounds', 'pinnedTabs', 'journeys', 'mapView', 'activity', 'dismissed', 'pipiRegion', 'pipiWorkable', 'pipiVerified',
   'pipiRulesSeen', 'playMotion', 'showOsm'];
 const LAST = 'wafi.__lastSync';
+// Supabase accounts need an email address, so a username becomes '<username>@<USERNAME_DOMAIN>'. No email is ever
+// sent: "Confirm email" must be OFF in Supabase (Authentication → Sign In / Providers → Email).
+export const USERNAME_DOMAIN = () => CONFIG.USERNAME_DOMAIN || 'users.wa-fishing.app';
+export const cleanName = u => String(u || '').trim().toLowerCase();
+export const validName = u => /^[a-z0-9][a-z0-9._-]{2,19}$/.test(u);
+const toEmail = u => `${cleanName(u)}@${USERNAME_DOMAIN()}`;
+const friendly = m => /invalid login/i.test(m) ? 'Wrong username or password.' : /already registered|already exists/i.test(m) ? 'That username is taken — pick another, or log in.' : /password/i.test(m) && /6|short|weak/i.test(m) ? 'Password must be at least 6 characters.' : m;
 const TABLE = 'user_data';
 
 export const enabled = () => !!(CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY);
@@ -34,7 +41,7 @@ export const onStatus = fn => { listeners.add(fn); return () => listeners.delete
 const notify = () => listeners.forEach(f => { try { f(status()); } catch { /* ignore */ } });
 export function status() {
   let last = 0; try { last = Number(localStorage.getItem(LAST)) || 0; } catch { /* ignore */ }
-  return { enabled: enabled(), user: user ? { email: user.email, name: user.user_metadata?.full_name || '' } : null, busy, lastSync: last, error: lastError };
+  return { enabled: enabled(), user: user ? { name: user.user_metadata?.username || String(user.email || '').split('@')[0] } : null, busy, lastSync: last, error: lastError };
 }
 
 function loadLib() {
@@ -50,7 +57,7 @@ async function client() {
   if (sb) return sb;
   const lib = await loadLib();
   sb = lib.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, {
-    auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true, autoRefreshToken: true, storageKey: 'wafi-auth' }
+    auth: { detectSessionInUrl: false, persistSession: true, autoRefreshToken: true, storageKey: 'wafi-auth' }
   });
   return sb;
 }
@@ -61,12 +68,6 @@ export async function initSync() {
     const c = await client();
     const { data } = await c.auth.getSession();
     user = data.session?.user || null;
-    // back from Google: drop ?code=… from the address and return to the page you started on
-    if (location.search.includes('code=')) {
-      let back = '#/more'; try { back = sessionStorage.getItem('wafi.returnTo') || back; sessionStorage.removeItem('wafi.returnTo'); } catch { /* ignore */ }
-      history.replaceState(null, '', location.pathname + back);
-      dispatchEvent(new HashChangeEvent('hashchange'));
-    }
     c.auth.onAuthStateChange((_e, session) => {
       const was = user?.id; user = session?.user || null; notify();
       if (user && user.id !== was) syncNow();
@@ -81,12 +82,27 @@ export async function initSync() {
   } catch (e) { lastError = e.message; notify(); }
 }
 
-export async function signIn() {
+export async function logIn(username, password) {
+  lastError = '';
+  const u = cleanName(username);
+  if (!validName(u)) return fail('Username: 3–20 letters or numbers (. _ - allowed).');
   const c = await client();
-  try { sessionStorage.setItem('wafi.returnTo', location.hash || '#/more'); } catch { /* ignore */ }
-  const { error } = await c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
-  if (error) { lastError = error.message; notify(); }
+  const { error } = await c.auth.signInWithPassword({ email: toEmail(u), password });
+  return error ? fail(friendly(error.message)) : true;
 }
+
+export async function signUp(username, password) {
+  lastError = '';
+  const u = cleanName(username);
+  if (!validName(u)) return fail('Username: 3–20 letters or numbers (. _ - allowed).');
+  if (String(password).length < 6) return fail('Password must be at least 6 characters.');
+  const c = await client();
+  const { data, error } = await c.auth.signUp({ email: toEmail(u), password, options: { data: { username: u } } });
+  if (error) return fail(friendly(error.message));
+  if (!data.session) return fail('Account made, but Supabase is asking for email confirmation — turn off "Confirm email" in Supabase, then log in.');
+  return true;
+}
+function fail(msg) { lastError = msg; notify(); return false; }
 
 export async function signOut() {
   const c = await client();

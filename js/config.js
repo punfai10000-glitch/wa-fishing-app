@@ -17,8 +17,8 @@ export const CONFIG = {
 
   MAP_START: { lat: -33.6, lng: 117.2, zoom: 6 },
 
-  // Cloud backup with Google sign-in (Supabase). Both values are public by design (the database only lets each
-  // person read and write their own rows). NEVER put the service_role key or the Google client secret here.
+  // Cloud backup with username + password accounts (Supabase). Both values are public by design (the database only
+  // lets each person read and write their own rows). NEVER put the service_role / secret key here.
   SUPABASE_URL: '',
   SUPABASE_ANON_KEY: '',
 
