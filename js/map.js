@@ -52,7 +52,7 @@ const BASES = [
 const LAYERS = [
   { group: 'Background', id: 'aerial', label: 'Sharp aerial photos when zoomed in', note: 'WA Government (Landgate) aerial photos on top of the satellite map once you zoom in a little — reefs, rocks and tracks in detail. Photos are at least about a year old. Turn off to save data.' },
   { group: 'Fishing', id: 'spots', label: 'Fishing spots & scores', note: 'Checked spots plus OpenStreetMap spots (zoom in for more)' },
-  { group: 'Fishing', id: 'pools', label: '🪨 Rock pools & reef walks', note: 'Places a source says have rock pools or a reef platform you can walk at low tide (zoom in to see them). Pins with a point sit on the rock itself (seabed survey or a field visit); faded pins mark the general area. Untick to hide them. Tap one for who says so and when the tide is lowest. Collecting rules still apply — the card checks them.' },
+  { group: 'Fishing', id: 'pools', label: '🪨 Rock pools & reef walks', note: 'Places a source says have rock pools or a reef platform you can walk at low tide (off until you tick it; zoom in to see them). Pins with a point sit on the rock itself (seabed survey or a field visit); faded pins mark the general area. Tap one for who says so and when the tide is lowest. Collecting rules still apply — the card checks them.' },
   { group: 'Fishing', id: 'coast', label: 'Coast colour (conditions)', note: 'Conditions every ~8 km of coast at the chosen time — tap the coast for details' },
   { group: 'Rules & hazards', id: 'zones', label: 'Marine parks, sanctuaries & closures', note: 'Red striped = not allowed for what you picked (Fishing or Spear), with a yellow band ~100 m either side of the line — stay clear of it. Orange dashed = special rules (or the other activity is banned), green = spearfishing area, purple dashed = special purpose zone (fishing allowed, extra care), purple dotted = gear or species rules (official DPIRD orders and DBCA zoning maps). Tap inside any zone for exactly what is allowed.' },
   { group: 'Rules & hazards', id: 'incidents', label: 'Past shark incidents', note: 'Australian Shark-Incident Database (Taronga). Skull = fatal, ! = injury, grey = no injury.' },
@@ -72,7 +72,7 @@ const LAYERS = [
   { group: 'Facilities', id: 'food24', label: '24/7 food', note: 'Within 10 km of the coast' },
   { group: 'Facilities', id: 'parking', label: 'Car parks near the coast', note: '' }
 ];
-const DEFAULTS = { base: 'esri', aerial: true, pools: true, currentFlow: null, spots: true, coast: true, buoys: false, food24: false, parking: false, incidents: false, windFlow: false, swellFlow: false, wind: false, waves: false, sst: false, clarity: false, habitat: false, depth: false, zones: true, tackle: false, fuel: false, toilets: false };
+const DEFAULTS = { base: 'esri', aerial: true, pools: false, currentFlow: null, spots: true, coast: true, buoys: false, food24: false, parking: false, incidents: false, windFlow: false, swellFlow: false, wind: false, waves: false, sst: false, clarity: false, habitat: false, depth: false, zones: true, tackle: false, fuel: false, toilets: false };
 export const layerOn = () => {
   const saved = store.get('layers', {});
   // v2: facilities (bait/tackle, servos, toilets) on by default — switch them on once for people with saved settings
@@ -85,6 +85,8 @@ export const layerOn = () => {
   if (!store.get('layersV6')) { store.set('layersV6', 1); if (saved.base === 'esri' && !CONFIG.ESRI_API_KEY) { saved.base = 'satellite'; saved.aerial = true; } store.set('layers', saved); }
   // v7 (Dec 2026): calmer default map — wave buoy boxes off (still one tap away in LAYERS → Wave buoys)
   if (!store.get('layersV7')) { store.set('layersV7', 1); saved.buoys = false; store.set('layers', saved); }
+  // Chloe, 17 Dec: rock pool pins only when the Rock pools layer is ticked — off for everyone until they turn it on
+  if (!store.get('layersV8')) { store.set('layersV8', 1); saved.pools = false; store.set('layers', saved); }
   return { ...DEFAULTS, ...saved };
 };
 // What is actually drawn: the Weather view swaps spots for wind, swell and buoys.
