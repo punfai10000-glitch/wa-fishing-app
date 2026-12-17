@@ -2549,9 +2549,14 @@
    ],
    "last_checked": "2026-11-25",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
-    "sources": []
+    "verdict": "eaten",
+    "text": "Eaten: Sydney Fish Market's handling guidelines list 'Biddies – Silver' in the size grades for fish sold at its auction.",
+    "sources": [
+     {
+      "name": "Sydney Fish Market Seafood Handling Guidelines: size-grading schedule of species sold",
+      "url": "https://www.sydneyfishmarket.com.au/wp-content/uploads/2026/01/Seafood-Handling-Guidelines-2025-Pages-1.pdf"
+     }
+    ]
    },
    "family": "small_reef"
   },
@@ -2653,9 +2658,14 @@
    ],
    "last_checked": "2026-11-25",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
-    "sources": []
+    "verdict": "eaten",
+    "text": "Eaten: Sydney Fish Market's handling guidelines list 'Anchovy' in the size grades for fish sold at its auction.",
+    "sources": [
+     {
+      "name": "Sydney Fish Market Seafood Handling Guidelines: size-grading schedule of species sold",
+      "url": "https://www.sydneyfishmarket.com.au/wp-content/uploads/2026/01/Seafood-Handling-Guidelines-2025-Pages-1.pdf"
+     }
+    ]
    },
    "family": "baitfish"
   },
@@ -2865,9 +2875,14 @@
    "last_checked": "2026-11-25",
    "group": "Nearshore & estuarine",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
-    "sources": []
+    "verdict": "good",
+    "text": "Good eating: Fishes of Australia calls snook a prized eating species in Victoria, SA and WA, with flesh 'considered excellent eating'.",
+    "sources": [
+     {
+      "name": "Fishes of Australia: snook — flesh considered excellent eating",
+      "url": "https://fishesofaustralia.net.au/home/species/2550"
+     }
+    ]
    },
    "family": "pike"
   },
@@ -2913,9 +2928,14 @@
    ],
    "last_checked": "2026-11-25",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
-    "sources": []
+    "verdict": "eaten",
+    "text": "Eaten: Fishes of Australia says it isn't fished commercially but is 'reportedly good eating'.",
+    "sources": [
+     {
+      "name": "Fishes of Australia: longfin pike — reportedly good eating",
+      "url": "https://fishesofaustralia.net.au/home/species/4241"
+     }
+    ]
    },
    "family": "pike"
   },
@@ -3867,9 +3887,14 @@
    "last_checked": "2026-11-25",
    "group": "Nearshore & estuarine",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
-    "sources": []
+    "verdict": "poor",
+    "text": "Poor eating: Fishes of Australia says WA anglers take it, but the flesh is not considered high quality.",
+    "sources": [
+     {
+      "name": "Fishes of Australia: brownspotted wrasse — flesh not high quality",
+      "url": "https://fishesofaustralia.net.au/home/species/256"
+     }
+    ]
    },
    "family": "wrasse",
    "profile": {
@@ -3936,9 +3961,14 @@
     "Scientific name updated to the one DPIRD uses in its 2026 ID guide."
    ],
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
-    "sources": []
+    "verdict": "eaten",
+    "text": "Harvested: Fishes of Australia says it's fished recreationally and commercially on hook and line in WA, SA and NSW. It gives no eating-quality rating.",
+    "sources": [
+     {
+      "name": "Fishes of Australia: southern maori wrasse — fished commercially",
+      "url": "https://fishesofaustralia.net.au/home/species/260"
+     }
+    ]
    },
    "family": "wrasse"
   },
@@ -3998,9 +4028,14 @@
     "Demersal fish get barotrauma (bulging eyes, stomach out of the mouth) when pulled up from depth — especially baldchin groper, and dhufish from deeper than ~20 m. If you must release one, send it back down on a release weight (you must carry one when line fishing for demersals from a boat). Don't vent it, and stop once you have your bag."
    ],
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
-    "sources": []
+    "verdict": "eaten",
+    "text": "Eaten: Fishes of Australia calls it 'a good food fish'.",
+    "sources": [
+     {
+      "name": "Fishes of Australia: sergeant baker — considered a good food fish",
+      "url": "https://fishesofaustralia.net.au/home/species/2771"
+     }
+    ]
    },
    "family": "other"
   },
@@ -4100,9 +4135,14 @@
    "last_checked": "2026-11-25",
    "group": "Nearshore & estuarine",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
-    "sources": []
+    "verdict": "poor",
+    "text": "Poor eating: Fishes of Australia says it's taken on hook and line but 'not highly esteemed as a table fish'.",
+    "sources": [
+     {
+      "name": "Fishes of Australia: banded sweep — not highly esteemed as a table fish",
+      "url": "https://fishesofaustralia.net.au/home/species/2447"
+     }
+    ]
    },
    "family": "drummer"
   },
@@ -4253,9 +4293,14 @@
    ],
    "last_checked": "2026-11-25",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
-    "sources": []
+    "verdict": "ok",
+    "text": "OK eating: Fishes of Australia says it's taken by recreational fishers around rocky headlands, but the flesh is 'of average quality'.",
+    "sources": [
+     {
+      "name": "Fishes of Australia: western rock blackfish — flesh of average quality",
+      "url": "https://fishesofaustralia.net.au/home/species/468"
+     }
+    ]
    },
    "family": "drummer"
   },
@@ -4394,7 +4439,13 @@
    "eating": {
     "verdict": "unknown",
     "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
-    "sources": []
+    "sources": [
+     {
+      "name": "Fishes of Australia: old wife — spines reportedly venomous",
+      "url": "https://fishesofaustralia.net.au/home/species/445"
+     }
+    ],
+    "warn": "Fishes of Australia says its fin spines are reportedly venomous, though it found no obvious venom gland — handle with care."
    },
    "family": "small_reef"
   },
@@ -5257,7 +5308,7 @@
    "group": "Sharks & rays",
    "eating": {
     "verdict": "unknown",
-    "text": "No eating rating found for this species. Sharks and rays are among the fish highest in mercury. (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
+    "text": "No source found on eating it. An FAO report on the southern shark fishery says Port Jackson sharks are discarded alive. Sharks and rays are among the fish highest in mercury.",
     "sources": [
      {
       "name": "Queensland Health: fish that may be high in mercury (shark, ray, billfish)",
@@ -5266,6 +5317,10 @@
      {
       "name": "FSANZ: mercury in fish (shark and billfish: limit servings)",
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
+     },
+     {
+      "name": "FAO: southern shark fishery — Port Jackson sharks discarded live",
+      "url": "https://www.fao.org/4/x2098e/X2098E01.htm"
      }
     ]
    },
@@ -6298,9 +6353,14 @@
    "last_checked": "2026-11-25",
    "protection": "Venomous spines cause severe pain. Cut the line or use pliers. First aid: immerse the sting in hot water (as hot as can be tolerated) and seek medical help if pain is severe.",
    "eating": {
-    "verdict": "unknown",
-    "text": "Venomous spines: handle with care. No eating info found in the sources checked. (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
-    "sources": []
+    "verdict": "venomous",
+    "text": "Not recommended: Fishes of Australia lists venomous spines as a danger; it's a small seagrass fish. We found no source on eating it either way.",
+    "sources": [
+     {
+      "name": "Fishes of Australia: western fortescue — venomous spines",
+      "url": "https://fishesofaustralia.net.au/home/species/4046"
+     }
+    ]
    },
    "family": "scorpion"
   },
@@ -6352,9 +6412,14 @@
     "Demersal fish get barotrauma (bulging eyes, stomach out of the mouth) when pulled up from depth — especially baldchin groper, and dhufish from deeper than ~20 m. If you must release one, send it back down on a release weight (you must carry one when line fishing for demersals from a boat). Don't vent it, and stop once you have your bag."
    ],
    "eating": {
-    "verdict": "unknown",
-    "text": "Venomous spines: handle with care. No eating info found in the sources checked. (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
-    "sources": []
+    "verdict": "venomous",
+    "text": "Not recommended: Fishes of Australia lists venomous spines as a danger. We found no source on eating it either way.",
+    "sources": [
+     {
+      "name": "Fishes of Australia: bighead gurnard perch — venomous spines",
+      "url": "https://fishesofaustralia.net.au/home/species/3226"
+     }
+    ]
    },
    "family": "scorpion"
   },
@@ -6451,12 +6516,12 @@
    "last_checked": "2026-11-25",
    "protection": "Highly venomous spines — do not handle. Hot-water first aid and seek medical help.",
    "eating": {
-    "verdict": "unknown",
-    "text": "Taiwan's national fish database says it's usually treated as trash fish, and warns its venomous spines cause throbbing pain, cramps and numbness lasting 48+ hours. No record of it being eaten. (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
+    "verdict": "venomous",
+    "text": "Not recommended: Fishes of Australia says its dorsal and pectoral spines are highly venomous, can cause a very painful wound, and rare deaths have happened. Handle with extreme care or cut the line. We found no source on eating it either way.",
     "sources": [
      {
-      "name": "Taiwan Fish Database (Academia Sinica), in Chinese: 鰻鯰 — 漁業利用",
-      "url": "https://ascdc.digitalarchives.tw/collection_14430.html"
+      "name": "Fishes of Australia: striped catfish — highly venomous spines",
+      "url": "https://fishesofaustralia.net.au/home/species/2766"
      }
     ]
    },
@@ -6960,16 +7025,12 @@
    "last_checked": "2026-11-25",
    "caution": "Venomous barb on the tail - shuffle your feet when wading.",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating rating found for this species. Sharks and rays are among the fish highest in mercury.",
+    "verdict": "venomous",
+    "text": "Not recommended: Fishes of Australia lists venomous spines as a danger; trawl bycatch is discarded and not known to be sold.",
     "sources": [
      {
-      "name": "Queensland Health: fish that may be high in mercury (shark, ray, billfish)",
-      "url": "https://www.qld.gov.au/health/staying-healthy/food-pantry/food-safety-for-consumers/potentially-hazardous-foods-processes/seafood/mercury-in-fish"
-     },
-     {
-      "name": "FSANZ: mercury in fish (shark and billfish: limit servings)",
-      "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
+      "name": "Fishes of Australia: western shovelnose stingaree — venomous, not sold",
+      "url": "https://fishesofaustralia.net.au/home/species/4285"
      }
     ]
    },
@@ -7034,9 +7095,14 @@
    ],
    "last_checked": "2026-11-27",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
-    "sources": []
+    "verdict": "poor",
+    "text": "Poor eating: Fishes of Australia says it's 'not considered a good table fish'.",
+    "sources": [
+     {
+      "name": "Fishes of Australia: western wirrah — not a good table fish",
+      "url": "https://fishesofaustralia.net.au/home/species/4406"
+     }
+    ]
    },
    "family": "cods"
   },
@@ -7287,9 +7353,14 @@
    ],
    "last_checked": "2026-11-27",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
-    "sources": []
+    "verdict": "eaten",
+    "text": "Eaten: Sydney Fish Market's handling guidelines list 'Boarfish – Giant' in the size grades for fish sold at its auction.",
+    "sources": [
+     {
+      "name": "Sydney Fish Market Seafood Handling Guidelines: size-grading schedule of species sold",
+      "url": "https://www.sydneyfishmarket.com.au/wp-content/uploads/2026/01/Seafood-Handling-Guidelines-2025-Pages-1.pdf"
+     }
+    ]
    },
    "family": "redfish_dory"
   },
@@ -7655,9 +7726,14 @@
     "Demersal fish get barotrauma (bulging eyes, stomach out of the mouth) when pulled up from depth — especially baldchin groper, and dhufish from deeper than ~20 m. If you must release one, send it back down on a release weight (you must carry one when line fishing for demersals from a boat). Don't vent it, and stop once you have your bag."
    ],
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
-    "sources": []
+    "verdict": "eaten",
+    "text": "Eaten: Sydney Fish Market's handling guidelines list 'Groper – Bass' in the size grades for fish sold at its auction.",
+    "sources": [
+     {
+      "name": "Sydney Fish Market Seafood Handling Guidelines: size-grading schedule of species sold",
+      "url": "https://www.sydneyfishmarket.com.au/wp-content/uploads/2026/01/Seafood-Handling-Guidelines-2025-Pages-1.pdf"
+     }
+    ]
    },
    "family": "cods"
   },
@@ -7915,9 +7991,14 @@
    ],
    "last_checked": "2026-11-26",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
-    "sources": []
+    "verdict": "eaten",
+    "text": "Eaten: Fishes of Australia says barracouta was once widely used for canning and the fish-and-chip trade; it was a major Victorian and Tasmanian food fishery in the 1940s–50s.",
+    "sources": [
+     {
+      "name": "Fishes of Australia: barracouta — canning and fish-and-chip trade",
+      "url": "https://fishesofaustralia.net.au/home/species/711"
+     }
+    ]
    },
    "family": "pike"
   },
@@ -8439,15 +8520,15 @@
    "last_checked": "2026-11-26",
    "group": "Sharks & rays",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating rating found for this species. Sharks and rays are among the fish highest in mercury.",
+    "verdict": "caution",
+    "text": "Eaten: a DNA study of shark meat found bull shark sold as 'flake' in an ACT market. Mercury: FSANZ advises limiting shark (flake), especially if pregnant or for children.",
     "sources": [
      {
-      "name": "Queensland Health: fish that may be high in mercury (shark, ray, billfish)",
-      "url": "https://www.qld.gov.au/health/staying-healthy/food-pantry/food-safety-for-consumers/potentially-hazardous-foods-processes/seafood/mercury-in-fish"
+      "name": "Shark meat DNA study (connectsci): species found on sale in Australian markets and takeaways",
+      "url": "https://connectsci.au/view-large/7243211"
      },
      {
-      "name": "FSANZ: mercury in fish (shark and billfish: limit servings)",
+      "name": "FSANZ: mercury in fish — limit shark (flake): 1 serve a fortnight if pregnant or a child, 1 a week for everyone else",
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
      }
     ]
@@ -8500,15 +8581,15 @@
    "last_checked": "2026-11-26",
    "group": "Sharks & rays",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating rating found for this species. Sharks and rays are among the fish highest in mercury.",
+    "verdict": "caution",
+    "text": "Eaten: FishBase says it's valued for its meat and used fresh, dried-salted, smoked and frozen. Mercury: FSANZ advises limiting shark (flake), especially if pregnant or for children.",
     "sources": [
      {
-      "name": "Queensland Health: fish that may be high in mercury (shark, ray, billfish)",
-      "url": "https://www.qld.gov.au/health/staying-healthy/food-pantry/food-safety-for-consumers/potentially-hazardous-foods-processes/seafood/mercury-in-fish"
+      "name": "FishBase: tiger shark — valued for meat",
+      "url": "https://www.fishbase.de/summary/Galeocerdo-cuvier.html"
      },
      {
-      "name": "FSANZ: mercury in fish (shark and billfish: limit servings)",
+      "name": "FSANZ: mercury in fish — limit shark (flake): 1 serve a fortnight if pregnant or a child, 1 a week for everyone else",
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
      }
     ]
@@ -8560,15 +8641,15 @@
    ],
    "last_checked": "2026-11-26",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating rating found for this species. Sharks and rays are among the fish highest in mercury.",
+    "verdict": "caution",
+    "text": "Eaten: VRFish says shortfin mako is valued in Victoria for its good eating qualities. Mercury: FSANZ advises limiting shark (flake), especially if pregnant or for children.",
     "sources": [
      {
-      "name": "Queensland Health: fish that may be high in mercury (shark, ray, billfish)",
-      "url": "https://www.qld.gov.au/health/staying-healthy/food-pantry/food-safety-for-consumers/potentially-hazardous-foods-processes/seafood/mercury-in-fish"
+      "name": "VRFish: mako shark — good eating qualities",
+      "url": "https://vrfish.com.au/fish-species/mako-shark/"
      },
      {
-      "name": "FSANZ: mercury in fish (shark and billfish: limit servings)",
+      "name": "FSANZ: mercury in fish — limit shark (flake): 1 serve a fortnight if pregnant or a child, 1 a week for everyone else",
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
      }
     ]
@@ -8620,15 +8701,15 @@
    ],
    "last_checked": "2026-11-26",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating rating found for this species. Sharks and rays are among the fish highest in mercury.",
+    "verdict": "caution",
+    "text": "Eaten: FishBase says the meat is marketed fresh, dried or salted, and frozen for consumption. Mercury: FSANZ advises limiting shark (flake), especially if pregnant or for children.",
     "sources": [
      {
-      "name": "Queensland Health: fish that may be high in mercury (shark, ray, billfish)",
-      "url": "https://www.qld.gov.au/health/staying-healthy/food-pantry/food-safety-for-consumers/potentially-hazardous-foods-processes/seafood/mercury-in-fish"
+      "name": "FishBase: blue shark — meat marketed for consumption",
+      "url": "https://www.fishbase.de/summary/Prionace-glauca.html"
      },
      {
-      "name": "FSANZ: mercury in fish (shark and billfish: limit servings)",
+      "name": "FSANZ: mercury in fish — limit shark (flake): 1 serve a fortnight if pregnant or a child, 1 a week for everyone else",
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
      }
     ]
@@ -8674,15 +8755,15 @@
    ],
    "last_checked": "2026-11-26",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating rating found for this species. Sharks and rays are among the fish highest in mercury.",
+    "verdict": "caution",
+    "text": "Eaten: University of Adelaide DNA testing found smooth hammerhead meat sold as 'flake' in fish-and-chip shops (reported by Live Science). Mercury: FSANZ advises limiting shark (flake), especially if pregnant or for children.",
     "sources": [
      {
-      "name": "Queensland Health: fish that may be high in mercury (shark, ray, billfish)",
-      "url": "https://www.qld.gov.au/health/staying-healthy/food-pantry/food-safety-for-consumers/potentially-hazardous-foods-processes/seafood/mercury-in-fish"
+      "name": "Live Science: threatened shark meat found in Australian flake",
+      "url": "https://www.livescience.com/threatened-shark-species-meat-australia"
      },
      {
-      "name": "FSANZ: mercury in fish (shark and billfish: limit servings)",
+      "name": "FSANZ: mercury in fish — limit shark (flake): 1 serve a fortnight if pregnant or a child, 1 a week for everyone else",
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
      }
     ]
@@ -8730,15 +8811,15 @@
    ],
    "last_checked": "2026-11-26",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating rating found for this species. Sharks and rays are among the fish highest in mercury.",
+    "verdict": "caution",
+    "text": "Eaten: VRFish says thresher sharks are highly regarded for their eating qualities. Mercury: FSANZ advises limiting shark (flake), especially if pregnant or for children.",
     "sources": [
      {
-      "name": "Queensland Health: fish that may be high in mercury (shark, ray, billfish)",
-      "url": "https://www.qld.gov.au/health/staying-healthy/food-pantry/food-safety-for-consumers/potentially-hazardous-foods-processes/seafood/mercury-in-fish"
+      "name": "VRFish: thresher shark — highly regarded eating",
+      "url": "https://vrfish.com.au/education/species/thresher-shark/"
      },
      {
-      "name": "FSANZ: mercury in fish (shark and billfish: limit servings)",
+      "name": "FSANZ: mercury in fish — limit shark (flake): 1 serve a fortnight if pregnant or a child, 1 a week for everyone else",
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
      }
     ]
@@ -8785,12 +8866,12 @@
    ],
    "last_checked": "2026-11-26",
    "eating": {
-    "verdict": "unknown",
-    "text": "No species-level record found. Other wobbegongs are kept for sale in the NSW shark fishery, and FSANZ advises limiting shark because of mercury. (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
+    "verdict": "caution",
+    "text": "Eaten: a DNA study of shark meat found western wobbegong sold as 'carpet shark' at a WA market. Mercury: FSANZ advises limiting shark (flake), especially if pregnant or for children.",
     "sources": [
      {
-      "name": "NSW observer study: wobbegongs usually retained for sale",
-      "url": "https://www.fish.gov.au/Archived-Reports/2012/reports/Documents/Macbeth_et_al_2009.pdf"
+      "name": "Shark meat DNA study (connectsci): species found on sale in Australian markets and takeaways",
+      "url": "https://connectsci.au/view-large/7243211"
      },
      {
       "name": "FSANZ: mercury in fish — limit shark (flake): 1 serve a fortnight if pregnant or a child, 1 a week for everyone else",
@@ -8840,15 +8921,15 @@
    ],
    "last_checked": "2026-11-26",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating rating found for this species. Sharks and rays are among the fish highest in mercury.",
+    "verdict": "caution",
+    "text": "Eaten: a DNA study of shark meat found gulf wobbegong sold as 'flake' at a NSW takeaway. Mercury: FSANZ advises limiting shark (flake), especially if pregnant or for children.",
     "sources": [
      {
-      "name": "Queensland Health: fish that may be high in mercury (shark, ray, billfish)",
-      "url": "https://www.qld.gov.au/health/staying-healthy/food-pantry/food-safety-for-consumers/potentially-hazardous-foods-processes/seafood/mercury-in-fish"
+      "name": "Shark meat DNA study (connectsci): species found on sale in Australian markets and takeaways",
+      "url": "https://connectsci.au/view-large/7243211"
      },
      {
-      "name": "FSANZ: mercury in fish (shark and billfish: limit servings)",
+      "name": "FSANZ: mercury in fish — limit shark (flake): 1 serve a fortnight if pregnant or a child, 1 a week for everyone else",
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
      }
     ]
@@ -8953,15 +9034,15 @@
    ],
    "last_checked": "2026-11-26",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating rating found for this species. Sharks and rays are among the fish highest in mercury.",
+    "verdict": "caution",
+    "text": "Eaten: Sydney Fish Market grades 'Angel' (angel shark) among fish sold, and its receiver permit covers angel sharks. Mercury: FSANZ advises limiting shark (flake), especially if pregnant or for children.",
     "sources": [
      {
-      "name": "Queensland Health: fish that may be high in mercury (shark, ray, billfish)",
-      "url": "https://www.qld.gov.au/health/staying-healthy/food-pantry/food-safety-for-consumers/potentially-hazardous-foods-processes/seafood/mercury-in-fish"
+      "name": "Sydney Fish Market Seafood Handling Guidelines: size-grading schedule of species sold",
+      "url": "https://www.sydneyfishmarket.com.au/wp-content/uploads/2026/01/Seafood-Handling-Guidelines-2025-Pages-1.pdf"
      },
      {
-      "name": "FSANZ: mercury in fish (shark and billfish: limit servings)",
+      "name": "FSANZ: mercury in fish — limit shark (flake): 1 serve a fortnight if pregnant or a child, 1 a week for everyone else",
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
      }
     ]
@@ -9014,15 +9095,15 @@
    "last_checked": "2026-11-26",
    "group": "Sharks & rays",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating rating found for this species. Sharks and rays are among the fish highest in mercury.",
+    "verdict": "caution",
+    "text": "Eaten: a DNA study of shark meat found common sawshark on sale in an ACT market. Mercury: FSANZ advises limiting shark (flake), especially if pregnant or for children.",
     "sources": [
      {
-      "name": "Queensland Health: fish that may be high in mercury (shark, ray, billfish)",
-      "url": "https://www.qld.gov.au/health/staying-healthy/food-pantry/food-safety-for-consumers/potentially-hazardous-foods-processes/seafood/mercury-in-fish"
+      "name": "Shark meat DNA study (connectsci): species found on sale in Australian markets and takeaways",
+      "url": "https://connectsci.au/view-large/7243211"
      },
      {
-      "name": "FSANZ: mercury in fish (shark and billfish: limit servings)",
+      "name": "FSANZ: mercury in fish — limit shark (flake): 1 serve a fortnight if pregnant or a child, 1 a week for everyone else",
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
      }
     ]
@@ -9069,16 +9150,16 @@
    "last_checked": "2026-11-26",
    "caution": "Venomous dorsal spine.",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating rating found for this species. Sharks and rays are among the fish highest in mercury.",
+    "verdict": "eaten",
+    "text": "Eaten: Sydney Fish Market's fish receiver permit covers elephant fish received for sale, and a DNA study of shark meat found elephantfish sold as 'flake'.",
     "sources": [
      {
-      "name": "Queensland Health: fish that may be high in mercury (shark, ray, billfish)",
-      "url": "https://www.qld.gov.au/health/staying-healthy/food-pantry/food-safety-for-consumers/potentially-hazardous-foods-processes/seafood/mercury-in-fish"
+      "name": "Sydney Fish Market: fish receiver permit (angel sharks, elephant fish)",
+      "url": "https://www.sydneyfishmarket.com.au/wp-content/uploads/2026/01/Fish-Receiver-Permit-2588.pdf"
      },
      {
-      "name": "FSANZ: mercury in fish (shark and billfish: limit servings)",
-      "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
+      "name": "Shark meat DNA study (connectsci): species found on sale in Australian markets and takeaways",
+      "url": "https://connectsci.au/view-large/7243211"
      }
     ]
    },
@@ -9184,16 +9265,12 @@
    "last_checked": "2026-11-26",
    "caution": "Venomous tail spine.",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating rating found for this species. Sharks and rays are among the fish highest in mercury.",
+    "verdict": "venomous",
+    "text": "Not recommended: Fishes of Australia says the serrated tail spine is venomous and can inflict a very painful wound; it's seldom marketed.",
     "sources": [
      {
-      "name": "Queensland Health: fish that may be high in mercury (shark, ray, billfish)",
-      "url": "https://www.qld.gov.au/health/staying-healthy/food-pantry/food-safety-for-consumers/potentially-hazardous-foods-processes/seafood/mercury-in-fish"
-     },
-     {
-      "name": "FSANZ: mercury in fish (shark and billfish: limit servings)",
-      "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
+      "name": "Fishes of Australia: sparsely-spotted stingaree — venomous spine, seldom marketed",
+      "url": "https://fishesofaustralia.net.au/home/species/3536"
      }
     ]
    },
@@ -9250,8 +9327,13 @@
      {
       "name": "FSANZ: mercury in fish (shark and billfish: limit servings)",
       "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
+     },
+     {
+      "name": "Fishes of Australia: coffin ray — powerful electric shock",
+      "url": "https://fishesofaustralia.net.au/home/species/1843"
      }
-    ]
+    ],
+    "warn": "It can give a powerful electric shock to swimmers and divers (Fishes of Australia) — don't handle it."
    },
    "family": "rays"
   },
@@ -9627,9 +9709,14 @@
    "last_checked": "2026-11-26",
    "group": "Nearshore & estuarine",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
-    "sources": []
+    "verdict": "eaten",
+    "text": "Eaten: FishBase says it's sold fresh, frozen or dried-salted in markets.",
+    "sources": [
+     {
+      "name": "FishBase: Sphyraena obtusata — sold fresh, frozen or dried-salted",
+      "url": "https://www.fishbase.de/summary/Sphyraena-obtusata.html"
+     }
+    ]
    },
    "family": "pike"
   },
@@ -10650,8 +10737,13 @@
      {
       "name": "Sydney Fish Market FAQ: stargazers (Uranoscopidae) as a monkfish substitute",
       "url": "https://www.sydneyfishmarket.com.au/frequently-asked-questions/"
+     },
+     {
+      "name": "Fishes of Australia: common stargazer — spines reportedly venomous",
+      "url": "https://fishesofaustralia.net.au/home/species/756"
      }
-    ]
+    ],
+    "warn": "Fishes of Australia says the large spines above the gill opening are reportedly venomous, and it may be aggressive."
    },
    "family": "other"
   },
@@ -12355,9 +12447,14 @@
    ],
    "last_checked": "2026-11-26",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
-    "sources": []
+    "verdict": "eaten",
+    "text": "Eaten (group-level): Sydney Fish Market sells 'periwinkles', which it says include Turbo species. That's the genus, not this exact species — we found no source naming Turbo torquatus itself.",
+    "sources": [
+     {
+      "name": "Sydney Fish Market: sea snails — periwinkle includes Turbo species",
+      "url": "https://www.sydneyfishmarket.com.au/Home/Seafood/Species-Information/List/category/sea-snails"
+     }
+    ]
    },
    "family": "abalone_snails",
    "fact": "Its shell door (operculum) is the polished 'cat's eye' used in jewellery."
@@ -12687,9 +12784,14 @@
    "last_checked": "2026-11-26",
    "protection": "Venomous spines — use pliers; hot-water first aid for stings.",
    "eating": {
-    "verdict": "unknown",
-    "text": "Venomous spines: handle with care. No eating info found in the sources checked. (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
-    "sources": []
+    "verdict": "venomous",
+    "text": "Not recommended: Fishes of Australia lists venomous spines as a danger. We found no source on eating it either way.",
+    "sources": [
+     {
+      "name": "Fishes of Australia: western red scorpionfish — venomous spines",
+      "url": "https://fishesofaustralia.net.au/home/species/3655"
+     }
+    ]
    },
    "family": "scorpion"
   },
@@ -13920,9 +14022,14 @@
     "Demersal fish get barotrauma (bulging eyes, stomach out of the mouth) when pulled up from depth — especially baldchin groper, and dhufish from deeper than ~20 m. If you must release one, send it back down on a release weight (you must carry one when line fishing for demersals from a boat). Don't vent it, and stop once you have your bag."
    ],
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
-    "sources": []
+    "verdict": "good",
+    "text": "Good eating: Fishes of Australia says the flesh is high quality and sold as fillets or whole. It also notes a 40 cm minimum size for tuskfish in WA, which this species rarely reaches — check current rules before keeping one.",
+    "sources": [
+     {
+      "name": "Fishes of Australia: bluespotted tuskfish — high-quality flesh, sold",
+      "url": "https://fishesofaustralia.net.au/home/species/2963"
+     }
+    ]
    },
    "family": "wrasse"
   },
@@ -15801,9 +15908,14 @@
     "Demersal fish get barotrauma (bulging eyes, stomach out of the mouth) when pulled up from depth — especially baldchin groper, and dhufish from deeper than ~20 m. If you must release one, send it back down on a release weight (you must carry one when line fishing for demersals from a boat). Don't vent it, and stop once you have your bag."
    ],
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
-    "sources": []
+    "verdict": "eaten",
+    "text": "Eaten: Sydney Fish Market lists Spangled Emperor among the emperors it sells.",
+    "sources": [
+     {
+      "name": "Sydney Fish Market: emperors (sold as seafood)",
+      "url": "https://www.sydneyfishmarket.com.au/Home/Seafood/Species-Information/List/category/emperors"
+     }
+    ]
    },
    "family": "emperors"
   },
@@ -15872,9 +15984,14 @@
     "Demersal fish get barotrauma (bulging eyes, stomach out of the mouth) when pulled up from depth — especially baldchin groper, and dhufish from deeper than ~20 m. If you must release one, send it back down on a release weight (you must carry one when line fishing for demersals from a boat). Don't vent it, and stop once you have your bag."
    ],
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
-    "sources": []
+    "verdict": "eaten",
+    "text": "Eaten: Sydney Fish Market lists Redthroat Emperor among the emperors it sells.",
+    "sources": [
+     {
+      "name": "Sydney Fish Market: emperors (sold as seafood)",
+      "url": "https://www.sydneyfishmarket.com.au/Home/Seafood/Species-Information/List/category/emperors"
+     }
+    ]
    },
    "family": "emperors"
   },
@@ -16018,9 +16135,14 @@
     "Demersal fish get barotrauma (bulging eyes, stomach out of the mouth) when pulled up from depth — especially baldchin groper, and dhufish from deeper than ~20 m. If you must release one, send it back down on a release weight (you must carry one when line fishing for demersals from a boat). Don't vent it, and stop once you have your bag."
    ],
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
-    "sources": []
+    "verdict": "eaten",
+    "text": "Eaten: Sydney Fish Market lists Robinson's Seabream among the emperors it sells.",
+    "sources": [
+     {
+      "name": "Sydney Fish Market: emperors (sold as seafood)",
+      "url": "https://www.sydneyfishmarket.com.au/Home/Seafood/Species-Information/List/category/emperors"
+     }
+    ]
    },
    "family": "bream"
   },
@@ -16637,9 +16759,14 @@
    "wiki": "Cybiosarda_elegans",
    "region": "south",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
-    "sources": []
+    "verdict": "eaten",
+    "text": "Eaten: Sydney Fish Market lists Leaping Bonito (Cybiosarda elegans) among the bonitos it sells.",
+    "sources": [
+     {
+      "name": "Sydney Fish Market: bonito",
+      "url": "https://www.sydneyfishmarket.com.au/Home/Seafood/Species-Information/List/pager/7124/page/6"
+     }
+    ]
    },
    "family": "tuna"
   },
@@ -17494,9 +17621,14 @@
    "wiki": "Epinephelus_rivulatus",
    "region": "south",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
-    "sources": []
+    "verdict": "eaten",
+    "text": "Eaten: FishBase lists it as a minor commercial fish in its 'very high' price class.",
+    "sources": [
+     {
+      "name": "FishBase: Epinephelus rivulatus — minor commercial; price very high",
+      "url": "https://www.fishbase.de/summary/Epinephelus-rivulatus.html"
+     }
+    ]
    },
    "family": "cods"
   },
