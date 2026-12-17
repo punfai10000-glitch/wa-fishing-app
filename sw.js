@@ -3,11 +3,14 @@
 // Map tiles are NOT cached on the fly (Esri terms prohibit offline tile export). The road-trip download
 // (js/offline.js, Me tab) saves the app, data, forecasts, fish photos, depth/seabed tiles and Sentinel-2 (EOX)
 // satellite tiles for an area into PACK; data copies live in DATA, which survives app updates.
-const VERSION = 'wafi-v162';
+const VERSION = 'wafi-v163';
 // depth and seabed tiles never change between monthly data updates: serve them from the phone instantly
 const TILES = 'wafi-tiles-' + new Date().toISOString().slice(0, 7);
 const DATA = 'wafi-data', PACK = 'wafi-offline', FLAGS = 'wafi-flags';
-const KEEP = new Set([TILES, DATA, PACK, FLAGS]);
+// on-phone fish AI: its library, the model weights (Transformers.js keeps them in 'transformers-cache') and the
+// species descriptions it worked out are big and don't change with app versions, so updates never delete them
+const AILIB = 'wafi-ai-lib-3.8.1';
+const KEEP = new Set([TILES, DATA, PACK, FLAGS, AILIB, 'wafi-ai', 'transformers-cache']);
 // Offline mode (Me tab): use saved copies first, the network only for what was never saved
 let offlineMode = null;
 const isOfflineMode = async () => {
@@ -42,6 +45,8 @@ const isNetworkFirst = url => url.pathname.includes('/data/') || /open-meteo\.co
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET') return;
+  // fish AI model files (huggingface.co and its download hosts): Transformers.js keeps its own copy, so leave them alone
+  if (/(^|\.)(huggingface\.co|hf\.co|xethub\.hf\.co)$/.test(url.hostname)) return;
   // hourly live data (coast forecasts, buoys, tides, clarity): network first, last copy kept for offline use
   if (url.hostname === 'raw.githubusercontent.com' && url.pathname.includes('/live-data/')) {
     const key = url.origin + url.pathname;
@@ -55,6 +60,11 @@ self.addEventListener('fetch', e => {
       const age = hit ? Date.now() - Number(hit.headers.get('x-saved-at') || 0) : Infinity;
       return age < 20 * 60 * 1000 ? hit : net().catch(() => hit || anyCache(key));
     })));
+    return;
+  }
+  // the fish AI library (23 MB): fetched the first time someone uses the camera ID, then kept across app versions
+  if (url.origin === location.origin && url.pathname.includes('/vendor/tf/')) {
+    e.respondWith(caches.open(AILIB).then(c => c.match(url.origin + url.pathname).then(hit => hit || fetch(e.request).then(res => { if (res.ok) c.put(url.origin + url.pathname, res.clone()); return res; }))));
     return;
   }
   // map tiles and photos: only ever served from the road-trip download (saved on purpose), otherwise straight to the network

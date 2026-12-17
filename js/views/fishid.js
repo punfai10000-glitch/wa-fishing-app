@@ -4,6 +4,7 @@ import { state } from '../app.js';
 import { esc } from '../ui.js';
 import { hydrateThumb } from './fish.js';
 import { shrink, openInLens, seekLink } from '../fishai.js';
+import { aiIdentify, aiReady, AI_MB } from '../fishai-local.js';
 
 // A real example photo on each answer (Chloe, 15 Dec: "provide img reference so it's easier to choose").
 // Each example is a common WA species that has that trait in our data.
@@ -16,6 +17,7 @@ const EXAMPLE = {
 const answers = { shape: null, marks: null, feature: null };
 let photoUrl = null, photoBlob = null;
 let qOpen = false;
+let ai = null;   // { busy, stage, pct } | { top } | { err } for the current photo
 
 export function rankSpecies(speciesList, a) {
   const asked = Object.entries(a).filter(([, v]) => v && v !== 'none');
@@ -35,7 +37,7 @@ export function renderFishId(view) {
   view.innerHTML = `
   <div>
     <h1>Fish ID</h1>
-    <p class="muted small">Take or choose a photo, then tap Google Lens to find out what it is — no sign-in needed. Your photo stays on your phone until you tap it.</p>
+    <p class="muted small">Take or choose a photo and the app suggests what it is — free, no sign-in. The AI runs on your phone, so the photo never leaves it.</p>
 
     <div class="card photo-drop">
       ${photoUrl ? `<img src="${photoUrl}" alt="Your fish photo">` : '<div class="muted">No photo yet</div>'}
@@ -45,9 +47,11 @@ export function renderFishId(view) {
 
     ${photoBlob ? `<div class="card ai-card">
       <h2>What is it?</h2>
-      <button class="btn primary ai-big" id="lens-go" type="button">🔎 Identify with Google Lens</button>
+      <div aria-live="polite">${aiHTML()}</div>
+      <p class="small muted" style="margin-top:14px">Second opinion (opens another app or site):</p>
+      <button class="btn ai-big" id="lens-go" type="button">🔎 Identify with Google Lens</button>
       <p class="small muted">Opens your photo in Google Lens in a new tab — no sign-in. Tap the fish if Lens asks what to search.</p>
-      <a class="btn ai-big" href="${seekLink()}" target="_blank" rel="noopener">🌿 Or use Seek by iNaturalist (free app, no account)</a>
+      <a class="btn ai-big" href="${seekLink()}" target="_blank" rel="noopener">🌿 Seek by iNaturalist (free app, no account)</a>
       <p class="small muted">In Seek, tap the photo button and pick this picture from your camera roll. Seek works out what it is on your phone and also works offline.</p>
     </div>` : ''}
 
@@ -79,12 +83,15 @@ export function renderFishId(view) {
 
   view.querySelector('.id-q summary')?.addEventListener('click', () => { qOpen = !view.querySelector('.id-q').open; });   // only your own taps count, not the page opening it
   view.querySelector('#lens-go')?.addEventListener('click', () => { if (photoBlob) openInLens(photoBlob); });
+  view.querySelector('#ai-go')?.addEventListener('click', () => runAI(view));
+  view.querySelectorAll('.ai-res[data-wiki]').forEach(b => hydrateThumb(b));
   view.querySelector('#photo').addEventListener('change', e => {
     const f = e.target.files?.[0];
     if (!f) return;
     if (photoUrl) URL.revokeObjectURL(photoUrl);
-    photoUrl = URL.createObjectURL(f); photoBlob = null;
-    shrink(f).then(b => { photoBlob = b; renderFishId(view); }).catch(() => { photoBlob = f; renderFishId(view); });
+    photoUrl = URL.createObjectURL(f); photoBlob = null; ai = null;
+    const go = b => { photoBlob = b; renderFishId(view); if (aiReady()) runAI(view); };   // model already on the phone: just go
+    shrink(f).then(go).catch(() => go(f));
     renderFishId(view);
   });
   view.querySelectorAll('.id-opt[data-wiki]').forEach(b => hydrateThumb(b));
@@ -98,3 +105,43 @@ export function renderFishId(view) {
   });
 }
 
+
+function aiHTML() {
+  if (!ai) return `<button class="btn primary ai-big" id="ai-go" type="button">🤖 Identify on this phone — free</button>
+    ${aiReady() ? '' : `<p class="small muted">The first time, the phone downloads the fish AI (about ${AI_MB} MB — use Wi-Fi) and spends a minute learning the ${state.data.species.species.length} species in the library. After that it takes a few seconds and works offline.</p>`}`;
+  if (ai.busy) return `<div class="ai-busy"><div class="row"><span class="spin" aria-hidden="true"></span><b>${esc(ai.label)}</b></div>
+    ${ai.pct != null ? `<div class="match" aria-hidden="true"><span style="width:${ai.pct}%"></span></div>` : ''}</div>`;
+  if (ai.err) return `<p class="small"><b>The on-phone AI didn't work on this phone.</b> ${esc(ai.err)}</p><button class="btn ai-big" id="ai-go" type="button">Try again</button>`;
+  const top = ai.top;
+  if (top[0].notFish) return `<p><b>Can't see a fish clearly.</b> Try a side-on photo of the whole fish, filling most of the picture.</p>`;
+  const fish = top.filter(x => x.s).slice(0, 4);
+  const best = fish[0].p;
+  const word = best >= 0.6 ? 'Most likely' : best >= 0.3 ? 'Probably' : 'Best guess';
+  return `<p class="small muted">${best >= 0.3 ? '' : 'The AI isn\'t sure — compare the photos carefully. '}Tap one to see its photo, limits and how to tell look-alikes apart.</p>
+    ${fish.map((x, i) => `<a class="ai-res" href="#/fish/${esc(x.s.id)}" data-wiki="${esc(x.s.wiki || '')}" data-sci="${esc(x.s.scientific || '')}" data-name="${esc(x.s.name)}">
+      <span class="id-ph" data-thumb aria-hidden="true"></span>
+      <span class="ai-t"><span class="small muted">${i ? 'Or maybe' : word}</span><b>${esc(x.s.name)}</b>${x.s.status === 'protected' ? ' <span class="pill poor">Protected</span>' : ''}
+      <span class="match" aria-hidden="true"><span style="width:${Math.max(6, Math.round(x.p / best * 100))}%"></span></span></span></a>`).join('')}`;   // bars compare the matches with each other: raw % look tiny across 353 species
+}
+
+async function runAI(view) {
+  if (!photoBlob || ai?.busy) return;
+  const blob = photoBlob;
+  const paint = () => { const box = view.querySelector('.ai-card [aria-live]'); if (box) box.innerHTML = aiHTML(); view.querySelector('#ai-go')?.addEventListener('click', () => runAI(view)); };
+  ai = { busy: true, label: 'Starting the AI…' }; paint();
+  try {
+    const top = await aiIdentify(blob, state.data.species.species, m => {
+      if (photoBlob !== blob) return;
+      if (m.stage === 'download') ai = { busy: true, label: `Downloading the fish AI — ${Math.round(m.loaded / 1e6)} of ${Math.round(m.total / 1e6)} MB (once only)`, pct: Math.round(m.loaded / m.total * 100) };
+      else if (m.stage === 'learn') ai = { busy: true, label: `Learning the fish library — ${m.done} of ${m.total} (once only)`, pct: Math.round(m.done / m.total * 100) };
+      else ai = { busy: true, label: 'Looking at your photo…' };
+      paint();
+    });
+    if (photoBlob !== blob) return;
+    ai = { top };
+  } catch (e) {
+    if (photoBlob !== blob) return;
+    ai = { err: navigator.onLine ? (e.message || '').slice(0, 160) : 'You\'re offline — the first download needs internet.' };
+  }
+  renderFishId(view);
+}

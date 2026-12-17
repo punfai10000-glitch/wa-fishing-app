@@ -1320,3 +1320,13 @@ html.mode-spear .cd-tb-not, html.mode-spear .cd-timebar.later .ic { color: #f3c2
 input, select, textarea, button, .leaflet-container, .leaflet-container .leaflet-tooltip, .leaflet-popup-content { font-family: var(--font) !important; }
 
 .ai-big { width: 100%; min-height: 52px; font-size: 1rem; font-weight: 700; display: flex; align-items: center; justify-content: center; text-decoration: none; margin-top: 4px; }
+
+/* on-phone fish AI results (Chloe, 17 Dec) */
+.ai-res { display: flex; align-items: center; gap: 12px; padding: 10px; margin: 8px 0; border: 1px solid var(--line, rgba(127,127,127,.25)); border-radius: 14px; color: inherit; text-decoration: none; }
+.ai-res .id-ph { width: 64px; height: 48px; flex: none; border-radius: 10px; background: rgba(127,127,127,.15) center/cover no-repeat; }
+.ai-res .ai-t { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ai-res .match { margin-top: 4px; }
+.ai-busy { padding: 6px 0; }
+.ai-busy .row { gap: 10px; margin-bottom: 8px; }
+.spin { width: 18px; height: 18px; border-radius: 50%; border: 3px solid rgba(127,127,127,.3); border-top-color: var(--accent, #2bc4b4); animation: spin 0.9s linear infinite; flex: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
