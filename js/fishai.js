@@ -1,6 +1,5 @@
 // Automatic fish ID from a photo (Chloe, 16 Dec: "the camera should find the fish, not ask people about its shape").
 // No sign-in for any of them (Chloe, 17 Dec):
-//  • Google Lens: the photo opens in Google Lens in a new tab.
 //  • Seek by iNaturalist: iNaturalist's free app, no account; you pick the photo from your camera roll there.
 
 // shrink the photo before it goes anywhere: 1024 px on the long side, JPEG
@@ -19,17 +18,7 @@ export async function shrink(file, max = 1024) {
 export const SEEK = { ios: 'https://apps.apple.com/app/id1353224144', page: 'https://www.inaturalist.org/pages/seek_app' };
 export const seekLink = () => /iphone|ipad|ipod/i.test(navigator.userAgent) ? SEEK.ios : SEEK.page;
 
-// ---------- Google Lens ----------
-// Posts the photo to Google Lens in a new tab (the same thing lens.google.com's own upload does).
-export function openInLens(blob) {
-  const f = new File([blob], 'fish.jpg', { type: 'image/jpeg' });
-  const form = document.createElement('form');
-  form.action = 'https://lens.google.com/v3/upload'; form.method = 'POST'; form.enctype = 'multipart/form-data'; form.target = '_blank'; form.hidden = true;
-  const inp = document.createElement('input'); inp.type = 'file'; inp.name = 'encoded_image';
-  try { const dt = new DataTransfer(); dt.items.add(f); inp.files = dt.files; } catch { window.open('https://lens.google.com/', '_blank', 'noopener'); return false; }
-  form.append(inp); document.body.append(form); form.submit(); setTimeout(() => form.remove(), 1000);
-  return true;
-}
+// Google Lens removed (Chloe, 17 Dec: "it's not working").
 
 // match a scientific name to the app's species list (exact, then same genus)
 export function matchLibrary(sci, species) {

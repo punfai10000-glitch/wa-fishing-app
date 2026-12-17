@@ -1,9 +1,9 @@
-// Fish ID: take a photo and the app finds matches automatically (on-phone AI, iNaturalist, Google Lens — Chloe,
+// Fish ID: take a photo and the app finds matches automatically (on-phone AI, Seek by iNaturalist — Chloe,
 // 16 Dec), with the old 3 questions folded underneath as a fallback. It never claims a confirmed identification.
 import { state } from '../app.js';
 import { esc } from '../ui.js';
 import { hydrateThumb } from './fish.js';
-import { shrink, openInLens, seekLink } from '../fishai.js';
+import { shrink, seekLink } from '../fishai.js';
 import { aiIdentify, aiReady, AI_MB } from '../fishai-local.js';
 
 // A real example photo on each answer (Chloe, 15 Dec: "provide img reference so it's easier to choose").
@@ -48,9 +48,7 @@ export function renderFishId(view) {
     ${photoBlob ? `<div class="card ai-card">
       <h2>What is it?</h2>
       <div aria-live="polite">${aiHTML()}</div>
-      <p class="small muted" style="margin-top:14px">Second opinion (opens another app or site):</p>
-      <button class="btn ai-big" id="lens-go" type="button">🔎 Identify with Google Lens</button>
-      <p class="small muted">Opens your photo in Google Lens in a new tab — no sign-in. Tap the fish if Lens asks what to search.</p>
+      <p class="small muted" style="margin-top:14px">Second opinion (opens another app):</p>
       <a class="btn ai-big" href="${seekLink()}" target="_blank" rel="noopener">🌿 Seek by iNaturalist (free app, no account)</a>
       <p class="small muted">In Seek, tap the photo button and pick this picture from your camera roll. Seek works out what it is on your phone and also works offline.</p>
     </div>` : ''}
@@ -82,7 +80,6 @@ export function renderFishId(view) {
   </div>`;
 
   view.querySelector('.id-q summary')?.addEventListener('click', () => { qOpen = !view.querySelector('.id-q').open; });   // only your own taps count, not the page opening it
-  view.querySelector('#lens-go')?.addEventListener('click', () => { if (photoBlob) openInLens(photoBlob); });
   view.querySelector('#ai-go')?.addEventListener('click', () => runAI(view));
   view.querySelectorAll('.ai-res[data-wiki]').forEach(b => hydrateThumb(b));
   view.querySelector('#photo').addEventListener('change', e => {
