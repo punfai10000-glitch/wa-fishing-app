@@ -43,6 +43,6 @@ export function aiIdentify(blob, species, onProgress) {
   const id = ++seq;
   return new Promise((ok, fail) => {
     waiting.set(id, { ok: top => { store.set('aiReady', 1); ok(top.map(([i, p]) => ({ ...built.labels[i], p }))); }, fail, onProgress });
-    getWorker().postMessage({ type: 'identify', id, blob, prompts: built.prompts, owner: built.owner, nLabels: built.labels.length, key: built.key, host: localStorage.getItem('wafi.aiHost') || undefined });
+    getWorker().postMessage({ type: 'identify', id, blob, prompts: built.prompts, owner: built.owner, nLabels: built.labels.length, key: built.key, ids: built.labels.map(l => l.s?.id ?? null), refUrl: new URL('../data/fish-ref.json', import.meta.url).href, host: localStorage.getItem('wafi.aiHost') || undefined });
   });
 }

@@ -89,6 +89,27 @@ async function imageEmbedding(blob) {
   return normRows(sum, 1, dim);
 }
 
+// Reference fingerprints: the same model run over real iNaturalist photos of each species (pipeline/build_fish_ref.py).
+// Comparing photo with photo works far better than photo with name for species the model never read about
+// (Chloe, 17 Dec: a western talma came back as striped catfish).
+let refs = null;
+async function loadRefs(url) {
+  if (refs !== null) return refs;
+  try {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json();
+    const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+    const q = new Int8Array(b64(j.q).buffer), scale = new Float32Array(b64(j.scale).buffer), dim = j.dim;
+    const E = new Float32Array(q.length);
+    for (let r2 = 0; r2 < scale.length; r2++) for (let k = 0; k < dim; k++) E[r2 * dim + k] = q[r2 * dim + k] * scale[r2];
+    const at = new Map(); let o = 0;
+    for (const sp of j.species) { at.set(sp.id, [o, sp.n]); o += sp.n; }
+    refs = { E: normRows(E, scale.length, dim), dim, at };
+  } catch { refs = false; }   // not built yet: names only, as before
+  return refs;
+}
+
 self.onmessage = async ({ data: m }) => {
   if (m.type !== 'identify') return;
   if (m.host) tf.env.remoteHost = m.host;   // developer testing only (localStorage 'wafi.aiHost'); normally huggingface.co
@@ -102,8 +123,23 @@ self.onmessage = async ({ data: m }) => {
       for (let k = 0; k < t.dim; k++) s += t.emb[i * t.dim + k] * img[k];
       sim[m.owner[i]] += s; cnt[m.owner[i]]++;
     }
-    // CLIP's own scale (×100), then softmax across every label
-    const logit = Array.from(sim, (s, i) => 100 * s / (cnt[i] || 1));
+    const textSim = Array.from(sim, (s, i) => s / (cnt[i] || 1));
+    // not a fish at all? decided on the descriptions alone (the photo references are all animals)
+    const best = textSim.reduce((b, x, i) => x > textSim[b] ? i : b, 0);
+    if (m.ids[best] == null) { post('result', { id: m.id, top: [[best, 1]] }); return; }
+    // photo-to-photo: mean of the two closest reference photos of each species
+    const R = await loadRefs(m.refUrl);
+    const refSim = m.ids.map(id => {
+      const a = R && id != null && R.at.get(id);
+      if (!a) return null;
+      const sims = [];
+      for (let r2 = a[0]; r2 < a[0] + a[1]; r2++) { let s = 0; for (let k = 0; k < R.dim; k++) s += R.E[r2 * R.dim + k] * img[k]; sims.push(s); }
+      sims.sort((x, y) => y - x);
+      return sims.length > 1 ? (sims[0] + sims[1]) / 2 : sims[0];
+    });
+    const have = refSim.filter(x => x != null).sort((x, y) => x - y), mid = have.length ? have[have.length >> 1] : 0;
+    // photos count most; the name still helps. Species with no reference photos get the middle photo score.
+    const logit = textSim.map((t, i) => m.ids[i] == null ? -Infinity : have.length ? 100 * (0.75 * (refSim[i] ?? mid) + 0.25 * t) : 100 * t);
     const mx = Math.max(...logit), ex = logit.map(x => Math.exp(x - mx)), tot = ex.reduce((a, b) => a + b, 0);
     const top = ex.map((e, i) => [i, e / tot]).sort((a, b) => b[1] - a[1]).slice(0, 8);
     post('result', { id: m.id, top });
