@@ -121,6 +121,7 @@ function aiHTML() {
       <span class="match" aria-hidden="true"><span style="width:${Math.max(6, Math.round(x.p / best * 100))}%"></span></span></span></a>`;   // bars compare the matches with each other: raw % look tiny across 353 species
   const more = fish.slice(8);
   return `<p class="small muted">${best >= 0.3 ? '' : 'The AI isn\'t sure — compare the photos carefully. '}${fish.length} possible matches, best first. Tap one to see its photo, limits and how to tell look-alikes apart.</p>
+    <p class="small muted">Fish common between Geraldton and Esperance are ranked a little higher, tropical and freshwater ones a little lower.</p>
     ${fish.slice(0, 8).map(row).join('')}
     ${more.length ? `<details class="ai-more"><summary>Show ${more.length} more possible matches</summary>${more.map((x, i) => row(x, i + 8)).join('')}</details>` : ''}`;
 }

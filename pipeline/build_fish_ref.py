@@ -18,7 +18,7 @@ from PIL import Image
 from transformers import CLIPModel, CLIPProcessor
 
 MODEL = "openai/clip-vit-base-patch32"
-PER = 30
+PER = 60   # Chloe, 17 Dec: "right about half the time" — more real photos per species (was 30)
 UA = {"User-Agent": "wa-fishing-app/1.0 (https://github.com/punfai10000-glitch/wa-fishing-app; fish ID reference build)"}
 AUSTRALIA = 6744
 S = requests.Session(); S.headers.update(UA)
@@ -52,6 +52,13 @@ def squared(im):
     n = max(im.size); bg = Image.new("RGB", (n, n), (127, 127, 127))
     bg.paste(im, ((n - im.width) // 2, (n - im.height) // 2)); return bg
 
+# the same three looks the phone takes (js/fishai-worker.js): whole fish padded to a square, the middle square, and the
+# padded square mirrored (fish face either way)
+NV = 3
+def views(im):
+    sq = squared(im)
+    return (sq, im, sq.transpose(Image.FLIP_LEFT_RIGHT))
+
 def main():
     species = json.load(open("data/species.json"))["species"]
     model = CLIPModel.from_pretrained(MODEL).eval(); proc = CLIPProcessor.from_pretrained(MODEL)
@@ -70,10 +77,10 @@ def main():
         embs = []
         if ims:
             with torch.no_grad():
-                px = proc(images=[x for im in ims for x in (squared(im), im)], return_tensors="pt")["pixel_values"]
+                px = proc(images=[x for im in ims for x in views(im)], return_tensors="pt")["pixel_values"]
                 # vision tower + projection directly (newer transformers return an output object from get_image_features)
                 f = torch.nn.functional.normalize(model.visual_projection(model.vision_model(pixel_values=px).pooler_output), dim=-1)
-                f = torch.nn.functional.normalize(f.view(len(ims), 2, -1).mean(1), dim=-1)
+                f = torch.nn.functional.normalize(f.view(len(ims), NV, -1).mean(1), dim=-1)
             embs = list(f.numpy())
         if not embs: missing.append(s["id"]); print(s["id"], "no photos"); continue
         out.append({"id": s["id"], "n": len(embs), "taxon": t["id"]}); rows.extend(embs)
@@ -87,6 +94,7 @@ def main():
         m = LogisticRegression(C=50, max_iter=3000).fit(E[ok][tr], lab[ok][tr]); o = m.classes_[np.argsort(-m.predict_proba(E[ok][te]), 1)]
         t1 += (o[:, 0] == lab[ok][te]).sum(); t3 += (o[:, :3] == lab[ok][te][:, None]).any(1).sum()
     print(f"cross-validated: top-1 {t1 / ok.sum():.0%}, top-3 {t3 / ok.sum():.0%}")
+    cv = {"top1": round(float(t1 / ok.sum()), 3), "top3": round(float(t3 / ok.sum()), 3), "photos": int(ok.sum())}
     clf = LogisticRegression(C=50, max_iter=3000).fit(E, lab)
     W = np.zeros((len(out), E.shape[1]), "f4"); b = np.zeros(len(out), "f4")
     W[clf.classes_] = clf.coef_; b[clf.classes_] = clf.intercept_
@@ -95,7 +103,7 @@ def main():
     b64 = lambda a: base64.b64encode(np.ascontiguousarray(a).tobytes()).decode()
     json.dump({"v": 2, "model": MODEL, "dim": int(E.shape[1]), "made": time.strftime("%Y-%m-%d"),
                "source": "Classifier trained on research-grade iNaturalist photos (Australia first), CLIP ViT-B/32 fingerprints. Photos are not stored.",
-               "species": out, "missing": missing, "W": b64(Wq), "wscale": b64(wscale), "b": b64(b.astype("f4"))},
+               "cv": cv, "per_species": PER, "views": NV, "species": out, "missing": missing, "W": b64(Wq), "wscale": b64(wscale), "b": b64(b.astype("f4"))},
               open("data/fish-ref.json", "w"), separators=(",", ":"))
     print("species", len(out), "photos", len(rows), "missing", len(missing))
     if len(out) < len(species) * 0.5: sys.exit("too few species — not saving a thin file")

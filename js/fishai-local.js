@@ -9,6 +9,17 @@ export const aiReady = () => !!store.get('aiReady');
 const NOT_FISH = ['a photo of a person', 'a photo of a beach or the sea', 'a photo of food on a plate', 'a photo of fishing gear', 'a photo of a dog or a cat', 'a screenshot of a phone screen with text'];
 
 const plain = n => n.replace(/\s*\([^)]*\)/g, '').trim();
+// How likely a species is in a photo taken where the app works (Geraldton–Esperance coast), added to the AI's score
+// (Chloe, 17 Dec: "right about half the time"). A nudge, not a filter: northern and freshwater fish can still win
+// when the photo clearly shows one. e^1 ≈ 2.7× the odds.
+const COMMON = new Set(['australian_herring', 'australian_salmon', 'tailor', 'southern_calamari', 'king_george_whiting', 'yellowfin_whiting', 'southern_school_whiting', 'silver_trevally', 'southern_garfish', 'black_bream', 'blue_swimmer_crab', 'silver_drummer', 'sea_sweep', 'western_buffalo_bream', 'purple_urchin', 'western_longspined_urchin', 'western_rock_lobster', 'tarwhine', 'bar_tailed_flathead', 'mulloway', 'pink_snapper', 'western_blue_groper', 'goatfish', 'banded_sweep', 'old_wife', 'moonlighter', 'western_king_wrasse', 'brownspotted_wrasse', 'southern_maori_wrasse', 'sergeant_baker', 'black_drummer', 'zebrafish', 'western_butterfish', 'port_jackson_shark', 'spotted_wobbegong', 'western_wobbegong', 'fiddler_ray', 'southern_eagle_ray', 'smooth_stingray', 'common_blowfish', 'smooth_toadfish', 'striped_catfish', 'fortescue', 'sand_trevally', 'herring_cale', 'stripey', 'western_striped_trumpeter', 'silver_biddy', 'yellowtail_grunter', 'sea_mullet', 'yellow_eye_mullet', 'red_lipped_morwong', 'magpie_perch', 'dusky_morwong', 'skipjack_trevally', 'samsonfish', 'yellowtail_kingfish', 'snook', 'barracouta', 'school_shark', 'gummy_shark', 'bronze_whaler', 'western_talma']);
+export function prior(s) {
+  if (s.category === 'pest' || s.category === 'freshwater') return -1.5;   // freshwater (lakes and dams only)
+  if (s.region === 'north') return -1;                                       // tropical, mostly north of Geraldton
+  if (COMMON.has(s.id) || s.eating?.stars) return 1;                         // everyday catches and sightings
+  return 0;
+}
+
 export function buildLabels(species) {
   const labels = [], prompts = [], owner = [];
   for (const s of species) {
@@ -43,6 +54,6 @@ export function aiIdentify(blob, species, onProgress) {
   const id = ++seq;
   return new Promise((ok, fail) => {
     waiting.set(id, { ok: top => { store.set('aiReady', 1); ok(top.map(([i, p]) => ({ ...built.labels[i], p }))); }, fail, onProgress });
-    getWorker().postMessage({ type: 'identify', id, blob, prompts: built.prompts, owner: built.owner, nLabels: built.labels.length, key: built.key, ids: built.labels.map(l => l.s?.id ?? null), refUrl: new URL('../data/fish-ref.json', import.meta.url).href, host: localStorage.getItem('wafi.aiHost') || undefined });
+    getWorker().postMessage({ type: 'identify', id, blob, prior: built.labels.map(l => l.s ? prior(l.s) : 0), prompts: built.prompts, owner: built.owner, nLabels: built.labels.length, key: built.key, ids: built.labels.map(l => l.s?.id ?? null), refUrl: new URL('../data/fish-ref.json', import.meta.url).href, host: localStorage.getItem('wafi.aiHost') || undefined });
   });
 }

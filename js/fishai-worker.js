@@ -75,12 +75,20 @@ async function squared(blob) {
   return c.convertToBlob({ type: 'image/jpeg', quality: 0.9 });
 }
 
+async function mirrored(blob) {
+  const bmp = await createImageBitmap(blob);
+  const c = new OffscreenCanvas(bmp.width, bmp.height), g = c.getContext('2d');
+  g.translate(bmp.width, 0); g.scale(-1, 1); g.drawImage(bmp, 0, 0);
+  return c.convertToBlob({ type: 'image/jpeg', quality: 0.9 });
+}
+
 async function imageEmbedding(blob) {
   processor ||= await tf.AutoProcessor.from_pretrained(MODEL, { progress_callback: progress });
   vision ||= await tf.CLIPVisionModelWithProjection.from_pretrained(MODEL, { dtype: DTYPE, progress_callback: progress });
   post('progress', { stage: 'look' });
   let sum = null, dim = 0;
-  for (const b of [await squared(blob), blob]) {
+  const sq = await squared(blob);
+  for (const b of [sq, blob, await mirrored(sq)]) {   // + the padded square mirrored (fish face either way), as in the reference build
     const { image_embeds } = await vision(await processor(await tf.RawImage.fromBlob(b)));
     dim = image_embeds.dims.at(-1);
     const v = normRows(image_embeds.data, 1, dim);
@@ -129,12 +137,12 @@ self.onmessage = async ({ data: m }) => {
     const R = await loadRefs(m.refUrl);
     const logit = textSim.map((t, i) => {
       if (m.ids[i] == null) return -Infinity;
-      if (!R) return 100 * t;
+      if (!R) return 100 * t + (m.prior?.[i] || 0);
       const c = R.at.get(m.ids[i]);
       if (c == null) return -Infinity;   // no photos of it to learn from
       let s = 0;
       for (let k = 0; k < R.dim; k++) s += R.q[c * R.dim + k] * img[k];
-      return s * R.scale[c] + R.bias[c] + 5 * t;
+      return s * R.scale[c] + R.bias[c] + 5 * t + (m.prior?.[i] || 0);   // + how common it is where the app works (fishai-local.js)
     });
     const mx = Math.max(...logit), ex = logit.map(x => Math.exp(x - mx)), tot = ex.reduce((a, b) => a + b, 0);
     const top = ex.map((e, i) => [i, e / tot]).sort((a, b) => b[1] - a[1]).slice(0, 20);   // Chloe, 17 Dec: more possible matches
