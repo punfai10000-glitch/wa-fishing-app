@@ -63,7 +63,9 @@ def main():
             try:
                 im = Image.open(io.BytesIO(S.get(u, timeout=60).content)).convert("RGB")
                 with torch.no_grad():
-                    f = model.get_image_features(**proc(images=[squared(im), im], return_tensors="pt"))
+                    px = proc(images=[squared(im), im], return_tensors="pt")["pixel_values"]
+                    # vision tower + projection directly (newer transformers return an output object from get_image_features)
+                    f = model.visual_projection(model.vision_model(pixel_values=px).pooler_output)
                 f = torch.nn.functional.normalize(f, dim=-1).mean(0)
                 embs.append(torch.nn.functional.normalize(f, dim=0).numpy())
             except Exception as e:
