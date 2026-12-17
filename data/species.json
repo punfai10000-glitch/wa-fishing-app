@@ -2760,9 +2760,18 @@
    ],
    "last_checked": "2026-11-25",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
-    "sources": []
+    "verdict": "eaten",
+    "text": "Eaten: as Bali sardinella it supports a big Indonesian fishery and is eaten fresh or processed (canned, boiled-salted). Much of the catch also goes to fishmeal and feed.",
+    "sources": [
+     {
+      "name": "Wikipedia: Sardinella lemuru — eaten fresh, canned or boiled-salted",
+      "url": "https://www.wikipedia.org/wiki/Bali_sardinella"
+     },
+     {
+      "name": "FAO: workshop on the Bali sardinella (lemuru) fishery",
+      "url": "https://www.fao.org/4/X3129E/X3129E00.htm"
+     }
+    ]
    },
    "family": "baitfish"
   },
@@ -3442,9 +3451,18 @@
     "Demersal fish get barotrauma (bulging eyes, stomach out of the mouth) when pulled up from depth — especially baldchin groper, and dhufish from deeper than ~20 m. If you must release one, send it back down on a release weight (you must carry one when line fishing for demersals from a boat). Don't vent it, and stop once you have your bag."
    ],
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
-    "sources": []
+    "verdict": "eaten",
+    "text": "Eaten: the Australian Museum shows a swallowtail bought at a shop in Adelaide Central Market. FishBase lists it as a minor commercial fish.",
+    "sources": [
+     {
+      "name": "Australian Museum: swallowtail bought at Adelaide Central Market",
+      "url": "https://australian.museum/learn/animals/fishes/swallowtail-centroberyx-lineatus/"
+     },
+     {
+      "name": "FishBase: Centroberyx lineatus — minor commercial",
+      "url": "https://www.fishbase.de/summary/Centroberyx-lineatus.html"
+     }
+    ]
    },
    "family": "redfish_dory"
   },
@@ -3614,9 +3632,14 @@
     "Demersal fish get barotrauma (bulging eyes, stomach out of the mouth) when pulled up from depth — especially baldchin groper, and dhufish from deeper than ~20 m. If you must release one, send it back down on a release weight (you must carry one when line fishing for demersals from a boat). Don't vent it, and stop once you have your bag."
    ],
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
-    "sources": []
+    "verdict": "good",
+    "text": "Good eating, per Get Fishing (a WA fishing site). Slow-growing — it can live around 60 years.",
+    "sources": [
+     {
+      "name": "Get Fishing (WA): foxfish — good eating",
+      "url": "https://getfishing.com.au/speciesid/foxfish-bodianus-frenchii/"
+     }
+    ]
    },
    "family": "wrasse",
    "profile": {
@@ -3833,9 +3856,14 @@
    "last_checked": "2026-11-25",
    "group": "Nearshore & estuarine",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
-    "sources": []
+    "verdict": "ok",
+    "text": "OK eating: Get Fishing says it's edible but not a renowned table fish; it's a common catch on small baits and is used as bait for dhufish.",
+    "sources": [
+     {
+      "name": "Get Fishing (WA): western king wrasse — edible, not a renowned table fish",
+      "url": "https://getfishing.com.au/speciesid/western-king-wrassse/"
+     }
+    ]
    },
    "family": "wrasse"
   },
@@ -4028,9 +4056,13 @@
     "Demersal fish get barotrauma (bulging eyes, stomach out of the mouth) when pulled up from depth — especially baldchin groper, and dhufish from deeper than ~20 m. If you must release one, send it back down on a release weight (you must carry one when line fishing for demersals from a boat). Don't vent it, and stop once you have your bag."
    ],
    "eating": {
-    "verdict": "eaten",
-    "text": "Eaten: Fishes of Australia calls it 'a good food fish'.",
+    "verdict": "ok",
+    "text": "OK eating: Fishing Tasmania says it's edible and quite tasty but very bony (try soups or steaming); Fishes of Australia calls it a good food fish.",
     "sources": [
+     {
+      "name": "Fishing Tasmania (Tas Government): sergeant baker — tasty but very bony",
+      "url": "https://fishing.tas.gov.au/species/sergeant-baker"
+     },
      {
       "name": "Fishes of Australia: sergeant baker — considered a good food fish",
       "url": "https://fishesofaustralia.net.au/home/species/2771"
@@ -4084,9 +4116,14 @@
    "last_checked": "2026-11-25",
    "group": "Nearshore & estuarine",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
-    "sources": []
+    "verdict": "good",
+    "text": "Good eating: Reef Life Survey says it's sometimes caught on line and is good eating.",
+    "sources": [
+     {
+      "name": "Reef Life Survey: sea sweep — good eating",
+      "url": "https://reeflifesurvey.com/species/scorpis-aequipinnis/"
+     }
+    ]
    },
    "family": "drummer"
   },
@@ -4344,9 +4381,14 @@
    ],
    "last_checked": "2026-11-25",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
-    "sources": []
+    "verdict": "ok",
+    "text": "OK eating: Fishing Tasmania says the flesh is dark but firm and tasty; it can taste of iodine if the fish has been eating mostly algae, and bleeding it soon after capture helps. It rarely takes a hook.",
+    "sources": [
+     {
+      "name": "Fishing Tasmania (Tas Government): zebrafish — dark, firm, tasty flesh",
+      "url": "https://fishing.tas.gov.au/species/zebrafish"
+     }
+    ]
    },
    "family": "drummer"
   },
@@ -4437,15 +4479,19 @@
    "last_checked": "2026-11-25",
    "caution": "Mildly venomous dorsal spines.",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
+    "verdict": "caution",
+    "text": "Eaten, with a handling risk: Fishing Tasmania says it's reportedly a good eating fish, though usually too small to keep. It has venomous spines on the dorsal fin, ventral fins and gill cover.",
     "sources": [
+     {
+      "name": "Fishing Tasmania (Tas Government): old wife — venomous spines; reportedly good eating",
+      "url": "https://fishing.tas.gov.au/species/old-wife"
+     },
      {
       "name": "Fishes of Australia: old wife — spines reportedly venomous",
       "url": "https://fishesofaustralia.net.au/home/species/445"
      }
     ],
-    "warn": "Fishes of Australia says its fin spines are reportedly venomous, though it found no obvious venom gland — handle with care."
+    "warn": "Venomous spines — handle with care."
    },
    "family": "small_reef"
   },
@@ -4794,9 +4840,19 @@
    ],
    "last_checked": "2026-11-27",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
-    "sources": []
+    "verdict": "good",
+    "text": "Good eating: Fishing Tasmania says boarfish have white, firm, tasty flesh.",
+    "sources": [
+     {
+      "name": "Fishing Tasmania (Tas Government): longsnout boarfish — good eating",
+      "url": "https://fishing.tas.gov.au/species/boarfish-longsnout"
+     },
+     {
+      "name": "Reef Life Survey: longsnout boarfish — long venomous dorsal spines",
+      "url": "https://reeflifesurvey.com/species/Pentaceropsis-recurvirostris"
+     }
+    ],
+    "warn": "Reef Life Survey says the long spines at the front of the dorsal fin are venomous — handle with care."
    },
    "family": "redfish_dory"
   },
@@ -5307,20 +5363,20 @@
    "last_checked": "2026-11-25",
    "group": "Sharks & rays",
    "eating": {
-    "verdict": "unknown",
-    "text": "No source found on eating it. An FAO report on the southern shark fishery says Port Jackson sharks are discarded alive. Sharks and rays are among the fish highest in mercury.",
+    "verdict": "poor",
+    "text": "Poor eating: Fishes of Australia says fishers discard it because the flesh and fins are poor quality, and Museums Victoria says it isn't used as a food fish. Fishing Tasmania notes very little meat for its size.",
     "sources": [
      {
-      "name": "Queensland Health: fish that may be high in mercury (shark, ray, billfish)",
-      "url": "https://www.qld.gov.au/health/staying-healthy/food-pantry/food-safety-for-consumers/potentially-hazardous-foods-processes/seafood/mercury-in-fish"
+      "name": "Fishes of Australia: Port Jackson shark — flesh and fins poor quality, discarded",
+      "url": "https://fishesofaustralia.net.au/home/species/1982"
      },
      {
-      "name": "FSANZ: mercury in fish (shark and billfish: limit servings)",
-      "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
+      "name": "Museums Victoria: Port Jackson shark — not used as a food fish",
+      "url": "https://collections.museumsvictoria.com.au/species/4241"
      },
      {
-      "name": "FAO: southern shark fishery — Port Jackson sharks discarded live",
-      "url": "https://www.fao.org/4/x2098e/X2098E01.htm"
+      "name": "Fishing Tasmania (Tas Government): Port Jackson shark — very low meat return",
+      "url": "https://fishing.tas.gov.au/species/shark-port-jackson"
      }
     ]
    },
@@ -6413,11 +6469,15 @@
    ],
    "eating": {
     "verdict": "venomous",
-    "text": "Not recommended: Fishes of Australia lists venomous spines as a danger. We found no source on eating it either way.",
+    "text": "Not recommended: Fishes of Australia lists venomous spines as a danger. We found no source on eating it either way. A close relative, the common gurnard perch, is eaten in Tasmania with the spines cut off — but we found no source on eating this species.",
     "sources": [
      {
       "name": "Fishes of Australia: bighead gurnard perch — venomous spines",
       "url": "https://fishesofaustralia.net.au/home/species/3226"
+     },
+     {
+      "name": "Fishing Tasmania (Tas Government): common gurnard perch (a relative) — eaten, spines cut off",
+      "url": "https://fishing.tas.gov.au/species/gurnard-common"
      }
     ]
    },
@@ -6566,9 +6626,22 @@
    ],
    "last_checked": "2026-11-25",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
-    "sources": []
+    "verdict": "eaten",
+    "text": "Eaten: Sydney Fish Market lists 'Sand Trevally' and 'Skipjack Trevally' as other names for silver trevally, and says two very similar species are sold under that name. Fishes of Australia gives Sand Trevally as another name for this species (Pseudocaranx wrighti).",
+    "sources": [
+     {
+      "name": "Sydney Fish Market: silver trevally — two similar species marketed under the name",
+      "url": "https://www.sydneyfishmarket.com.au/species/silver-trevally/"
+     },
+     {
+      "name": "Sydney Fish Market: silver trevally — other names include Sand Trevally",
+      "url": "https://sydneyfishmarket.com.au/Home/Seafood/Species-Information/List/silver-trevally"
+     },
+     {
+      "name": "Fishes of Australia: Pseudocaranx wrighti — other names: Sand Trevally",
+      "url": "https://fishesofaustralia.net.au/home/species/4280"
+     }
+    ]
    },
    "family": "trevally"
   },
@@ -6615,9 +6688,18 @@
    ],
    "last_checked": "2026-11-25",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
-    "sources": []
+    "verdict": "poor",
+    "text": "Poor eating: Fishing Tasmania says it gives two nice fillets, but the flavour is strongly weedy.",
+    "sources": [
+     {
+      "name": "Fishing Tasmania (Tas Government): herring cale — strongly weedy flavour",
+      "url": "https://fishing.tas.gov.au/species/herring-cale"
+     },
+     {
+      "name": "Fishes of Australia: herring cale — rarely taken on rod and reel",
+      "url": "https://fishesofaustralia.net.au/home/species/301"
+     }
+    ]
    },
    "family": "wrasse"
   },
@@ -6979,9 +7061,14 @@
    "last_checked": "2026-11-25",
    "caution": "Strong bite.",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
-    "sources": []
+    "verdict": "good",
+    "text": "Good eating: Fishing Tasmania says conger has an excellent flavour, is high in oil and is delicious smoked, though it's not commonly eaten there.",
+    "sources": [
+     {
+      "name": "Fishing Tasmania (Tas Government): conger eel — excellent flavour",
+      "url": "https://fishing.tas.gov.au/species/eel-conger"
+     }
+    ]
    },
    "family": "eels"
   },
@@ -7226,9 +7313,14 @@
    ],
    "last_checked": "2026-11-27",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
-    "sources": []
+    "verdict": "poor",
+    "text": "Poor eating: Fishing Tasmania says it's edible but gives very small, bony fillets.",
+    "sources": [
+     {
+      "name": "Fishing Tasmania (Tas Government): barber perch — edible, small bony fillets",
+      "url": "https://fishing.tas.gov.au/species/perch-barber"
+     }
+    ]
    },
    "family": "cods"
   },
@@ -7288,9 +7380,14 @@
    ],
    "last_checked": "2026-11-27",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market).",
-    "sources": []
+    "verdict": "ok",
+    "text": "OK eating: Fishing Tasmania says it's edible and tasty, but rarely big enough to fillet — bake it whole.",
+    "sources": [
+     {
+      "name": "Fishing Tasmania (Tas Government): butterfly perch — edible and tasty",
+      "url": "https://fishing.tas.gov.au/species/perch-butterfly"
+     }
+    ]
    },
    "family": "cods"
   },
@@ -9210,16 +9307,20 @@
    "last_checked": "2026-11-26",
    "group": "Sharks & rays",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating rating found for this species. Sharks and rays are among the fish highest in mercury.",
+    "verdict": "caution",
+    "text": "Eaten: mostly discarded as bycatch, but retained and marketed in some areas (sharksandrays.com). Sydney Fish Market says shovelnose rays are eaten for their tail meat. Mercury: sharks and rays are among the fish highest in mercury.",
     "sources": [
+     {
+      "name": "sharksandrays.com: western shovelnose ray — retained and marketed in some areas",
+      "url": "https://sharksandrays.com/western-shovelnose-ray/"
+     },
+     {
+      "name": "Sydney Fish Market: shovelnose ray — tail meat eaten, sold as fillets",
+      "url": "https://www.sydneyfishmarket.com.au/species/eastern-shovelnose-ray/"
+     },
      {
       "name": "Queensland Health: fish that may be high in mercury (shark, ray, billfish)",
       "url": "https://www.qld.gov.au/health/staying-healthy/food-pantry/food-safety-for-consumers/potentially-hazardous-foods-processes/seafood/mercury-in-fish"
-     },
-     {
-      "name": "FSANZ: mercury in fish (shark and billfish: limit servings)",
-      "url": "https://www.foodstandards.gov.au/consumer/chemicals/mercury"
      }
     ]
    },
@@ -10731,19 +10832,19 @@
    "last_checked": "2026-11-26",
    "caution": "Venomous spines above the pectoral fins.",
    "eating": {
-    "verdict": "unknown",
-    "text": "No species-level record found; Sydney Fish Market recommends stargazers as a family as the substitute for monkfish. (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
+    "verdict": "caution",
+    "text": "Eaten, with a handling risk: Fishing Tasmania says it's good eating, with two large white boneless fillets. It has two poisonous spines behind the head (Fishing Tasmania; Fishes of Australia says they're reportedly venomous).",
     "sources": [
      {
-      "name": "Sydney Fish Market FAQ: stargazers (Uranoscopidae) as a monkfish substitute",
-      "url": "https://www.sydneyfishmarket.com.au/frequently-asked-questions/"
+      "name": "Fishing Tasmania (Tas Government): common stargazer — good eating; poisonous spines",
+      "url": "https://fishing.tas.gov.au/species/stargazer-common"
      },
      {
       "name": "Fishes of Australia: common stargazer — spines reportedly venomous",
       "url": "https://fishesofaustralia.net.au/home/species/756"
      }
     ],
-    "warn": "Fishes of Australia says the large spines above the gill opening are reportedly venomous, and it may be aggressive."
+    "warn": "Two poisonous spines above the gill openings — handle with care."
    },
    "family": "other"
   },
@@ -10887,9 +10988,14 @@
    "last_checked": "2026-11-26",
    "group": "Nearshore & estuarine",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
-    "sources": []
+    "verdict": "poor",
+    "text": "Poor eating: Fishes of Australia says anglers take it, but it's generally considered poor eating.",
+    "sources": [
+     {
+      "name": "Fishes of Australia: yellowtail grunter — generally considered poor eating",
+      "url": "https://fishesofaustralia.net.au/home/species/686"
+     }
+    ]
    },
    "family": "grunters"
   },
@@ -12784,14 +12890,19 @@
    "last_checked": "2026-11-26",
    "protection": "Venomous spines — use pliers; hot-water first aid for stings.",
    "eating": {
-    "verdict": "venomous",
-    "text": "Not recommended: Fishes of Australia lists venomous spines as a danger. We found no source on eating it either way.",
+    "verdict": "caution",
+    "text": "Eaten, with a handling risk: Get Fishing says it's good eating if you catch a big one. Its spines are venomous (Fishes of Australia, Get Fishing) — cut them off before cleaning.",
     "sources": [
+     {
+      "name": "Get Fishing (WA): western red scorpionfish — venomous spines; good eating if big",
+      "url": "https://getfishing.com.au/speciesid/scorpionfish/"
+     },
      {
       "name": "Fishes of Australia: western red scorpionfish — venomous spines",
       "url": "https://fishesofaustralia.net.au/home/species/3655"
      }
-    ]
+    ],
+    "warn": "Venomous spines — handle with care."
    },
    "family": "scorpion"
   },
@@ -17519,9 +17630,14 @@
    "wiki": "Pelsartia_humeralis",
    "region": "south",
    "eating": {
-    "verdict": "unknown",
-    "text": "No eating info found in the sources checked (Recfishwest, DPIRD, WA Health, GoodFish, Sydney Fish Market). (Checked FishBase, Fishes of Australia, Sydney Fish Market, Recfishwest, Taiwan's fish database and Japanese sources.)",
-    "sources": []
+    "verdict": "poor",
+    "text": "Poor eating: Get Fishing says it's not a renowned table fish.",
+    "sources": [
+     {
+      "name": "Get Fishing (WA): sea trumpeter — not a renowned table fish",
+      "url": "https://getfishing.com.au/speciesid/sea-trumpeter/"
+     }
+    ]
    },
    "family": "grunters"
   },
@@ -17621,9 +17737,13 @@
    "wiki": "Epinephelus_rivulatus",
    "region": "south",
    "eating": {
-    "verdict": "eaten",
-    "text": "Eaten: FishBase lists it as a minor commercial fish in its 'very high' price class.",
+    "verdict": "good",
+    "text": "Good eating, per Get Fishing; FishBase lists it as a minor commercial fish in its 'very high' price class.",
     "sources": [
+     {
+      "name": "Get Fishing (WA): chinaman rockcod — good eating",
+      "url": "https://getfishing.com.au/speciesid/chinaman-rockcod/"
+     },
      {
       "name": "FishBase: Epinephelus rivulatus — minor commercial; price very high",
       "url": "https://www.fishbase.de/summary/Epinephelus-rivulatus.html"
