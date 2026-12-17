@@ -1,0 +1,16 @@
+name: Fish ID model comparison
+# Run by hand. Compares the phone's current AI with BioCLIP on the same iNaturalist photos; changes nothing in the app.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision && pip install transformers open_clip_torch pillow requests numpy scikit-learn
+      - run: python pipeline/eval_fish_models.py

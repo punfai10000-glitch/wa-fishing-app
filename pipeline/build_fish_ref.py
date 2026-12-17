@@ -108,4 +108,5 @@ def main():
     print("species", len(out), "photos", len(rows), "missing", len(missing))
     if len(out) < len(species) * 0.5: sys.exit("too few species — not saving a thin file")
 
-main()
+if __name__ == "__main__":
+    main()
