@@ -1330,3 +1330,13 @@ input, select, textarea, button, .leaflet-container, .leaflet-container .leaflet
 .ai-busy .row { gap: 10px; margin-bottom: 8px; }
 .spin { width: 18px; height: 18px; border-radius: 50%; border: 3px solid rgba(127,127,127,.3); border-top-color: var(--accent, #2bc4b4); animation: spin 0.9s linear infinite; flex: none; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* time bar: tap the time for an exact hour, or step an hour at a time (Chloe, 18 Dec) */
+.tb-label-btn { background: none; border: 1px dashed currentColor; border-radius: 999px; padding: 6px 10px; color: inherit; font: inherit; cursor: pointer; min-height: 34px; }
+.tb-label-btn::after { content: " ▾"; opacity: .7; }
+.tb-label-btn[aria-expanded="true"]::after { content: " ▴"; }
+.tb-pick { flex-basis: 100%; order: 4; display: flex; gap: 8px; align-items: center; justify-content: center; padding: 6px 0 2px; }
+.tb-pick[hidden] { display: none; }
+.tb-step { min-width: 64px; min-height: 44px; border-radius: 12px; border: 1px solid rgba(127,127,127,.35); background: var(--card, rgba(127,127,127,.12)); color: inherit; font: inherit; font-weight: 700; }
+.tb-step:disabled { opacity: .35; }
+#tb-hour { flex: 1; max-width: 220px; min-height: 44px; border-radius: 12px; padding: 0 10px; font: inherit; font-size: 1rem; }

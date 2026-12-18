@@ -879,8 +879,20 @@ function buildTimeBar() {
   if (wrap && window.ResizeObserver) new ResizeObserver(() => { if (!wrap.classList.contains('tb-docked')) document.documentElement.style.setProperty('--tb-h', `${Math.ceil(wrap.getBoundingClientRect().height)}px`); }).observe(wrap);
   bar.innerHTML = `<button id="tb-play" class="tb-btn" aria-label="Play forecast">▶</button>
     <input id="tb-range" type="range" min="0" max="${MAX_H}" step="1" value="0" aria-label="Forecast time">
-    <span id="tb-label" class="small"></span>
+    <button id="tb-label" type="button" class="small tb-label-btn" aria-expanded="false" aria-controls="tb-pick" title="Tap to pick an exact time"></button>
+    <div id="tb-pick" class="tb-pick" hidden>
+      <button type="button" class="tb-step" data-step="-1" aria-label="One hour earlier">−1 h</button>
+      <select id="tb-hour" aria-label="Pick the hour"></select>
+      <button type="button" class="tb-step" data-step="1" aria-label="One hour later">+1 h</button>
+    </div>
     <div id="tb-days" class="tb-days" role="group" aria-label="Jump to a day"></div>`;
+  // exact time without dragging (Chloe, 18 Dec: "some users' fingers are not sensitive"): tap the time label for an
+  // hour list for the chosen day, and ±1 hour buttons
+  const setOffset = o => { offset = Math.max(0, Math.min(+range.max, o)); range.value = offset; userMovedTime = true; timeMoved(); };
+  const pick = bar.querySelector('#tb-pick'), lbl = bar.querySelector('#tb-label');
+  lbl.addEventListener('click', () => { pick.hidden = !pick.hidden; lbl.setAttribute('aria-expanded', String(!pick.hidden)); fillHours(); });
+  pick.addEventListener('click', e => { const b = e.target.closest('[data-step]'); if (b) setOffset(offset + +b.dataset.step); });
+  bar.querySelector('#tb-hour').addEventListener('change', e => setOffset(+e.target.value));
   // day buttons: a 7-day slider is fiddly on a phone, so jump straight to a day (same hour of the day; 6 am when coming from Now)
   bar.querySelector('#tb-days').addEventListener('click', e => {
     const b = e.target.closest('[data-day]'); if (!b) return;
@@ -920,6 +932,24 @@ function updateTimeLabel() {
     if (+range.max !== last) { range.max = last; if (offset > last) { offset = last; range.value = last; } }
   }
   drawDays();
+  fillHours();
+}
+
+const hourName = h => h === 0 ? '12 am (midnight)' : h === 12 ? '12 pm (noon)' : h < 12 ? `${h} am` : `${h - 12} pm`;
+function fillHours() {
+  const sel = document.getElementById('tb-hour'), pick = document.getElementById('tb-pick');
+  if (!sel || pick?.hidden) return;
+  const now = Math.floor(Date.now() / HOUR) * HOUR, day = perthDayStart(selectedTimeRaw()), max = +(document.getElementById('tb-range')?.max ?? MAX_H);
+  const opts = [];
+  for (let h = 0; h < 24; h++) {
+    const off = Math.round((day + h * HOUR - now) / HOUR);
+    if (off < 0 || off > max) continue;
+    opts.push(`<option value="${off}"${off === offset ? ' selected' : ''}>${off === 0 ? 'Now' : hourName(h)}</option>`);
+  }
+  const key = day + '|' + offset + '|' + max;
+  if (sel.dataset.key !== key) { sel.innerHTML = opts.join(''); sel.dataset.key = key; }
+  pick.querySelector('[data-step="-1"]').disabled = offset <= 0;
+  pick.querySelector('[data-step="1"]').disabled = offset >= max;
 }
 
 // Perth is UTC+8 all year (no daylight saving)
