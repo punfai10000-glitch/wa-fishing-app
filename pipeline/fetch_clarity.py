@@ -18,20 +18,24 @@ DATASETS = [("https://coastwatch.noaa.gov/erddap", "noaacwNPPN20VIIRSkd490Daily"
 
 
 NC_MAGIC = (b"\x89HDF", b"CDF\x01", b"CDF\x02")
+_dead = {}                 # route -> failures so far; a route that keeps failing is skipped for the rest of the run
+_t0 = time.time()
+BUDGET = 8 * 60            # whole clarity download budget, so a NASA outage can't hold up the hourly forecast job
 def get_nc(s, href, gid):
     """NASA cloud download, then OB.DAAC's own server for the same file. Since 13 Dec 2026 the cloud server
     (obdaac-tea.earthdatacloud.nasa.gov) answers 502 after a successful Earthdata login, so every granule failed and the
-    app fell back to month-old NOAA data. Both routes use the same Earthdata login (.netrc)."""
-    for url in (href, f"https://oceandata.sci.gsfc.nasa.gov/getfile/{gid}"):
-        for attempt in range(2):
-            try:
-                resp = s.get(url, timeout=300)
-                if resp.status_code == 200 and resp.content[:4] in NC_MAGIC:
-                    return resp
-                print("  ", gid, "download failed", resp.status_code, resp.url[:80])
-            except Exception as ex:
-                print("  ", gid, "failed:", str(ex)[:120])
-            if attempt == 0: time.sleep(3)
+    app fell back to month-old NOAA data. Both routes use the same Earthdata login (.netrc). Short timeouts, a route is
+    dropped after 3 failures, and the whole thing stops after BUDGET seconds."""
+    for name, url in (("cloud", href), ("oceandata", f"https://oceandata.sci.gsfc.nasa.gov/getfile/{gid}")):
+        if _dead.get(name, 0) >= 3 or time.time() - _t0 > BUDGET: continue
+        try:
+            resp = s.get(url, timeout=(15, 90))
+            if resp.status_code == 200 and resp.content[:4] in NC_MAGIC:
+                _dead[name] = 0; return resp
+            print("  ", gid, name, "download failed", resp.status_code, resp.url[:80])
+        except Exception as ex:
+            print("  ", gid, name, "failed:", str(ex)[:120])
+        _dead[name] = _dead.get(name, 0) + 1
     return None
 
 def get(url, timeout=180):
