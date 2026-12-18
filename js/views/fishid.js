@@ -106,7 +106,7 @@ export function renderFishId(view) {
 
 function aiHTML() {
   if (!ai) return `<button class="btn primary ai-big" id="ai-go" type="button">🤖 Identify on this phone — free</button>
-    ${aiReady() ? '' : `<p class="small muted">The first time, the phone downloads the fish AI (about ${AI_MB} MB — use Wi-Fi) and spends a minute learning the ${state.data.species.species.length} species in the library. After that it takes a few seconds and works offline.</p>`}`;
+    ${aiReady() ? '' : `<p class="small muted">The first time, the phone downloads the fish AI (about ${AI_MB} MB — use Wi-Fi). After that it takes a few seconds and works offline.</p>`}`;
   if (ai.busy) return `<div class="ai-busy"><div class="row"><span class="spin" aria-hidden="true"></span><b>${esc(ai.label)}</b></div>
     ${ai.pct != null ? `<div class="match" aria-hidden="true"><span style="width:${ai.pct}%"></span></div>` : ''}</div>`;
   if (ai.err) return `<p class="small"><b>The on-phone AI didn't work on this phone.</b> ${esc(ai.err)}</p><button class="btn ai-big" id="ai-go" type="button">Try again</button>`;

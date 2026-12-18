@@ -2,7 +2,7 @@
 // js/fishai-worker.js; this file builds the descriptions it compares the photo against and talks to the worker.
 import * as store from './storage.js';
 
-export const AI_MB = 150;   // CLIP ViT-B/32, 8-bit: ~64 MB text half + ~88 MB image half, downloaded once
+export const AI_MB = 90;   // BioCLIP ViT-B/16 image half, 8-bit (models/), downloaded once (was 150 MB with CLIP)
 export const aiReady = () => !!store.get('aiReady');
 
 // Things people photograph that aren't a catch: if one of these wins, the app says it can't see a fish

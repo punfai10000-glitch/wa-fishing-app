@@ -3,13 +3,13 @@
 // Map tiles are NOT cached on the fly (Esri terms prohibit offline tile export). The road-trip download
 // (js/offline.js, Me tab) saves the app, data, forecasts, fish photos, depth/seabed tiles and Sentinel-2 (EOX)
 // satellite tiles for an area into PACK; data copies live in DATA, which survives app updates.
-const VERSION = 'wafi-v177';
+const VERSION = 'wafi-v178';
 // depth and seabed tiles never change between monthly data updates: serve them from the phone instantly
 const TILES = 'wafi-tiles-' + new Date().toISOString().slice(0, 7);
 const DATA = 'wafi-data', PACK = 'wafi-offline', FLAGS = 'wafi-flags';
 // on-phone fish AI: its library, the model weights (Transformers.js keeps them in 'transformers-cache') and the
 // species descriptions it worked out are big and don't change with app versions, so updates never delete them
-const AILIB = 'wafi-ai-lib-3.8.1';
+const AILIB = 'wafi-ai-lib-3.8.1';   // also holds vendor/ort (ONNX Runtime 1.22) for BioCLIP
 const KEEP = new Set([TILES, DATA, PACK, FLAGS, AILIB, 'wafi-ai', 'transformers-cache']);
 // Offline mode (Me tab): use saved copies first, the network only for what was never saved
 let offlineMode = null;
@@ -64,8 +64,10 @@ self.addEventListener('fetch', e => {
     })));
     return;
   }
+  // the fish AI model (90 MB, models/): the worker keeps its own copy in 'wafi-ai', so leave it alone
+  if (url.origin === location.origin && url.pathname.includes('/models/')) return;
   // the fish AI library (23 MB): fetched the first time someone uses the camera ID, then kept across app versions
-  if (url.origin === location.origin && url.pathname.includes('/vendor/tf/')) {
+  if (url.origin === location.origin && (url.pathname.includes('/vendor/tf/') || url.pathname.includes('/vendor/ort/'))) {
     e.respondWith(caches.open(AILIB).then(c => c.match(url.origin + url.pathname).then(hit => hit || fetch(e.request).then(res => { if (res.ok) c.put(url.origin + url.pathname, res.clone()); return res; }))));
     return;
   }

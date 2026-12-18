@@ -1,0 +1,25 @@
+name: Fish ID model (BioCLIP) + fingerprints
+# Run by hand. Builds models/bioclip-vision-q8.onnx and data/fish-ref.json (v3); see pipeline/build_bioclip.py
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision && pip install transformers open_clip_torch onnx onnxruntime onnxscript pillow requests numpy scikit-learn
+      - run: python pipeline/build_bioclip.py
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add models/bioclip-vision-q8.onnx data/fish-ref.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Fish ID: BioCLIP model + fingerprints"
+          git pull --rebase -X theirs origin main
+          git push
