@@ -19,8 +19,8 @@ export const CONFIG = {
 
   // Cloud backup with username + password accounts (Supabase). Both values are public by design (the database only
   // lets each person read and write their own rows). NEVER put the service_role / secret key here.
-  SUPABASE_URL: '',
-  SUPABASE_ANON_KEY: '',
+  SUPABASE_URL: 'https://xnyhdbvqssqwmqtsksqa.supabase.co',   // project wa-fishing-app (Sydney, free plan), set up 18 Dec 2026
+  SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhueWhkYnZxc3Nxd21xdHNrc3FhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1NDcyODAsImV4cCI6MjExMzEyMzI4MH0.BMmnjBJydKDRKse-Ay5AVROA9SZUOYOPE0lIgZTpouc',
 
   // owner/repo — used to read measured buoy data from the repo's live-data branch
   GITHUB_REPO: 'punfai10000-glitch/wa-fishing-app'
