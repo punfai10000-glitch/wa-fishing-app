@@ -16,6 +16,24 @@ DATASETS = [("https://coastwatch.noaa.gov/erddap", "noaacwNPPN20VIIRSkd490Daily"
             ("https://coastwatch.pfeg.noaa.gov/erddap", "nesdisVHNkd490Daily", 6),
             ("https://coastwatch.noaa.gov/erddap", "noaacwNPPN20S3AkdSCIDINEOF2kmDaily", 1)]
 
+
+NC_MAGIC = (b"\x89HDF", b"CDF\x01", b"CDF\x02")
+def get_nc(s, href, gid):
+    """NASA cloud download, then OB.DAAC's own server for the same file. Since 13 Dec 2026 the cloud server
+    (obdaac-tea.earthdatacloud.nasa.gov) answers 502 after a successful Earthdata login, so every granule failed and the
+    app fell back to month-old NOAA data. Both routes use the same Earthdata login (.netrc)."""
+    for url in (href, f"https://oceandata.sci.gsfc.nasa.gov/getfile/{gid}"):
+        for attempt in range(2):
+            try:
+                resp = s.get(url, timeout=300)
+                if resp.status_code == 200 and resp.content[:4] in NC_MAGIC:
+                    return resp
+                print("  ", gid, "download failed", resp.status_code, resp.url[:80])
+            except Exception as ex:
+                print("  ", gid, "failed:", str(ex)[:120])
+            if attempt == 0: time.sleep(3)
+    return None
+
 def get(url, timeout=180):
     with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "wa-fishing-app"}), timeout=timeout) as r:
         return json.load(r)
@@ -85,9 +103,8 @@ def fetch_nasa(days=5):
     s = requests.Session()
     for t0, gid, href in files:                      # oldest first: later days overwrite earlier ones
         try:
-            resp = s.get(href, timeout=300)
-            if resp.status_code != 200 or resp.content[:4] not in (b"\x89HDF", b"CDF\x01", b"CDF\x02"):
-                print("  ", gid, "download failed", resp.status_code, resp.url[:80]); continue
+            resp = get_nc(s, href, gid)
+            if resp is None: continue
             with tempfile.NamedTemporaryFile(suffix=".nc") as tmp:
                 tmp.write(resp.content); tmp.flush()
                 nc = netCDF4.Dataset(tmp.name)
@@ -161,9 +178,8 @@ def fetch_fine(days=3):
     s = requests.Session()
     for t0, gid, href in files:                      # oldest first: newer passes overwrite
         try:
-            resp = s.get(href, timeout=600)
-            if resp.status_code != 200 or resp.content[:4] != b"\x89HDF":
-                print("  ", gid, "download failed", resp.status_code); continue
+            resp = get_nc(s, href, gid)
+            if resp is None: continue
             with tempfile.NamedTemporaryFile(suffix=".nc") as tmp:
                 tmp.write(resp.content); tmp.flush()
                 nc = netCDF4.Dataset(tmp.name)
