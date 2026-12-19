@@ -24,7 +24,7 @@ export const APP_FILES = [
   'js/tabbar.js', 'js/targets.js', 'js/ui.js', 'js/units.js', 'js/vendor/leaflet-rotate.js', 'js/vendor/leaflet.css',
   'js/vendor/leaflet.js', 'js/vendor/suncalc.js', 'js/verdict.js', 'js/views/community.js', 'js/views/diary.js', 'js/views/fish.js',
   'js/views/fishid.js', 'js/views/guides.js', 'js/views/key.js', 'js/views/live.js', 'js/views/location.js', 'js/views/measure.js',
-  'js/views/more.js', 'js/views/pipis.js', 'js/views/rules.js', 'js/views/spots.js', 'js/wheretocatch.js', 'js/wiki.js',
+  'js/views/more.js', 'js/views/pipis.js', 'js/views/rules.js', 'js/views/spots.js', 'js/wheretocatch.js', 'js/legalline.js', 'js/wiki.js',
   'js/zones.js', 'js/sync.js', 'js/vendor/supabase.js', 'manifest.webmanifest'
 ];
 export const DATA_FILES = [

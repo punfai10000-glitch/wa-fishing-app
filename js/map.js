@@ -460,7 +460,7 @@ export function initMap() {
     t = setTimeout(() => {
       const c = map.getCenter(); store.set('mapView', { lat: +c.lat.toFixed(5), lng: +c.lng.toFixed(5), z: map.getZoom() });
       renderAmenities();
-      if (state.osmSpots.length) refreshMap();
+      if (state.osmSpots.length) refreshMap(); else import('./legalline.js').then(m => m.drawLegalLine(map));
     }, 180);
   });
   // the map must re-measure itself whenever its box changes (rotation, address bar, keyboard, tabs)
@@ -976,6 +976,7 @@ function subLabel(loc, ev, on) {
 let lastView = 'spots';
 const scored = new Set(); let scoredGen = '', moreTimer = null;
 export function refreshMap() {
+  import('./legalline.js').then(m => m.drawLegalLine(map));   // sea urchin legal line along the shore (when picked)
   if (!map) return;
   const L = window.L;
   const on = viewOn();

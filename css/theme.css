@@ -1345,3 +1345,7 @@ input, select, textarea, button, .leaflet-container, .leaflet-container .leaflet
 .no-take { margin: 8px 0; padding: 8px 10px; border-radius: 10px; background: rgba(214, 69, 65, .12); border-left: 3px solid #d64541; }
 .no-take ul { margin: 4px 0 0 18px; padding: 0; }
 .no-take-line { color: #d64541; }
+
+/* sea urchin legal line legend (Chloe, 19 Dec) */
+.legal-legend { position: absolute; left: 10px; bottom: 190px; z-index: 650; background: rgba(20, 24, 30, .88); color: #fff; padding: 6px 10px; border-radius: 12px; font-size: .78rem; display: flex; flex-wrap: wrap; gap: 4px 10px; max-width: 70%; pointer-events: none; }
+.legal-legend i { display: inline-block; width: 14px; height: 5px; border-radius: 3px; margin-right: 4px; vertical-align: middle; }

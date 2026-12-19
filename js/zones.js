@@ -298,6 +298,9 @@ const HAND_BAN = /only line fishing|line fishing from the shore only|only rod or
 const allowsHere = (h, id) => HAND_ALLOW.some(a => a.re.test(h.note || '') && a.ids.includes(id));
 const speciesHit = (h, id) => h.zone_type === 'species' && (h.species_id === id || (h.species_ids || []).includes(id));
 
+export const isUrchin = id => /urchin|diadema/i.test(id || '');
+const URCHIN_GUIDE = 'https://fish.wa.gov.au/Documents/recreational_fishing/additional_fishing_information/sea_urchin_guide.pdf';
+
 /** { ok, why, link, caution? } for taking species `id` at `loc` by `method` ('hand' | 'shore' | 'spear') at time t */
 export function legalFor(zones, loc, id, method = 'shore', t = Date.now()) {
   if (!zones?.loaded) return { ok: true, caution: true, why: 'Marine park zones not loaded yet.' };
@@ -306,6 +309,17 @@ export function legalFor(zones, loc, id, method = 'shore', t = Date.now()) {
   if (closed) return { ok: false, why: `${closed.name} — ${closed.note}`, link: closed.link };
   const sanct = hits.find(h => h.zone_type === 'sanctuary');
   if (sanct) return { ok: false, why: `${sanct.name} — ${sanct.note}`, link: sanct.link };
+  // Sea urchins: 20 a day statewide since Dec 2024, but "fishing for sea urchin is prohibited in marine protected areas"
+  // (DPIRD sea urchin guide). The app only knew sanctuaries, so it said yes at Point Peron (Chloe, 19 Dec). Any WA marine
+  // park, or a zone whose own rules list urchins as not allowed, is a no; Rottnest (a reserve with its own rules) is "check".
+  if (isUrchin(id)) {
+    const park = hits.find(h => h.zone_type === 'marine_park' && /WA[ _]DBCA/.test(h.authority || '') && h.park_type === 'Marine Park');
+    if (park) return { ok: false, why: `Inside ${park.name} Marine Park — sea urchins can't be taken anywhere in a marine park (outside them: 20 a day, no licence).`, link: URCHIN_GUIDE };
+    const listed = hits.find(h => (h.details || []).some(d => d.startsWith('✗') && /urchin/i.test(d)));
+    if (listed) return { ok: false, why: `${listed.name} — sea urchins can't be taken here.`, link: listed.link || URCHIN_GUIDE };
+    const rott = hits.find(h => /rottnest/i.test(h.name || ''));
+    if (rott) return { ok: true, caution: true, why: 'Rottnest Island reserve has its own fishing rules — check before taking sea urchins.', link: 'https://www.rottnestisland.com/the-island/about-the-island/conservation-and-sustainability/marine-reserve' };
+  }
   if (method === 'hand') {
     // species closures (e.g. pink snapper in Cockburn Sound) only close that species — handled above, never a hand ban
     const ban = hits.find(h => h.zone_type !== 'species' && !allowsHere(h, id) && (HAND_BAN.test(h.note || '') || ((h.prohibits || []).includes('shore') && (h.prohibits || []).includes('spear'))));

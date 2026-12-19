@@ -1,0 +1,85 @@
+// "Where can I take it?" line along the shore (Chloe, 19 Dec: "develop a line for sea urchin where it's allowed and
+// where it's not"). When the species filter is a sea urchin, the real shoreline (data/coastline.json) is coloured:
+// green = allowed (20 a day, no licence), red = not allowed (marine parks, sanctuaries, zones that ban urchins),
+// amber = check the rules (Rottnest, near a sanctuary line). Each point is judged just offshore (the water beside it),
+// with the same check the "Where to catch" list uses (zones.js legalFor, method 'hand').
+import { state } from './app.js';
+import { loadShore } from './shore.js';
+import { legalFor, isUrchin } from './zones.js';
+
+const COL = { ok: '#2e9e5b', care: '#e0a526', no: '#d64541' };
+const cache = new Map();   // "lng,lat|species" -> 'ok' | 'care' | 'no'
+let layer = null, legend = null, busy = 0;
+
+function statusAt(lng, lat, id) {
+  const k = `${lng.toFixed(5)},${lat.toFixed(5)}|${id}`;
+  let v = cache.get(k);
+  if (!v) {
+    const r = legalFor(state.data.zones, { id: 'll:' + k, geometry: { coordinates: [lng, lat] } }, id, 'hand');
+    v = !r.ok ? 'no' : r.caution ? 'care' : 'ok';
+    if (cache.size > 60000) cache.clear();
+    cache.set(k, v);
+  }
+  return v;
+}
+
+// ~40 m out to sea from vertex i (land is on the LEFT of each OSM coastline line, so the sea is on the right)
+function seaward(L, i) {
+  const a = L[Math.max(0, i - 1)], b = L[Math.min(L.length - 1, i + 1)];
+  const kx = Math.cos(L[i][1] * Math.PI / 180);
+  let dx = (b[0] - a[0]) * kx, dy = b[1] - a[1];
+  const n = Math.hypot(dx, dy) || 1; dx /= n; dy /= n;
+  const d = 40 / 111320;   // 40 m in degrees of latitude
+  return [L[i][0] + (dy * d) / kx, L[i][1] - dx * d];
+}
+
+export function clearLegalLine() {
+  if (layer) { layer.remove(); layer = null; }
+  if (legend) { legend.remove(); legend = null; }
+}
+
+export async function drawLegalLine(map) {
+  const id = state.targetSpecies;
+  if (!map || !isUrchin(id) || !state.data?.zones?.loaded) { clearLegalLine(); return; }
+  const my = ++busy;
+  const sh = await loadShore();
+  if (my !== busy) return;
+  const L = window.L;
+  const b = map.getBounds().pad(0.2), zoom = map.getZoom();
+  if (!map.getPane('legalLine')) { const pn = map.createPane('legalLine'); pn.style.zIndex = 460; pn.style.pointerEvents = 'none'; }
+  const rend = (map._legalRend ||= L.svg({ pane: 'legalLine', padding: 0.3 }));
+  const g = L.layerGroup();
+  if (zoom >= 9) {
+    const step = zoom >= 13 ? 1 : zoom >= 11 ? 2 : 4;   // fewer checks when zoomed out
+    for (const line of sh.lines) {
+      let run = null, runSt = null;
+      const flush = () => { if (run && run.length > 1) {
+        L.polyline(run, { color: '#fff', weight: 11, opacity: 0.9, interactive: false, pane: 'legalLine', renderer: rend }).addTo(g);
+        L.polyline(run, { color: COL[runSt], weight: 7, opacity: 1, interactive: false, pane: 'legalLine', renderer: rend }).addTo(g);
+      } run = null; };
+      for (let i = 0; i < line.length; i += (i + step < line.length ? step : Math.max(1, line.length - 1 - i))) {
+        const [lng, lat] = line[i];
+        if (!b.contains([lat, lng])) { flush(); continue; }
+        const [sx, sy] = seaward(line, i);
+        const st = statusAt(sx, sy, id);
+        if (run && st !== runSt) { run.push([lat, lng]); flush(); }
+        if (!run) { run = []; runSt = st; }
+        run.push([lat, lng]);
+        if (i === line.length - 1) break;
+      }
+      flush();
+    }
+  }
+  if (my !== busy) return;
+  if (layer) layer.remove();
+  layer = g.addTo(map);
+  if (!legend) {
+    legend = document.createElement('div');
+    legend.className = 'legal-legend';
+    legend.setAttribute('role', 'note');
+    document.getElementById('map')?.appendChild(legend);
+  }
+  legend.innerHTML = zoom >= 9
+    ? `<b>Sea urchins</b> <span><i style="background:${COL.ok}"></i>Allowed · 20 a day</span> <span><i style="background:${COL.no}"></i>Not allowed</span> <span><i style="background:${COL.care}"></i>Check rules</span>`
+    : '<b>Sea urchins</b> <span>Zoom in to see where they can be taken</span>';
+}
