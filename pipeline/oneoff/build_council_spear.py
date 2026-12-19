@@ -80,6 +80,7 @@ CHECKED_NO_BAN = {   # read in full: no speargun clause (other rules noted)
   "Harvey": "Its Local Government Property Local Law 2017 has no speargun clause (read Dec 2026).",
   "Northampton": "Its Local Government Property Local Law 2017 and Activities in Thoroughfares and Public Places and Trading Local Law 2017 have no speargun clause (read Dec 2026).",
   "Esperance": "Its property local law has no speargun clause.", "Cockburn": None, "Cottesloe": None,
+  "Nannup": "The Shire has no property or beach local law in force (its Dec 2026 list: Standing Orders, Parking, Bush Fire Brigades, Dogs, Health).",
 }
 # Councils whose local laws were read and have no speargun clause, but which can still ban 'projectiles' at particular places by
 # a determination (shown by signs) and whose register of determinations isn't published online: a quiet caution, not a plain OK.
@@ -90,10 +91,18 @@ CHECKED_SIGNS = {
                          "⚠ The Shire can ban 'projectiles' at particular places by a determination (cl 2.8), shown by signs — its register isn't online, so read the signs at the beach access",
                          "ⓘ A new Public Places and Local Government Property Local Law 2025 was drafted but isn't on the Shire's list of local laws in force (Dec 2026)",
                          "ⓘ Moore River at Guilderton is a river mouth — WA closes rivers to spearfishing"]},
+  "Ravensthorpe": {"law": "Local Government Property Local Law 2010 (Government Gazette 8 Jun 2010)",
+             "link": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg2010_102.pdf/$FILE/Gg2010_102.pdf",
+             "details": ["✓ No speargun ban in the Shire's Local Government Property Local Law 2010 (read Dec 2026)",
+                         "⚠ The Shire can ban 'projectiles' at particular places by a determination (cl 2.7–2.8), shown by signs — none is listed in the law's Schedule 2, but read the signs at the beach access",
+                         "ⓘ The law covers the beach and the water next to it, out to 200 m (cl 1.4, 1.6). Its fauna clause (cl 4.3) allows taking animals where another written law authorises it — normal DPIRD recreational fishing rules"]},
 }
 EXTRA = {   # other council rules that aren't drawn, shown on the council's card
-  "Jerramungup": "Laws in force: Local Government Property Local Law 2005, Beach Access Local Law 1997 and By-laws Relating to Reserves and Foreshores 1986 — not read yet. (A new Public Places and Local Government Property Local Law 2026 is still a draft.)",
-  "Bunbury": "Its Public Places and Local Government Property Local Law (consolidated 2025) couldn't be read online yet.",
+  "Jerramungup": "Laws in force: Local Government Property Local Law 2005, Beach Access Local Law 1997 and By-laws Relating to Reserves and Foreshores 1986 — not read yet. The draft Public Places and Local Government Property Local Law 2026 (read Dec 2026) has no speargun ban; it lets the Shire ban 'projectiles' at signed places.",
+  "Dandaragan": "Its Property Local Law lets the Shire put up signs that regulate, restrict or ban activities on the beach or in the water (Shire beach-closure policy). The law itself couldn't be read online yet — check signs at Cervantes, Jurien Bay and other accesses.",
+  "Irwin": "Its Local Government Property Local Law 2000 couldn't be read online yet.",
+  "Chapman Valley": "Its Activities in Thoroughfares and Public Places and Trading Local Law 2016 has no speargun clause (read Dec 2026); no Shire property local law found online.",
+  "Bunbury": "Its Public Places and Local Government Property Local Law (consolidated 2025) blocks automatic reading — not checked yet.",
   "Nedlands": "Its Local Law Relating to Reserves, Foreshores and Beaches couldn't be read online yet.",
   "Mosman Park": "Its Local Government Property, Activities and Trading in Thoroughfares and Public Places Local Law 2025 (gazetted June 2025) couldn't be found online yet.",
   "Wanneroo": "Yanchep Lagoon: Tourism WA's page also says spearfishing is prohibited at all times there and there's no fishing between the red and yellow flags. The City's new Public Places and Local Government Property Local Law 2026 (advertised May 2026; not in the Government Gazette as of Dec 2026) keeps the same speargun clause, so the rule carries on.",
