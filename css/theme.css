@@ -1340,3 +1340,8 @@ input, select, textarea, button, .leaflet-container, .leaflet-container .leaflet
 .tb-step { min-width: 64px; min-height: 44px; border-radius: 12px; border: 1px solid rgba(127,127,127,.35); background: var(--card, rgba(127,127,127,.12)); color: inherit; font: inherit; font-weight: 700; }
 .tb-step:disabled { opacity: .35; }
 #tb-hour { flex: 1; max-width: 220px; min-height: 44px; border-radius: 12px; padding: 0 10px; font: inherit; font-size: 1rem; }
+
+/* "allowed, but you can't take …" (Chloe, 19 Dec) */
+.no-take { margin: 8px 0; padding: 8px 10px; border-radius: 10px; background: rgba(214, 69, 65, .12); border-left: 3px solid #d64541; }
+.no-take ul { margin: 4px 0 0 18px; padding: 0; }
+.no-take-line { color: #d64541; }

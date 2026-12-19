@@ -223,6 +223,10 @@ export function legalStatus(zones, loc, activity = 'shore', { t } = {}) {
   const shut = hits.find(h => inMd(h.closed_md)), maybeShut = !shut && hits.find(h => inMd(h.maybe_closed_md));
   if (shut) for (const a of ['shore', 'spear']) if (allow[a]) { allow[a] = false; Object.assign(v[a], { ok: false, why: shut.closed_why || `${shut.name} — closed at this time of year.`, link: shut.link }); why[a] = v[a].why; }
   const base = { notes, allow, why, zones: zonesHere, park: park?.name || null };
+  // what you may NOT take here even though fishing is allowed (Shoalwater: urchins, shellfish) — shown next to every
+  // "allowed", because a green tick alone read as "anything goes" (Chloe, 19 Dec: took urchins at Point Peron)
+  base.noTake = [...new Set(zonesHere.filter(z => z.active).flatMap(z => z.details.filter(d => d.startsWith('✗')).map(d => d.replace(/^✗\s*/, ''))))]
+    .filter(d => !/\b(nets?|scuba|hookah|spearfishing|line fishing|anchor|boats?|land|swim|wire trace|gear)/i.test(d.split(/\s[—(]/)[0]));   // things you take, not gear or activities
   if (!me.ok) return { ...base, state: 'blocked', text: me.why, link: me.link };
   // only warn about a nearby traced edge if that zone bans what you're doing
   const close = nearZonesFor(zones, loc).find(z => z.zone_type === 'sanctuary' || (z.prohibits || []).includes(activity));
@@ -273,6 +277,7 @@ export function legalHTML(ls, { small = true } = {}) {
   return `<div class="notice legal-box ${small ? 'small' : ''} ${ls.state === 'blocked' ? 'danger' : ls.state === 'ok' ? 'info' : 'warn'}">
     <div class="legal-head"><strong>${head}</strong></div>
     ${yn('shore')}${yn('spear')}
+    ${ls.state !== 'blocked' && ls.noTake?.length ? `<div class="no-take"><strong>✗ But you can't take:</strong><ul>${ls.noTake.map(d => `<li>${esc(d)}</li>`).join('')}</ul></div>` : ''}
     <div class="legal-text">${esc(ls.state === 'blocked' ? '' : ls.text)}</div>
     ${ls.zones.map(zoneBox).join('')}
     <div class="muted legal-foot">Bag and size limits, licences and statewide closures still apply. From the official fishing orders (DPIRD) and DBCA zoning maps — signs on site and new orders win.</div></div>`;

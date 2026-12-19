@@ -853,7 +853,7 @@ function glanceHTML(loc, h, vis, legal, ev, t, rs, rp, pillFor) {
   rows.push(['⭐', 'Best time', (bestTimeText(ev, t).replace('Best time in the next 24 h: ', '') || '—') + (ev?.best && !(t >= ev.best.start && t < ev.best.end) ? ` <button class="linkish small" data-tjump="${ev.best.start}">Show it</button>` : '')]);
   const extra = legal.zones?.filter(z => z.active && /✗/.test((z.details || []).join(' ')) || z.type === 'species' && z.active).length || 0;
   rows.push(['⚖️', 'Rules', legal.state === 'blocked' ? `<strong>Not allowed here</strong>` : legal.state === 'unchecked' ? 'Not checked — see the official rules'
-    : `${legal.allow.shore ? 'Fishing ✓' : 'Fishing ✗'} · ${legal.allow.spear ? 'Spear ✓' : 'Spear ✗'}${extra ? ` · ${extra} extra rule${extra > 1 ? 's' : ''} (see More detail)` : ''}${legal.unverified ? ' · <strong>check the zone map</strong>' : ''}`]);
+    : `${legal.allow.shore ? 'Fishing ✓' : 'Fishing ✗'} · ${legal.allow.spear ? 'Spear ✓' : 'Spear ✗'}${extra ? ` · ${extra} extra rule${extra > 1 ? 's' : ''} (see More detail)` : ''}${legal.unverified ? ' · <strong>check the zone map</strong>' : ''}${legal.noTake?.length ? `<br><strong class="no-take-line">✗ Can't take: ${esc(legal.noTake.map(d => d.split(/\s[—(]/)[0]).join(' · '))}</strong>` : ''}`]);
   const IC = { '🎣': 'fish', '💨': 'wind', '🌊': 'waves', '🧭': 'current', '🌗': 'tide', '📏': 'depth', '👁': 'eye', '⭐': 'star', '⚖️': 'scale', '🕐': 'clock' };
   return `<ul class="glance">${rows.map(([ic, k, v]) => `<li><span class="g-ic" aria-hidden="true">${IC[ic] ? icon(IC[ic]) : ic}</span><span class="g-k">${k}</span><span class="g-v">${v}</span></li>`).join('')}</ul>`;
 }
