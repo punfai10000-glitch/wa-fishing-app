@@ -23,13 +23,13 @@ function statusAt(lng, lat, id) {
   return v;
 }
 
-// ~40 m out to sea from vertex i (land is on the LEFT of each OSM coastline line, so the sea is on the right)
-function seaward(L, i) {
+// m metres out to sea from vertex i (land is on the LEFT of each OSM coastline line, so the sea is on the right)
+function seaward(L, i, m = 40) {
   const a = L[Math.max(0, i - 1)], b = L[Math.min(L.length - 1, i + 1)];
   const kx = Math.cos(L[i][1] * Math.PI / 180);
   let dx = (b[0] - a[0]) * kx, dy = b[1] - a[1];
   const n = Math.hypot(dx, dy) || 1; dx /= n; dy /= n;
-  const d = 40 / 111320;   // 40 m in degrees of latitude
+  const d = m / 111320;   // m metres in degrees of latitude
   return [L[i][0] + (dy * d) / kx, L[i][1] - dx * d];
 }
 
@@ -60,8 +60,14 @@ export async function drawLegalLine(map) {
       for (let i = 0; i < line.length; i += (i + step < line.length ? step : Math.max(1, line.length - 1 - i))) {
         const [lng, lat] = line[i];
         if (!b.contains([lat, lng])) { flush(); continue; }
-        const [sx, sy] = seaward(line, i);
-        const st = statusAt(sx, sy, id);
+        // judged at 40, 150 and 300 m out: park and zone edges are drawn coarser than the shoreline, so a single point
+        // just offshore can fall in a gap outside the park (green bits at Safety Bay and Point Peron, 19 Dec)
+        let st = 'ok';
+        for (const d of [40, 150, 300]) {
+          const [sx, sy] = seaward(line, i, d), v = statusAt(sx, sy, id);
+          if (v === 'no') { st = 'no'; break; }
+          if (v === 'care') st = 'care';
+        }
         if (run && st !== runSt) { run.push([lat, lng]); flush(); }
         if (!run) { run = []; runSt = st; }
         run.push([lat, lng]);

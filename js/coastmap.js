@@ -791,6 +791,7 @@ function tapHTML(loc, where, sh, exact) {
     ${bomInVerdict ? '' : warningHTML(state.bomWarn, lat, lng, t)}
     ${cardMeta([where || 'This point'], t, ev?.best)}
     ${whereHTML(lat, lng)}
+    ${cardSection('scale', 'Rules — read first', legalHTML(legal), { open: true })}
     ${barDepthHTML(loc, h)}
     ${verdictBlock(v, hr && !hr.blocked ? hr.score : null)}
     ${factsRow(h, loc, tideTurns(ev, t), t)}
@@ -804,7 +805,6 @@ function tapHTML(loc, where, sh, exact) {
     ${cardSection('waves', 'All conditions', glanceHTML(loc, h, vis, legal, ev, t, rs, rp, pillFor) + numbers)}
     ${loc.estuary ? '' : cardSection('tide', 'Tide — slide to any time', tideScrubHTML(ev, loc.id, t) || '<p class="small muted">No tide forecast for this point.</p>', { open: true })}
     ${cardSection('depth', 'Depth &amp; tide', '<div id="pop-depth"><p class="dl-foot">Checking the depth…</p></div>')}
-    ${cardSection('scale', 'Rules', legalHTML(legal))}
     ${cardSection('pin', 'Nearby spots &amp; services', `<div class="small" id="pop-nearby">Loading…</div>
       <h4 class="dl-h">Nearest fishing spots</h4>${spotsListHTML(spotsNear(lat, lng, 15, 4))}
       <p class="small muted" style="margin:6px 0 0">Not a checked fishing spot — check access, cliffs and private land before you go.</p>`)}`;

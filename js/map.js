@@ -857,6 +857,7 @@ export function openSpotSheet(loc, { back = null } = {}) {
   };
   const p0 = parts();
   const html = `${back ? `<button class="btn ghost back-btn" data-act="back">${esc(back.label)}</button>` : ''}
+    ${cardSection('scale', 'Rules — read first', `<div data-rules>${p0.rules}</div>`, { open: true })}
     <div class="spot-sum"><div data-top>${p0.top}</div>
       ${cardActions([actBtn('route', 'Directions', 'data-act="route"', true), actBtn('bookmark', fav ? 'Saved' : 'Save', `data-act="fav" aria-pressed="${fav}"`),
         `<a class="cd-btn" href="#/diary" data-act="log">${icon('notebook')}<span>Log</span></a>`, `<a class="cd-btn" href="#/measure">${icon('ruler')}<span>Measure</span></a>`])}
@@ -867,7 +868,6 @@ export function openSpotSheet(loc, { back = null } = {}) {
     ${cardSection('check', 'Why this answer', `<div data-half>${p0.half}</div>`)}
     ${loc.estuary ? '' : cardSection('tide', 'Tide — slide to any time', tideScrubHTML(evalFor(loc), loc.id, selectedTime()) || '<p class="small muted">No tide forecast for this spot.</p>')}
     ${cardSection('depth', 'Depth &amp; tide', '<div id="spot-depth"><p class="dl-foot">Checking the depth…</p></div>')}
-    ${cardSection('scale', 'Rules', `<div data-rules>${p0.rules}</div>`)}
     ${cardSection('list', 'Full forecast &amp; spot details', '<div data-full><p class="dl-foot">Loading…</p></div>', { id: 'sec-full' })}
     `;
   const body = openSheet(html, {
