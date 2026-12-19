@@ -746,6 +746,8 @@ function syncSpeciesChip() {
   document.getElementById('species-label').textContent = sp ? sp.name : 'All species';
   document.getElementById('species-btn').classList.toggle('on', !!sp);
   document.getElementById('species-wrap').hidden = !sp;   // the picker lives in LAYERS; the chip only shows an active filter, with ✕ to clear it
+  // a friend's review (19 Dec): "find a place by species" wasn't obvious — the picker was only in LAYERS
+  const ff = document.getElementById('find-fish'); if (ff) ff.hidden = !!sp;
 }
 export function setTargetSpecies(id) {
   if (id !== state.targetSpecies) import('./wheretocatch.js').then(m => m.clearLayer(state.targetSpecies));
@@ -767,6 +769,7 @@ function buildSpeciesPicker() {
   state.species = state.targetSpecies || '';
   syncSpeciesChip();
   document.getElementById('species-clear').addEventListener('click', () => { setTargetSpecies(null); toast('Showing all species.'); });
+  document.getElementById('find-fish')?.addEventListener('click', () => document.getElementById('species-btn').click());
   document.getElementById('species-btn').addEventListener('click', () => {
     let cat = 'all', q = '';
     const favs = new Set(store.get('favSpecies', []));
@@ -1283,7 +1286,12 @@ function buildSearch() {
   input.addEventListener('blur', () => setTimeout(() => { if (list.hidden && document.activeElement !== input) setSearching(false); }, 150));
   document.getElementById('search-cancel')?.addEventListener('click', e => { e.stopPropagation(); input.value = ''; input.blur(); close(); setSearching(false); });
   top?.querySelector('.search-backdrop')?.addEventListener('click', () => { input.blur(); close(); setSearching(false); });
-  const row = i => `<li><button data-kind="${i.kind}" data-id="${esc(i.id ?? '')}" data-lat="${i.lat ?? ''}" data-lng="${i.lng ?? ''}" data-name="${esc(i.name)}">${i.kind === 'place' ? '📍 ' : i.kind === 'region' ? '🗺 ' : '🎣 '}${esc(i.name)}<small>${esc(i.sub ?? '')}</small></button></li>`;
+  // fish names (and other names for them) in the search box → "Where to catch …" (the ranked list of places)
+  const fishItems = () => {
+    const ids = new Set((targetsData()?.targets || []).map(t => t.id));
+    return state.data.species.species.map(s => ({ kind: ids.has(s.id) ? 'fish' : 'fishcard', id: s.id, name: s.name, alt: [s.scientific, ...(s.aka || [])].filter(Boolean).join(';'), sub: ids.has(s.id) ? 'Where to catch it — best places ranked' : 'Fish library: what it is, rules, where it lives', rank: ids.has(s.id) ? -3 : -2 }));
+  };
+  const row = i => `<li><button data-kind="${i.kind}" data-id="${esc(i.id ?? '')}" data-lat="${i.lat ?? ''}" data-lng="${i.lng ?? ''}" data-name="${esc(i.name)}">${i.kind === 'place' ? '📍 ' : i.kind === 'region' ? '🗺 ' : i.kind === 'fish' ? '🐟 Where to catch ' : i.kind === 'fishcard' ? '🐟 ' : '🎣 '}${esc(i.name)}<small>${esc(i.sub ?? '')}</small></button></li>`;
   const draw = (q, places, loading) => {
     // offline and typo-tolerant (js/search.js): areas, coast towns, fishing spots and the weekly OpenStreetMap place list
     const regions = Object.entries(REGIONS).map(([id, r]) => ({ kind: 'region', id, name: r.name, sub: 'Area', rank: -2 }));
@@ -1295,7 +1303,8 @@ function buildSearch() {
       seenT.add(n.toLowerCase());
       const [lng, lat] = c.geometry.coordinates; towns.push({ kind: 'place', name: n, sub: 'Coast town', lat, lng, rank: -1 });
     }
-    const local = searchNames([...regions, ...towns, ...spotsAll, ...placeIndex()], q, 8).map(i => {
+    const fish = searchNames(fishItems(), q, 3);
+    const local = [...fish, ...searchNames([...regions, ...towns, ...spotsAll, ...placeIndex()], q, 8 - fish.length)].map(i => {
       if (i.kind !== 'place' || i.sub === 'Coast town') return i;
       const near = nearestTown(i.lat, i.lng) || nearestCoastPoint(i.lat, i.lng, 40)?.p.near;
       return { ...i, sub: i.sub + (near && near.toLowerCase() !== i.name.toLowerCase() ? ` · near ${near}` : '') };
@@ -1335,6 +1344,8 @@ function buildSearch() {
     const b = e.target.closest('button');
     if (!b) return;
     rememberView();
+    if (b.dataset.kind === 'fish') { input.value = ''; input.blur(); close(); setSearching(false); import('./wheretocatch.js').then(m => m.openWhereToCatch(b.dataset.id)); return; }
+    if (b.dataset.kind === 'fishcard') { input.value = ''; input.blur(); close(); setSearching(false); location.hash = '#/fish/' + encodeURIComponent(b.dataset.id); return; }
     if (b.dataset.kind === 'spot') {
       const loc = [...state.data.locations, ...(state.osmSpots || [])].find(l => l.id === b.dataset.id);
       const [lng, lat] = loc.geometry.coordinates;

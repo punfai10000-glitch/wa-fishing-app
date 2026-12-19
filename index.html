@@ -30,6 +30,7 @@
       <div id="map"></div>
       <div class="mx-top">
         <button id="top-chip" class="mx-chip top-chip" aria-haspopup="dialog" hidden></button>
+        <button id="find-fish" class="mx-chip find-fish" type="button" title="Pick a fish to see where to catch it"><span aria-hidden="true">🐟</span> Find spots by fish</button>
         <div id="species-wrap" class="species-wrap" hidden><button id="species-btn" class="mx-chip species-chip" aria-haspopup="dialog" title="Change the species"><span aria-hidden="true">🎯</span> <span id="species-label">All species</span> <span class="x" aria-hidden="true">▾</span></button><button id="species-clear" class="mx-chip species-clear" aria-label="Clear the species filter" title="Show all species">✕</button></div>
         <button id="weather-chip" class="mx-chip" hidden>Weather view · tap to leave ✕</button>
         <div id="flow-note" class="small motion-note" hidden role="status"></div>
@@ -38,7 +39,7 @@
         <div class="topbar">
           <div class="search">
             <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            <input id="search" type="search" placeholder="Search places" autocomplete="off" aria-label="Search places or fishing spots">
+            <input id="search" type="search" placeholder="Search places or fish" autocomplete="off" aria-label="Search places, fishing spots or a fish to catch">
             <button type="button" class="search-cancel" id="search-cancel">Cancel</button>
             <ul id="search-results" role="listbox" hidden></ul>
           </div>
