@@ -314,7 +314,12 @@ export function legalFor(zones, loc, id, method = 'shore', t = Date.now()) {
   // park, or a zone whose own rules list urchins as not allowed, is a no; Rottnest (a reserve with its own rules) is "check".
   if (isUrchin(id)) {
     const park = hits.find(h => h.zone_type === 'marine_park' && /WA[ _]DBCA/.test(h.authority || '') && h.park_type === 'Marine Park');
-    if (park) return { ok: false, why: `Inside ${park.name} Marine Park — sea urchins can't be taken anywhere in a marine park (outside them: 20 a day, no licence).`, link: URCHIN_GUIDE };
+    // Shoalwater/Marmion have orders that name urchins; elsewhere DPIRD's guide says "prohibited in marine protected areas" but its
+    // website says "except in some" — kept as not allowed, with a check-rules line (Chloe, 20 Dec: "keep it not legal, but add check rules")
+    if (park) {
+      const named = /shoalwater|marmion/i.test(park.name || '');
+      return { ok: false, why: `Inside ${park.name} Marine Park — sea urchins can't be taken anywhere in a marine park (outside them: 20 a day, no licence).${named ? '' : ' ⚠ Check rules: DPIRD\'s website says urchins are allowed "except in some marine protected areas", so outside sanctuary zones ask DPIRD (fish.wa.gov.au) before taking any.'}`, link: URCHIN_GUIDE };
+    }
     const listed = hits.find(h => (h.details || []).some(d => d.startsWith('✗') && /urchin/i.test(d)));
     if (listed) return { ok: false, why: `${listed.name} — sea urchins can't be taken here.`, link: listed.link || URCHIN_GUIDE };
     const rott = hits.find(h => /rottnest/i.test(h.name || ''));
