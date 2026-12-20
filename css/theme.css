@@ -1347,9 +1347,9 @@ input, select, textarea, button, .leaflet-container, .leaflet-container .leaflet
 .no-take-line { color: #d64541; }
 
 /* sea urchin legal line legend (Chloe, 19 Dec) */
-.legal-legend { position: absolute; left: 10px; bottom: 190px; z-index: 650; background: rgba(20, 24, 30, .88); color: #fff; padding: 6px 10px; border-radius: 12px; font-size: .78rem; display: flex; flex-wrap: wrap; gap: 4px 10px; max-width: 70%; pointer-events: none; }
+.legal-legend { position: absolute; left: 10px; bottom: 62px; z-index: 650; background: rgba(20, 24, 30, .88); color: #fff; padding: 6px 10px; border-radius: 12px; font-size: .78rem; display: flex; flex-wrap: wrap; gap: 4px 10px; max-width: 70%; pointer-events: none; }
 .legal-legend i { display: inline-block; width: 14px; height: 5px; border-radius: 3px; margin-right: 4px; vertical-align: middle; }
-@media (min-width: 900px) { .legal-legend { bottom: 24px; } }   /* laptop: bottom-left corner, clear of the time bar (Chloe, 19 Dec: "too high up") */
+@media (min-width: 900px) { .legal-legend { bottom: 10px; } }   /* phone: just above the Spear/Now/Layers row; laptop: bottom-left corner (Chloe, 19–20 Dec: "too high up") */
 
 /* "Find spots by fish" (a friend's review, 19 Dec: finding a place by species wasn't obvious) */
 .find-fish { font-weight: 700; }
