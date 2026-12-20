@@ -1354,3 +1354,6 @@ input, select, textarea, button, .leaflet-container, .leaflet-container .leaflet
 /* "Find spots by fish" (a friend's review, 19 Dec: finding a place by species wasn't obvious) */
 .find-fish { font-weight: 700; }
 .find-fish[hidden] { display: none; }
+
+/* Species picker categories: wrap onto two lines instead of a sideways scroll (Chloe, 20 Dec: couldn't scroll right on laptop) */
+.chips-row.wrap { flex-wrap: wrap; overflow-x: visible; touch-action: auto; }

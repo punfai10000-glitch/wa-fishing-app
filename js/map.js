@@ -785,7 +785,7 @@ function buildSpeciesPicker() {
         <p class="small muted">The map filter uses the seasonal guide (season, habitat, time of day) and spots named in reports — not catch data. Urchins and lobster are taken by hand when snorkelling or diving, so they show in Spear mode.</p>`;
     };
     const html = `<input id="sp-q" type="search" class="sp-q" placeholder="Search species" aria-label="Search species">
-      <div class="chips-row" role="tablist">${CATS.map(([k, l]) => `<button class="chip ${k === cat ? 'on' : ''}" data-cat="${k}">${l}</button>`).join('')}</div>
+      <div class="chips-row wrap" role="tablist">${CATS.map(([k, l]) => `<button class="chip ${k === cat ? 'on' : ''}" data-cat="${k}">${l}</button>`).join('')}</div>
       ${state.targetSpecies ? `<div class="chips-row"><button class="btn primary" data-rank style="margin:6px 0">📍 Ranked places for ${esc(speciesList().find(s => s.id === state.targetSpecies)?.name || '')}</button><button class="btn ghost" data-clear style="margin:6px 0">✕ Show all species</button></div>` : ''}
       <div id="sp-list">${list()}</div>`;
     const body = openSheet(html, { title: 'Target species', state: 'half' });
