@@ -12517,7 +12517,11 @@
   {
    "id": "turban_snail",
    "name": "Turban snail",
-   "aka": [],
+   "aka": [
+    "turban shell",
+    "periwinkle",
+    "warrener"
+   ],
    "scientific": "Turbo torquatus",
    "activities": [
     "shore",
@@ -12539,9 +12543,10 @@
    "category": "mollusc",
    "limits": [
     {
-     "where": "All bioregions",
+     "where": "All of WA",
      "min_size": "No minimum",
-     "bag": "10 (other molluscs combined)"
+     "bag": "10 (other molluscs combined)",
+     "note": "10 a day combined with other snails, periwinkles and limpets. Keep them whole in the shell until you're more than 200 m inland from the high water mark. Not allowed: any sanctuary zone, Shoalwater Islands Marine Park, and the areas DPIRD lists as no take of urchins or turban snails."
     }
    ],
    "limits_verified": true,
@@ -12549,9 +12554,13 @@
     {
      "name": "DPIRD Recreational fishing guide 2026 (June 2026 Edition 2), bag & size limit tables",
      "url": "https://www.dpird.wa.gov.au/individuals/recreational-fishing/recreational-fishing-rules/"
+    },
+    {
+     "name": "DPIRD Sea urchin recreational fishing guide (Dec 2024) — no-take areas for urchins and turban snails",
+     "url": "https://fish.wa.gov.au/Documents/recreational_fishing/additional_fishing_information/sea_urchin_guide.pdf"
     }
    ],
-   "last_checked": "2026-11-26",
+   "last_checked": "2026-12-20",
    "eating": {
     "verdict": "eaten",
     "text": "Eaten (group-level): Sydney Fish Market sells 'periwinkles', which it says include Turbo species. That's the genus, not this exact species — we found no source naming Turbo torquatus itself.",
@@ -12563,7 +12572,8 @@
     ]
    },
    "family": "abalone_snails",
-   "fact": "Its shell door (operculum) is the polished 'cat's eye' used in jewellery."
+   "fact": "Its shell door (operculum) is the polished 'cat's eye' used in jewellery.",
+   "licence": "No licence needed from the shore. Using a powered boat to reach the spot needs a Recreational Fishing from Boat Licence (RFBL)."
   },
   {
    "id": "mud_whelk",

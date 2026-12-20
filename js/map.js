@@ -730,7 +730,7 @@ function showLayersHint(tries = 0) {
 }
 
 // ---- Species picker (top bar) — filters the map without moving it ------------------
-const CATS = [['all', 'All'], ['fish', 'Finfish'], ['crab', 'Crabs'], ['lobster', 'Lobster'], ['urchin', 'Urchins'], ['squid', 'Squid'], ['spear', 'Spearfishing']];
+const CATS = [['all', 'All'], ['fish', 'Finfish'], ['crab', 'Crabs'], ['lobster', 'Lobster'], ['urchin', 'Urchins'], ['shellfish', 'Shellfish'], ['squid', 'Squid'], ['spear', 'Spearfishing']];
 const catOf = t => t.group || (t.id === 'southern_calamari' ? 'squid' : 'fish');
 function speciesList() {
   const seen = new Map();

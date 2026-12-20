@@ -1204,6 +1204,51 @@
    "assumed_season_areas": [
     "midwest"
    ]
+  },
+  {
+   "id": "turban_snail",
+   "name": "Turban snail",
+   "activity": "spear",
+   "method": "hand",
+   "group": "shellfish",
+   "areas": [
+    "metro",
+    "southwest",
+    "south",
+    "midwest"
+   ],
+   "present": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "peak": [],
+   "habitat": {
+    "shore_reef": 1,
+    "reef": 1,
+    "limestone": 1,
+    "rock_platform": 1,
+    "headland": 0.8,
+    "granite": 0.9,
+    "seagrass": 0.3,
+    "groyne": 0.5
+   },
+   "light": "day",
+   "sea": "calm",
+   "why": "On shallow limestone reef and reef platforms; 10 a day (other molluscs combined)",
+   "range_source": {
+    "name": "Atlas of Living Australia: Turbo torquatus — southern Australia incl. WA west and south coasts",
+    "url": "https://bie.ala.org.au/species/Turbo+torquatus"
+   }
   }
  ]
 }

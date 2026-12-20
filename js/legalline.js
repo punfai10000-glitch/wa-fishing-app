@@ -5,7 +5,7 @@
 // with the same check the "Where to catch" list uses (zones.js legalFor, method 'hand').
 import { state } from './app.js';
 import { loadShore } from './shore.js';
-import { legalFor, isUrchin } from './zones.js';
+import { legalFor, isReefPick, isTurban } from './zones.js';
 
 const COL = { ok: '#2e9e5b', care: '#e0a526', no: '#d64541' };
 const cache = new Map();   // "lng,lat|species" -> 'ok' | 'care' | 'no'
@@ -40,7 +40,7 @@ export function clearLegalLine() {
 
 export async function drawLegalLine(map) {
   const id = state.targetSpecies;
-  if (!map || !isUrchin(id) || !state.data?.zones?.loaded) { clearLegalLine(); return; }
+  if (!map || !isReefPick(id) || !state.data?.zones?.loaded) { clearLegalLine(); return; }
   const my = ++busy;
   const sh = await loadShore();
   if (my !== busy) return;
@@ -86,6 +86,6 @@ export async function drawLegalLine(map) {
     document.getElementById('map')?.appendChild(legend);
   }
   legend.innerHTML = zoom >= 9
-    ? `<b>Sea urchins</b> <span><i style="background:${COL.ok}"></i>Allowed · 20 a day</span> <span><i style="background:${COL.no}"></i>Not allowed</span> <span><i style="background:${COL.care}"></i>Check rules</span>`
-    : '<b>Sea urchins</b> <span>Zoom in to see where they can be taken</span>';
+    ? `<b>${isTurban(id) ? 'Turban snails' : 'Sea urchins'}</b> <span><i style="background:${COL.ok}"></i>Allowed · ${isTurban(id) ? '10' : '20'} a day</span> <span><i style="background:${COL.no}"></i>Not allowed</span> <span><i style="background:${COL.care}"></i>Check rules</span>`
+    : `<b>${isTurban(id) ? 'Turban snails' : 'Sea urchins'}</b> <span>Zoom in to see where they can be taken</span>`;
 }

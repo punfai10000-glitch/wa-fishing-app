@@ -299,6 +299,9 @@ const allowsHere = (h, id) => HAND_ALLOW.some(a => a.re.test(h.note || '') && a.
 const speciesHit = (h, id) => h.zone_type === 'species' && (h.species_id === id || (h.species_ids || []).includes(id));
 
 export const isUrchin = id => /urchin|diadema/i.test(id || '');
+export const isTurban = id => /turban/i.test(id || '');
+/** species the coast line is coloured for (hand-collected on reef: urchins, turban snails) */
+export const isReefPick = id => isUrchin(id) || isTurban(id);
 const URCHIN_GUIDE = 'https://fish.wa.gov.au/Documents/recreational_fishing/additional_fishing_information/sea_urchin_guide.pdf';
 
 /** { ok, why, link, caution? } for taking species `id` at `loc` by `method` ('hand' | 'shore' | 'spear') at time t */
@@ -324,6 +327,17 @@ export function legalFor(zones, loc, id, method = 'shore', t = Date.now()) {
     if (listed) return { ok: false, why: `${listed.name} — sea urchins can't be taken here.`, link: listed.link || URCHIN_GUIDE };
     const rott = hits.find(h => /rottnest/i.test(h.name || ''));
     if (rott) return { ok: true, caution: true, why: 'Rottnest Island reserve has its own fishing rules — check before taking sea urchins.', link: 'https://www.rottnestisland.com/the-island/about-the-island/conservation-and-sustainability/marine-reserve' };
+  }
+  // Turban snails: 10 a day (other molluscs combined). DPIRD's urchin guide marks no take of urchins or turban snails in some
+  // areas; Shoalwater's order doesn't list them (Chloe asked for them, 20 Dec). Zones listing shellfish/molluscs/turban → no;
+  // other marine parks → not allowed with a check-rules note, same as urchins.
+  if (isTurban(id)) {
+    const listed = hits.find(h => (h.details || []).some(d => d.startsWith('✗') && /turban|shellfish|mollusc|urchin/i.test(d)));
+    if (listed) return { ok: false, why: `${listed.name} — turban snails and other shellfish can't be taken here.`, link: listed.link || URCHIN_GUIDE };
+    const park = hits.find(h => h.zone_type === 'marine_park' && /WA[ _]DBCA/.test(h.authority || '') && h.park_type === 'Marine Park');
+    if (park) return { ok: false, why: `Inside ${park.name} Marine Park — treated as not allowed. ⚠ Check rules: DPIRD lists some marine protected areas as no take of urchins or turban snails; outside sanctuary zones ask DPIRD (fish.wa.gov.au) before taking any.`, link: URCHIN_GUIDE };
+    const rott = hits.find(h => /rottnest/i.test(h.name || ''));
+    if (rott) return { ok: true, caution: true, why: 'Rottnest Island reserve has its own fishing rules — check before taking turban snails.', link: 'https://www.rottnestisland.com/the-island/about-the-island/conservation-and-sustainability/marine-reserve' };
   }
   if (method === 'hand') {
     // species closures (e.g. pink snapper in Cockburn Sound) only close that species — handled above, never a hand ban
