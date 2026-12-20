@@ -1357,3 +1357,16 @@ input, select, textarea, button, .leaflet-container, .leaflet-container .leaflet
 
 /* Species picker categories: wrap onto two lines instead of a sideways scroll (Chloe, 20 Dec: couldn't scroll right on laptop) */
 .chips-row.wrap { flex-wrap: wrap; overflow-x: visible; touch-action: auto; }
+
+/* Conditions summary on the spot card (Chloe, 20 Dec) */
+.cs-head { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px; font-size: .92rem; }
+.cs-word { font-weight: 700; }
+.cs-word.good { color: var(--good, #2e9e5b); } .cs-word.fair { color: var(--fair, #c98a00); } .cs-word.poor, .cs-word.down { color: var(--poor, #d64541); }
+.cs-tab { width: 100%; border-collapse: collapse; font-size: .85rem; }
+.cs-tab thead th { text-align: center; font-weight: 600; opacity: .75; padding: 2px 4px; }
+.cs-tab tbody th { text-align: left; font-weight: 700; padding: 8px 4px 2px; border-top: 1px solid rgba(127,127,127,.2); }
+.cs-tab tbody td { text-align: center; padding: 8px 4px 2px; border-top: 1px solid rgba(127,127,127,.2); }
+.cs-tab tr.cs-txt td { text-align: left; border-top: 0; padding: 0 4px 8px; opacity: .85; line-height: 1.35; }
+.cs-eff { display: inline-block; min-width: 54px; padding: 1px 8px; border-radius: 10px; font-weight: 700; font-size: .78rem; }
+.cs-eff.up { background: rgba(46,158,91,.18); color: #2e9e5b; } .cs-eff.mid { background: rgba(224,165,38,.2); color: #b07d0a; }
+.cs-eff.down { background: rgba(214,69,65,.18); color: #d64541; } .cs-eff.na, .cs-eff.unk { opacity: .5; }

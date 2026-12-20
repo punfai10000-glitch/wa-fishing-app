@@ -25,6 +25,7 @@ import { nearestCoastPoint } from './coast.js';
 import { buildClarityForecast, MAX_AHEAD_H } from './clarity-forecast.js';
 import { search as searchNames, loadPlaceIndex, placeIndex, nearestTown } from './search.js';
 import { fourChecks } from './checks.js';
+import { conditionSummary } from './summary.js';
 import { openSheet, closeSheet, setState as setSheetState, sheetState } from './sheet.js';
 import { renderLocation } from './views/location.js';
 import { likelyTargets, targetsData, LEVEL_LABEL } from './targets.js';
@@ -856,7 +857,8 @@ export function openSpotSheet(loc, { back = null } = {}) {
     const fish = tg.length ? `<ul class="cd-list">${tg.map(x => `<li>${icon('fish')}<b>${esc(x.name)}</b><span class="muted small">${esc(x.level === 'good' ? 'good chance' : 'possible')}</span></li>`).join('')}</ul><p class="small muted">From the seasonal guide for this area, habitat and time of day.</p>`
       : '<p class="small muted">No species stand out for this spot at this time.</p>';
     const half = plainify(`${ev.applicable === false ? '' : fourChecks(loc, ev, hr, state.data.zones, state.activity)}`);
-    return { top: plainify(top), when, fish, half, pool: poolBox(loc, ev), rules: legalHTML(ls), hr };
+    const sum = conditionSummary(loc, hr?.hour ? hr : hourRow(evalFor(loc, state.activity === 'spear' ? 'shore' : 'spear')));   // a shore-only spot still gets the summary
+    return { top: plainify(top), when, fish, half, sum, pool: poolBox(loc, ev), rules: legalHTML(ls), hr };
   };
   const p0 = parts();
   const html = `${back ? `<button class="btn ghost back-btn" data-act="back">${esc(back.label)}</button>` : ''}
@@ -865,6 +867,7 @@ export function openSpotSheet(loc, { back = null } = {}) {
       ${cardActions([actBtn('route', 'Directions', 'data-act="route"', true), actBtn('bookmark', fav ? 'Saved' : 'Save', `data-act="fav" aria-pressed="${fav}"`),
         `<a class="cd-btn" href="#/diary" data-act="log">${icon('notebook')}<span>Log</span></a>`, `<a class="cd-btn" href="#/measure">${icon('ruler')}<span>Measure</span></a>`])}
     </div>
+    ${cardSection('check', 'Conditions — why it\'s a good or bad time', `<div data-sum>${p0.sum}</div>`, { open: true })}
     ${p0.pool ? `<details class="cd-sec" open><summary><span aria-hidden="true" class="pool-sum-ic">🪨</span><span>Rock pools here</span>${icon('chevron', 'cd-chev')}</summary><div class="cd-body" data-pool>${p0.pool}</div></details>` : ''}
     ${cardSection('clock', 'When to go', `<div data-when>${p0.when}</div>`)}
     ${cardSection('fish', 'Fish likely here', `<div data-fish>${p0.fish}</div>`)}
@@ -883,7 +886,7 @@ export function openSpotSheet(loc, { back = null } = {}) {
   });
   sheetRefresher = () => {
     const p = parts();
-    for (const [k, v] of [['top', p.top], ['when', p.when], ['fish', p.fish], ['half', p.half], ['pool', p.pool], ['rules', p.rules]]) { const el = body.querySelector(`[data-${k}]`); if (el) el.innerHTML = v; }
+    for (const [k, v] of [['top', p.top], ['when', p.when], ['fish', p.fish], ['half', p.half], ['sum', p.sum], ['pool', p.pool], ['rules', p.rules]]) { const el = body.querySelector(`[data-${k}]`); if (el) el.innerHTML = v; }
   };
   body.onclick = e => {
     const c = e.target.closest('[data-t]');

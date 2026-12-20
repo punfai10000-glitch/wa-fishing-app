@@ -1,5 +1,6 @@
 // Coastline conditions layer, animated wind/wave arrows, time slider with play,
 // tap-anywhere spot reports, measured buoy markers and the Windy animated view.
+import { conditionSummary } from './summary.js';
 import { warningHTML, warningsAt } from './bomwarn.js';
 import { openSheet, closeSheet, sheetState } from './sheet.js';
 import { depthAt, depthSpread, depthText, depthShort, depthRows, dlRow, tideDay } from './depth.js';
@@ -801,6 +802,7 @@ function tapHTML(loc, where, sh, exact) {
       `<a class="cd-btn" href="#/live/${encodeURIComponent(loc.id)}">${icon('list')}<span>Live</span></a>`,
       bomInVerdict ? `<a class="cd-btn" href="${esc(state.bomWarn?.link || 'https://www.bom.gov.au/wa/warnings/')}" target="_blank" rel="noopener">${icon('alert')}<span>BOM</span></a>` : ''])}
     ${sec}
+    ${cardSection('check', 'Conditions — why it\'s a good or bad time', conditionSummary(loc, rs?.hour ? rs : rp), { open: true })}
     ${cardSection('clock', 'When to go', `${hourStrip(ev, t)}<p class="small">${bestTimeText(ev, t) || ''}</p>`)}
     ${cardSection('waves', 'All conditions', glanceHTML(loc, h, vis, legal, ev, t, rs, rp, pillFor) + numbers)}
     ${loc.estuary ? '' : cardSection('tide', 'Tide — slide to any time', tideScrubHTML(ev, loc.id, t) || '<p class="small muted">No tide forecast for this point.</p>', { open: true })}
