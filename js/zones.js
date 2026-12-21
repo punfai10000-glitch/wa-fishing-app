@@ -305,23 +305,37 @@ export const isReefPick = id => isUrchin(id) || isTurban(id);
 const URCHIN_GUIDE = 'https://fish.wa.gov.au/Documents/recreational_fishing/additional_fishing_information/sea_urchin_guide.pdf';
 
 /** { ok, why, link, caution? } for taking species `id` at `loc` by `method` ('hand' | 'shore' | 'spear') at time t */
+// Marine parks start at the high water mark, but the mapped park edges are simplified and can sit tens of metres offshore,
+// so a pin on the reef edge looked "outside" (Chloe, 21 Dec: -34.35563, 115.12802 next to Ngari Capes said urchins OK).
+// Urchins and turban snails are picked in the water, so look up to 300 m around the pin for a park or sanctuary.
+function nearbyHits(zones, loc, test) {
+  const [lng, lat] = loc.geometry.coordinates, k = Math.cos(lat * Math.PI / 180);
+  for (const m of [60, 150, 300]) for (let a = 0; a < 360; a += 22.5) {
+    const r = a * Math.PI / 180, p = { id: `${loc.id || 'p'}~${m}~${a}`, geometry: { coordinates: [lng + m * Math.sin(r) / (111320 * k), lat + m * Math.cos(r) / 110540] } };
+    const h = zoneHitsFor(zones, p).find(test);
+    if (h) return { ...h, near: m };
+  }
+  return null;
+}
+const isMarinePark = h => h.zone_type === 'marine_park' && /WA[ _]DBCA/.test(h.authority || '') && h.park_type === 'Marine Park';
+const nearNote = h => h?.near ? ` (its mapped edge is about ${h.near} m from this pin — the park starts at the high water mark, so the reef and water here are in it)` : '';
 export function legalFor(zones, loc, id, method = 'shore', t = Date.now()) {
   if (!zones?.loaded) return { ok: true, caution: true, why: 'Marine park zones not loaded yet.' };
   const hits = zoneHitsFor(zones, loc), m = monthOf(t);
   const closed = hits.find(h => speciesHit(h, id) && (!h.months?.length || h.months.includes(m)));
   if (closed) return { ok: false, why: `${closed.name} — ${closed.note}`, link: closed.link };
-  const sanct = hits.find(h => h.zone_type === 'sanctuary');
-  if (sanct) return { ok: false, why: `${sanct.name} — ${sanct.note}`, link: sanct.link };
+  const sanct = hits.find(h => h.zone_type === 'sanctuary') || (isReefPick(id) ? nearbyHits(zones, loc, h => h.zone_type === 'sanctuary') : null);
+  if (sanct) return { ok: false, why: `${sanct.name}${nearNote(sanct)} — ${sanct.note}`, link: sanct.link };
   // Sea urchins: 20 a day statewide since Dec 2024, but "fishing for sea urchin is prohibited in marine protected areas"
   // (DPIRD sea urchin guide). The app only knew sanctuaries, so it said yes at Point Peron (Chloe, 19 Dec). Any WA marine
   // park, or a zone whose own rules list urchins as not allowed, is a no; Rottnest (a reserve with its own rules) is "check".
   if (isUrchin(id)) {
-    const park = hits.find(h => h.zone_type === 'marine_park' && /WA[ _]DBCA/.test(h.authority || '') && h.park_type === 'Marine Park');
+    const park = hits.find(isMarinePark) || nearbyHits(zones, loc, isMarinePark);
     // Shoalwater/Marmion have orders that name urchins; elsewhere DPIRD's guide says "prohibited in marine protected areas" but its
     // website says "except in some" — kept as not allowed, with a check-rules line (Chloe, 20 Dec: "keep it not legal, but add check rules")
     if (park) {
       const named = /shoalwater|marmion/i.test(park.name || '');
-      return { ok: false, why: `Inside ${park.name} Marine Park — sea urchins can't be taken anywhere in a marine park (outside them: 20 a day, no licence).${named ? '' : ' ⚠ Check rules: DPIRD\'s website says urchins are allowed "except in some marine protected areas", so outside sanctuary zones ask DPIRD (fish.wa.gov.au) before taking any.'}`, link: URCHIN_GUIDE };
+      return { ok: false, why: `Inside ${park.name} Marine Park${nearNote(park)} — sea urchins can't be taken anywhere in a marine park (outside them: 20 a day, no licence).${named ? '' : ' ⚠ Check rules: DPIRD\'s website says urchins are allowed "except in some marine protected areas", so outside sanctuary zones ask DPIRD (fish.wa.gov.au) before taking any.'}`, link: URCHIN_GUIDE };
     }
     const listed = hits.find(h => (h.details || []).some(d => d.startsWith('✗') && /urchin/i.test(d)));
     if (listed) return { ok: false, why: `${listed.name} — sea urchins can't be taken here.`, link: listed.link || URCHIN_GUIDE };
@@ -334,8 +348,8 @@ export function legalFor(zones, loc, id, method = 'shore', t = Date.now()) {
   if (isTurban(id)) {
     const listed = hits.find(h => (h.details || []).some(d => d.startsWith('✗') && /turban|shellfish|mollusc|urchin/i.test(d)));
     if (listed) return { ok: false, why: `${listed.name} — turban snails and other shellfish can't be taken here.`, link: listed.link || URCHIN_GUIDE };
-    const park = hits.find(h => h.zone_type === 'marine_park' && /WA[ _]DBCA/.test(h.authority || '') && h.park_type === 'Marine Park');
-    if (park) return { ok: false, why: `Inside ${park.name} Marine Park — treated as not allowed. ⚠ Check rules: DPIRD lists some marine protected areas as no take of urchins or turban snails; outside sanctuary zones ask DPIRD (fish.wa.gov.au) before taking any.`, link: URCHIN_GUIDE };
+    const park = hits.find(isMarinePark) || nearbyHits(zones, loc, isMarinePark);
+    if (park) return { ok: false, why: `Inside ${park.name} Marine Park${nearNote(park)} — treated as not allowed. ⚠ Check rules: DPIRD lists some marine protected areas as no take of urchins or turban snails; outside sanctuary zones ask DPIRD (fish.wa.gov.au) before taking any.`, link: URCHIN_GUIDE };
     const rott = hits.find(h => /rottnest/i.test(h.name || ''));
     if (rott) return { ok: true, caution: true, why: 'Rottnest Island reserve has its own fishing rules — check before taking turban snails.', link: 'https://www.rottnestisland.com/the-island/about-the-island/conservation-and-sustainability/marine-reserve' };
   }
