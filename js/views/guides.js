@@ -80,7 +80,8 @@ export function renderGuides(el) {
         <li>Dawn and dusk are best; jetty lights at night are good too.</li>
         <li>Clear, calm water — squid hunt by sight. After a big swell or rain, wait for the water to clear.</li>
         <li>A light offshore wind keeps the water clean; strong onshore wind and weed in the water make it hard.</li>
-        <li>They're caught all year; numbers often rise in spring and summer when they come inshore to spawn.</li>
+        <li>Perth anglers rate May to September best, when calamari come into the shallows to breed; Albany produces all year.</li>
+        <li>Summer weed wrack can spoil squidding in Geographe Bay (Busselton, Dunsborough) until a bigger swell flushes the bay clean.</li>
       </ul>
       <h3 class="small">Which jig colour</h3>
       <ul class="small guide-list">
@@ -96,7 +97,7 @@ export function renderGuides(el) {
         <li>Cast over the weed edge, let the jig sink close to the weed tops (about 3 seconds a metre for most jigs), then two or three sharp upward lifts and let it sink again. Most hits come as it sinks — watch the line.</li>
         <li>Over shallow weed, use a shallow-running jig or count down less so it doesn't snag.</li>
         <li>When one grabs, keep steady pressure — no jerks, the jig has no barbs. Lift it in with a net or gaff only if it's large.</li>
-        <li>A bait jig with a pilchard or garfish under a float also works well at night.</li>
+        <li>A squid jag baited with a herring, pilchard or garfish under a float also works well at dawn, dusk and night — Esperance Jetty regulars rate it.</li>
       </ul>
       <h3 class="small">Rules</h3>
       <ul class="small guide-list">
