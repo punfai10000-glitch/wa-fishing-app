@@ -302,6 +302,7 @@ export const isUrchin = id => /urchin|diadema/i.test(id || '');
 export const isTurban = id => /turban/i.test(id || '');
 /** species the coast line is coloured for (hand-collected on reef: urchins, turban snails) */
 export const isReefPick = id => isUrchin(id) || isTurban(id);
+export const isSquid = id => /calamari|squid|cuttle/i.test(id || '');
 const URCHIN_GUIDE = 'https://fish.wa.gov.au/Documents/recreational_fishing/additional_fishing_information/sea_urchin_guide.pdf';
 
 /** { ok, why, link, caution? } for taking species `id` at `loc` by `method` ('hand' | 'shore' | 'spear') at time t */

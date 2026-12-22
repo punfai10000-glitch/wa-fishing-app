@@ -1370,3 +1370,8 @@ input, select, textarea, button, .leaflet-container, .leaflet-container .leaflet
 .cs-eff { display: inline-block; min-width: 54px; padding: 1px 8px; border-radius: 10px; font-weight: 700; font-size: .78rem; }
 .cs-eff.up { background: rgba(46,158,91,.18); color: #2e9e5b; } .cs-eff.mid { background: rgba(224,165,38,.2); color: #b07d0a; }
 .cs-eff.down { background: rgba(214,69,65,.18); color: #d64541; } .cs-eff.na, .cs-eff.unk { opacity: .5; }
+.legal-legend a { pointer-events: auto; color: #9fd3ff; font-weight: 700; }
+.legal-legend .muted { opacity: .8; }
+#g-squid .row-btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+#g-squid h3 { margin: 10px 0 2px; }
+@media (min-width: 900px) { .legal-legend { max-width: 400px; } }   /* keep clear of the centred time bar */

@@ -31,7 +31,7 @@ export const DATA_FILES = [
   'data/fish-ref.json',
   'data/amenities.geojson', 'data/coast.json', 'data/coastline.json', 'data/community.json', 'data/depth/index.json', 'data/habitat-est/index.json',
   'data/habitat/index.json', 'data/incidents.json', 'data/inland-water.json', 'data/locations.json', 'data/osm-spots.geojson', 'data/pipi-evidence.json',
-  'data/pipis.json', 'data/places.json', 'data/rules.json', 'data/sources.json', 'data/species-spots.json', 'data/species.json',
+  'data/pipis.json', 'data/places.json', 'data/rules.json', 'data/sources.json', 'data/species-spots.json', 'data/species.json', 'data/squid-coast.json',
   'data/targets.json', 'data/thresholds.json', 'data/zones/access.geojson', 'data/zones/closures.geojson', 'data/zones/councils.geojson', 'data/zones/marine-parks.geojson',
   'data/zones/shellfish.geojson', 'data/zones/south-coast.geojson'
 ];

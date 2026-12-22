@@ -33,6 +33,7 @@ jobs:
       - run: python pipeline/fetch_amenities.py || echo "amenities failed"
       - run: python pipeline/fetch_osm_spots.py || echo "spots failed"
       - run: python pipeline/fetch_coastline.py || echo "coastline failed"
+      - run: pip install -q pillow && python pipeline/build_squid_coast.py || echo "squid coast failed"   # squid habitat letters per coastline vertex — must follow the coastline
       - run: python pipeline/fetch_inland_water.py || echo "inland water failed"
       - run: python pipeline/fetch_places.py || echo "places failed"
       - run: python pipeline/fetch_gazetteer.py || echo "gazetteer names failed"
