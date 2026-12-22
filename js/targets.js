@@ -1,12 +1,13 @@
 // Species targets V1 — "what might be biting here, now". Transparent rules, not catch data:
 // season × habitat × light × sea state (× water clarity for squid and spearing).
+import { take } from './prefetch.js';
 import { effectiveWave, visibilityEstimate } from './scoring/score.js';
 import { zoneHitsFor, legalFor } from './zones.js';
 
 let data = null;
 export async function loadTargets() {
   if (data) return data;
-  try { data = await fetch('data/targets.json').then(r => r.ok ? r.json() : null); } catch { data = null; }
+  try { data = await take('data/targets.json') || await fetch('data/targets.json').then(r => r.ok ? r.json() : null); } catch { data = null; }
   return data;
 }
 export const targetsData = () => data;

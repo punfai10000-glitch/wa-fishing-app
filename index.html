@@ -15,6 +15,57 @@
   <meta name="apple-mobile-web-app-title" content="WA Fishing">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <!-- Start-up downloads begin straight away, in parallel with the scripts (bug sweep 22 Dec: map loads faster).
+       js/prefetch.js hands them to the loaders; tests/preload.test.js keeps both lists in step with the code. -->
+  <script>window.__pre={};["data/locations.json", "data/species.json", "data/rules.json", "data/thresholds.json", "data/sources.json", "data/targets.json", "data/coast.json", "data/zones/marine-parks.geojson", "data/zones/closures.geojson", "data/zones/south-coast.geojson", "data/zones/access.geojson", "data/zones/councils.geojson", "data/zones/shellfish.geojson", "data/coastline.json", "data/osm-spots.geojson", "data/species-spots.json"].forEach(function(u){window.__pre[u]=fetch(u,{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})});</script>
+  <link rel="modulepreload" href="js/actswipe.js">
+  <link rel="modulepreload" href="js/amenities.js">
+  <link rel="modulepreload" href="js/bomwarn.js">
+  <link rel="modulepreload" href="js/buoys.js">
+  <link rel="modulepreload" href="js/card.js">
+  <link rel="modulepreload" href="js/checks.js">
+  <link rel="modulepreload" href="js/clarity-forecast.js">
+  <link rel="modulepreload" href="js/coast.js">
+  <link rel="modulepreload" href="js/coastmap.js">
+  <link rel="modulepreload" href="js/config.js">
+  <link rel="modulepreload" href="js/data.js">
+  <link rel="modulepreload" href="js/declutter.js">
+  <link rel="modulepreload" href="js/depth.js">
+  <link rel="modulepreload" href="js/diary.js">
+  <link rel="modulepreload" href="js/engine.js">
+  <link rel="modulepreload" href="js/flow.js">
+  <link rel="modulepreload" href="js/icons.js">
+  <link rel="modulepreload" href="js/lakes.js">
+  <link rel="modulepreload" href="js/map.js">
+  <link rel="modulepreload" href="js/ocean.js">
+  <link rel="modulepreload" href="js/osm.js">
+  <link rel="modulepreload" href="js/osmspots.js">
+  <link rel="modulepreload" href="js/plain.js">
+  <link rel="modulepreload" href="js/prefetch.js">
+  <link rel="modulepreload" href="js/scoring/blocks.js">
+  <link rel="modulepreload" href="js/scoring/confidence.js">
+  <link rel="modulepreload" href="js/scoring/geo.js">
+  <link rel="modulepreload" href="js/scoring/score.js">
+  <link rel="modulepreload" href="js/scoring/window.js">
+  <link rel="modulepreload" href="js/search.js">
+  <link rel="modulepreload" href="js/sfx.js">
+  <link rel="modulepreload" href="js/sheet.js">
+  <link rel="modulepreload" href="js/shore.js">
+  <link rel="modulepreload" href="js/storage.js">
+  <link rel="modulepreload" href="js/streetview.js">
+  <link rel="modulepreload" href="js/summary.js">
+  <link rel="modulepreload" href="js/tabbar.js">
+  <link rel="modulepreload" href="js/targets.js">
+  <link rel="modulepreload" href="js/tidescrub.js">
+  <link rel="modulepreload" href="js/tideturns.js">
+  <link rel="modulepreload" href="js/ui.js">
+  <link rel="modulepreload" href="js/units.js">
+  <link rel="modulepreload" href="js/verdict.js">
+  <link rel="modulepreload" href="js/views/community.js">
+  <link rel="modulepreload" href="js/views/live.js">
+  <link rel="modulepreload" href="js/views/location.js">
+  <link rel="modulepreload" href="js/where.js">
+  <link rel="modulepreload" href="js/zones.js">
   <link rel="preload" href="fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="js/vendor/leaflet.css">
   <link rel="stylesheet" href="css/app.css">

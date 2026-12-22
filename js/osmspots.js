@@ -2,6 +2,7 @@
 // rocky shores, named beaches and anything tagged leisure=fishing / fishing=yes).
 // Each is a real coordinate, not just a popular name. Conditions come from the nearest coast
 // sample point (same forecast cell). They're labelled "from OpenStreetMap — not yet checked".
+import { take } from './prefetch.js';
 import { pointOf, tagsOf, spotType } from './osm.js';
 import { TYPE_LABELS } from './config.js';
 import { loadShore, riverWaterAt, estuaryNotes, nearestShore, shoreData } from './shore.js';
@@ -23,7 +24,8 @@ export async function loadOsmSpots(coastPoints) {
   await loadShore();
   let d;
   try {
-    const r = await fetch('data/osm-spots.geojson', { cache: 'no-cache' });
+    const pre = await take('data/osm-spots.geojson');
+    const r = pre ? { ok: true, json: async () => pre } : await fetch('data/osm-spots.geojson', { cache: 'no-cache' });
     if (!r.ok) return [];
     d = await r.json();
   } catch { return []; }
@@ -94,7 +96,7 @@ export let speciesNotes = {};   // general, not-spot-specific comments per speci
 export async function loadSpeciesSpots(coastPoints) {
   await loadShore();
   let d;
-  try { const r = await fetch('data/species-spots.json', { cache: 'no-cache' }); if (!r.ok) return []; d = await r.json(); } catch { return []; }
+  try { d = await take('data/species-spots.json'); if (!d) { const r = await fetch('data/species-spots.json', { cache: 'no-cache' }); if (!r.ok) return []; d = await r.json(); } } catch { return []; }
   speciesNotes = d.species_notes || {};
   const out = [];
   for (const s of d.spots || []) {

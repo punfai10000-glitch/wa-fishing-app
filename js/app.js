@@ -9,7 +9,7 @@ import { initActSwipe } from './actswipe.js';
 import { initTabbar } from './tabbar.js';
 import { initSheet, closeSheet } from './sheet.js';
 import { renderLocation } from './views/location.js';
-import { loadCoastPoints, loadCoastConditions, nearestCoastPoint } from './coast.js';
+import { loadCoastPoints, loadCoastConditions, nearestCoastPoint, liveJson } from './coast.js';
 import { loadBuoys, loadBomObs, nearestStation, nearestBuoy } from './buoys.js';
 import { loadBomWarnings, warningsAt, loadLiveStatus, loadBomCwf, bomForecastWind } from './bomwarn.js';
 import { loadTides, loadClarity, clarityAt } from './ocean.js';
@@ -319,6 +319,7 @@ async function boot() {
   try {
     // independent downloads in parallel
     loadingMsg('Loading fishing spots…');
+    liveJson();   // start the 3 MB hourly forecast download now; the conditions load later reuses it
     const shoreP = loadShore();
     [state.data, , state.coast.points] = await Promise.all([loadStatic(), loadTargets(), loadCoastPoints()]);
     setCoastPoints(state.coast.points);

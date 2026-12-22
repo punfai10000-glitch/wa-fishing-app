@@ -59,24 +59,34 @@ async function client() {
   sb = lib.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, {
     auth: { detectSessionInUrl: false, persistSession: true, autoRefreshToken: true, storageKey: 'wafi-auth' }
   });
+  wire(sb);
   return sb;
+}
+
+// Listeners are wired the first time the sign-in library loads (at start-up only if you're already signed in,
+// otherwise when you open log in / sign up), so the 218 KB library isn't downloaded for everyone (bug sweep 22 Dec: map load speed).
+let wired = false;
+function wire(c) {
+  if (wired) return; wired = true;
+  c.auth.onAuthStateChange((_e, session) => {
+    const was = user?.id; user = session?.user || null; notify();
+    if (user && user.id !== was) syncNow();
+  });
+  store.onChange(k => { if (user && SYNC_KEYS.includes(k)) schedulePush(); });
+  import('./diary.js').then(d => d.onDiaryChange(() => user && schedulePush()));
+  let lastVis = 0;
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && user && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); } });
+  addEventListener('online', () => user && syncNow());
 }
 
 export async function initSync() {
   if (!enabled()) return;
+  let saved = false; try { saved = !!localStorage.getItem('wafi-auth'); } catch { /* ignore */ }
+  if (!saved) { notify(); return; }   // never signed in on this device: load the library later, only if needed
   try {
     const c = await client();
     const { data } = await c.auth.getSession();
     user = data.session?.user || null;
-    c.auth.onAuthStateChange((_e, session) => {
-      const was = user?.id; user = session?.user || null; notify();
-      if (user && user.id !== was) syncNow();
-    });
-    store.onChange(k => { if (user && SYNC_KEYS.includes(k)) schedulePush(); });
-    import('./diary.js').then(d => d.onDiaryChange(() => user && schedulePush()));
-    let lastVis = 0;
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && user && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); } });
-    addEventListener('online', () => user && syncNow());
     notify();
     if (user) syncNow();
   } catch (e) { lastError = e.message; notify(); }

@@ -3,8 +3,11 @@ import { fillEnclosedHoles } from './zones.js';
 // where each field carries its data type (forecast / modelled / unknown).
 import { CONFIG } from './config.js';
 import * as store from './storage.js';
+import { take } from './prefetch.js';
 
 async function json(url) {
+  const pre = await take(url);
+  if (pre) return pre;
   const r = await fetch(url, { cache: 'no-cache' });
   if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
   return r.json();
@@ -15,33 +18,21 @@ export async function loadStatic() {
     json('data/locations.json'), json('data/species.json'), json('data/rules.json'),
     json('data/thresholds.json'), json('data/zones/marine-parks.geojson'), json('data/sources.json')
   ]);
+  // the zone layers download in parallel (they were one after another — bug sweep 22 Dec), then merge in the same order
+  const opt = u => json(u).catch(() => null);
+  const [cl, sc, ac, co, sh] = await Promise.all(['data/zones/closures.geojson', 'data/zones/south-coast.geojson', 'data/zones/access.geojson', 'data/zones/councils.geojson', 'data/zones/shellfish.geojson'].map(opt));
   // Official DPIRD fishing orders (sanctuaries, wrecks, closures) on top of the park outlines
-  try {
-    const cl = await json('data/zones/closures.geojson');
-    for (const f of zones?.features || []) if (/rottnest/i.test(f.properties?.name || '') && f.properties.zone_type === 'marine_park')
-      Object.assign(f.properties, { prohibits: ['spear'], note: 'Spearfishing is prohibited within the Rottnest Island Marine Reserve (Rottnest Island Authority).', link: 'https://www.ria.wa.gov.au/boating/plan-your-boat-trip/respecting-the-environment' });
-    if (cl?.features?.length && zones) { zones.features = [...cl.features, ...(zones.features || [])]; zones.covers_parks = cl.covers_parks || []; zones.closures_generated_at = cl.generated_at; zones.sanctuaries_mapped = true; }
-  } catch { /* closures not downloaded yet: park outlines only */ }
+  for (const f of zones?.features || []) if (/rottnest/i.test(f.properties?.name || '') && f.properties.zone_type === 'marine_park')
+    Object.assign(f.properties, { prohibits: ['spear'], note: 'Spearfishing is prohibited within the Rottnest Island Marine Reserve (Rottnest Island Authority).', link: 'https://www.ria.wa.gov.au/boating/plan-your-boat-trip/respecting-the-environment' });
+  if (cl?.features?.length && zones) { zones.features = [...cl.features, ...(zones.features || [])]; zones.covers_parks = cl.covers_parks || []; zones.closures_generated_at = cl.generated_at; zones.sanctuaries_mapped = true; }
   // South Coast Marine Park zones (Mamang Maambakoort, Wudjari) traced from the DBCA zoning maps
-  try {
-    const sc = await json('data/zones/south-coast.geojson');
-    if (sc?.features?.length && zones) { zones.features = [...sc.features, ...(zones.features || [])]; zones.covers_parks = [...(zones.covers_parks || []), ...(sc.covers_parks || [])]; }
-  } catch { /* not there: those parks keep the 'check the map' caution */ }
+  if (sc?.features?.length && zones) { zones.features = [...sc.features, ...(zones.features || [])]; zones.covers_parks = [...(zones.covers_parks || []), ...(sc.covers_parks || [])]; }
   // Access rules that aren't marine park zones (Garden Island: Defence land, daylight only, causeway closed)
-  try {
-    const ac = await json('data/zones/access.geojson');
-    if (ac?.features?.length && zones) zones.features = [...ac.features, ...(zones.features || [])];
-  } catch { /* optional */ }
+  if (ac?.features?.length && zones) zones.features = [...ac.features, ...(zones.features || [])];
   // Council beach speargun rules and DoT prohibited swimming areas (pipeline/oneoff/build_council_spear.py)
-  try {
-    const co = await json('data/zones/councils.geojson');
-    if (co?.features?.length && zones) zones.features = [...co.features, ...(zones.features || [])];
-  } catch { /* optional */ }
+  if (co?.features?.length && zones) zones.features = [...co.features, ...(zones.features || [])];
   // Species closures from DPIRD guides that aren't SLIP order polygons (sea urchins at Rottnest and Cottesloe)
-  try {
-    const sh = await json('data/zones/shellfish.geojson');
-    if (sh?.features?.length && zones) zones.features = [...sh.features, ...(zones.features || [])];
-  } catch { /* optional */ }
+  if (sh?.features?.length && zones) zones.features = [...sh.features, ...(zones.features || [])];
   if (zones?.features) fillEnclosedHoles(zones);
   return { locations: loc.locations, species, rules: rules.rules, ruleGuide: rules.guide, ruleLinks: rules.official_links, thresholds: thresholds.thresholds, thresholdSources: thresholds.sources || [], zones, sources: sources.sources };
 }

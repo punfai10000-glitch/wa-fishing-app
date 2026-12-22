@@ -1,6 +1,7 @@
 // Coastline conditions: sample points every ~8 km from Geraldton to Esperance.
 // Each point knows which way the coast faces, so onshore/offshore wind and swell are
 // worked out automatically. These are CONDITION points, not verified fishing spots.
+import { take } from './prefetch.js';
 import { CONFIG, REGIONS } from './config.js';
 import { normalise } from './data.js';
 
@@ -13,7 +14,8 @@ let points = null;
 export async function loadCoastPoints() {
   if (points) return points;
   try {
-    const r = await fetch('data/coast.json', { cache: 'no-cache' });
+    const pre = await take('data/coast.json');
+    const r = pre ? { ok: true, json: async () => pre } : await fetch('data/coast.json', { cache: 'no-cache' });
     const d = await r.json();
     points = d.points.map(p => ({
       id: p.id,
@@ -67,11 +69,20 @@ async function getJson(u) {
 
 // The hourly GitHub workflow fetches every coast point once and publishes one file (pipeline/fetch_coast_forecast.py),
 // so phones don't each send ~700 Open-Meteo calls (that trips Open-Meteo's free limits and the map goes "?").
+// the 3 MB file is downloaded once per 10 minutes and reused (it was fetched twice when stale — bug sweep 22 Dec)
+let liveFile = null, liveKey = null;
+export function liveJson() {
+  const key = Math.floor(Date.now() / 600000);
+  if (!liveFile || liveKey !== key) {
+    liveKey = key;
+    liveFile = fetch(`https://raw.githubusercontent.com/${CONFIG.GITHUB_REPO}/live-data/coast_forecast.json?t=${key}`).then(r => r.ok ? r.json() : null).catch(() => null);
+  }
+  return liveFile;
+}
 async function fromLiveFile(pts, allowStale = false) {
   try {
-    const r = await fetch(`https://raw.githubusercontent.com/${CONFIG.GITHUB_REPO}/live-data/coast_forecast.json?t=${Math.floor(Date.now() / 600000)}`);
-    if (!r.ok) return null;
-    const d = await r.json();
+    const d = await liveJson();
+    if (!d) return null;
     const old = Date.now() - Date.parse(d.generated_at) > 4 * 3600e3;   // GitHub often runs the hourly job 1–2 h late
     if (old && !allowStale) return null;   // stale: ask Open-Meteo directly first
     const byId = {};
@@ -88,7 +99,13 @@ async function fromLiveFile(pts, allowStale = false) {
 
 let cache = null;
 // Returns { byId, fetchedAt, errors }
-export async function loadCoastConditions(force = false) {
+let inflight = null;
+export function loadCoastConditions(force = false) {
+  if (inflight && !force) return inflight;   // two callers at start-up share one load
+  inflight = loadCoast(force).finally(() => { inflight = null; });
+  return inflight;
+}
+async function loadCoast(force) {
   const pts = await loadCoastPoints();
   if (cache && !force && Date.now() - (cache.loadedAt || cache.fetchedAt) < CONFIG.REFRESH_MINUTES * 60000) return cache;
   const live = await fromLiveFile(pts);

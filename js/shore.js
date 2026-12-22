@@ -1,3 +1,4 @@
+import { take } from './prefetch.js';
 // Real shoreline geometry (data/coastline.json, land on the LEFT of each line — OSM convention).
 // Used to: draw the conditions colour along the actual shore, tell land from sea, measure distance to
 // the shore, and place things (e.g. reported shark incidents) just offshore.
@@ -5,10 +6,16 @@ let shore = null;         // { lines, segs, grid }
 const G = 0.05;           // grid bucket size in degrees (~5 km)
 const key = (x, y) => `${Math.floor(x / G)}|${Math.floor(y / G)}`;
 
-export async function loadShore() {
+// one shared load: several modules call this at start-up, and each used to download the 1.3 MB file again (bug sweep 22 Dec)
+let loading = null;
+export function loadShore() {
+  if (shore) return Promise.resolve(shore);
+  return (loading ||= readShore().finally(() => { loading = null; }));
+}
+async function readShore() {
   if (shore) return shore;
   try {
-    const d = await (await fetch('data/coastline.json')).json();
+    const d = await take('data/coastline.json') || await (await fetch('data/coastline.json')).json();
     const segs = [], grid = new Map();
     d.lines.forEach((L, li) => {
       for (let i = 0; i < L.length - 1; i++) {
