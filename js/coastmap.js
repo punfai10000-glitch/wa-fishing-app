@@ -69,6 +69,14 @@ export function dockTimeBar(slot) {
   const wrap = document.querySelector('.timebar-wrap'); if (!wrap || !slot) return;
   slot.appendChild(wrap); wrap.classList.add('tb-docked'); updateTimeLabel();
 }
+// Spot and coast cards: the time bar sits at the top of the card, under the score, so you can drag through the hours
+// while reading the card (Chloe, 23 Dec). Returns the undock function for the card's onClose — it only undocks if the
+// bar is still in this card (a newly opened card may already have taken it).
+export function dockInCard(slot) {
+  if (!slot) return () => {};
+  dockTimeBar(slot);
+  return () => { const w = document.querySelector('.timebar-wrap.tb-docked'); if (w && slot.contains(w)) undockTimeBar(); };
+}
 export function undockTimeBar() {
   const wrap = document.querySelector('.timebar-wrap.tb-docked');
   if (wrap) { wrap.classList.remove('tb-docked'); document.getElementById('map-wrap').appendChild(wrap); }
@@ -621,8 +629,13 @@ async function onMapClick(latlng, title = 'Exact point') {
   // report goes into the bottom sheet (no pop-up, so the map never jumps)
   let open = true;
   let exact = false;
-  const body = openSheet(plainify(tapHTML(loc, where, sh, false)), { title, state: title === 'Exact point' ? 'peek' : 'half',
-    onClose: () => { open = false; setSheetRefresher(null); if (tapMarker && tapMarker === myPin) { tapMarker.remove(); tapMarker = null; } } });
+  // sticky top: score + time bar (stays put while the rest of the card redraws with the time)
+  const body = openSheet(`<div class="card-sticky"><div data-score></div><div class="card-tb-slot"></div></div><div data-tap>${plainify(tapHTML(loc, where, sh, false))}</div>`, { title, state: title === 'Exact point' ? 'peek' : 'half',
+    onClose: () => { undock(); open = false; setSheetRefresher(null); if (tapMarker && tapMarker === myPin) { tapMarker.remove(); tapMarker = null; } } });
+  const undock = dockInCard(body.querySelector('.card-tb-slot'));
+  const tapBox = body.querySelector('[data-tap]');
+  const draw = html => { tapBox.innerHTML = html; const v = tapBox.querySelector('.cd-verdict'), sc = body.querySelector('[data-score]'); if (sc) sc.replaceChildren(...(v ? [v] : [])); };
+  draw(tapBox.innerHTML);
   fillNearby(body, [lng, lat]);
   wireSpotLinks(body);
   const depthP = Promise.all([depthAt(lat, lng), depthSpread(lat, lng).catch(() => null), depthSpread(lat, lng, 16).catch(() => null)]);
@@ -647,14 +660,14 @@ async function onMapClick(latlng, title = 'Exact point') {
   });
   fillDepth();
   // follow the time slider / play button
-  setSheetRefresher(() => { if (!open) return; const y = body.scrollTop, op = [...body.querySelectorAll('details')].map(d => d.open); body.innerHTML = plainify(tapHTML(loc, where, sh, exact)); body.querySelectorAll('details').forEach((d, i) => { if (op[i]) d.open = true; }); fillNearby(body, [lng, lat]); fillDepth(); body.scrollTop = y; });
+  setSheetRefresher(() => { if (!open) return; const y = body.scrollTop, op = [...body.querySelectorAll('details')].map(d => d.open); draw(plainify(tapHTML(loc, where, sh, exact))); body.querySelectorAll('details').forEach((d, i) => { if (op[i]) d.open = true; }); fillNearby(body, [lng, lat]); fillDepth(); body.scrollTop = y; });
 
   // exact forecast for this point (one small request), then redraw the card
   const cond = await loadPointConditions(loc);
   if (state.tapLoc !== loc || !open) return;
   if (cond) { state.tapCond = cond; delete loc.condFrom; }
   exact = !!cond;
-  body.innerHTML = plainify(tapHTML(loc, where, sh, !!cond));
+  draw(plainify(tapHTML(loc, where, sh, !!cond)));
   fillNearby(body, [lng, lat]);
   fillDepth();
 }

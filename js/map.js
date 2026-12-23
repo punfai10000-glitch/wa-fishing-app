@@ -9,7 +9,7 @@ import { fmtDateTime } from './units.js';
 import { fmtWind, fmtHeight, fmtTemp } from './units.js';
 import { degToCompass } from './scoring/geo.js';
 import { AMENITY_TYPES, loadAmenities } from './amenities.js';
-import { initCoastMap, refreshCoastMap, selectedTime, setSelectedTime, waveColor, sstColor, measuredTide, onTimeChange, bestStretches } from './coastmap.js';
+import { initCoastMap, refreshCoastMap, selectedTime, setSelectedTime, waveColor, sstColor, measuredTide, onTimeChange, bestStretches , dockInCard } from './coastmap.js';
 import { tideCheckText, clarityImage, CLARITY_BANDS, clarityBand } from './ocean.js';
 import { verdict, verdictHTML, hourStrip } from './verdict.js';
 import { icon } from './icons.js';
@@ -847,9 +847,9 @@ export function openSpotSheet(loc, { back = null } = {}) {
     const tg = ls.state === 'blocked' || ev.applicable === false ? [] : likelyTargets(loc, hr?.hour, state.activity, { max: 3, zones: state.data.zones }).filter(x => x.level === 'good' || x.level === 'possible');
     const v = verdict(ev, hr, ls, state.activity, t, warningsAt(state.bomWarn, lat, lng, t));
     const warnBox = warningHTML(state.bomWarn, lat, lng, t);
+    const score = verdictBlock(v, hr && !hr.blocked ? hr.score : null);   // shown in the sticky top of the card, with the time bar
     const top = `${warnBox}
       ${cardMeta([REGIONS[loc.region]?.name ?? loc.region ?? '', TYPE_LABELS[loc.type] ?? loc.type, state.activity === 'spear' ? 'Spearfishing' : 'Fishing'], t, ev.applicable === false ? null : ev.best)}
-      ${verdictBlock(v, hr && !hr.blocked ? hr.score : null)}
       ${ev.applicable === false ? '' : factsRow(hr?.hour, loc, tideTurns(ev, t), t)}
       ${whereHTML(lat, lng)}`;
     const when = ev.applicable === false ? '<p class="small muted">Not rated for this activity.</p>' : `${hourStrip(ev, t)}
@@ -858,10 +858,11 @@ export function openSpotSheet(loc, { back = null } = {}) {
       : '<p class="small muted">No species stand out for this spot at this time.</p>';
     const half = plainify(`${ev.applicable === false ? '' : fourChecks(loc, ev, hr, state.data.zones, state.activity)}`);
     const sum = conditionSummary(loc, hr?.hour ? hr : hourRow(evalFor(loc, state.activity === 'spear' ? 'shore' : 'spear')));   // a shore-only spot still gets the summary
-    return { top: plainify(top), when, fish, half, sum, pool: poolBox(loc, ev), rules: legalHTML(ls), hr };
+    return { score: plainify(score), top: plainify(top), when, fish, half, sum, pool: poolBox(loc, ev), rules: legalHTML(ls), hr };
   };
   const p0 = parts();
   const html = `${back ? `<button class="btn ghost back-btn" data-act="back">${esc(back.label)}</button>` : ''}
+    <div class="card-sticky"><div data-score>${p0.score}</div><div class="card-tb-slot"></div></div>
     ${cardSection('scale', 'Rules — read first', `<div data-rules>${p0.rules}</div>`, { open: true })}
     <div class="spot-sum"><div data-top>${p0.top}</div>
       ${cardActions([actBtn('route', 'Directions', 'data-act="route"', true), actBtn('bookmark', fav ? 'Saved' : 'Save', `data-act="fav" aria-pressed="${fav}"`),
@@ -878,15 +879,16 @@ export function openSpotSheet(loc, { back = null } = {}) {
     `;
   const body = openSheet(html, {
     title: loc.name, state: 'peek', onBack: back?.fn || null,
-    onClose: () => { state.selectedId = null; sheetRefresher = null; markSelected(); back?.onClose?.(); }
+    onClose: () => { undock(); state.selectedId = null; sheetRefresher = null; markSelected(); back?.onClose?.(); }
   });
+  const undock = dockInCard(body.querySelector('.card-tb-slot'));
   body.querySelector('#sec-full')?.addEventListener('toggle', e => {
     const box = body.querySelector('[data-full]');
     if (e.target.open && box && !box.dataset.done) { box.dataset.done = '1'; box.innerHTML = ''; renderLocation(box, loc.id); }
   });
   sheetRefresher = () => {
     const p = parts();
-    for (const [k, v] of [['top', p.top], ['when', p.when], ['fish', p.fish], ['half', p.half], ['sum', p.sum], ['pool', p.pool], ['rules', p.rules]]) { const el = body.querySelector(`[data-${k}]`); if (el) el.innerHTML = v; }
+    for (const [k, v] of [['score', p.score], ['top', p.top], ['when', p.when], ['fish', p.fish], ['half', p.half], ['sum', p.sum], ['pool', p.pool], ['rules', p.rules]]) { const el = body.querySelector(`[data-${k}]`); if (el) el.innerHTML = v; }
   };
   body.onclick = e => {
     const c = e.target.closest('[data-t]');

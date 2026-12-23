@@ -1375,3 +1375,11 @@ input, select, textarea, button, .leaflet-container, .leaflet-container .leaflet
 #g-squid .row-btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 #g-squid h3 { margin: 10px 0 2px; }
 @media (min-width: 900px) { .legal-legend { max-width: 400px; } }   /* keep clear of the centred time bar */
+
+/* Spot / coast card: score and time bar stay at the top while the card scrolls (Chloe, 23 Dec) */
+.card-sticky { box-shadow: 0 -30px 0 var(--surface, #161d24); position: sticky; top: 0; z-index: 6; background: var(--surface, #161d24); margin: 0 -16px 6px; padding: 6px 16px 8px; border-bottom: 1px solid var(--line, rgba(127,127,127,.2)); }
+.card-sticky .cd-verdict { margin: 0 0 6px; }
+.card-sticky:empty, .card-sticky [data-score]:empty { display: none; }
+.card-tb-slot .timebar-wrap.tb-docked { margin: 0; }
+.card-tb-slot .timebar-wrap.tb-docked .timebar { padding: 6px 8px; box-shadow: none; border-radius: 12px; }
+.card-tb-slot .timebar-wrap.tb-docked #tb-days button { padding-top: 4px; padding-bottom: 4px; }
