@@ -9,7 +9,7 @@ import { CONFIG } from './config.js';
 import * as store from './storage.js';
 
 // settings worth keeping (caches, hints and API keys stay on the phone)
-export const SYNC_KEYS = ['favourites', 'favSpecies', 'targetSpecies', 'recentSpecies', 'layers', 'units', 'vehicle', 'lite',
+export const SYNC_KEYS = ['favourites', 'savedPlaces', 'favSpecies', 'targetSpecies', 'recentSpecies', 'layers', 'units', 'vehicle', 'lite',
   'sounds', 'pinnedTabs', 'journeys', 'mapView', 'activity', 'dismissed', 'pipiRegion', 'pipiWorkable', 'pipiVerified',
   'pipiRulesSeen', 'playMotion', 'showOsm'];
 const LAST = 'wafi.__lastSync';

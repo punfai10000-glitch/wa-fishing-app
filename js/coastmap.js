@@ -16,7 +16,8 @@ import { nearestCoastPoint } from './coast.js';
 import { nearest } from './amenities.js';
 import { nearestBuoy, nearestStation } from './buoys.js';
 import { loadPointConditions } from './data.js';
-import { legalStatus, legalHTML, bannedAt, zoneHitsFor } from './zones.js';
+import { legalStatus, legalHTML, legalStrip, bannedAt, zoneHitsFor } from './zones.js';
+import * as store from './storage.js';
 import { boxes } from './declutter.js';
 import { fill as fillStreetView } from './streetview.js';
 import { initFlow, setFlowData, flowPausedByDevice, motionState, setPlayMotion } from './flow.js';
@@ -110,6 +111,7 @@ export function initCoastMap(m) {
   buildWindy();
   // Tapping the map first closes whatever is open (time bar, card, search list) — the next tap opens a new report.
   // (Chloe, 14 Dec: things she opened wouldn't go away.)
+  let tapT = null;
   map.on('click', e => {
     const wrap = document.getElementById('map-wrap');
     if (wrap?.classList.contains('time-open')) { wrap.classList.remove('time-open'); document.getElementById('time-btn')?.setAttribute('aria-expanded', 'false'); return; }
@@ -117,8 +119,10 @@ export function initCoastMap(m) {
     if (res && !res.hidden) { res.hidden = true; document.getElementById('search')?.blur(); return; }
     // a journey card stays (it pauses behind the tapped spot's card); any other card closes on the first tap as before
     if (sheetState() && !window.__journeyOpen) { closeSheet(); return; }
-    onMapClick(e.latlng);
+    // wait a moment: the first tap of a double-tap (zoom in) must not open a card
+    clearTimeout(tapT); tapT = setTimeout(() => onMapClick(e.latlng), 280);
   });
+  map.on('dblclick zoomstart dragstart', () => clearTimeout(tapT));
   map.on('zoomend', () => refreshCoastMap());
 }
 
@@ -688,6 +692,8 @@ function spotsListHTML(list) {
 // (uses body.onclick, not addEventListener: the sheet body element is reused, so handlers must not pile up)
 function wireSpotLinks(body, extra = null) {
   body.onclick = e => {
+    const sv = e.target.closest('[data-save-ll]');
+    if (sv) { const [la, ln] = sv.dataset.saveLl.split(',').map(Number); const on = store.toggleSavedPlace(la, ln, sv.dataset.saveName); sv.querySelector('span').textContent = on ? 'Saved' : 'Save'; sv.setAttribute('aria-pressed', String(on)); import('./saved.js').then(m => m.drawSavedPins()); return; }
     extra?.(e);
     const c = e.target.closest('[data-t]'); if (c) { setSelectedTime(+c.dataset.t); return; }
     const b = e.target.closest('[data-loc]'); if (!b) return;
@@ -803,17 +809,19 @@ function tapHTML(loc, where, sh, exact) {
       <p class="dl-foot">${exact ? (loc.estuary ? 'Wind forecast for this exact point; tide from the nearest ocean point.' : 'Forecast for this exact point.') : 'Loading the forecast for this exact point — showing the nearest coast area for now.'}</p>` : '<p class="dl-foot">Forecast loading…</p>';
   return `
     ${bomInVerdict ? '' : warningHTML(state.bomWarn, lat, lng, t)}
-    ${cardMeta([where || 'This point'], t, ev?.best)}
-    ${whereHTML(lat, lng)}
-    ${cardSection('scale', 'Rules — read first', legalHTML(legal), { open: true })}
-    ${barDepthHTML(loc, h)}
     ${verdictBlock(v, hr && !hr.blocked ? hr.score : null)}
-    ${factsRow(h, loc, tideTurns(ev, t), t)}
     ${cardActions([
       actBtn('route', 'Directions', `data-route-ll="${lat.toFixed(6)},${lng.toFixed(6)}" data-route-name="${esc(loc.name || where || 'this spot')}"`, true),
+      actBtn('bookmark', store.isSavedPlace(lat, lng) ? 'Saved' : 'Save', `data-save-ll="${lat},${lng}" data-save-name="${esc(loc.name || where || 'Saved place')}" aria-pressed="${store.isSavedPlace(lat, lng)}"`),
       `<a class="cd-btn" href="#/diary" data-log-here="1">${icon('notebook')}<span>Log</span></a>`,
       `<a class="cd-btn" href="#/live/${encodeURIComponent(loc.id)}">${icon('list')}<span>Live</span></a>`,
       bomInVerdict ? `<a class="cd-btn" href="${esc(state.bomWarn?.link || 'https://www.bom.gov.au/wa/warnings/')}" target="_blank" rel="noopener">${icon('alert')}<span>BOM</span></a>` : ''])}
+    <div class="rules-top">${legalStrip(legal)}</div>
+    ${cardSection('scale', 'Rules — full detail', legalHTML(legal))}
+    ${cardMeta([where || 'This point'], t, ev?.best)}
+    ${whereHTML(lat, lng)}
+    ${barDepthHTML(loc, h)}
+    ${factsRow(h, loc, tideTurns(ev, t), t)}
     ${sec}
     ${cardSection('check', 'Conditions — why it\'s a good or bad time', conditionSummary(loc, rs?.hour ? rs : rp), { open: true })}
     ${cardSection('clock', 'When to go', `${hourStrip(ev, t)}<p class="small">${bestTimeText(ev, t) || ''}</p>`)}

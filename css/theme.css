@@ -1383,3 +1383,42 @@ input, select, textarea, button, .leaflet-container, .leaflet-container .leaflet
 .card-tb-slot .timebar-wrap.tb-docked { margin: 0; }
 .card-tb-slot .timebar-wrap.tb-docked .timebar { padding: 6px 8px; box-shadow: none; border-radius: 12px; }
 .card-tb-slot .timebar-wrap.tb-docked #tb-days button { padding-top: 4px; padding-bottom: 4px; }
+
+/* ---- Card tidy-up (Chloe, 24 Dec: "card looks messy", "need to click 3 times") ---- */
+/* sticky top: one compact score line + the time bar */
+.card-sticky .cd-verdict { padding: 6px 10px; gap: 10px; }
+.card-sticky .cd-num { font-size: 1.9rem; line-height: 1; }
+.card-sticky .cd-word { font-size: 1.02rem; }
+.card-sticky .cd-why { font-size: .82rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.card-sticky .cd-next { display: none; }
+.card-tb-slot .timebar-wrap.tb-docked #tb-days button { padding: 3px 6px; font-size: .8rem; }
+.card-tb-slot .timebar-wrap.tb-docked .tb-play { width: 40px; height: 40px; }
+/* action buttons straight under the time bar */
+.sheet-body > .cd-acts, [data-tap] > .cd-acts { margin: 4px 0 8px; }
+/* one-line rules strip; the full detail is folded below it */
+.rules-top { margin: 0 0 6px; }
+.rules-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 12px; border-radius: 12px; font-size: .9rem; border-left: 4px solid; }
+.rules-strip.ok { background: rgba(46,158,91,.12); border-color: #2e9e5b; }
+.rules-strip.warn { background: rgba(224,165,38,.13); border-color: #e0a526; }
+.rules-strip.danger { background: rgba(214,69,65,.15); border-color: #d64541; }
+.rules-strip .rs-item b { margin-left: 2px; }
+.rules-strip .rs-item.yes b { color: #2e9e5b; } .rules-strip .rs-item.no b { color: #d64541; }
+.rules-strip .rs-item.no { font-weight: 700; }
+.rules-strip .rs-nt { flex: 1 1 100%; color: #e87f7c; font-size: .84rem; line-height: 1.3; }
+/* conditions table folded under the two summary lines */
+.cs-more > summary { cursor: pointer; font-size: .86rem; color: var(--accent, #6fd3b4); padding: 4px 0 6px; list-style: none; }
+.cs-more > summary::-webkit-details-marker { display: none; }
+.cs-more[open] > summary { opacity: .75; }
+/* saved */
+.saved-chip { margin-left: 6px; }
+.saved-list { list-style: none; margin: 0; padding: 0; }
+.saved-list li { display: flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--line, rgba(127,127,127,.2)); }
+.saved-go { flex: 1; display: flex; gap: 10px; align-items: center; text-align: left; background: none; border: 0; color: inherit; padding: 10px 2px; font: inherit; cursor: pointer; }
+.saved-go small { display: block; opacity: .7; font-size: .78rem; }
+.saved-ic { font-size: 1.2rem; color: #f2c14e; width: 24px; text-align: center; }
+.saved-pin span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #f2c14e; color: #1a1a1a; font-size: 13px; font-weight: 800; box-shadow: 0 1px 4px rgba(0,0,0,.5); border: 2px solid #fff; }
+/* journey stop editor: slim card so the map is free to move and resize the circle */
+.sheet.jp-edit[data-state="peek"] { height: calc((100% - var(--tabbar-h) - var(--safe-b)) * .36); min-height: 0; }
+@media (min-width: 900px) { .sheet.jp-edit { top: auto !important; max-height: 46%; } }
+/* the time bar now sits in the card, so the old "Everything below is for…" strip and ‹ › buttons are repeats */
+.sheet-body:has(.card-sticky) .cd-timebar, .sheet-body:has(.card-sticky) .cd-meta-t { display: none; }

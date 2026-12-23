@@ -29,7 +29,7 @@ import { conditionSummary } from './summary.js';
 import { openSheet, closeSheet, setState as setSheetState, sheetState } from './sheet.js';
 import { renderLocation } from './views/location.js';
 import { likelyTargets, targetsData, LEVEL_LABEL } from './targets.js';
-import { legalStatus, legalHTML } from './zones.js';
+import { legalStatus, legalHTML, legalStrip } from './zones.js';
 import { openWindy, placeReport, tideTurns } from './coastmap.js';
 import { makeDepthLayer, loadDepthIndex, depthAt, depthText, depthRows, DEPTH_BANDS, tideDay } from './depth.js';
 import { offshorePoint } from './shore.js';
@@ -103,6 +103,31 @@ const viewOnFull = () => { const on = layerOn(); return isWeatherView()
 const setLayer = (k, v) => store.set('layers', { ...layerOn(), [k]: v });
 
 export function getMap() { return map; }
+
+// Touching the map to move or zoom it must never pick a spot (Chloe, 24 Dec: "as soon as I touch the screen a location
+// is already selected"). A tap counts only if it was one finger, moved less than 8 px, lasted under 0.6 s, and the map
+// wasn't moving or zooming just before. Anything else (a drag, a pinch, a twist, the end of a fling) has its click
+// swallowed before Leaflet sees it, so neither the coast nor a pin gets selected.
+function guardTaps(el) {
+  let x0 = 0, y0 = 0, t0 = 0, multi = false, moved = false, lastMove = 0;
+  const now = () => performance.now();
+  el.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse') return;
+    if (!e.isPrimary) { multi = true; return; }
+    x0 = e.clientX; y0 = e.clientY; t0 = now(); multi = false; moved = false;
+  }, true);
+  el.addEventListener('pointermove', e => {
+    if (e.pointerType === 'mouse' || !e.isPrimary || moved) return;
+    if (Math.hypot(e.clientX - x0, e.clientY - y0) > 8) moved = true;
+  }, true);
+  el.addEventListener('touchstart', e => { if (e.touches.length > 1) multi = true; }, { capture: true, passive: true });
+  map?.on?.('movestart zoomstart move zoom', () => { lastMove = now(); });
+  el.addEventListener('click', e => {
+    if (e.pointerType === 'mouse' || (e.detail === 0 && !t0)) return;   // mouse and keyboard clicks: unchanged
+    const longPress = now() - t0 > 600, settling = t0 - lastMove < 250 && t0 - lastMove > -1e9;
+    if (t0 && (multi || moved || longPress || settling)) { e.stopPropagation(); e.preventDefault(); }
+  }, true);
+}
 
 // phones: the controls stack at the bottom; tell CSS how tall it is so the map buttons sit above it
 function trackMapTopHeight() {
@@ -214,12 +239,13 @@ export function initMap() {
     };
   }
   map = L.map('map', {
-    zoomControl: false, attributionControl: true, preferCanvas: true, minZoom: 5, maxZoom: 21, zoomSnap: 1, zoomDelta: 1,   /* whole zoom levels only: at 12.5 every photo is stretched 1.4x and looks soft */
+    zoomControl: false, attributionControl: true, preferCanvas: true, minZoom: 5, maxZoom: 20,   /* no zoom 21: no photo is sharper than zoom 20, so it was only a blurry blow-up (Chloe, 24 Dec) */ zoomSnap: 1, zoomDelta: 1,   /* whole zoom levels only: at 12.5 every photo is stretched 1.4x and looks soft */
     bounceAtZoomLimits: false, tapTolerance: 15, wheelPxPerZoomLevel: 90,
     // Rotate (Chloe, 15 Dec): two-finger twist on phones, Shift + drag on a computer; compass button resets to north
     rotate: true, touchRotate: true, shiftKeyRotate: true, rotateControl: false, bearing: 0,
     maxBoundsViscosity: 0.7   // maxBounds set after the first view: the rotate plugin checks it before the map has a centre
   });
+  guardTaps(map.getContainer());
   const saved = store.get('mapView');
   if (saved && Number.isFinite(saved.lat)) map.setView([saved.lat, saved.lng], saved.z, { animate: false });
   else map.fitBounds(COAST_BOUNDS, { animate: false });
@@ -771,6 +797,8 @@ function buildSpeciesPicker() {
   syncSpeciesChip();
   document.getElementById('species-clear').addEventListener('click', () => { setTargetSpecies(null); toast('Showing all species.'); });
   document.getElementById('find-fish')?.addEventListener('click', () => document.getElementById('species-btn').click());
+  document.getElementById('saved-btn')?.addEventListener('click', () => import('./saved.js').then(m => m.openSavedSheet()));
+  import('./saved.js').then(m => m.drawSavedPins());
   document.getElementById('species-btn').addEventListener('click', () => {
     let cat = 'all', q = '';
     const favs = new Set(store.get('favSpecies', []));
@@ -858,16 +886,16 @@ export function openSpotSheet(loc, { back = null } = {}) {
       : '<p class="small muted">No species stand out for this spot at this time.</p>';
     const half = plainify(`${ev.applicable === false ? '' : fourChecks(loc, ev, hr, state.data.zones, state.activity)}`);
     const sum = conditionSummary(loc, hr?.hour ? hr : hourRow(evalFor(loc, state.activity === 'spear' ? 'shore' : 'spear')));   // a shore-only spot still gets the summary
-    return { score: plainify(score), top: plainify(top), when, fish, half, sum, pool: poolBox(loc, ev), rules: legalHTML(ls), hr };
+    return { score: plainify(score), top: plainify(top), when, fish, half, sum, pool: poolBox(loc, ev), rules: legalHTML(ls), strip: legalStrip(ls), hr };
   };
   const p0 = parts();
   const html = `${back ? `<button class="btn ghost back-btn" data-act="back">${esc(back.label)}</button>` : ''}
     <div class="card-sticky"><div data-score>${p0.score}</div><div class="card-tb-slot"></div></div>
-    ${cardSection('scale', 'Rules — read first', `<div data-rules>${p0.rules}</div>`, { open: true })}
-    <div class="spot-sum"><div data-top>${p0.top}</div>
-      ${cardActions([actBtn('route', 'Directions', 'data-act="route"', true), actBtn('bookmark', fav ? 'Saved' : 'Save', `data-act="fav" aria-pressed="${fav}"`),
-        `<a class="cd-btn" href="#/diary" data-act="log">${icon('notebook')}<span>Log</span></a>`, `<a class="cd-btn" href="#/measure">${icon('ruler')}<span>Measure</span></a>`])}
-    </div>
+    ${cardActions([actBtn('route', 'Directions', 'data-act="route"', true), actBtn('bookmark', fav ? 'Saved' : 'Save', `data-act="fav" aria-pressed="${fav}"`),
+      `<a class="cd-btn" href="#/diary" data-act="log">${icon('notebook')}<span>Log</span></a>`, `<a class="cd-btn" href="#/measure">${icon('ruler')}<span>Measure</span></a>`])}
+    <div class="rules-top"><div data-strip>${p0.strip}</div></div>
+    ${cardSection('scale', 'Rules — full detail', `<div data-rules>${p0.rules}</div>`)}
+    <div class="spot-sum"><div data-top>${p0.top}</div></div>
     ${cardSection('check', 'Conditions — why it\'s a good or bad time', `<div data-sum>${p0.sum}</div>`, { open: true })}
     ${p0.pool ? `<details class="cd-sec" open><summary><span aria-hidden="true" class="pool-sum-ic">🪨</span><span>Rock pools here</span>${icon('chevron', 'cd-chev')}</summary><div class="cd-body" data-pool>${p0.pool}</div></details>` : ''}
     ${cardSection('clock', 'When to go', `<div data-when>${p0.when}</div>`)}
@@ -878,7 +906,7 @@ export function openSpotSheet(loc, { back = null } = {}) {
     ${cardSection('list', 'Full forecast &amp; spot details', '<div data-full><p class="dl-foot">Loading…</p></div>', { id: 'sec-full' })}
     `;
   const body = openSheet(html, {
-    title: loc.name, state: 'peek', onBack: back?.fn || null,
+    title: loc.name, state: 'half', onBack: back?.fn || null,
     onClose: () => { undock(); state.selectedId = null; sheetRefresher = null; markSelected(); back?.onClose?.(); }
   });
   const undock = dockInCard(body.querySelector('.card-tb-slot'));
@@ -888,7 +916,7 @@ export function openSpotSheet(loc, { back = null } = {}) {
   });
   sheetRefresher = () => {
     const p = parts();
-    for (const [k, v] of [['score', p.score], ['top', p.top], ['when', p.when], ['fish', p.fish], ['half', p.half], ['sum', p.sum], ['pool', p.pool], ['rules', p.rules]]) { const el = body.querySelector(`[data-${k}]`); if (el) el.innerHTML = v; }
+    for (const [k, v] of [['score', p.score], ['strip', p.strip], ['top', p.top], ['when', p.when], ['fish', p.fish], ['half', p.half], ['sum', p.sum], ['pool', p.pool], ['rules', p.rules]]) { const el = body.querySelector(`[data-${k}]`); if (el) el.innerHTML = v; }
   };
   body.onclick = e => {
     const c = e.target.closest('[data-t]');

@@ -274,7 +274,7 @@ export function openPlanner(existing = null) {
     // card, and zoom OUT only if the circle doesn't fit
     { const m = getMap(), cb = L.latLng(s.lat, s.lng).toBounds(s.r * 2.2), sz = m.getSize();
       const tl = m.latLngToContainerPoint(cb.getNorthWest()), br = m.latLngToContainerPoint(cb.getSouthEast());
-      const usableH = sz.y * 0.5;
+      const usableH = sz.y * 0.62;   // the slim stop card leaves the top ~60% of the map clear
       if (br.x - tl.x > sz.x * 0.9 || br.y - tl.y > usableH) m.fitBounds(cb, { maxZoom: m.getZoom(), paddingBottomRight: [0, Math.round(sz.y * 0.48)] });
       else { const p = m.latLngToContainerPoint([s.lat, s.lng]); if (p.y > usableH - 20 || p.y < 60 || p.x < 30 || p.x > sz.x - 30) m.panBy([p.x - sz.x / 2, p.y - usableH * 0.55], { animate: true }); } }
     const i = j.stops.indexOf(s);
@@ -286,7 +286,9 @@ export function openPlanner(existing = null) {
         <div class="jp-f"><span>Leave</span>${timePick('jp-to', s.to)}</div></div>
       <div class="jp-sum">${summaryHTML(summarize(s, j.activity), j.activity)}</div>
       <div class="jp-foot">${isNew ? '<button class="btn jp-undo" type="button">Remove this area</button>' : ''}<button class="btn primary jp-ok" type="button">Done</button></div>
-    </div>`, { title: `Stop ${i + 1} — ${dayLabel(j.date)}`, state: 'half' });
+    </div>`, { title: `Stop ${i + 1} — ${dayLabel(j.date)}`, state: 'peek' });
+    // a slim card while you move and resize the circle, so the map stays free (Chloe, 24 Dec: "the card is blocking the map")
+    document.getElementById('sheet').classList.add('jp-edit');
     const upd = () => {
       const f = readPick(body, 'jp-from'), t = readPick(body, 'jp-to'); if (!f || !t) return;
       s.from = atPerth(j.date, f); s.to = atPerth(j.date, t); if (s.to <= s.from) s.to = s.from + HOUR;
@@ -334,7 +336,7 @@ export function openPlanner(existing = null) {
     const roomy = () => { const c = map.latLngToContainerPoint([s.lat, s.lng]), e = map.latLngToContainerPoint(edgeOf(s)); const ok = Math.hypot(e.x - c.x, e.y - c.y) >= 44; const el = handle.getElement(); if (el) el.style.display = ok ? '' : 'none'; };
     roomy(); map.on('zoomend', roomy); mover.on('dragend', roomy); handle.on('dragend', roomy);
     body.querySelector('#jp-size').addEventListener('change', roomy);
-    const dropHandle = () => { handle.remove(); mover.remove(); map.off('zoomend', roomy); };
+    const dropHandle = () => { handle.remove(); mover.remove(); map.off('zoomend', roomy); document.getElementById('sheet').classList.remove('jp-edit'); };
     body.querySelector('.jp-ok').addEventListener('click', dropHandle, { capture: true });
     body.querySelector('.jp-undo')?.addEventListener('click', dropHandle, { capture: true });
     onSheetGone = dropHandle;

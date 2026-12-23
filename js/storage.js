@@ -30,6 +30,17 @@ export function applyRemote(key, value, t) {
 }
 
 export function favourites() { return new Set(get('favourites', [])); }
+// Saved places that aren't listed spots — any point on the coast you tapped (Chloe, 24 Dec: "can't find anywhere to save a location")
+export const savedPlaces = () => get('savedPlaces', []);
+export const placeId = (lat, lng) => `pt:${lat.toFixed(5)},${lng.toFixed(5)}`;
+export const isSavedPlace = (lat, lng) => savedPlaces().some(p => p.id === placeId(lat, lng));
+export function toggleSavedPlace(lat, lng, name) {
+  const id = placeId(lat, lng), list = savedPlaces();
+  const i = list.findIndex(p => p.id === id);
+  if (i >= 0) list.splice(i, 1); else list.unshift({ id, name: name || 'Saved place', lat, lng, t: Date.now() });
+  set('savedPlaces', list);
+  return i < 0;
+}
 export function toggleFavourite(id) {
   const f = favourites();
   f.has(id) ? f.delete(id) : f.add(id);

@@ -262,6 +262,16 @@ export function legalStatus(zones, loc, activity = 'shore', { t } = {}) {
 }
 
 // "What's allowed here" box for cards and pages: a yes/no line per activity, then each zone's exact rules.
+// One-line rules strip at the top of a card (Chloe, 24 Dec: card looked messy) — the full detail sits in a folded section.
+const dedupe = list => { const seen = new Set(); return (list || []).filter(d => { const k = d.toLowerCase().replace(/\(.*?\)/g, '').replace(/[^a-z]+/g, ' ').trim().split(' ').slice(0, 4).join(' '); if (seen.has(k)) return false; seen.add(k); return true; }); };
+export function legalStrip(ls) {
+  if (ls.state === 'unchecked') return `<div class="rules-strip warn"><span>⚠ ${esc(ls.text)}</span></div>`;
+  const yn = a => `<span class="rs-item ${ls.allow[a] ? 'yes' : 'no'}">${a === 'spear' ? '🔱' : '🎣'} ${ACT[a]} <b>${ls.allow[a] ? '✓' : '✗'}</b></span>`;
+  const nt = ls.state !== 'blocked' ? dedupe(ls.noTake).map(d => d.replace(/^✗\s*/, '').replace(/\s*\(cl[^)]*\)/g, '')).filter(d => !/spear ?gun|gidge|hawaiian sling/i.test(d)) : [];   // spearfishing already shows ✓/✗
+  const cut = d => d.length > 48 ? d.slice(0, 46).replace(/[\s,(—-]+\S*$/, '') + '…' : d;
+  const short = nt.slice(0, 2).map(cut).join(' · ') + (nt.length > 2 ? ` +${nt.length - 2} more` : '');
+  return `<div class="rules-strip ${ls.state === 'blocked' ? 'danger' : ls.state === 'ok' ? 'ok' : 'warn'}">${yn('shore')}${yn('spear')}${short ? `<span class="rs-nt">✗ Can't take: ${esc(short)}</span>` : ''}</div>`;
+}
 export function legalHTML(ls, { small = true } = {}) {
   if (ls.state === 'unchecked') return `<div class="notice ${small ? 'small' : ''}"><strong>Rules:</strong> ${esc(ls.text)}</div>`;
   const same = !ls.allow.shore && !ls.allow.spear && ls.why.shore === ls.why.spear;
@@ -277,7 +287,7 @@ export function legalHTML(ls, { small = true } = {}) {
   return `<div class="notice legal-box ${small ? 'small' : ''} ${ls.state === 'blocked' ? 'danger' : ls.state === 'ok' ? 'info' : 'warn'}">
     <div class="legal-head"><strong>${head}</strong></div>
     ${yn('shore')}${yn('spear')}
-    ${ls.state !== 'blocked' && ls.noTake?.length ? `<div class="no-take"><strong>✗ But you can't take:</strong><ul>${ls.noTake.map(d => `<li>${esc(d)}</li>`).join('')}</ul></div>` : ''}
+    ${ls.state !== 'blocked' && ls.noTake?.length ? `<div class="no-take"><strong>✗ But you can't take:</strong><ul>${dedupe(ls.noTake).map(d => `<li>${esc(d)}</li>`).join('')}</ul></div>` : ''}
     <div class="legal-text">${esc(ls.state === 'blocked' ? '' : ls.text)}</div>
     ${ls.zones.map(zoneBox).join('')}
     <div class="muted legal-foot">Bag and size limits, licences and statewide closures still apply. From the official fishing orders (DPIRD) and DBCA zoning maps — signs on site and new orders win.</div></div>`;

@@ -15,8 +15,17 @@ export function initSheet() {
   body = el.querySelector('.sheet-body');
   handle = el.querySelector('.sheet-handle');
   el.querySelector('.sheet-close').addEventListener('click', () => closeSheet());
-  el.querySelector('.sheet-grow').addEventListener('click', () => setState(current === 'full' ? 'half' : current === 'half' ? 'full' : 'half'));
-  handle.addEventListener('click', e => { if (!dragMoved) setState(current === 'peek' ? 'half' : current === 'half' ? 'full' : 'peek'); });
+  // one tap opens the card all the way; one more brings it back to half (Chloe, 24 Dec: "need to click like 3 times")
+  el.querySelector('.sheet-grow').addEventListener('click', () => setState(current === 'full' ? 'half' : 'full'));
+  handle.addEventListener('click', e => { if (!dragMoved) setState(current === 'full' ? 'half' : 'full'); });
+  el.querySelector('.sheet-title')?.addEventListener('click', () => { if (current !== 'full') setState('full'); });
+  // swiping up on the card itself (not just the handle) opens it fully, like scrolling into it
+  let ty = null;
+  body.addEventListener('touchstart', e => { ty = e.touches.length === 1 && current !== 'full' ? e.touches[0].clientY : null; }, { passive: true });
+  body.addEventListener('touchmove', e => {
+    if (ty == null || e.target.closest('input[type=range], .timebar, .tide-scrub, .hour-strip, .tb-pick')) return;
+    if (ty - e.touches[0].clientY > 28) { ty = null; setState('full'); }
+  }, { passive: true });
   handle.addEventListener('keydown', e => {
     if (e.key === 'ArrowUp') { setState(current === 'peek' ? 'half' : 'full'); e.preventDefault(); }
     if (e.key === 'ArrowDown') { setState(current === 'full' ? 'half' : 'peek'); e.preventDefault(); }

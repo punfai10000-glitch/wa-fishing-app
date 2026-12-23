@@ -17,9 +17,9 @@ export function renderMore(view) {
     <a class="card" href="#/measure" style="display:block;text-decoration:none"><h2>📏 Measure a catch</h2><p class="small muted">Take a photo with a bank card next to the fish — the app works out its length and checks the legal size.</p></a>
 
     <div class="card">
-      <h2>Saved spots</h2>
-      ${favs.size ? `<ul class="plain">${[...favs].map(id => { const l = [...state.data.locations, ...(state.osmSpots || [])].find(x => x.id === id); return l ? `<li><a href="#/loc/${encodeURIComponent(id)}">★ ${esc(l.name)}</a></li>` : ''; }).join('')}</ul>` : '<p class="small muted">Tap ☆ Save on any spot card to keep it here.</p>'}
-      <p class="small muted">Fishing journal (catches and trips with no fish) is coming in a later update — saved on this phone only.</p>
+      <h2>★ Saved spots &amp; places</h2>
+      <div id="me-saved"><p class="small muted">Loading…</p></div>
+      <p class="small muted">Tap <b>Save</b> on a spot card, or tap the coast anywhere and press <b>Save</b>. The ★ Saved button on the map opens this list too.</p>
     </div>
 
     ${(state.infoNotes || []).length ? `<div class="card notice info" id="early-notes">
@@ -68,6 +68,12 @@ export function renderMore(view) {
         const unit = /kmh/.test(t.metric) ? ' km/h' : ' m';
         const what = t.metric === 'wave_missing' ? 'no wave forecast is available'
           : `${{ wind_gust_kmh: 'gusts', wind_speed_kmh: 'wind', onshore_wave_m: 'waves reaching the spot', wave_m_any_dir: 'waves from any direction', current_kmh: 'ocean current' }[t.metric] ?? t.metric} over ${t.max}${unit}${t.min_period_s ? ` with swell period ${t.min_period_s} s or longer` : ''}`;
+  import('../saved.js').then(m => {
+    const box = view.querySelector('#me-saved'); if (!box) return;
+    const items = m.savedItems();
+    box.innerHTML = items.length ? `<ul class="plain">${items.map((it, i) => `<li><button class="linklike" data-saved-i="${i}">${it.kind === 'spot' ? '★' : '📍'} ${esc(it.name)}</button></li>`).join('')}</ul>` : '<p class="small muted">Nothing saved yet.</p>';
+    box.onclick = e => { const b = e.target.closest('[data-saved-i]'); if (b) m.openItem(items[+b.dataset.savedI]); };
+  });
         return `<tr><td>${who}</td><td>${esc(what)}<br><span class="muted">${esc(t.rationale)}</span></td></tr>`;
       }).join('')}
       </tbody></table>

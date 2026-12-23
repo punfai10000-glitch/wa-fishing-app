@@ -89,11 +89,12 @@ export function conditionSummary(loc, hr) {
     return `<li><b>${label}:</b> <span class="cs-word ${safety[a][0] === 'down' ? 'down' : b}">${word}${sc != null && safety[a][0] !== 'down' ? ` (${sc}/100)` : ''}</span> — ${esc(why.replace(/\.$/, ""))}.</li>`;
   }).join('');
   return `<ul class="cs-head">${head}</ul>
+    <details class="cs-more"><summary>How swell, wind, tide and water temp affect it ›</summary>
     <table class="cs-tab"><thead><tr><th></th><th>Fishing</th><th>Spear</th></tr></thead><tbody>
     ${rows.map(([label, id, text]) => `<tr><th scope="row">${label}</th><td>${pill('shore', id)}</td><td>${pill('spear', id)}</td></tr>
       <tr class="cs-txt"><td colspan="3">${esc(text)}</td></tr>`).join('')}
     <tr><th scope="row">Safety</th><td><span class="cs-eff ${safety.shore[0]}">${safety.shore[0] === 'up' ? 'ok' : safety.shore[0] === 'mid' ? 'care' : 'no'}</span></td><td><span class="cs-eff ${safety.spear[0]}">${safety.spear[0] === 'up' ? 'ok' : safety.spear[0] === 'mid' ? 'care' : 'no'}</span></td></tr>
     <tr class="cs-txt"><td colspan="3">Fishing: ${esc(safety.shore[1].replace(/\.$/, ""))}. Spear: ${esc(safety.spear[1].replace(/\.$/, ""))}.</td></tr>
-    </tbody></table>
+    </tbody></table></details>
     <p class="small muted">Scores rate conditions only (forecast models, not measured at this spot). "Helps / hurts" shows how each one moves the score. Always check on site.</p>`;
 }
