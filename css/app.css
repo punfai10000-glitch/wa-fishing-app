@@ -837,3 +837,16 @@ details.guide summary { cursor:pointer; list-style:none; } details.guide summary
 .urchin-how ul { margin: 6px 0 8px; padding-left: 18px; } .urchin-how li { margin: 4px 0; } .urchin-lede { margin: 8px 0 4px; }
 .danger-text { color: var(--danger-ink, var(--poor)); }
 .acct-form input { width: 100%; }
+
+/* Seabed key: compact strip by default, tap to open (23 Dec 2026) */
+#habitat-legend { padding: 4px 6px; max-width: min(220px, calc(100vw - 90px)); }
+#habitat-legend .hab-toggle { all: unset; cursor: pointer; display: flex; align-items: center; gap: 6px; color: inherit; font: inherit; }
+#habitat-legend .hab-mini { display: inline-flex; gap: 2px; }
+#habitat-legend .hab-mini i { width: 10px; height: 10px; border-radius: 2px; border: 1px solid rgba(255,255,255,.35); display: inline-block; }
+#habitat-legend .hab-chev { font-size: .8em; opacity: .8; transition: transform .15s; }
+#habitat-legend.open .hab-chev { transform: rotate(180deg); }
+#habitat-legend .hab-body { display: none; gap: 4px; margin-top: 6px; }
+#habitat-legend.open .hab-body { display: grid; }
+#habitat-legend.open .hab-mini { display: none; }
+#habitat-legend:not(.open) { overflow: visible; max-height: none; }
+@media (max-width: 700px) { #habitat-legend.open { max-height: 35vh; } }

@@ -1266,9 +1266,16 @@ function clarityLegend(show) {
 function buildLegend() {
   const hl = document.getElementById('habitat-legend');
   const k = [['#02DC00', 'Seagrass'], ['#2D9624', 'Seaweed / kelp'], ['#640000', 'Rocky reef'], ['#CC6600', 'Reef + sand'], ['#FFF9A5', 'Sand'], ['#1AA3FF', 'Mixed life'], ['#FF99E6', 'Sponges']];
-  hl.innerHTML = `<strong class="small">Seabed habitat</strong><div class="hab-key">${k.map(([c, n]) => `<span><i style="background:${c}"></i>${n}</span>`).join('')}</div>
+  // Compact by default (a one-line strip of colour swatches) so it doesn't cover the map; tap to open the full key.
+  hl.innerHTML = `<button type="button" class="hab-toggle" aria-expanded="false" title="Show/hide the seabed key">
+      <strong class="small">Seabed</strong><span class="hab-mini">${k.map(([c, n]) => `<i style="background:${c}" title="${n}"></i>`).join('')}</span><span class="hab-chev" aria-hidden="true">▾</span></button>
+    <div class="hab-body"><div class="hab-key">${k.map(([c, n]) => `<span><i style="background:${c}"></i>${n}</span>`).join('')}</div>
     <span class="small"><i class="hab-dots"></i> Dotted = estimated from the satellite photo, within ~1 km of shore (zoom in). Sand vs reef/weed is usually right; seagrass vs reef less so.</span>
-    <span class="small muted">No colour = not mapped (not "no reef"). <a href="#/key">All colours →</a></span>`;
+    <span class="small muted">No colour = not mapped (not "no reef"). <a href="#/key">All colours →</a></span></div>`;
+  let open = false; try { open = localStorage.getItem('wafi.habKeyOpen') === '1'; } catch {}
+  const set = o => { hl.classList.toggle('open', o); hl.querySelector('.hab-toggle').setAttribute('aria-expanded', String(o)); try { localStorage.setItem('wafi.habKeyOpen', o ? '1' : '0'); } catch {} };
+  set(open);
+  hl.querySelector('.hab-toggle').addEventListener('click', e => { e.stopPropagation(); set(!hl.classList.contains('open')); });
 }
 
 function buildHelp() {

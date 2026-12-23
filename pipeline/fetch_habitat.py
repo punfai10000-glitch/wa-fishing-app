@@ -1,5 +1,8 @@
 """Seabed habitat map tiles (Seamap Australia national benthic habitat layer, CC BY 4.0) pre-rendered for the
-Perth -> Esperance coast so the app loads them from GitHub Pages instead of a slow map server in Tasmania.
+Geraldton -> Esperance coast (incl. the Abrolhos, Cape Le Grand and the near Recherche islands) so the app loads them
+from GitHub Pages instead of a slow map server in Tasmania.
+Coverage follows the detailed coastline (data/coastline.json, sampled every ~2 km), not the sparse forecast points,
+so no stretch of coast or island is left without tiles.
 Output: data/habitat/{z}/{x}/{y}.png (z8-z13, only tiles near the coast that contain habitat) + index.json.
 """
 import concurrent.futures as cf, io, json, math, os, shutil, sys, time, urllib.request
@@ -9,6 +12,8 @@ WMS = ("https://geoserver.imas.utas.edu.au/geoserver/seamap/wms?SERVICE=WMS&VERS
        "&TRANSPARENT=true&LAYERS=seamap:SeamapAus_National_Benthic_Habitat_Layer&STYLES=&SRS=EPSG:3857&WIDTH=256&HEIGHT=256&BBOX=")
 OUT = "data/habitat"
 LEVELS = [(8, 40), (9, 40), (10, 35), (11, 30), (12, 25), (13, 12)]   # zoom, km either side of the coast
+REGION = (113.4, -35.6, 122.7, -28.3)   # lon/lat box: Abrolhos & Geraldton -> Cape Le Grand, Esperance
+STEP_KM = 2
 R = 6378137.0
 
 def tile(lon, lat, z):
@@ -33,13 +38,23 @@ def fetch(job):
             time.sleep(3 * (a + 1))
     return job, "fail"
 
+def coast_points():
+    pts = []
+    for ln in json.load(open("data/coastline.json"))["lines"]:
+        for (x1, y1), (x2, y2) in zip(ln, ln[1:]):
+            if not (REGION[0] < x1 < REGION[2] and REGION[1] < y1 < REGION[3]): continue
+            n = max(1, int(math.hypot((x2 - x1) * math.cos(math.radians(y1)), y2 - y1) * 111 / STEP_KM))
+            pts += [(y1 + (y2 - y1) * i / n, x1 + (x2 - x1) * i / n) for i in range(n)]
+    return pts
+
 def main():
-    pts = json.load(open("data/coast.json"))["points"]
+    pts = coast_points()
+    print(len(pts), "coast points")
     jobs = []
     for z, km in LEVELS:
         s = set()
-        for p in pts:
-            la, lo = p["lat"], p["lng"]; d = km / 111; dl = km / (111 * math.cos(math.radians(la)))
+        for la, lo in pts:
+            d = km / 111; dl = km / (111 * math.cos(math.radians(la)))
             x0, y0 = tile(lo - dl, la + d, z); x1, y1 = tile(lo + dl, la - d, z)
             for x in range(int(x0), int(x1) + 1):
                 for y in range(int(y0), int(y1) + 1): s.add((z, x, y))
