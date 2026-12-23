@@ -327,32 +327,26 @@ export function legalFor(zones, loc, id, method = 'shore', t = Date.now()) {
   if (closed) return { ok: false, why: `${closed.name} — ${closed.note}`, link: closed.link };
   const sanct = hits.find(h => h.zone_type === 'sanctuary') || (isReefPick(id) ? nearbyHits(zones, loc, h => h.zone_type === 'sanctuary') : null);
   if (sanct) return { ok: false, why: `${sanct.name}${nearNote(sanct)} — ${sanct.note}`, link: sanct.link };
-  // Sea urchins: 20 a day statewide since Dec 2024, but "fishing for sea urchin is prohibited in marine protected areas"
-  // (DPIRD sea urchin guide). The app only knew sanctuaries, so it said yes at Point Peron (Chloe, 19 Dec). Any WA marine
-  // park, or a zone whose own rules list urchins as not allowed, is a no; Rottnest (a reserve with its own rules) is "check".
-  if (isUrchin(id)) {
+  // Sea urchins and turban snails in marine parks (researched 23 Dec, Chloe: "update the rule"):
+  //  - Shoalwater Islands and Marmion: their recreational fishing orders ban all fishing except a list of activities; neither
+  //    list allows urchins (line, net and spear items say "do not apply to sea urchin") or turban snails → not allowed park-wide.
+  //  - Every other marine park: DPIRD's sea urchin guide (Dec 2024) names only sanctuary zones (e.g. Ngari Capes) and a few
+  //    named areas (Rottnest, Cottesloe, Murray Reef, Watermans Reef — mapped as zones whose rules list urchins), and DBCA says
+  //    hand fishing is allowed outside sanctuary zones; but the guide's general line says "prohibited in marine protected
+  //    areas" → allowed, shown as "check rules".
+  if (isReefPick(id)) {
+    const what = isUrchin(id) ? 'sea urchins' : 'turban snails';
+    const listed = hits.find(h => (h.details || []).some(d => d.startsWith('✗') && (isUrchin(id) ? /urchin/i : /turban|shellfish|mollusc|urchin/i).test(d)));
+    if (listed) return { ok: false, why: `${listed.name} — ${what}${isTurban(id) ? ' and other shellfish' : ''} can't be taken here.`, link: listed.link || URCHIN_GUIDE };
     const park = hits.find(isMarinePark) || nearbyHits(zones, loc, isMarinePark);
-    // Shoalwater/Marmion have orders that name urchins; elsewhere DPIRD's guide says "prohibited in marine protected areas" but its
-    // website says "except in some" — kept as not allowed, with a check-rules line (Chloe, 20 Dec: "keep it not legal, but add check rules")
-    if (park) {
-      const named = /shoalwater|marmion/i.test(park.name || '');
-      return { ok: false, why: `Inside ${park.name} Marine Park${nearNote(park)} — sea urchins can't be taken anywhere in a marine park (outside them: 20 a day, no licence).${named ? '' : ' ⚠ Check rules: DPIRD\'s website says urchins are allowed "except in some marine protected areas", so outside sanctuary zones ask DPIRD (fish.wa.gov.au) before taking any.'}`, link: URCHIN_GUIDE };
+    if (park && /shoalwater|marmion/i.test(park.name || '')) {
+      const order = /shoalwater/i.test(park.name) ? 'Prohibition on Recreational Fishing (Shoalwater Islands Marine Park) Order 2010' : 'Prohibition on Recreational Fishing (Marmion Marine Park) Order 1999';
+      return { ok: false, why: `Inside ${park.name} Marine Park${nearNote(park)} — ${what} can't be taken anywhere in this park: the ${order} only allows a list of activities, and taking ${what} isn't one of them. (DPIRD's 2024 urchin guide mentions only the sanctuary zones, but the order is the law — check with DPIRD if unsure.)`,
+        link: /shoalwater/i.test(park.name) ? 'https://www.wa.gov.au/system/files/2024-07/prohibition_on_recreational_fishing_shoalwater_islands_marine_park_order_2010.pdf' : 'https://www.wa.gov.au/system/files/2024-07/prohibition_on_recreational_fishing_marmion_marine_park_order_1999.pdf' };
     }
-    const listed = hits.find(h => (h.details || []).some(d => d.startsWith('✗') && /urchin/i.test(d)));
-    if (listed) return { ok: false, why: `${listed.name} — sea urchins can't be taken here.`, link: listed.link || URCHIN_GUIDE };
+    if (park) return { ok: true, caution: true, why: `Inside ${park.name} Marine Park${nearNote(park)}, outside its sanctuary zones — DPIRD's urchin guide lists no ban here and DBCA allows hand fishing outside sanctuaries, so ${what} can be taken (${isUrchin(id) ? '20' : '10'} a day). ⚠ Check rules: the guide's general line says urchin fishing is "prohibited in marine protected areas" — read the park signs, and never in a sanctuary zone.`, link: URCHIN_GUIDE };
     const rott = hits.find(h => /rottnest/i.test(h.name || ''));
-    if (rott) return { ok: true, caution: true, why: 'Rottnest Island reserve has its own fishing rules — check before taking sea urchins.', link: 'https://www.rottnestisland.com/the-island/about-the-island/conservation-and-sustainability/marine-reserve' };
-  }
-  // Turban snails: 10 a day (other molluscs combined). DPIRD's urchin guide marks no take of urchins or turban snails in some
-  // areas; Shoalwater's order doesn't list them (Chloe asked for them, 20 Dec). Zones listing shellfish/molluscs/turban → no;
-  // other marine parks → not allowed with a check-rules note, same as urchins.
-  if (isTurban(id)) {
-    const listed = hits.find(h => (h.details || []).some(d => d.startsWith('✗') && /turban|shellfish|mollusc|urchin/i.test(d)));
-    if (listed) return { ok: false, why: `${listed.name} — turban snails and other shellfish can't be taken here.`, link: listed.link || URCHIN_GUIDE };
-    const park = hits.find(isMarinePark) || nearbyHits(zones, loc, isMarinePark);
-    if (park) return { ok: false, why: `Inside ${park.name} Marine Park${nearNote(park)} — treated as not allowed. ⚠ Check rules: DPIRD lists some marine protected areas as no take of urchins or turban snails; outside sanctuary zones ask DPIRD (fish.wa.gov.au) before taking any.`, link: URCHIN_GUIDE };
-    const rott = hits.find(h => /rottnest/i.test(h.name || ''));
-    if (rott) return { ok: true, caution: true, why: 'Rottnest Island reserve has its own fishing rules — check before taking turban snails.', link: 'https://www.rottnestisland.com/the-island/about-the-island/conservation-and-sustainability/marine-reserve' };
+    if (rott) return { ok: false, why: `Rottnest Island — DPIRD's urchin guide says you may not take sea urchins or other shellfish at Rottnest.`, link: URCHIN_GUIDE };
   }
   if (method === 'hand') {
     // species closures (e.g. pink snapper in Cockburn Sound) only close that species — handled above, never a hand ban
