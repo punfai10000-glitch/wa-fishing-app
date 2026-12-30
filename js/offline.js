@@ -13,7 +13,7 @@ import * as store from './storage.js';
 export const PACK = 'wafi-offline';
 // tests/offline.test.js checks these lists still cover every app and data file
 export const APP_FILES = [
-  './', 'js/offline.js', 'js/where.js', 'js/tidescrub.js', 'js/tideturns.js', 'js/journey.js', 'js/hscroll.js', 'js/fishai.js', 'js/fishai-local.js', 'js/fishai-worker.js', 'fonts/nunito-latin.woff2', 'assets/icon-180.png', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/icon.svg', 'css/app.css', 'css/theme.css',
+  './', 'js/offline.js', 'js/roads.js', 'js/where.js', 'js/tidescrub.js', 'js/tideturns.js', 'js/journey.js', 'js/hscroll.js', 'js/fishai.js', 'js/fishai-local.js', 'js/fishai-worker.js', 'fonts/nunito-latin.woff2', 'assets/icon-180.png', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/icon.svg', 'css/app.css', 'css/theme.css',
   'index.html', 'js/actswipe.js', 'js/amenities.js', 'js/app.js', 'js/bomwarn.js', 'js/buoys.js',
   'js/card.js', 'js/checks.js', 'js/clarity-forecast.js', 'js/coast.js', 'js/coastmap.js', 'js/config.js',
   'js/data.js', 'js/declutter.js', 'js/depth.js', 'js/diary.js', 'js/directions.js', 'js/engine.js',
@@ -85,6 +85,10 @@ export async function download(opts = {}) {
   add('Fishing data', DATA_FILES.map(u => ({ url: u })));
   add('Live data', LIVE.map(n => ({ url: `${liveUrl(n)}?t=${Date.now()}`, key: liveUrl(n) })));
   if (opts.depth) for (const d of ['depth', 'habitat', 'habitat-est']) add('Depth & seabed maps', (await indexTiles(d)).map(u => ({ url: u })));
+  try {   // road surfaces (2WD layer): small, and most useful exactly when there's no signal
+    const r = await (await fetch('data/roads/index.json')).json();
+    add('Road surfaces', ['data/roads/index.json', ...(r.tiles || []).map(([k]) => `data/roads/${k}.json`)].map(u => ({ url: u })));
+  } catch {}
   if (opts.map) add('Satellite map', mapTiles(opts.map).slice(0, MAP_MAX_TILES).map(([z, x, y]) => ({ url: EOX(z, x, y), cors: false })));
   if (opts.photos) {
     const { speciesPhoto } = await import('./wiki.js');

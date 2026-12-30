@@ -15,8 +15,8 @@ test('offline download lists every app script and stylesheet', () => {
   assert.deepEqual(missing, []);
 });
 
-test('offline download lists every data file (tiles come from their index.json)', () => {
+test('offline download lists every data file (tiles and road files come from their index.json)', () => {
   const have = new Set(list('DATA_FILES'));
-  const missing = walk('data').filter(f => !/^data\/(depth|habitat|habitat-est)\/\d+\//.test(f) && !have.has(f));
+  const missing = walk('data').filter(f => !/^data\/(depth|habitat|habitat-est)\/\d+\//.test(f) && !/^data\/roads\//.test(f) && !have.has(f));
   assert.deepEqual(missing, []);
 });

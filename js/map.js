@@ -71,9 +71,10 @@ const LAYERS = [
   { group: 'Facilities', id: 'fuel', label: 'Servos', note: 'Bait not confirmed — call ahead' },
   { group: 'Facilities', id: 'toilets', label: 'Public toilets', note: 'Within 30 km of the coast' },
   { group: 'Facilities', id: 'food24', label: '24/7 food', note: 'Within 10 km of the coast' },
-  { group: 'Facilities', id: 'parking', label: 'Car parks near the coast', note: '' }
+  { group: 'Facilities', id: 'parking', label: 'Car parks near the coast', note: '' },
+  { group: 'Getting there', id: 'roads', label: '🚗 Road surface (2WD)', note: 'Roads within ~20 km of the coast (zoom in): green = sealed, orange = gravel/dirt (2WD usually OK when dry), red = sand or 4WD only, dashed = surface not recorded (red dashed track: treat as 4WD). Tap a road for its name. From OpenStreetMap — can be missing or out of date, and rain changes gravel fast. Town streets are sealed and not drawn.' }
 ];
-const DEFAULTS = { base: 'esri', aerial: true, pools: false, currentFlow: null, spots: true, coast: true, buoys: false, food24: false, parking: false, incidents: false, windFlow: false, swellFlow: false, wind: false, waves: false, sst: false, clarity: false, habitat: false, depth: false, zones: true, tackle: false, fuel: false, toilets: false };
+const DEFAULTS = { base: 'esri', aerial: true, pools: false, currentFlow: null, spots: true, coast: true, buoys: false, food24: false, parking: false, incidents: false, windFlow: false, swellFlow: false, wind: false, waves: false, sst: false, clarity: false, habitat: false, depth: false, zones: true, tackle: false, fuel: false, toilets: false, roads: false };
 export const layerOn = () => {
   const saved = store.get('layers', {});
   // v2: facilities (bait/tackle, servos, toilets) on by default — switch them on once for people with saved settings
@@ -97,7 +98,7 @@ const HIDPI = (window.devicePixelRatio || 1) >= 1.5;   // phone and Retina scree
 export const viewOn = () => lite() ? { ...viewOnFull(), windFlow: false, swellFlow: false, currentFlow: false } : viewOnFull();
 // currents: on in Spear unless the user switched them off (null = not chosen yet)
 const viewOnFull = () => { const on = layerOn(); return isWeatherView()
-  ? { ...on, coast: false, zones: false, incidents: false, tackle: false, fuel: false, toilets: false, food24: false, parking: false,
+  ? { ...on, coast: false, zones: false, incidents: false, tackle: false, fuel: false, toilets: false, food24: false, parking: false, roads: false,
       windFlow: true, swellFlow: true, wind: true, waves: true, buoys: true, sst: true, currentFlow: on.currentFlow === true }
   : { ...on, currentFlow: on.currentFlow === true }; };   // 1 Dec 2026: off by default in Spear too (quick 'Weather' pill)
 const setLayer = (k, v) => store.set('layers', { ...layerOn(), [k]: v });
@@ -644,6 +645,10 @@ function openLayersSheet() {
       <section class="ly-sec"><h3 class="eyebrow">Under the water & safety</h3>
         <div class="ly-grid two">${TILES.water.map(t => tile(t, wx)).join('')}</div>
       </section>
+      <section class="ly-sec"><h3 class="eyebrow">Getting there</h3>
+        <div class="ly-row"><span aria-hidden="true" style="font-size:1.3rem">🚗</span><div class="grow"><b>Road surface (2WD)</b><small>Green sealed · orange gravel · red sand/4WD only · dashed = not recorded</small></div>
+          <button class="switch" role="switch" data-layer-switch="roads" aria-checked="${!!on.roads}" aria-label="Road surface (2WD)" ${wx ? 'disabled' : ''}></button></div>
+      </section>
       <details class="ly-more"><summary>Facilities — bait, servos, toilets, food, parking</summary><div class="body">
         ${LAYERS.filter(l => l.group === 'Facilities').map(l => `<div class="ly-row"><span class="am am-${l.id}" aria-hidden="true">${AMENITY_TYPES[l.id]?.short || ''}</span>
           <div class="grow"><b>${l.label}</b>${l.note ? `<small>${l.note}</small>` : ''}</div>
@@ -982,8 +987,10 @@ function applyLayers() {
   if (on.depth) overlays.depthDetail.addTo(map); else map.removeLayer(overlays.depthDetail);
   document.getElementById('habitat-legend').hidden = !on.habitat;
   if (on.clarity && state.clarity && !lite()) clarityLegend(true);
+  if (on.roads || roadsOn) import('./roads.js').then(m => { roadsOn = !!on.roads; m.syncRoads(map, roadsOn); }).catch(() => {});
   renderAmenities();
 }
+let roadsOn = false;
 
 export function showMap(show) {
   document.getElementById('map-wrap').hidden = !show;
