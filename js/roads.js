@@ -2,7 +2,7 @@
 // OpenStreetMap (pipeline/fetch_roads.py). Tiles of 0.5 deg load only for what's on screen, from zoom 10.
 // Town streets aren't drawn (sealed almost everywhere) unless OSM says they're unsealed.
 const COL = { s: '#2ecc71', a: '#2ecc71', g: '#ff9f1a', x: '#ff3b30', t: '#ff3b30', u: '#b8c2cc' };
-const DASH = { a: '10 6', t: '6 6', u: '4 6' };
+const DASH = { t: '6 6', u: '4 6' };   // main roads with no surface tag are drawn solid: in WA they're sealed
 const LABEL = { s: 'Sealed', a: 'Main road — probably sealed (surface not recorded)', g: 'Gravel / dirt — 2WD usually OK when dry, slow down',
   x: '4WD only — sand or very rough. Not for a 2WD', t: 'Track — surface not recorded. Treat as 4WD until you know', u: 'Minor road — surface not recorded' };
 const MINZ = 10;
@@ -23,7 +23,7 @@ async function draw() {
   const L = window.L, z = mapRef.getZoom();
   showLegend(true, z);
   if (z < MINZ) { layer?.remove(); return; }
-  if (!layer.getPane?.() && !mapRef.hasLayer(layer)) layer.addTo(mapRef);
+  if (!mapRef.hasLayer(layer)) layer.addTo(mapRef);
   const idx = await loadIndex(), b = mapRef.getBounds().pad(0.2), T = idx.tile || 0.5;
   const w = Math.max(1.5, Math.min(4, z - 9));
   for (const [key, s, west] of idx.tiles || []) {

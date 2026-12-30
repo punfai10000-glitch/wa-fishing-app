@@ -1424,7 +1424,7 @@ input, select, textarea, button, .leaflet-container, .leaflet-container .leaflet
 .sheet-body:has(.card-sticky) .cd-timebar, .sheet-body:has(.card-sticky) .cd-meta-t { display: none; }
 
 /* Road surface (2WD) layer key — bottom-left, above the bottom bar on phones */
-.roads-legend { position: absolute; z-index: 800; left: 10px; bottom: calc(62px + var(--safe-b, 0px)); max-width: min(400px, calc(100% - 20px));
+.roads-legend { position: absolute; z-index: 800; left: 10px; bottom: calc(62px + var(--safe-b, 0px)); max-width: min(400px, calc(100% - 84px));
   display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; padding: 6px 10px; border-radius: 10px; font-size: .74rem; line-height: 1.2;
   background: var(--glass); color: var(--glass-text); border: 1px solid var(--glass-line); pointer-events: auto; }
 .roads-legend b { font-weight: 800; }
