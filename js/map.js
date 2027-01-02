@@ -72,7 +72,7 @@ const LAYERS = [
   { group: 'Facilities', id: 'toilets', label: 'Public toilets', note: 'Within 30 km of the coast' },
   { group: 'Facilities', id: 'food24', label: '24/7 food', note: 'Within 10 km of the coast' },
   { group: 'Facilities', id: 'parking', label: 'Car parks near the coast', note: '' },
-  { group: 'Getting there', id: 'roads', label: '🚗 Road surface (2WD)', note: 'Roads within ~20 km of the coast (zoom in): green = sealed, orange = gravel/dirt (2WD usually OK when dry), red = sand or 4WD only, dashed = surface not recorded (red dashed track: treat as 4WD). Tap a road for its name. From OpenStreetMap — can be missing or out of date, and rain changes gravel fast. Town streets are sealed and not drawn.' }
+  { group: 'Getting there', id: 'roads', label: '🚗 Road surface (2WD)', note: 'Roads within ~20 km of the coast (zoom in): white = sealed, brown = gravel/dirt (2WD usually OK when dry), purple = sand or 4WD only, dashed = surface not recorded (purple dashed track: treat as 4WD). Tap a road for its name. From OpenStreetMap — can be missing or out of date, and rain changes gravel fast. Town streets are sealed and not drawn.' }
 ];
 const DEFAULTS = { base: 'esri', aerial: true, pools: false, currentFlow: null, spots: true, coast: true, buoys: false, food24: false, parking: false, incidents: false, windFlow: false, swellFlow: false, wind: false, waves: false, sst: false, clarity: false, habitat: false, depth: false, zones: true, tackle: false, fuel: false, toilets: false, roads: false };
 export const layerOn = () => {
@@ -89,7 +89,10 @@ export const layerOn = () => {
   if (!store.get('layersV7')) { store.set('layersV7', 1); saved.buoys = false; store.set('layers', saved); }
   // Chloe, 17 Dec: rock pool pins only when the Rock pools layer is ticked — off for everyone until they turn it on
   if (!store.get('layersV8')) { store.set('layersV8', 1); saved.pools = false; store.set('layers', saved); }
-  return { ...DEFAULTS, ...saved };
+  const out = { ...DEFAULTS, ...saved };
+  let seen = false;
+  for (const k of WATER_TINTS) { if (out[k] === true) { if (seen) out[k] = false; seen = true; } }
+  return out;
 };
 // What is actually drawn: the Weather view swaps spots for wind, swell and buoys.
 export const isWeatherView = () => state.mapView === 'weather';
@@ -101,7 +104,32 @@ const viewOnFull = () => { const on = layerOn(); return isWeatherView()
   ? { ...on, coast: false, zones: false, incidents: false, tackle: false, fuel: false, toilets: false, food24: false, parking: false, roads: false,
       windFlow: true, swellFlow: true, wind: true, waves: true, buoys: true, sst: true, currentFlow: on.currentFlow === true }
   : { ...on, currentFlow: on.currentFlow === true }; };   // 1 Dec 2026: off by default in Spear too (quick 'Weather' pill)
-const setLayer = (k, v) => store.set('layers', { ...layerOn(), [k]: v });
+// Chloe, 2 Jan: "so many colours overlay with different functions". Seabed, depth, clarity and the swell tint all
+// colour the water — two at once can't be read — so only one of them is on at a time. Turning one on turns the others off.
+const WATER_TINTS = ['habitat', 'depth', 'clarity', 'swellFlow'];
+const TINT_NAME = { habitat: 'Seabed', depth: 'Water depth', clarity: 'Water clarity', swellFlow: 'Swell lines' };
+function setLayers(patch) {
+  const cur = layerOn(), next = { ...cur, ...patch };
+  const turnedOn = WATER_TINTS.find(k => patch[k] === true && !cur[k]);
+  if (turnedOn) {
+    const off = WATER_TINTS.filter(k => k !== turnedOn && next[k]);
+    off.forEach(k => { next[k] = false; });
+    if (off.length) toast(`Showing ${TINT_NAME[turnedOn]} — ${off.map(k => TINT_NAME[k]).join(' and ')} turned off (one water colour at a time).`);
+  }
+  store.set('layers', next);
+}
+const setLayer = (k, v) => setLayers({ [k]: v });
+
+// All map keys (seabed, clarity, urchin/squid line, roads) sit in one stack, so they never cover each other.
+export function keyDock() {
+  let d = document.getElementById('keydock');
+  if (!d) {
+    d = document.createElement('div'); d.id = 'keydock'; d.className = 'keydock'; d.setAttribute('aria-label', 'Map keys');
+    const anchor = document.getElementById('habitat-legend');
+    (anchor?.parentElement || document.getElementById('map-wrap') || document.body).appendChild(d);
+  }
+  return d;
+}
 
 export function getMap() { return map; }
 
@@ -642,11 +670,11 @@ function openLayersSheet() {
         <button class="ly-species ${sp ? 'on' : ''}" data-act="species" style="margin-top:8px" ${wx ? 'disabled' : ''}><span aria-hidden="true" style="font-size:1.3rem">🎯</span>
           <span class="grow"><b>${sp ? esc(sp.name) : 'Target species'}</b><small>${sp ? 'Only spots where it’s likely now · tap to change' : 'All species — tap to pick one'}</small></span><span class="go" aria-hidden="true">›</span></button>
       </section>
-      <section class="ly-sec"><h3 class="eyebrow">Under the water & safety</h3>
+      <section class="ly-sec"><h3 class="eyebrow">Under the water & safety</h3><p class="ly-note" style="margin:0 0 6px">Seabed, depth and clarity colour the water — one at a time, so the colours stay readable.</p>
         <div class="ly-grid two">${TILES.water.map(t => tile(t, wx)).join('')}</div>
       </section>
       <section class="ly-sec"><h3 class="eyebrow">Getting there</h3>
-        <div class="ly-row"><span aria-hidden="true" style="font-size:1.3rem">🚗</span><div class="grow"><b>Road surface (2WD)</b><small>Green sealed · orange gravel · red sand/4WD only · dashed = not recorded</small></div>
+        <div class="ly-row"><span aria-hidden="true" style="font-size:1.3rem">🚗</span><div class="grow"><b>Road surface (2WD)</b><small>White sealed · brown gravel · purple sand/4WD only · dashed = not recorded</small></div>
           <button class="switch" role="switch" data-layer-switch="roads" aria-checked="${!!on.roads}" aria-label="Road surface (2WD)" ${wx ? 'disabled' : ''}></button></div>
       </section>
       <details class="ly-more"><summary>Facilities — bait, servos, toilets, food, parking</summary><div class="body">
@@ -689,7 +717,7 @@ function openLayersSheet() {
       const t = Object.values(TILES).flat().find(x => x.k === b.dataset.tile);
       if (t.view) { state.mapView = isWeatherView() ? 'spots' : 'weather'; syncToggles(); rerender(); redraw(); return; }
       const v = !tileOn(t);
-      store.set('layers', { ...layerOn(), ...Object.fromEntries(t.ids.map(id => [id, v])) });
+      setLayers(Object.fromEntries(t.ids.map(id => [id, v])));
       apply(); body.querySelector(`[data-tile="${t.k}"]`)?.classList.add('just'); return;
     }
     if (b.dataset.act === 'species') { document.getElementById('species-btn').click(); return; }
@@ -1281,7 +1309,7 @@ function updateLegend(on) {
 
 function clarityLegend(show) {
   let el = document.getElementById('clarity-legend');
-  if (!el) { el = document.createElement('div'); el.id = 'clarity-legend'; el.className = 'habitat-legend clarity-legend'; document.getElementById('habitat-legend')?.after(el); }
+  if (!el) { el = document.createElement('div'); el.id = 'clarity-legend'; el.className = 'habitat-legend clarity-legend'; keyDock().appendChild(el); }
   el.hidden = !show;
   if (!show || !state.clarity) return;
   const fine = state.clarity.fine;
@@ -1290,16 +1318,22 @@ function clarityLegend(show) {
   if (el.dataset.k === key) return;
   el.dataset.k = key;
   const when = `${d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' })}${age ? ` (${age} day${age === 1 ? '' : 's'} ago)` : ' (today)'}`;
-  el.innerHTML = `<strong class="small">How far you can see underwater</strong><div class="hab-key">${CLARITY_BANDS.map(b => `<span><i style="background:${b.color};opacity:${b.alpha}"></i>${b.vis} · ${b.label.toLowerCase()}</span>`).join('')}</div>
+  el.innerHTML = `<button type="button" class="hab-toggle" aria-expanded="false"><strong class="small">Clarity</strong><span class="hab-mini">${CLARITY_BANDS.map(b => `<i style="background:${b.color}" title="${b.vis}"></i>`).join('')}</span><span class="hab-chev" aria-hidden="true">▾</span></button>
+    <div class="hab-body"><strong class="small">How far you can see underwater</strong><div class="hab-key">${CLARITY_BANDS.map(b => `<span><i style="background:${b.color};opacity:${b.alpha}"></i>${b.vis} · ${b.label.toLowerCase()}</span>`).join('')}</div>
     ${clarityT != null ? `<span class="small"><strong>Estimate for ${esc(fmtDateTime(clarityT))}</strong>: the satellite photo of ${when}, made murkier (or slowly clearer) by the forecast swell, onshore wind and rain since. A guess — the water can differ.</span>`
       : `<span class="small">${clarityEstOn() ? 'Satellite photo (no forecast for this hour, or more than 3 days ahead).' : '<strong>Satellite photo only</strong>.'}</span>`}
     <span class="small muted">${fine ? `Satellite ${when}. Squares ≈ 1 km. Fainter squares = filled in where cloud hid the water.` : `Satellite ${when}. Squares ≈ 4 km.`} Blank = no data.</span>
-    <button class="linkish small" data-clarity-mode>${clarityEstOn() ? 'Show the satellite photo only' : 'Show the estimate for the time-bar hour'}</button>`;
+    <button class="linkish small" data-clarity-mode>${clarityEstOn() ? 'Show the satellite photo only' : 'Show the estimate for the time-bar hour'}</button></div>`;
+  let open = false; try { open = localStorage.getItem('wafi.clarKeyOpen') === '1'; } catch {}
+  const setOpen = o => { el.classList.toggle('open', o); el.querySelector('.hab-toggle').setAttribute('aria-expanded', String(o)); try { localStorage.setItem('wafi.clarKeyOpen', o ? '1' : '0'); } catch {} };
+  setOpen(open);
+  el.querySelector('.hab-toggle').addEventListener('click', e => { e.stopPropagation(); setOpen(!el.classList.contains('open')); });
   el.querySelector('[data-clarity-mode]')?.addEventListener('click', () => { store.set('clarityEst', !clarityEstOn()); syncClarity(viewOn()); });
 }
 
 function buildLegend() {
   const hl = document.getElementById('habitat-legend');
+  keyDock().appendChild(hl);
   const k = [['#02DC00', 'Seagrass'], ['#2D9624', 'Seaweed / kelp'], ['#640000', 'Rocky reef'], ['#CC6600', 'Reef + sand'], ['#FFF9A5', 'Sand'], ['#1AA3FF', 'Mixed life'], ['#FF99E6', 'Sponges']];
   // Compact by default (a one-line strip of colour swatches) so it doesn't cover the map; tap to open the full key.
   hl.innerHTML = `<button type="button" class="hab-toggle" aria-expanded="false" title="Show/hide the seabed key">

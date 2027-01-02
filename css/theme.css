@@ -1432,3 +1432,36 @@ input, select, textarea, button, .leaflet-container, .leaflet-container .leaflet
 .roads-legend i { display: inline-block; width: 16px; height: 4px; border-radius: 2px; }
 .roads-legend i.dash { background: repeating-linear-gradient(90deg, var(--c) 0 5px, transparent 5px 9px); }
 @media (min-width: 900px) { .roads-legend { bottom: 10px; } }
+
+/* ---- One stack for every map key (Chloe, 2 Jan: "some card/tab is open, it overlaps with other display") ----
+   Seabed, clarity, urchin/squid line and road keys used to float on their own and sat on top of each other.
+   They now live in #keydock: one column under the chips row, each key folded to a single line until tapped. */
+#map-wrap .keydock, .keydock { position: absolute; z-index: 820; left: 10px; right: auto;
+  top: calc(var(--top-gap) + var(--row-h) + 16px + var(--mxtop-h, 0px));
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+  max-width: min(400px, calc(100% - 20px)); max-height: calc(100% - var(--top-gap) - var(--row-h) - var(--mxtop-h, 0px) - var(--tabbar-h) - var(--safe-b) - 110px);
+  overflow-y: auto; overscroll-behavior: contain; pointer-events: none; }
+.keydock:empty { display: none; }
+.keydock > * { pointer-events: auto; position: static !important; inset: auto !important; top: auto !important; left: auto !important; right: auto !important; bottom: auto !important;
+  max-width: 100% !important; max-height: none !important; margin: 0 !important; transform: none !important; }
+.keydock > .habitat-legend { order: 1; } .keydock > .clarity-legend { order: 2; } .keydock > .legal-legend { order: 3; } .keydock > .roads-legend { order: 4; }
+.keydock > .legal-legend, .keydock > .roads-legend { background: var(--glass); color: var(--glass-text); border: 1px solid var(--glass-line); border-radius: var(--r); box-shadow: var(--shadow-1); }
+.keydock .hab-toggle { all: unset; cursor: pointer; display: flex; align-items: center; gap: 6px; color: inherit; font: inherit; }
+.keydock .hab-mini { display: inline-flex; gap: 2px; }
+.keydock .hab-mini i { width: 10px; height: 10px; border-radius: 2px; border: 1px solid rgba(255,255,255,.35); display: inline-block; }
+.keydock .hab-chev { font-size: .8em; opacity: .8; transition: transform .15s; }
+.keydock .habitat-legend.open .hab-chev { transform: rotate(180deg); }
+.keydock .habitat-legend .hab-body { display: none; gap: 4px; margin-top: 6px; }
+.keydock .habitat-legend.open .hab-body { display: grid; }
+.keydock .habitat-legend.open .hab-mini { display: none; }
+.keydock > .clarity-legend { padding: 4px 6px; }
+@media (min-width: 900px) {
+  #map-wrap .keydock, .keydock { top: calc(18px + var(--safe-t) + var(--mxtop-h, 0px)); left: 440px; max-width: 400px; max-height: calc(100% - 200px); }
+}
+/* phone: an open card or panel owns the screen — the keys, tips and hints step out of the way */
+@media (max-width: 899px) {
+  body:has(#sheet:not([hidden])[data-state="half"]) .keydock, body:has(#sheet:not([hidden])[data-state="full"]) .keydock,
+  body:has(#sheet:not([hidden])[data-state="half"]) .ly-hint, body:has(#sheet:not([hidden])[data-state="full"]) .ly-hint { display: none !important; }
+}
+/* someone who already has map keys showing knows where Layers is: the one-off tip would only cover them */
+body:has(.keydock > :not([hidden])) .ly-hint { display: none !important; }

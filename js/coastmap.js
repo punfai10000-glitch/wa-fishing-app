@@ -16,7 +16,7 @@ import { nearestCoastPoint } from './coast.js';
 import { nearest } from './amenities.js';
 import { nearestBuoy, nearestStation } from './buoys.js';
 import { loadPointConditions } from './data.js';
-import { legalStatus, legalHTML, legalStrip, bannedAt, zoneHitsFor } from './zones.js';
+import { legalStatus, legalHTML, legalStrip, bannedAt, zoneHitsFor, isReefPick, isSquid } from './zones.js';
 import * as store from './storage.js';
 import { boxes } from './declutter.js';
 import { fill as fillStreetView } from './streetview.js';
@@ -279,7 +279,9 @@ export function refreshCoastMap() {
   const room = boxes(2);
   const cp = (lat, lng) => map.latLngToContainerPoint([lat, lng]);
   for (const [la, ln, d, sub] of state.pinsPlaced || []) { const q = cp(la, ln); room.add(q.x, q.y, d, d); if (sub) room.add(q.x, q.y + d / 2 + 9, 52, 16); }
-  if (on.coast && pts.length) {
+  // the urchin / turban / squid line uses the same shoreline and the same green-amber-red: show one or the other
+  const legalLineOn = isReefPick(state.targetSpecies) || isSquid(state.targetSpecies);
+  if (on.coast && pts.length && !legalLineOn) {
     const sh = shoreData();
     // scored only when a coast vertex on screen needs it (faster start: off-screen points wait until you pan there)
     const rowMemo = new Map(), rowAt = i => { if (!rowMemo.has(i)) rowMemo.set(i, hasData ? hourAt(evalFor(pts[i]), t) : null); return rowMemo.get(i); };

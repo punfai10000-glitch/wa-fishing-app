@@ -4,6 +4,7 @@
 // amber = check the rules (Rottnest, near a sanctuary line). Each point is judged just offshore (the water beside it),
 // with the same check the "Where to catch" list uses (zones.js legalFor, method 'hand').
 import { state } from './app.js';
+import { keyDock } from './map.js';
 import { loadShore } from './shore.js';
 import { legalFor, isReefPick, isTurban, isSquid } from './zones.js';
 
@@ -94,16 +95,15 @@ export async function drawLegalLine(map) {
     legend = document.createElement('div');
     legend.className = 'legal-legend';
     legend.setAttribute('role', 'note');
-    document.getElementById('map')?.appendChild(legend);
-    L.DomEvent.disableClickPropagation(legend); L.DomEvent.disableScrollPropagation(legend);
+    keyDock().appendChild(legend);
     legend.addEventListener('click', e => { const a = e.target.closest('[data-guide]'); if (a) try { sessionStorage.setItem('wafi.openGuide', a.dataset.guide); } catch {} });
   }
   const sw = c => `<i style="background:${COL[c]}"></i>`;
   legend.innerHTML = squid
     ? (zoom >= 9
-      ? `<b>Squid</b> <span>${sw('B')}Best · weed/seagrass edge</span> <span>${sw('G')}Good · weed or reef</span> <span>${sw('P')}Poor · bare sand</span> <span>${sw('.')}No seabed data</span> <span>${sw('no')}Not allowed</span> <span class="muted">Jetties and lit groynes work over any bottom. 15 a day (squid, cuttlefish, octopus).</span> <a href="#/fish/guides" data-guide="squid">Squid guide: jig colours, facts ›</a>`
+      ? `<b>Squid</b> <span>${sw('B')}Best · weed/seagrass edge</span> <span>${sw('G')}Good · weed or reef</span> <span>${sw('P')}Poor · bare sand</span> <span>${sw('.')}No seabed data</span> <span>${sw('no')}Not allowed</span> <span class="muted">Coast conditions colour hidden · Jetties and lit groynes work over any bottom. 15 a day (squid, cuttlefish, octopus).</span> <a href="#/fish/guides" data-guide="squid">Squid guide: jig colours, facts ›</a>`
       : `<b>Squid</b> <span>Zoom in to see the best shore for squid</span>`)
     : zoom >= 9
-      ? `<b>${isTurban(id) ? 'Turban snails' : 'Sea urchins'}</b> <span>${sw('ok')}Allowed · ${isTurban(id) ? '10' : '20'} a day</span> <span>${sw('no')}Not allowed</span> <span>${sw('care')}Check rules</span>`
+      ? `<b>${isTurban(id) ? 'Turban snails' : 'Sea urchins'}</b> <span>${sw('ok')}Allowed · ${isTurban(id) ? '10' : '20'} a day</span> <span>${sw('no')}Not allowed</span> <span>${sw('care')}Check rules</span> <span class="muted">(coast conditions colour hidden)</span>`
       : `<b>${isTurban(id) ? 'Turban snails' : 'Sea urchins'}</b> <span>Zoom in to see where they can be taken</span>`;
 }
